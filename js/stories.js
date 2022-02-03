@@ -1,31 +1,38 @@
-
 var appUrl = 'https://script.google.com/macros/s/AKfycby-gL9w_PIzt4TDnqfpErNP1YTck93p4j7z1FTpt52bCkryg5Iu/exec';
 var sheetsUrl = 'https://docs.google.com/spreadsheets/d/1GNvkC8t3xua_ibN2GnnXJi-MXasuX5SXb4y1G6idFSc/edit#gid=1023127248';
 var sheetName = 'landmarks';
 
-	parameter = {
-		url: sheetsUrl,
-		name: sheetName,
-		command: "getRecentStories",
-	};
-
+parameter = {
+    url: sheetsUrl,
+    name: sheetName,
+    command: "getRecentStories",
+};
+data_dict = {}
 $(document).ready(
 
-    function () {
+    function() {
 
-const i18n = new VueI18n({
-  locale: 'en',
-  messages,
-})
-new Vue({ i18n }).$mount('#dropdown')
+        const i18n = new VueI18n({
+            locale: 'en',
+            messages,
+        })
+        new Vue({
+            i18n
+        }).$mount('#dropdown')
 
-        $.get(appUrl, parameter, function (data) {
+        $.get(appUrl, parameter, function(data) {
 
-//            console.log(data);
+            //            console.log(data);
             data_json = JSON.parse(data);
 
             for (i in data_json.table) {
                 addmyappList(gpsstory_list_all, data_json.table[i], 'prepend')
+				data_dict[data_json.table[i].story_id] = {
+					'type':data_json.table[i].types,
+					'youtube_key':data_json.table[i].link.split('v=')[1],
+					'link':data_json.table[i].link,
+				};
+
             }
 
 
@@ -35,7 +42,7 @@ new Vue({ i18n }).$mount('#dropdown')
 function renderMap() {
     var mymap = L.map('map').setView([25.1130643, 121.5227629], 7);
     console.log('test');
-	/*
+    /*
     L.tileLayer('https://api.mapbox.com/styles/v1/{id}/tiles/{z}/{x}/{y}?access_token={accessToken}', {
         attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Imagery © <a href="https://www.mapbox.com/">Mapbox</a>',
         maxZoom: 18,
@@ -45,7 +52,7 @@ function renderMap() {
         accessToken: 'pk.eyJ1IjoiaW9rc2VuZ3RhbiIsImEiOiJja3JkeTgxMHI1Z3B2MzFxcHM0NWo3cTEwIn0.kkcIlaMdiTpqqaCk6YpOgQ'
     }).addTo(mymap);
 	*/
-	    L.tileLayer('https://api.mapbox.com/styles/v1/yushengc/cksmkvn1wnscl17lydjzbzhtv/tiles/256/{z}/{x}/{y}@2x?access_token=pk.eyJ1IjoieXVzaGVuZ2MiLCJhIjoiY2phYnJ6NDdwMDM2bzMzcXV1NTEzMWlucCJ9.0mKbx5AhNu9BLzYyLwCyXQ', {
+    L.tileLayer('https://api.mapbox.com/styles/v1/yushengc/cksmkvn1wnscl17lydjzbzhtv/tiles/256/{z}/{x}/{y}@2x?access_token=pk.eyJ1IjoieXVzaGVuZ2MiLCJhIjoiY2phYnJ6NDdwMDM2bzMzcXV1NTEzMWlucCJ9.0mKbx5AhNu9BLzYyLwCyXQ', {
         attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Imagery © <a href="https://www.mapbox.com/">Mapbox</a>',
         maxZoom: 18,
 
@@ -61,18 +68,31 @@ function renderMap() {
 
 
 function getGPSbyStoryID(story_id) {
-
     parameter = {
         url: sheetsUrl,
         command: "getLandmarksByStory",
         story_id: story_id
     };
-    $.get(appUrl, parameter, function (data) {
+    $.get(appUrl, parameter, function(data) {
         console.log(data);
-        var data_json = JSON.parse(data);
 
+        var data_json = JSON.parse(data);
+		dbg = data_json;
         var gps_locations = [];
-		content_reg = '';
+        content_reg = '';
+		switch(data_dict[story_id].type){
+			case 'youtube':
+				if (typeof data_dict[story_id].youtube_key != 'undefined'){
+					content_reg += '<iframe width="560" height="315" src="https://www.youtube.com/embed/' + data_dict[story_id].youtube_key	+ '" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
+				}
+				break;
+			case 'webpage':
+				if (typeof data_dict[story_id].link != 'undefined'){
+					content_reg += '<iframe width="100%" height="315" src="'+ data_dict[story_id].link +'" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
+				}
+				break;
+		}
+
         content_reg += '<ul>'
         for (i in data_json.table) {
             gps_locations.push({
@@ -110,7 +130,7 @@ function getGPSbyStoryID(story_id) {
 
         let genInpt = document.getElementById(`genInput${story_id}`)
         genInpt.checked = true
-        GotoStory(story_id,genInpt.checked)
+        GotoStory(story_id, genInpt.checked)
 
     });
 
@@ -140,7 +160,7 @@ function addStoriesToLayer(locations) {
 // }
 
 
-function ShowHideMarker(input, loc,opt) {
+function ShowHideMarker(input, loc, opt) {
 
     input.addEventListener('click', () => {
         if (input.checked === false) {
@@ -149,6 +169,14 @@ function ShowHideMarker(input, loc,opt) {
             mymap.addLayer(loc)
         }
     })
+}
+
+function zoomto(){
+  var loc = {'lat': -34.003646,'lng': 18.469909};
+  mymap.flyTo(loc, 16, {
+      animate: true,
+      duration: 0.3
+  })
 }
 
 function SingleZoom(name, loc) {
@@ -171,13 +199,13 @@ function ZoomToGroup(coor) {
             markers.addLayer(item)
         });
 
-        let bound = markers.getBounds()
-        mymap.fitBounds(bound)
+    let bound = markers.getBounds()
+    mymap.fitBounds(bound)
 
     // ZoomToGroup(markers)
 }
 
-function ShowHideCluster(location,input) {
+function ShowHideCluster(location, input) {
     var markers = L.markerClusterGroup();
     input.addEventListener('click', () => {
         if (input.checked === false) {
@@ -206,12 +234,10 @@ function GetCluster(story_id) {
         command: "getLandmarksByStory",
         story_id: story_id
     };
-    $.get(appUrl, parameter, function (data) {
+    $.get(appUrl, parameter, function(data) {
         //console.log(data);
         var data_json = JSON.parse(data);
-
         var gps_locations = [];
-
         for (i in data_json.table) {
             gps_locations.push({
                 lat: data_json.table[i].lat,
@@ -221,6 +247,7 @@ function GetCluster(story_id) {
                 link: data_json.table[i].link,
                 landmark_id: data_json.table[i].landmark_id,
             })
+
         }
 
 
@@ -231,15 +258,16 @@ function GetCluster(story_id) {
     });
 }
 
-function GotoStory(id,val) {
+function GotoStory(id, val) {
 
     let childIcon = document.querySelectorAll(`.chilInput${id}`)
     childIcon.forEach(child => {
         child.checked = val
     })
 }
+
 function UpdateMap(locations, sid) {
-	console.log('UpdateMap');
+    console.log('UpdateMap');
 
 
     var streets = L.tileLayer('https://api.mapbox.com/styles/v1/{id}/tiles/{z}/{x}/{y}?access_token={accessToken}', {
@@ -261,10 +289,9 @@ function UpdateMap(locations, sid) {
     locations.map(item => L.marker(new L.LatLng(item.lat, item.lng)))
         .forEach((marker, i) => {
             markers.addLayer(marker);
-            ShowHideMarker(input[i], marker,markers);
+            ShowHideMarker(input[i], marker, markers);
             SingleZoom(a[i], marker);
-            marker.bindPopup("<b>"+ locations[i].name +"</b><br>" + locations[i].notes).openPopup();
-
+            marker.bindPopup("<b>" + locations[i].name + "</b><br>" + locations[i].notes).openPopup();
         });
 
     let genInput = document.getElementById(`genInput${sid}`)
@@ -272,23 +299,23 @@ function UpdateMap(locations, sid) {
 
     let markerIcon = document.querySelectorAll('.leaflet-marker-icon')
     let markerShadow = document.querySelectorAll('.leaflet-marker-shadow')
-    genInput.addEventListener('click', function () {
-        let id = genInput.id.replace('genInput','')
+    genInput.addEventListener('click', function() {
+        let id = genInput.id.replace('genInput', '')
         let val = genInput.checked
 
         if (genInput.checked === true) {
-            mymap.eachLayer(function (layer) {
+            mymap.eachLayer(function(layer) {
                 mymap.addLayer(layer)
             })
             mymap.addLayer(markers);
-            GotoStory(id,val)
+            GotoStory(id, val)
             console.log(markerIcon.length)
         } else {
-            markers.eachLayer(function (layer) {
+            markers.eachLayer(function(layer) {
                 layer.remove()
             })
             mymap.removeLayer(markers);
-            GotoStory(id,val)
+            GotoStory(id, val)
             console.log(markerIcon.length)
         }
     })
@@ -359,7 +386,7 @@ function refreshGMap(locations) {
     });
     //markerCluster.addMarkers(marker, true);
 
-    google.maps.event.addListener(markerCluster, 'clusterclick', function (c) {
+    google.maps.event.addListener(markerCluster, 'clusterclick', function(c) {
         console.log('Number of managed markers in cluster: ' + c.getSize());
         var m = c.getMarkers();
 
@@ -378,13 +405,13 @@ function initMap() {
         zoomOffset: -1,
         accessToken: 'pk.eyJ1IjoiaW9rc2VuZ3RhbiIsImEiOiJja3JkeTgxMHI1Z3B2MzFxcHM0NWo3cTEwIn0.kkcIlaMdiTpqqaCk6YpOgQ'
     });
-/*
-	var streets = L.tileLayer('https://api.mapbox.com/styles/v1/yushengc/cksmkvn1wnscl17lydjzbzhtv/tiles/256/{z}/{x}/{y}@2x?access_token=pk.eyJ1IjoieXVzaGVuZ2MiLCJhIjoiY2phYnJ6NDdwMDM2bzMzcXV1NTEzMWlucCJ9.0mKbx5AhNu9BLzYyLwCyXQ', {
-        attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Imagery © <a href="https://www.mapbox.com/">Mapbox</a>',
-        maxZoom: 18,
+    /*
+    	var streets = L.tileLayer('https://api.mapbox.com/styles/v1/yushengc/cksmkvn1wnscl17lydjzbzhtv/tiles/256/{z}/{x}/{y}@2x?access_token=pk.eyJ1IjoieXVzaGVuZ2MiLCJhIjoiY2phYnJ6NDdwMDM2bzMzcXV1NTEzMWlucCJ9.0mKbx5AhNu9BLzYyLwCyXQ', {
+            attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Imagery © <a href="https://www.mapbox.com/">Mapbox</a>',
+            maxZoom: 18,
 
-    });
-*/
+        });
+    */
     var markers = L.markerClusterGroup();
     //var landmarks_layergroup = L.layerGroup();
     locations.map(item => L.marker(new L.LatLng(item.lat, item.lng)))
@@ -398,8 +425,8 @@ function initMap() {
         layers: [streets]
     });
 
-    mymap.on('zoomend', function () {
-        console.log('zoom to:' + 'level('+this.getZoom() + ') ' + this.getCenter());
+    mymap.on('zoomend', function() {
+        console.log('zoom to:' + 'level(' + this.getZoom() + ') ' + this.getCenter());
     });
 
     var baseMaps = {
@@ -455,7 +482,7 @@ function initGMap() {
     });
     //markerCluster.addMarkers(marker, true);
 
-    google.maps.event.addListener(markerCluster, 'clusterclick', function (c) {
+    google.maps.event.addListener(markerCluster, 'clusterclick', function(c) {
         console.log('Number of managed markers in cluster: ' + c.getSize());
         var m = c.getMarkers();
         for (let i in m) {
@@ -466,5 +493,4 @@ function initGMap() {
     });
 }
 
-const locations = [
-]
+const locations = []

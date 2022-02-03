@@ -12,6 +12,10 @@
 .gpstory_article img{
 	width:100%;
 }
+.accordion-item img{
+	width:30px;
+}
+
 #map {
   height: 90%;
   width: 50%;
