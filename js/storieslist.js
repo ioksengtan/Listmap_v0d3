@@ -157,6 +157,7 @@ function appendStoriesList(div_id_to_add, data_to_append, where_to_add, id_div) 
     html_reg += '   </div>';
     html_reg += ' </div>';
 
+    console.log(html_reg);
 
     //console.log(html_reg);
     if (where_to_add == 'prepend') {
@@ -169,6 +170,8 @@ function appendStoriesList(div_id_to_add, data_to_append, where_to_add, id_div) 
 
     */
 }
+
+
 
 function getLandmarksByStoryID(story_id) {
     console.log('getLandmarksByStoryID');
@@ -260,7 +263,7 @@ function getLandmarksByStoryID(story_id) {
             }
 
             content_reg += '</ul>'
-
+            //console.log(content_reg)
             test_str = '#collapse_' + story_id;
             $('#collapse_ul_' + story_id).html(content_reg);
             UpdateMap(gps_locations, story_id);
