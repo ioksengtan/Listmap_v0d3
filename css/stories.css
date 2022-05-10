@@ -4,18 +4,60 @@
  .accordion-heading .accordion-toggle.collapsed {
        background-color:red; /* accordion background color */
 }
-
+.accordion-item {
+    background-color: #FFF;
+    border: 0px solid rgba(0,0,0,.125);
+}
 #DivStoriesList {
-    width:80%;
+    width:70%;
+}
+.seekto {
+  text-decoration:none;
+  font-size:14px;
+  padding-left:5px;
+
+}
+.seekto:hover {
+  background-color: #EEEEEE;
+}
+
+.singleZoom {
+  text-decoration:none;
+  font-size:14px;
+}
+
+.singleZoom:hover{
+  background-color: #EEEEEE;
+}
+
+.story_title:hover{
+  background-color: #EEEEEE;
+
 }
 
 #TagList {
-    width:11%;
-    background-color:#EEEEEE;
-    right:0;
+    width:15%;
+    background-color:#FCFCFC;
+    right:30px;
     position: absolute;
     z-index:999;
-    overflow:auto
+    overflow:auto;
+    font-size:14px;
+    padding-top:10px;
+
+}
+
+#TagList ul {
+  list-style-type: none;
+}
+
+#TagList a {
+  text-decoration:none;
+  color: black;
+}
+
+#TagList a:hover {
+  background-color:#EEEEEE;
 }
 
  .navbar {
@@ -30,7 +72,7 @@
 .gpstory_article img{
 	width:100%;
 }
-.accordion-item img{
+.accordion-header img{
 	width:30px;
 }
 
@@ -38,6 +80,13 @@
   height: 90%;
   width: 50%;
 }
+
+
+.accordion-collapse img {
+  width: auto;
+  max-height: 600px;
+}
+
 
 #maplist {
   background-color:white;

@@ -11,8 +11,8 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
    <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
 
-<script src='https://unpkg.com/vue/dist/vue.js'></script>
-<script src="https://unpkg.com/vue-i18n@8"></script>
+   <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+   <script src="https://unpkg.com/vue-i18n@8.27.0/dist/vue-i18n.js"></script>
       <script src="https://polyfill.io/v3/polyfill.min.js?features=default"></script>
       <script src="https://unpkg.com/@google/markerclustererplus@4.0.1/dist/markerclustererplus.min.js"></script>
       <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
@@ -103,7 +103,8 @@
 
 <script type="text/javascript">
 
-var bounds = [[0, 0], [3229, 4725]];
+//var bounds = [[0, 0], [3229, 4725]];
+var bounds = [[0, 0], [503, 700]];
 
 
 var map2 = L.map('map2', {
@@ -112,7 +113,8 @@ var map2 = L.map('map2', {
 	minZoom: -4,
 	maxBounds: bounds
 });
-L.imageOverlay('img/image0.png', bounds).addTo(map2);
+//L.imageOverlay('img/image0.png', bounds).addTo(map2);
+L.imageOverlay('img/map_kyushu.jpg', bounds).addTo(map2);
 map2.fitBounds(bounds);
 map2.on('zoomend', function() {
     console.log('zoom to:' + 'level(' + this.getZoom() + ') ' + this.getCenter());
