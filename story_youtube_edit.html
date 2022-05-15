@@ -30,29 +30,28 @@
    <body>
       <nav class="navbar navbar-expand-lg navbar-light bg-light">
          <div class="container-fluid">
-            <a class="navbar-brand" href="#">StoryHere</a>
+            <a class="navbar-brand" href="stories.html">StoryHere</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                 <!--
                   <li class="nav-item">
                      <a class="nav-link active" aria-current="page" href="#">Home</a>
                   </li>
+                -->
                   <li class="nav-item">
                      <a class="nav-link" href="blog.html">Blog</a>
                   </li>
+                  <!--
                   <li class="nav-item">
                      <a class="nav-link" href="#">API</a>
                   </li>
+                -->
+
                   <li class="nav-item">
-                     <a class="nav-link" href="stories.html">All Stories</a>
-                  </li>
-                  <li class="nav-item">
-                     <a class="nav-link" href="stories.html">Latest Stories</a>
-                  </li>
-                  <li class="nav-item">
-                     <a class="nav-link" href="find_stories.html">Find Stories</a>
+                     <a class="nav-link" href="find_stories.html">地圖找點</a>
                   </li>
                   <!--
                      <li class="nav-item dropdown">
@@ -70,12 +69,13 @@
                      </li>
                      -->
                </ul>
+
                <div class="dropdown" id='dropdown'>
-                  <button class="dropbtn" v-html="$t('message.lab')"></button>
+                  <button class="dropbtn">+</button>
                   <div class="dropdown-content">
-                     <a href="#" v-html="$t('message.tour')"></a>
-                     <a href="#" v-html="$t('message.task')"></a>
-                     <a href="#" v-html="$t('message.QandA')"></a>
+                     <a href="story_youtube_edit.html?yt_id=lF-8WT2MEzU">youtube</a>
+                     <a href="story_webpage_edit.html" target="_blank">webpage</a>
+                     <a href="story_image_edit.html" target="_blank">image</a>
                   </div>
                </div>
                <div id="utility">
@@ -86,7 +86,7 @@
 鹿港龍山寺
 富貴堂
 鹿港永樂酒店</textarea>
-                  <a href="javascript:utility_proc()">wizzard 1</a>
+                  <a href="javascript:utility_proc()">wizzard</a>
                   <div id="utility_view"></div>
                </div>
                <div id="mydiv">
@@ -120,7 +120,7 @@
             <div id="map" class="col left"></div>
             <div class="col right" id="gpstory_main">
                <div id="DivStoriesList">
-                 <a href="javascript:utility()">utility</a> | <a href=""> | [template]</a> | <a href="">[view]</a> | <a href="javascript:update_db()">[upload]</a>
+                 <a href="javascript:utility()">landmark utility</a> | <!-- <a href=""> | [template]</a> | <a href="">[view]</a> --> | <a href="javascript:update_db()">[💾]</a>
                  <p><b>title</b></p>
                   <div class="accordion" id="accordionExample" >
                      <div class="accordion-item">
