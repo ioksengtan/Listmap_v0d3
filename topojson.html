@@ -35,7 +35,7 @@
     <!--our own code to create the map-->
     <script>
       let map = L.map('map-container');
-      map.setView([52.268, 4.998], 7);
+      map.setView([24.831623, 121.069580], 7);
       let bglayer_Positron = L.tileLayer('https://cartodb-basemaps-{s}.global.ssl.fastly.net/light_all/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="http://cartodb.com/attributions">CartoDB</a>',
         subdomains: 'abcd',
@@ -91,7 +91,7 @@
       
       //fetch the geojson and add it to our geojson layer
       //getGeoData('https://gist.githubusercontent.com/hpfast/2fb8de57c356d8c45ce511189eec5d6a/raw/ea3c117cec1a75dbd1de80f683397a16a6a81efc/gemeenten2017.topojson').then(data => geojson.addData(data));
-	  getGeoData('https://raw.githubusercontent.com/jason2506/Taiwan.TopoJSON/master/topojson/counties.json').then(data => geojson.addData(data));
+	  getGeoData('./counties.json').then(data => geojson.addData(data));
     </script>
   </body>
 </html>
