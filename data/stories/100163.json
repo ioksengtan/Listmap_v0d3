@@ -1,0 +1,97 @@
+{
+  "stories": [
+    {
+      "story_id": "100163",
+      "collection_id": "",
+      "title": "好市有戲：五個市場與商圈",
+      "type": "blog",
+      "link": "https://designexpo.org.tw/designexpo/zh-TW/news/30",
+      "author": "Yu-Sheng",
+      "what": "blog",
+      "where": "Taiwan",
+      "avatar": "",
+      "tags": "想去",
+      "thumbnail": "",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-10-11",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "claude-sonnet-5"
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "208150",
+      "story_id": "100163",
+      "name": "桃園中原商圈",
+      "lat": "24.9566",
+      "lng": "121.2411",
+      "content": "「好市有戲」展板上的第一個市場，在中原大學周邊。我只在展板上看過，沒去過；座標是依中原大學一帶估算，尚待地圖校正。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "208151",
+      "story_id": "100163",
+      "name": "宜蘭南方澳商圈",
+      "lat": "24.5953",
+      "lng": "121.8652",
+      "content": "展板上的第二個點，圍繞江夏路一帶的漁港商圈。展板部分圖面看起來是示意模擬圖，我沒確認實況。座標為估算，尚待校正。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "208152",
+      "story_id": "100163",
+      "name": "臺中第二市場",
+      "lat": "24.144",
+      "lng": "120.6815",
+      "content": "1917年啟用，六角樓與三翼放射的格局。展板寫的設計做法偏「減法」：主入口立面與照明。座標為估算，尚待校正。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "208153",
+      "story_id": "100163",
+      "name": "屏東勝利商圈",
+      "lat": "22.6718",
+      "lng": "120.4876",
+      "content": "展板上的屏東點，提到屏行線、小屏友、中山路、桂林街斑馬線與永福路口座椅。座標為估算，尚待校正。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "208154",
+      "story_id": "100163",
+      "name": "臺北水源市場",
+      "lat": "25.0166",
+      "lng": "121.5336",
+      "content": "在公館、臺大對面一帶，展板上有入口花台、二樓共食區的模組桌椅與FOOD LAB實驗廚房。座標為估算，尚待校正。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}
