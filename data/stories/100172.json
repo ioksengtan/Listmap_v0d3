@@ -1,0 +1,83 @@
+{
+  "stories": [
+    {
+      "story_id": "100172",
+      "collection_id": "",
+      "title": "躺在山上的竹屋：巴厘島賽德曼 Veluvana",
+      "type": "blog",
+      "link": "",
+      "author": "Yu-Sheng",
+      "what": "blog",
+      "where": "Sidemen, Bali, Indonesia",
+      "avatar": "",
+      "tags": "想去,渡假",
+      "thumbnail": "",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-10-13",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "claude-sonnet-5"
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "208600",
+      "story_id": "100172",
+      "name": "Veluvana Bali | Bamboo House",
+      "lat": "-8.4915",
+      "lng": "115.457",
+      "content": "賽德曼山上的竹屋住宿。截圖的 Google 地圖顯示評分4.9（652則評論），分類為4星級飯店；影片展示的房型是 SCORPIO，畫面標註來源為 Veluvana Bali 官網。我沒住過。 座標是依賽德曼山區一帶與地圖截圖相對位置估算，尚待地圖校正。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "208601",
+      "story_id": "100172",
+      "name": "Maha Neka",
+      "lat": "-8.4912",
+      "lng": "115.455",
+      "content": "Google 地圖截圖上、Veluvana 西側標著「評分最高」的住宿。我沒查過細節。 座標是依賽德曼山區一帶與地圖截圖相對位置估算，尚待地圖校正。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "208602",
+      "story_id": "100172",
+      "name": "Asri Dining by Samanvaya",
+      "lat": "-8.493",
+      "lng": "115.4552",
+      "content": "截圖地圖上 Veluvana 西南側的餐廳。我沒查過細節。 座標是依賽德曼山區一帶與地圖截圖相對位置估算，尚待地圖校正。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "208603",
+      "story_id": "100172",
+      "name": "Citrus & Vine",
+      "lat": "-8.4936",
+      "lng": "115.4545",
+      "content": "截圖地圖上以咖啡杯圖示標示的店，在 Asri Dining 附近。我沒查過細節。 座標是依賽德曼山區一帶與地圖截圖相對位置估算，尚待地圖校正。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}
