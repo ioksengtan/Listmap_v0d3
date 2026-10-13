@@ -1,0 +1,97 @@
+{
+  "stories": [
+    {
+      "story_id": "100170",
+      "collection_id": "",
+      "title": "黑川溫泉住兩晚：白天阿蘇，晚上吃 Au Kurokawa",
+      "type": "blog",
+      "link": "",
+      "author": "Yu-Sheng",
+      "what": "blog",
+      "where": "Kurokawa Onsen, Kumamoto, Japan",
+      "avatar": "",
+      "tags": "想去,渡假",
+      "thumbnail": "",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-10-13",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "claude-sonnet-5"
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "208500",
+      "story_id": "100170",
+      "name": "旅館 奧の湯",
+      "lat": "33.0645",
+      "lng": "131.1415",
+      "content": "熊本縣阿蘇郡南小國町滿願寺6567。貼文寫入住15:00、退房10:00，時間依住宿方案可能不同。我沒住過。 座標是依黑川溫泉街一帶估算，尚待地圖校正。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "208501",
+      "story_id": "100170",
+      "name": "Au Kurokawa",
+      "lat": "33.0662",
+      "lng": "131.1432",
+      "content": "熊本縣阿蘇郡南小國町滿願寺6733-1，貼文說是集結 KAZANE、翔隆等餐廳的新美食園區。 座標是依黑川溫泉街一帶估算，尚待地圖校正。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "208502",
+      "story_id": "100170",
+      "name": "KAZANE",
+      "lat": "33.0662",
+      "lng": "131.1433",
+      "content": "Au Kurokawa F棟的創新法式料理。貼文寫營業18:30～21:00、公休週四週五、完全預約制；我沒吃過。 座標是依黑川溫泉街一帶估算，尚待地圖校正。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "208503",
+      "story_id": "100170",
+      "name": "翔隆（Shoryu）",
+      "lat": "33.0661",
+      "lng": "131.1431",
+      "content": "Au Kurokawa E棟的日本料理，貼文寫18:00統一開始的主廚套餐，訂位與營業日看預約頁面（IG @shoryu_kurokawa）。 座標是依黑川溫泉街一帶估算，尚待地圖校正。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "208504",
+      "story_id": "100170",
+      "name": "阿蘇",
+      "lat": "32.884",
+      "lng": "131.09",
+      "content": "貼文說白天推薦去阿蘇：破火山口地形、一望無際的草原，以及山腳下的咖啡。貼文沒指定地點，這個點只是阿蘇一帶的大略位置。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}
