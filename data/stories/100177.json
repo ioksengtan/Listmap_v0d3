@@ -1,0 +1,41 @@
+{
+  "stories": [
+    {
+      "story_id": "100177",
+      "collection_id": "",
+      "title": "COMO Metropolitan：曼谷設計飯店的老大哥",
+      "type": "blog",
+      "link": "",
+      "author": "Yu-Sheng",
+      "what": "blog",
+      "where": "Sathon, Bangkok, Thailand",
+      "avatar": "",
+      "tags": "想去,渡假",
+      "thumbnail": "",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-10-15",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "claude-sonnet-5"
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "208850",
+      "story_id": "100177",
+      "name": "COMO Metropolitan Bangkok",
+      "lat": "13.7235",
+      "lng": "100.5383",
+      "content": "位於曼谷 Silom 商業區的 South Sathorn Road，據 i-escape 介紹，在法國文化協會與法國大使館後方、離大馬路有一小段距離，2003年開幕。有 Nahm 餐廳（泰式，曾獲米其林一星）、COMO Shambhala Kitchen 有機咖啡館、住客與會員限定的 The Met Bar、COMO Shambhala 水療，以及20公尺戶外泳池。我沒住過。 座標是依 South Sathorn Road 一帶估算，尚待地圖校正。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}
