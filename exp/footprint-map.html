@@ -141,6 +141,18 @@
     svg.map path.empty { fill: var(--empty); stroke: var(--empty-stroke); stroke-width: 1.6; }
     svg.map path.visited { fill: var(--visited); stroke: var(--visited-stroke); stroke-width: 2.2; }
     svg.map path.selected { stroke: #1d1a16; stroke-width: 3; }
+    svg.map rect.inset-frame {
+      fill: rgba(255, 253, 248, 0.72);
+      stroke: #6b5344;
+      stroke-width: 1;
+      pointer-events: none;
+    }
+    svg.map text.inset-label {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+      fill: #3f392f;
+      pointer-events: none;
+    }
     .map-status {
       margin: 0;
       padding: 28px 8px;
@@ -204,12 +216,16 @@
       <h2>邊界資料出處</h2>
       <p>臺灣直轄市、縣市界線：內政部國土測繪中心109年「直轄市、縣市界線（TWD97經緯度）」COUNTY_MOI_1090820（檔案日期 2020-08-20，下載日期 2026-10-05）。此開放資料依政府資料開放授權條款（Open Government Data License）進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。政府資料開放授權條款：<a href="https://data.gov.tw/license">https://data.gov.tw/license</a> 。資料頁：<a href="https://data.gov.tw/dataset/7442">https://data.gov.tw/dataset/7442</a>。實際下載：國土測繪圖資服務雲下載專區 <a href="https://maps.nlsc.gov.tw/pro/download.jsp">https://maps.nlsc.gov.tw/pro/download.jsp</a></p>
       <p>日本都道府縣界線：「国土数値情報（行政区域データ）」（国土交通省）（<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html">https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html</a>）をもとに Listmap 作成。授權：創用 CC 姓名標示 4.0 國際授權條款（<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant">https://creativecommons.org/licenses/by/4.0/deed.zh-hant</a> ）。</p>
-      <p>以上邊界由 Listmap 簡化點數並合併為縣市、都道府縣層級，僅供示意，不是官方發布的版本，也不適用於測量或法律上的界線認定。為了簡化圖面，兩份資料都刪除了面積小於 5 平方公里的離島；地圖上沒有畫出的島嶼，不代表其歸屬或行政區劃有所改變。各區域的範圍與名稱依內政部國土測繪中心及国土交通省原始資料，不代表 Listmap 對任何主權或領土爭議的立場。</p>
+      <p>以上邊界由 Listmap 簡化點數並合併為縣市、都道府縣層級，僅供示意，不是官方發布的版本，也不適用於測量或法律上的界線認定。為了簡化圖面，兩份資料都刪除了面積小於 0.46 平方公里的離島（原本的門檻是 5 平方公里；0.46 低於太平島，所以東沙島和太平島會留在圖上）。地圖上沒有畫出的島嶼，不代表其歸屬或行政區劃有所改變。北方四島不另成一區，仍併在北海道裡計數。各區域的範圍與名稱依內政部國土測繪中心及国土交通省原始資料，不代表 Listmap 對任何主權或領土爭議的立場。</p>
     </footer>
     <p class="nav"><a href="index.html">← 回實驗頁目錄</a></p>
   </main>
   <script>
     (function () {
+      // 離島面積門檻 0.46 km²（原本是 5 km²）。
+      // 0.46 剛好低於太平島（mapshaper 面積約 0.46 km²），所以東沙島和太平島會留在圖上。
+      // 北方四島不另成一區，仍併在北海道裡計數。
+      // 東沙島、太平島、釣魚臺、黃尾嶼、南鳥島離主島很遠，主圖不把它們算進視窗，改畫成放大插圖。
       // 「去過」在 stories.tags，逗號分隔，要比對完整標籤。「想去」不是去過。
       // 釘點在 landmarks 的 lat、lng。沒有座標的點不塗色。
       var REGIONS = {
@@ -298,26 +314,124 @@
         return Math.log(Math.tan(Math.PI / 4 + rad / 2)) * 180 / Math.PI;
       }
 
+      function polygonList(geometry) {
+        if (!geometry) return [];
+        if (geometry.type === 'Polygon') return [geometry.coordinates];
+        if (geometry.type === 'MultiPolygon') return geometry.coordinates;
+        return [];
+      }
+
+      function ringCentroid(ring) {
+        var limit = ring.length;
+        if (limit > 1 && ring[0][0] === ring[limit - 1][0] && ring[0][1] === ring[limit - 1][1]) limit--;
+        if (!limit) return [0, 0];
+        var sx = 0;
+        var sy = 0;
+        for (var i = 0; i < limit; i++) {
+          sx += ring[i][0];
+          sy += ring[i][1];
+        }
+        return [sx / limit, sy / limit];
+      }
+
+      // 主圖取景略過這些外島，避免東沙、太平、南鳥島把縣市縮成一條線。
+      function isRemoteRing(key, ring) {
+        var c = ringCentroid(ring);
+        if (key === 'taiwan') return c[0] < 118 || c[1] < 21.5 || c[0] > 122.6;
+        if (key === 'japan') return c[0] > 150;
+        return false;
+      }
+
+      function remoteLabel(key, ring) {
+        var c = ringCentroid(ring);
+        if (key === 'taiwan') {
+          if (c[1] < 15) return '太平島';
+          if (c[0] < 118) return '東沙島';
+          if (c[0] > 123.55) return '黃尾嶼';
+          if (c[0] > 122.6) return '釣魚臺';
+        }
+        if (key === 'japan' && c[0] > 150) return '南鳥島';
+        return '';
+      }
+
+      function foldNorthernTerritories(features) {
+        var fold = { '北方領土': 1, '北方四島': 1, '北方地域': 1 };
+        var hokkaido = null;
+        var extras = [];
+        var rest = [];
+        features.forEach(function (feature) {
+          var name = feature.properties && feature.properties.name;
+          if (name === '北海道') hokkaido = feature;
+          else if (fold[name]) extras.push(feature);
+          else rest.push(feature);
+        });
+        if (!extras.length) return features;
+        var parts = hokkaido ? polygonList(hokkaido.geometry).slice() : [];
+        extras.forEach(function (feature) {
+          polygonList(feature.geometry).forEach(function (poly) { parts.push(poly); });
+        });
+        rest.push({
+          type: 'Feature',
+          properties: { name: '北海道' },
+          geometry: { type: 'MultiPolygon', coordinates: parts }
+        });
+        return rest;
+      }
+
       function buildSvg(prepared, key) {
+        var labelOrder = ['東沙島', '太平島', '釣魚臺', '黃尾嶼', '南鳥島'];
+        var groups = {};
+        var mainPolys = prepared.map(function (item, index) {
+          var keep = [];
+          polygonList(item.feature.geometry).forEach(function (poly) {
+            var label = isRemoteRing(key, poly[0]) ? remoteLabel(key, poly[0]) : '';
+            if (!label) {
+              keep.push(poly);
+              return;
+            }
+            if (!groups[label]) {
+              groups[label] = {
+                label: label,
+                index: index,
+                className: item.stories.length ? 'visited' : 'empty',
+                polys: []
+              };
+            }
+            if (item.stories.length) groups[label].className = 'visited';
+            groups[label].polys.push(poly);
+          });
+          return keep;
+        });
+        var insets = labelOrder.filter(function (label) { return groups[label]; }).map(function (label) {
+          return groups[label];
+        });
+
         var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        var sawMain = false;
         function consider(lng, lat) {
-          var x = lng;
           var y = mercatorY(lat);
-          if (x < minX) minX = x;
-          if (x > maxX) maxX = x;
+          if (lng < minX) minX = lng;
+          if (lng > maxX) maxX = lng;
           if (y < minY) minY = y;
           if (y > maxY) maxY = y;
+          sawMain = true;
         }
-        prepared.forEach(function (item) {
-          var polys = item.feature.geometry.type === 'Polygon'
-            ? [item.feature.geometry.coordinates]
-            : item.feature.geometry.coordinates;
+        mainPolys.forEach(function (polys) {
           polys.forEach(function (rings) {
             rings[0].forEach(function (pair) { consider(pair[0], pair[1]); });
           });
         });
+        if (!sawMain) {
+          prepared.forEach(function (item) {
+            polygonList(item.feature.geometry).forEach(function (rings) {
+              rings[0].forEach(function (pair) { consider(pair[0], pair[1]); });
+            });
+          });
+        }
         var width = 1000;
-        var height = Math.max(1, Math.round(1000 * (maxY - minY) / (maxX - minX)));
+        var mapHeight = Math.max(1, Math.round(1000 * (maxY - minY) / (maxX - minX)));
+        var box = insets.length ? 132 : 0;
+        var height = mapHeight + (insets.length ? box + 16 : 0);
         var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('class', 'map');
         svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
@@ -327,30 +441,89 @@
         svg.setAttribute('aria-label', key === 'taiwan' ? '臺灣縣市足跡地圖' : '日本都道府縣足跡地圖');
         function project(lng, lat) {
           var x = (lng - minX) / (maxX - minX) * width;
-          var y = (maxY - mercatorY(lat)) / (maxY - minY) * height;
+          var y = (maxY - mercatorY(lat)) / (maxY - minY) * mapHeight;
           return x.toFixed(1) + ',' + y.toFixed(1);
         }
-        prepared.forEach(function (item, index) {
-          var polys = item.feature.geometry.type === 'Polygon'
-            ? [item.feature.geometry.coordinates]
-            : item.feature.geometry.coordinates;
-          var d = polys.map(function (rings) {
+        function pathFromPolys(polys, projectFn) {
+          return polys.map(function (rings) {
             return rings.map(function (ring) {
               return ring.map(function (pair, i) {
-                return (i === 0 ? 'M' : 'L') + project(pair[0], pair[1]);
+                return (i === 0 ? 'M' : 'L') + projectFn(pair[0], pair[1]);
               }).join('') + 'Z';
             }).join('');
           }).join('');
+        }
+        function addPath(d, className, index, name) {
+          if (!d) return;
           var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           path.setAttribute('d', d);
           path.setAttribute('fill-rule', 'evenodd');
-          path.setAttribute('class', item.stories.length ? 'visited' : 'empty');
+          path.setAttribute('class', className);
           path.setAttribute('data-index', String(index));
-          var title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-          title.textContent = item.feature.properties.name;
-          path.appendChild(title);
+          if (name) {
+            var title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+            title.textContent = name;
+            path.appendChild(title);
+          }
           path.addEventListener('click', function () { selectRegion(index); });
           svg.appendChild(path);
+        }
+        prepared.forEach(function (item, index) {
+          addPath(
+            pathFromPolys(mainPolys[index], project),
+            item.stories.length ? 'visited' : 'empty',
+            index,
+            item.feature.properties.name
+          );
+        });
+        if (!insets.length) return svg;
+        var gap = 18;
+        var total = insets.length * box + (insets.length - 1) * gap;
+        var startX = (width - total) / 2;
+        var boxY = mapHeight + 8;
+        insets.forEach(function (group, i) {
+          var boxX = startX + i * (box + gap);
+          var frame = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          frame.setAttribute('class', 'inset-frame');
+          frame.setAttribute('x', boxX.toFixed(1));
+          frame.setAttribute('y', String(boxY));
+          frame.setAttribute('width', String(box));
+          frame.setAttribute('height', String(box));
+          frame.setAttribute('rx', '8');
+          svg.appendChild(frame);
+          var bMinX = Infinity, bMinY = Infinity, bMaxX = -Infinity, bMaxY = -Infinity;
+          group.polys.forEach(function (rings) {
+            rings[0].forEach(function (pair) {
+              var y = mercatorY(pair[1]);
+              if (pair[0] < bMinX) bMinX = pair[0];
+              if (pair[0] > bMaxX) bMaxX = pair[0];
+              if (y < bMinY) bMinY = y;
+              if (y > bMaxY) bMaxY = y;
+            });
+          });
+          var pad = 10;
+          var labelBand = 22;
+          var innerW = box - pad * 2;
+          var innerH = box - pad * 2 - labelBand;
+          var dx = bMaxX - bMinX || 1;
+          var dy = bMaxY - bMinY || 1;
+          var scale = Math.min(innerW / dx, innerH / dy);
+          var ox = boxX + (box - dx * scale) / 2;
+          var oy = boxY + pad + (innerH - dy * scale) / 2;
+          function insetProject(lng, lat) {
+            var x = ox + (lng - bMinX) * scale;
+            var y = oy + (bMaxY - mercatorY(lat)) * scale;
+            return x.toFixed(1) + ',' + y.toFixed(1);
+          }
+          var county = prepared[group.index].feature.properties.name;
+          addPath(pathFromPolys(group.polys, insetProject), group.className, group.index, county + ' · ' + group.label);
+          var text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('class', 'inset-label');
+          text.setAttribute('x', (boxX + box / 2).toFixed(1));
+          text.setAttribute('y', String(boxY + box - 8));
+          text.setAttribute('text-anchor', 'middle');
+          text.textContent = group.label;
+          svg.appendChild(text);
         });
         return svg;
       }
@@ -411,7 +584,9 @@
       }
 
       function prepare(key, collection) {
-        var prepared = collection.features.map(function (feature) {
+        var features = collection.features || [];
+        if (key === 'japan') features = foldNorthernTerritories(features);
+        var prepared = features.map(function (feature) {
           return { feature: feature, stories: storiesInFeature(feature) };
         });
         var visitedCount = prepared.filter(function (item) { return item.stories.length; }).length;
