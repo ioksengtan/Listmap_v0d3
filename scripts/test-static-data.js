@@ -1609,6 +1609,7 @@ assert(shareableIds.length === expectedShareIds.length,
 assert(coverCreditLines('100156', blogHtml)[0] === '照片：皓月旗／Wikimedia Commons／CC BY-SA 4.0', '100156 cover credit');
 assert(coverCreditLines('100158', blogHtml)[0] === '照片：Jakub Hałun／Wikimedia Commons／CC BY-SA 4.0', '100158 cover credit strips the work title');
 assert(coverCreditLines('100174', blogHtml)[0] === '照片：Maulits／Wikimedia Commons／CC BY-SA 4.0', '100174 cover credit');
+assert(coverCreditLines('100184', blogHtml)[0] === '照片：Suicasmo／Wikimedia Commons／CC BY-SA 4.0（本站裁切）', '100184 cropped share image says 本站裁切 (CREDITS.md og row)');
 assert(coverCreditLines('1024', blogHtml)[0] === '照片：Jirka Matousek／Wikimedia Commons／CC BY 2.0', '1024 caption credit');
 assert(coverCreditLines('100085', blogHtml)[0] === '照片：Photos of Japan／Wikimedia Commons／CC0', '100085 credit comes from CREDITS.md');
 assert(coverCreditLines('100131', blogHtml)[0] === '照片：別府市（別府画像ライブラリー）', '100131 keeps the caption credit without inventing a license');
