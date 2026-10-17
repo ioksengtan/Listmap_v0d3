@@ -2177,6 +2177,29 @@ assert(robotsTxt.indexOf('User-agent: *') !== -1, 'robots.txt allows crawlers');
 assert(robotsTxt.indexOf('Allow: /') !== -1, 'robots.txt Allow: /');
 assert(robotsTxt.indexOf('Sitemap: https://ioksengtan.github.io/Listmap_v0d3/sitemap.xml') !== -1, 'robots.txt points at sitemap');
 
+// Homepage and blog hub share previews, favicon, and the story-page swap.
+['index.html', 'blog.html'].forEach(function (rel) {
+  const hubHtml = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+  ['name="description"', 'rel="canonical"', 'property="og:title"', 'property="og:description"',
+    'property="og:image" content="https://ioksengtan.github.io/Listmap_v0d3/img/og-home.png"',
+    'property="og:url"', 'name="twitter:card" content="summary_large_image"',
+    'rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png"',
+    'rel="apple-touch-icon"'].forEach(function (needle) {
+    assert(hubHtml.indexOf(needle) !== -1, rel + ' has ' + needle);
+  });
+});
+['img/og-home.png', 'img/favicon-32.png', 'img/apple-touch-icon.png'].forEach(function (rel) {
+  assert(fs.existsSync(path.join(ROOT, rel)), rel + ' is committed');
+});
+shareable.forEach(function (story) {
+  const page = fs.readFileSync(path.join(ROOT, 'stories', story.story_id + '.html'), 'utf8');
+  assert(page.indexOf('hub-share-meta') === -1 && page.indexOf('img/og-home.png') === -1,
+    story.story_id + ' story page drops the blog hub share block');
+  assert((page.match(/<meta name="description"/g) || []).length === 1, story.story_id + ' has exactly one meta description');
+  assert((page.match(/rel="canonical"/g) || []).length === 1, story.story_id + ' has exactly one canonical');
+  assert(page.indexOf('href="img/favicon-32.png"') !== -1, story.story_id + ' keeps the favicon link');
+});
+
 assert(destAlreadyPresent(path.join(ROOT, generatedOgRel('1032'))), 'S1032 crop is committed so CI can skip ffmpeg');
 const rewritten = compileStoryPages(payload.stories, payload.landmarks, { routes: payload.routes });
 assert(rewritten.join(',') === shareableIds.join(','), 'compileStoryPages should emit exactly the public share set');

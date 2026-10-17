@@ -263,6 +263,8 @@ function buildStoryPageHtml(blogHtml, story, landmarks) {
   const storyLandmarks = (landmarks || []).filter((lm) => lm.story_id === story.story_id);
   let html = String(blogHtml || '').replace(/^\uFEFF/, '');
 
+  // blog.html carries its own hub share tags; each story page writes its own below.
+  html = html.replace(/[ \t]*<!-- hub-share-meta:start[\s\S]*?<!-- hub-share-meta:end -->\r?\n?/, '');
   html = stripOtherStorySections(html, story.story_id);
   html = stripStoryIdCommentsExcept(html, story.story_id);
   html = useVueMinBuild(html);

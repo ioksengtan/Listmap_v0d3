@@ -388,7 +388,8 @@ margin-top:10px;
   font: 700 12px/1.4 'Source Sans 3', system-ui, sans-serif;
   letter-spacing: .08em;
   text-transform: uppercase;
-  color: #777;
+  color: #5f6368;
+  font-size: 13px;
 }
 #geostory_blog .visitor-intro p {
   width: auto;
@@ -406,9 +407,9 @@ margin-top:10px;
   border-bottom: 1px solid #f0f0f0;
 }
 .visitor-story-copy {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
+  /* Title on the first line, place on a second line (same as phones), so a long
+     English place name can never squeeze the title into one character per line. */
+  display: block;
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -426,28 +427,30 @@ margin-top:10px;
 .visitor-story-preview:hover,
 .visitor-story-preview:focus { background: #dcebe4; }
 .visitor-story-card a {
+  display: block;
   font-size: 14px;
   font-weight: 600;
   color: #222;
   text-decoration: none;
   line-height: 1.4;
-  flex: 1 1 auto;
-  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .visitor-story-card a:hover {
   color: #1a73e8;
 }
 .visitor-story-where {
-  font-size: 12px;
-  color: #aaa;
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: #6b7280;
   white-space: nowrap;
-  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 @media (max-width: 480px) {
   .visitor-actions { flex-direction: column; }
   .visitor-action { width: 100%; }
-  .visitor-story-copy { display: block; }
-  .visitor-story-where { display: block; margin-top: 2px; }
 }
 .visitor-stories-more {
   display: block;
