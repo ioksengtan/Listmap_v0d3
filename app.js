@@ -10,6 +10,7 @@ const {
   updateCsvRow,
   softDeleteCsvRow,
 } = require('./scripts/csv-data');
+const { authorForStorage } = require('./scripts/site-config');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -139,7 +140,7 @@ function addRestApi() {
       title: String(input.title).trim(),
       type: input.type || 'blog',
       link: input.link || '',
-      author: input.author || '',
+      author: authorForStorage(input.author || ''),
       what: input.what || input.type || 'blog',
       where: input.where || '',
       avatar: input.avatar || '',
@@ -161,6 +162,9 @@ function addRestApi() {
   app.patch('/api/v1/stories/:storyId', (req, res) => {
     if (!requireLocalWrite(req, res)) return;
     const input = pickFields(req.body, STORY_FIELDS);
+    if (Object.prototype.hasOwnProperty.call(input, 'author')) {
+      input.author = authorForStorage(input.author);
+    }
     const validationError = validateStory({ ...readStories().find(item => item.story_id === String(req.params.storyId)), ...input });
     if (validationError) return apiError(res, 400, 'VALIDATION_ERROR', validationError);
     const updated = updateCsvRow('stories.csv', 'story_id', req.params.storyId, input, STORY_COLUMNS);

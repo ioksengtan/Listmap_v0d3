@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { parse } = require('csv-parse/sync');
+const { resolveAuthor } = require('./site-config');
 
 const ROOT = path.join(__dirname, '..');
 
@@ -82,7 +83,7 @@ function toStory(r) {
     title: r.title || '',
     type: r.type || '',
     link: r.link || '',
-    author: r.author || '',
+    author: resolveAuthor(r.author || ''),
     what: r.what || r.type || '',
     where: r.where || '',
     avatar: r.avatar || '',
