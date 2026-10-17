@@ -140,14 +140,43 @@ function buildStoryPayload(story, landmarks, routes) {
   };
 }
 
+const DESCRIPTION_MAX = 120;
+
+/** Photo captions and image rows are not a story summary (they carry credits like 照片：…／CC BY-SA). */
+function isCaptionOrImageParagraph(attrs, inner) {
+  if (/font-size\s*:/i.test(attrs || '')) return true;
+  if (/<img\b/i.test(inner || '')) return true;
+  return /(照片|Photo)\s*[:：]/i.test(stripTags(inner));
+}
+
+/** First body paragraph of the story that is not a photo caption. */
+function firstSummaryParagraph(section) {
+  const re = /<p\b([^>]*)>([\s\S]*?)<\/p>/gi;
+  let m;
+  while ((m = re.exec(section))) {
+    if (isCaptionOrImageParagraph(m[1], m[2])) continue;
+    const text = stripTags(m[2]);
+    if (text) return text;
+  }
+  return '';
+}
+
+/** Trim a Chinese summary for search results: prefer ending on a full sentence. */
+function trimDescription(text) {
+  const clean = String(text || '').trim();
+  if (clean.length <= DESCRIPTION_MAX) return clean;
+  const head = clean.slice(0, DESCRIPTION_MAX - 1);
+  const stop = Math.max(head.lastIndexOf('。'), head.lastIndexOf('！'), head.lastIndexOf('？'));
+  if (stop >= 40) return head.slice(0, stop + 1);
+  return head + '…';
+}
+
 function descriptionForStory(blogHtml, story) {
   const fromCard = extractCardDesc(blogHtml, story.story_id);
   if (fromCard) return fromCard;
   const section = extractSection(blogHtml, story.story_id);
-  const firstP = section.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i);
-  const text = stripTags(firstP ? firstP[1] : section);
-  if (text.length <= 180) return text;
-  return text.slice(0, 177).replace(/\s+\S*$/, '') + '…';
+  const text = firstSummaryParagraph(section) || stripTags(section);
+  return trimDescription(text);
 }
 
 function ogImageRel(story) {
@@ -217,6 +246,7 @@ function jsonLdScript(story, description, imageUrl, storyLandmarks) {
     .filter((lm) => lm.lat && lm.lng)
     .map((lm) => ({
       '@type': 'Place',
+      '@id': pageUrl + '#place-' + lm.landmark_id,
       name: lm.name,
       geo: {
         '@type': 'GeoCoordinates',
@@ -240,6 +270,33 @@ function jsonLdScript(story, description, imageUrl, storyLandmarks) {
   if (story.created_at) article.datePublished = story.created_at;
   if (places.length) article.contentLocation = places;
 
+  const graph = { '@context': 'https://schema.org', '@graph': [article] };
+
+  // The story is a multi-stop route, so also describe it as a TouristTrip whose
+  // itinerary lists the landmarks in story order.
+  if (places.length) {
+    const tripId = pageUrl + '#trip';
+    article.about = { '@id': tripId };
+    graph['@graph'].push({
+      '@type': 'TouristTrip',
+      '@id': tripId,
+      name: title,
+      description: description,
+      url: pageUrl,
+      inLanguage: 'zh-TW',
+      provider: { '@type': 'Organization', name: 'Listmap' },
+      itinerary: {
+        '@type': 'ItemList',
+        numberOfItems: places.length,
+        itemListElement: places.map((place, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          item: { '@id': place['@id'] },
+        })),
+      },
+    });
+  }
+
   const breadcrumb = {
     '@type': 'BreadcrumbList',
     itemListElement: [
@@ -249,7 +306,7 @@ function jsonLdScript(story, description, imageUrl, storyLandmarks) {
     ],
   };
 
-  const graph = { '@context': 'https://schema.org', '@graph': [article, breadcrumb] };
+  graph['@graph'].push(breadcrumb);
   // Escape "<" so a title/description containing "</script>" can't break out of the tag.
   const json = JSON.stringify(graph, null, 2).replace(/</g, '\\u003c');
   return '      <script type="application/ld+json">\n' + json + '\n      </script>';
@@ -345,6 +402,8 @@ module.exports = {
   extractCardDesc,
   extractSection,
   descriptionForStory,
+  firstSummaryParagraph,
+  trimDescription,
   ogImageRel,
   shareableStories,
   jsonLdScript,
