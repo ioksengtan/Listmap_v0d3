@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const { ROOT, buildStaticPayload, normalizeStoryTags } = require('./csv-data');
+const { siteAuthor } = require('./site-config');
 
 function assert(cond, msg) {
   if (!cond) {
@@ -47,7 +48,7 @@ assert(indexJs.includes('ListmapData'), 'index.js should use ListmapData');
 const s1024 = payload.stories.find(s => s.story_id === '1024');
 assert(s1024, 'story 1024 missing');
 assert(s1024.title === '新竹牛肉麵五選', 'story 1024 title');
-assert(s1024.author === 'Yu-Sheng', 'story 1024 author');
+assert(s1024.author === siteAuthor(), 'story 1024 author');
 assert(s1024.tags === '吃,去過', 'story 1024 tags must be 吃,去過 (quoted CSV field)');
 assert(s1024.visibility === 'public', 'story 1024 visibility must stay public (not shifted by unquoted tags)');
 assert(s1024.thumbnail === '', 'story 1024 thumbnail must stay empty');
@@ -68,7 +69,7 @@ assert(lm1024.find(l => l.landmark_id === '475').content.includes('清燉'), '�
 const s1025 = payload.stories.find(s => s.story_id === '1025');
 assert(s1025, 'story 1025 missing');
 assert(s1025.title === '陽明山：住一晚，走兩天', 'story 1025 title');
-assert(s1025.author === 'Yu-Sheng', 'story 1025 author');
+assert(s1025.author === siteAuthor(), 'story 1025 author');
 assert(s1025.where === 'Yangmingshan', 'story 1025 where');
 assert(s1025.tags === '去過,渡假', 'story 1025 tags must be 去過,渡假 (quoted CSV field)');
 assert(s1025.visibility === 'public', 'story 1025 visibility must stay public (not shifted by unquoted tags)');
@@ -115,7 +116,7 @@ assert(m1025[0].includes('補口氣——以前過路人在這補草鞋'), 'stor
 const s1027 = payload.stories.find(s => s.story_id === '1027');
 assert(s1027, 'story 1027 missing');
 assert(s1027.title === '東京桌上遊戲市集：怎麼住幕張、哪天充電（2026 秋）', 'story 1027 title');
-assert(s1027.author === 'Yu-Sheng', 'story 1027 author');
+assert(s1027.author === siteAuthor(), 'story 1027 author');
 assert(s1027.where === 'Makuhari', 'story 1027 where');
 assert(s1027.tags === '渡假,想去', 'story 1027 tags must be 渡假,想去 (quoted CSV field)');
 assert(s1027.visibility === 'public', 'story 1027 visibility must stay public (not shifted by unquoted tags)');
@@ -173,7 +174,7 @@ assert(/function initMap/.test(mapJs), 'map.js initMap should remain for non-blo
 const s1028 = payload.stories.find(s => s.story_id === '1028');
 assert(s1028, 'story 1028 missing');
 assert(s1028.title === '南特造船廠裡，有隻會走路的大象', 'story 1028 title');
-assert(s1028.author === 'Yu-Sheng', 'story 1028 author');
+assert(s1028.author === siteAuthor(), 'story 1028 author');
 assert(s1028.where === 'Nantes', 'story 1028 where');
 assert(s1028.tags === '想去', 'story 1028 tags must be single token 想去');
 assert(s1028.visibility === 'public', 'story 1028 visibility must stay public (not shifted by tags)');
@@ -218,7 +219,7 @@ assert(m1028[0].includes("Mémorial de l'abolition"), 'story 1028 memorial');
 const s1029 = payload.stories.find(s => s.story_id === '1029');
 assert(s1029, 'story 1029 missing');
 assert(s1029.title === '福隆：住一晚，騎舊草嶺', 'story 1029 title');
-assert(s1029.author === 'Yu-Sheng', 'story 1029 author');
+assert(s1029.author === siteAuthor(), 'story 1029 author');
 assert(s1029.where === 'Fulong', 'story 1029 where');
 assert(s1029.tags === '渡假,想去', 'story 1029 tags must be 渡假,想去 (quoted CSV field)');
 assert(s1029.visibility === 'public', 'story 1029 visibility must stay public (not shifted by unquoted tags)');
@@ -268,7 +269,7 @@ assert(m1029[0].includes('data-landmark="505"') && m1029[0].includes('福容'), 
 const s1030 = payload.stories.find(s => s.story_id === '1030');
 assert(s1030, 'story 1030 missing');
 assert(s1030.title === '秋芳洞：地下十七度，電梯上去是台地', 'story 1030 title');
-assert(s1030.author === 'Yu-Sheng', 'story 1030 author');
+assert(s1030.author === siteAuthor(), 'story 1030 author');
 assert(s1030.where === 'Akiyoshido', 'story 1030 where');
 assert(s1030.tags === '想去', 'story 1030 tags must be single token 想去');
 assert(s1030.visibility === 'public', 'story 1030 visibility must stay public (not shifted by tags)');
@@ -315,7 +316,7 @@ assert(fs.existsSync(path.join(ROOT, 'stories', '1030.html')), 'compile-data mus
 const s1031 = payload.stories.find(s => s.story_id === '1031');
 assert(s1031, 'story 1031 missing');
 assert(s1031.title === '越生：黒山園釣烤，順路三座瀑布', 'story 1031 title');
-assert(s1031.author === 'Yu-Sheng', 'story 1031 author');
+assert(s1031.author === siteAuthor(), 'story 1031 author');
 assert(s1031.where === 'Ogose', 'story 1031 where');
 assert(s1031.tags === '想去', 'story 1031 tags must be single token 想去');
 assert(s1031.visibility === 'public', 'story 1031 visibility must stay public (not shifted by tags)');
@@ -362,7 +363,7 @@ assert(fs.existsSync(path.join(ROOT, 'stories', '1031.html')), 'compile-data mus
 const s1032 = payload.stories.find(s => s.story_id === '1032');
 assert(s1032, 'story 1032 missing');
 assert(s1032.title === '河津：山側七座瀑布，海岸另半天', 'story 1032 title');
-assert(s1032.author === 'Yu-Sheng', 'story 1032 author');
+assert(s1032.author === siteAuthor(), 'story 1032 author');
 assert(s1032.where === 'Kawazu', 'story 1032 where');
 assert(s1032.tags === '想去', 'story 1032 tags must be single token 想去');
 assert(s1032.visibility === 'public', 'story 1032 visibility must stay public (not shifted by tags)');
@@ -419,7 +420,7 @@ assert(fs.existsSync(path.join(ROOT, 'stories', '1032.html')), 'compile-data mus
 const s1033 = payload.stories.find(s => s.story_id === '1033');
 assert(s1033, 'story 1033 missing');
 assert(s1033.title === '立山室堂：兩千四百五十公尺的平地', 'story 1033 title');
-assert(s1033.author === 'Yu-Sheng', 'story 1033 author');
+assert(s1033.author === siteAuthor(), 'story 1033 author');
 assert(s1033.where === 'Tateyama Murodo', 'story 1033 where');
 assert(s1033.tags === '想去', 'story 1033 tags must be single token 想去');
 assert(s1033.visibility === 'public', 'story 1033 visibility must stay public (not shifted by tags)');
@@ -465,7 +466,7 @@ assert(fs.existsSync(path.join(ROOT, 'stories', '1033.html')), 'compile-data mus
 const s1034 = payload.stories.find(s => s.story_id === '1034');
 assert(s1034, 'story 1034 missing');
 assert(s1034.title === '稲取赤尾：住一晚，看漁港與相模灣', 'story 1034 title');
-assert(s1034.author === 'Yu-Sheng', 'story 1034 author');
+assert(s1034.author === siteAuthor(), 'story 1034 author');
 assert(s1034.where === 'Inatori Akao', 'story 1034 where');
 assert(s1034.tags === '渡假,想去', 'story 1034 tags must stay 渡假,想去');
 assert(s1034.visibility === 'public', 'story 1034 visibility must stay public (not shifted by tags)');
@@ -511,7 +512,7 @@ assert(fs.existsSync(path.join(ROOT, 'stories', '1034.html')), 'compile-data mus
 const s100026 = payload.stories.find(s => s.story_id === '100026');
 assert(s100026, 'story 100026 missing');
 assert(s100026.title === '日本粉雪三選：湯澤、留壽都、富良野', 'story 100026 title');
-assert(s100026.author === 'Yu-Sheng', 'story 100026 author');
+assert(s100026.author === siteAuthor(), 'story 100026 author');
 assert(s100026.where === 'Japan powder ski', 'story 100026 where');
 assert(s100026.tags === '想去', 'story 100026 tags must be single token 想去');
 assert(s100026.visibility === 'public', 'story 100026 visibility must stay public (not shifted by tags)');
@@ -561,7 +562,7 @@ assert(fs.existsSync(path.join(ROOT, 'stories', '100026.html')), 'compile-data m
 const s100030 = payload.stories.find(s => s.story_id === '100030');
 assert(s100030, 'story 100030 missing');
 assert(s100030.title === '雙灣：淺水灣騎到白沙灣', 'story 100030 title');
-assert(s100030.author === 'Yu-Sheng', 'story 100030 author');
+assert(s100030.author === siteAuthor(), 'story 100030 author');
 assert(s100030.where === 'Shuangwan North Coast', 'story 100030 where');
 assert(s100030.tags === '渡假,想去', 'story 100030 tags must stay 渡假,想去');
 assert(s100030.visibility === 'public', 'story 100030 visibility must stay public (not shifted by tags)');
@@ -850,7 +851,7 @@ assert(onDisk.stories.some(s => s.story_id === '100086'), 'checked-in JSON missi
 assert(onDisk.landmarks.filter(l => l.story_id === '100086').length === 4, 'checked-in JSON missing 100086 landmarks');
 const onDisk100086 = onDisk.stories.find(s => s.story_id === '100086');
 assert(onDisk100086.title === '巴黎 SATISFY：Fuel Station 補給再跑運河', 'checked-in JSON S100086 title');
-assert(onDisk100086.author === 'Yu-Sheng', 'checked-in JSON S100086 author');
+assert(onDisk100086.author === siteAuthor(), 'checked-in JSON S100086 author');
 assert(onDisk100086.tags === '渡假,想去', 'checked-in JSON S100086 tags');
 assert(onDisk100086.visibility === 'public', 'checked-in JSON S100086 visibility');
 assert(onDisk100086.thumbnail === '', 'checked-in JSON S100086 thumbnail');
@@ -866,7 +867,7 @@ assert(onDisk.stories.some(s => s.story_id === '100088'), 'checked-in JSON missi
 assert(onDisk.landmarks.filter(l => l.story_id === '100088').length === 3, 'checked-in JSON missing 100088 landmarks');
 const onDisk100088 = onDisk.stories.find(s => s.story_id === '100088');
 assert(onDisk100088.title === '神保町書泉グランデ：五樓鐵道迷的櫃', 'checked-in JSON S100088 title');
-assert(onDisk100088.author === 'Yu-Sheng', 'checked-in JSON S100088 author');
+assert(onDisk100088.author === siteAuthor(), 'checked-in JSON S100088 author');
 assert(onDisk100088.tags === '想去', 'checked-in JSON S100088 tags');
 assert(onDisk100088.visibility === 'public', 'checked-in JSON S100088 visibility');
 assert(onDisk100088.thumbnail === '', 'checked-in JSON S100088 thumbnail');
@@ -884,7 +885,7 @@ assert(onDisk.stories.some(s => s.story_id === '100092'), 'checked-in JSON missi
 assert(onDisk.landmarks.filter(l => l.story_id === '100092').length === 1, 'checked-in JSON missing 100092 landmark');
 const onDisk100092 = onDisk.stories.find(s => s.story_id === '100092');
 assert(onDisk100092.title === '群馬四万温泉・豊島屋：渓流掛流し，住一晚聽川', 'checked-in JSON S100092 title');
-assert(onDisk100092.author === 'Yu-Sheng', 'checked-in JSON S100092 author');
+assert(onDisk100092.author === siteAuthor(), 'checked-in JSON S100092 author');
 assert(onDisk100092.tags === '渡假,想去', 'checked-in JSON S100092 tags');
 assert(onDisk100092.visibility === 'public', 'checked-in JSON S100092 visibility');
 assert(onDisk100092.thumbnail === '', 'checked-in JSON S100092 thumbnail');
@@ -902,7 +903,7 @@ assert(onDisk.stories.some(s => s.story_id === '100094'), 'checked-in JSON missi
 assert(onDisk.landmarks.filter(l => l.story_id === '100094').length === 1, 'checked-in JSON missing 100094 landmark');
 const onDisk100094 = onDisk.stories.find(s => s.story_id === '100094');
 assert(onDisk100094.title === '大分壁湯温泉・福元屋：洞窟混浴，住一晚', 'checked-in JSON S100094 title');
-assert(onDisk100094.author === 'Yu-Sheng', 'checked-in JSON S100094 author');
+assert(onDisk100094.author === siteAuthor(), 'checked-in JSON S100094 author');
 assert(onDisk100094.tags === '想去', 'checked-in JSON S100094 tags');
 assert(onDisk100094.visibility === 'public', 'checked-in JSON S100094 visibility');
 assert(onDisk100094.thumbnail === '', 'checked-in JSON S100094 thumbnail');
@@ -919,7 +920,7 @@ assert(onDisk.stories.some(s => s.story_id === '100093'), 'checked-in JSON missi
 assert(onDisk.landmarks.filter(l => l.story_id === '100093').length === 3, 'checked-in JSON missing 100093 landmarks');
 const onDisk100093 = onDisk.stories.find(s => s.story_id === '100093');
 assert(onDisk100093.title === '群馬法師温泉・長寿館：山間一軒宿，住一晚', 'checked-in JSON S100093 title');
-assert(onDisk100093.author === 'Yu-Sheng', 'checked-in JSON S100093 author');
+assert(onDisk100093.author === siteAuthor(), 'checked-in JSON S100093 author');
 assert(onDisk100093.tags === '想去', 'checked-in JSON S100093 tags');
 assert(onDisk100093.visibility === 'public', 'checked-in JSON S100093 visibility');
 assert(onDisk100093.thumbnail === '', 'checked-in JSON S100093 thumbnail');
@@ -938,7 +939,7 @@ assert(onDisk.stories.some(s => s.story_id === '100099'), 'checked-in JSON missi
 assert(onDisk.landmarks.filter(l => l.story_id === '100099').length === 3, 'checked-in JSON missing 100099 landmarks');
 const onDisk100099 = onDisk.stories.find(s => s.story_id === '100099');
 assert(onDisk100099.title === '神樂坂：簡訊密碼開鎖——燻製泉屋的預約晚餐', 'checked-in JSON S100099 title');
-assert(onDisk100099.author === 'Yu-Sheng', 'checked-in JSON S100099 author');
+assert(onDisk100099.author === siteAuthor(), 'checked-in JSON S100099 author');
 assert(onDisk100099.tags === '想去', 'checked-in JSON S100099 tags');
 assert(onDisk100099.visibility === 'public', 'checked-in JSON S100099 visibility');
 assert(onDisk100099.thumbnail === '', 'checked-in JSON S100099 thumbnail');
@@ -957,7 +958,7 @@ assert(onDisk.stories.some(s => s.story_id === '100102'), 'checked-in JSON missi
 assert(onDisk.landmarks.filter(l => l.story_id === '100102').length === 3, 'checked-in JSON missing 100102 landmarks');
 const onDisk100102 = onDisk.stories.find(s => s.story_id === '100102');
 assert(onDisk100102.title === '東京工藝節’26：到巨人城體育場摸木材質感', 'checked-in JSON S100102 title');
-assert(onDisk100102.author === 'Yu-Sheng', 'checked-in JSON S100102 author');
+assert(onDisk100102.author === siteAuthor(), 'checked-in JSON S100102 author');
 assert(onDisk100102.tags === '想去', 'checked-in JSON S100102 tags');
 assert(onDisk100102.visibility === 'public', 'checked-in JSON S100102 visibility');
 assert(onDisk100102.thumbnail === '', 'checked-in JSON S100102 thumbnail');
@@ -976,7 +977,7 @@ assert(onDisk.stories.some(s => s.story_id === '100104'), 'checked-in JSON missi
 assert(onDisk.landmarks.filter(l => l.story_id === '100104').length === 3, 'checked-in JSON missing 100104 landmarks');
 const onDisk100104 = onDisk.stories.find(s => s.story_id === '100104');
 assert(onDisk100104.title === '西伊豆雲見園：漁村海鹽泉住一晚', 'checked-in JSON S100104 title');
-assert(onDisk100104.author === 'Yu-Sheng', 'checked-in JSON S100104 author');
+assert(onDisk100104.author === siteAuthor(), 'checked-in JSON S100104 author');
 assert(onDisk100104.tags === '想去', 'checked-in JSON S100104 tags');
 assert(onDisk100104.visibility === 'public', 'checked-in JSON S100104 visibility');
 assert(onDisk100104.thumbnail === '', 'checked-in JSON S100104 thumbnail');
@@ -995,7 +996,7 @@ assert(onDisk.stories.some(s => s.story_id === '100106'), 'checked-in JSON missi
 assert(onDisk.landmarks.filter(l => l.story_id === '100106').length === 3, 'checked-in JSON missing 100106 landmarks');
 const onDisk100106 = onDisk.stories.find(s => s.story_id === '100106');
 assert(onDisk100106.title === '新穗高槍見館：山岳絕景住一晚', 'checked-in JSON S100106 title');
-assert(onDisk100106.author === 'Yu-Sheng', 'checked-in JSON S100106 author');
+assert(onDisk100106.author === siteAuthor(), 'checked-in JSON S100106 author');
 assert(onDisk100106.tags === '想去', 'checked-in JSON S100106 tags');
 assert(onDisk100106.visibility === 'public', 'checked-in JSON S100106 visibility');
 assert(onDisk100106.thumbnail === '', 'checked-in JSON S100106 thumbnail');
@@ -1014,7 +1015,7 @@ assert(onDisk.stories.some(s => s.story_id === '100105'), 'checked-in JSON missi
 assert(onDisk.landmarks.filter(l => l.story_id === '100105').length === 1, 'checked-in JSON missing 100105 landmark');
 const onDisk100105 = onDisk.stories.find(s => s.story_id === '100105');
 assert(onDisk100105.title === '栃尾又寶巖堂：外湯溫溫泡住一晚', 'checked-in JSON S100105 title');
-assert(onDisk100105.author === 'Yu-Sheng', 'checked-in JSON S100105 author');
+assert(onDisk100105.author === siteAuthor(), 'checked-in JSON S100105 author');
 assert(onDisk100105.tags === '想去', 'checked-in JSON S100105 tags');
 assert(onDisk100105.visibility === 'public', 'checked-in JSON S100105 visibility');
 assert(onDisk100105.thumbnail === '', 'checked-in JSON S100105 thumbnail');
@@ -1030,7 +1031,7 @@ assert(onDisk.stories.some(s => s.story_id === '100111'), 'checked-in JSON missi
 assert(onDisk.landmarks.filter(l => l.story_id === '100111').length === 3, 'checked-in JSON missing 100111 landmarks');
 const onDisk100111 = onDisk.stories.find(s => s.story_id === '100111');
 assert(onDisk100111.title === '京都綠壽庵清水：百萬遍金平糖專賣一訪', 'checked-in JSON S100111 title');
-assert(onDisk100111.author === 'Yu-Sheng', 'checked-in JSON S100111 author');
+assert(onDisk100111.author === siteAuthor(), 'checked-in JSON S100111 author');
 assert(onDisk100111.tags === '想去', 'checked-in JSON S100111 tags');
 assert(onDisk100111.visibility === 'public', 'checked-in JSON S100111 visibility');
 assert(onDisk100111.thumbnail === '', 'checked-in JSON S100111 thumbnail');
@@ -1049,7 +1050,7 @@ assert(onDisk.stories.some(s => s.story_id === '100110'), 'checked-in JSON missi
 assert(onDisk.landmarks.filter(l => l.story_id === '100110').length === 3, 'checked-in JSON missing 100110 landmarks');
 const onDisk100110 = onDisk.stories.find(s => s.story_id === '100110');
 assert(onDisk100110.title === '京都開化堂：手造茶筒老舖一訪', 'checked-in JSON S100110 title');
-assert(onDisk100110.author === 'Yu-Sheng', 'checked-in JSON S100110 author');
+assert(onDisk100110.author === siteAuthor(), 'checked-in JSON S100110 author');
 assert(onDisk100110.tags === '想去', 'checked-in JSON S100110 tags');
 assert(onDisk100110.visibility === 'public', 'checked-in JSON S100110 visibility');
 assert(onDisk100110.thumbnail === '', 'checked-in JSON S100110 thumbnail');
@@ -1072,7 +1073,7 @@ assert(onDisk.stories.some(s => s.story_id === '100118'), 'checked-in JSON missi
 assert(onDisk.landmarks.filter(l => l.story_id === '100118').length === 4, 'checked-in JSON missing 100118 landmarks');
 const onDisk100118 = onDisk.stories.find(s => s.story_id === '100118');
 assert(onDisk100118.title === '大阪田尻漁港朝市：週日早鳥海鮮半日', 'checked-in JSON S100118 title');
-assert(onDisk100118.author === 'Yu-Sheng', 'checked-in JSON S100118 author');
+assert(onDisk100118.author === siteAuthor(), 'checked-in JSON S100118 author');
 assert(onDisk100118.tags === '想去', 'checked-in JSON S100118 tags');
 assert(onDisk100118.visibility === 'public', 'checked-in JSON S100118 visibility');
 assert(onDisk100118.thumbnail === '', 'checked-in JSON S100118 thumbnail');
@@ -1095,7 +1096,7 @@ assert(onDisk.stories.some(s => s.story_id === '100112'), 'checked-in JSON missi
 assert(onDisk.landmarks.filter(l => l.story_id === '100112').length === 4, 'checked-in JSON missing 100112 landmarks');
 const onDisk100112 = onDisk.stories.find(s => s.story_id === '100112');
 assert(onDisk100112.title === '京都永樂屋一帶：室町手拭棉布半日', 'checked-in JSON S100112 title');
-assert(onDisk100112.author === 'Yu-Sheng', 'checked-in JSON S100112 author');
+assert(onDisk100112.author === siteAuthor(), 'checked-in JSON S100112 author');
 assert(onDisk100112.tags === '想去', 'checked-in JSON S100112 tags');
 assert(onDisk100112.visibility === 'public', 'checked-in JSON S100112 visibility');
 assert(onDisk100112.thumbnail === '', 'checked-in JSON S100112 thumbnail');
@@ -1121,7 +1122,7 @@ assert(onDisk.stories.some(s => s.story_id === '100122'), 'checked-in JSON missi
 assert(onDisk.landmarks.filter(l => l.story_id === '100122').length === 5, 'checked-in JSON missing 100122 landmarks');
 const onDisk100122 = onDisk.stories.find(s => s.story_id === '100122');
 assert(onDisk100122.title === '京都一保堂一帶：寺町二条茶葉和菓子半日', 'checked-in JSON S100122 title');
-assert(onDisk100122.author === 'Yu-Sheng', 'checked-in JSON S100122 author');
+assert(onDisk100122.author === siteAuthor(), 'checked-in JSON S100122 author');
 assert(onDisk100122.where === 'Kyoto Ippodo Teramachi Tea Wagashi', 'checked-in JSON S100122 where');
 assert(onDisk100122.tags === '想去', 'checked-in JSON S100122 tags');
 assert(onDisk100122.visibility === 'public', 'checked-in JSON S100122 visibility');
@@ -1157,7 +1158,7 @@ assert(onDisk.stories.some(s => s.story_id === '100085'), 'checked-in JSON missi
 assert(onDisk.landmarks.filter(l => l.story_id === '100085').length === 3, 'S100085 must have exactly 3 landmarks');
 const onDisk100085 = onDisk.stories.find(s => s.story_id === '100085');
 assert(onDisk100085.title === '西伊豆堂之島：遊船、公園、海邊隱湯', 'checked-in JSON S100085 title');
-assert(onDisk100085.author === 'Yu-Sheng', 'checked-in JSON S100085 author');
+assert(onDisk100085.author === siteAuthor(), 'checked-in JSON S100085 author');
 assert(onDisk100085.where === 'Nishi-Izu Dogashima boat park onsen', 'checked-in JSON S100085 where');
 assert(onDisk100085.tags === '想去', 'checked-in JSON S100085 tags');
 assert(onDisk100085.visibility === 'public', 'checked-in JSON S100085 visibility');
@@ -1188,7 +1189,7 @@ assert(onDisk.stories.some(s => s.story_id === '100126'), 'checked-in JSON missi
 assert(onDisk.landmarks.filter(l => l.story_id === '100126').length === 3, 'S100126 must have exactly 3 landmarks');
 const onDisk100126 = onDisk.stories.find(s => s.story_id === '100126');
 assert(onDisk100126.title === '礁溪住一晚：走五峰旗短瀑', 'checked-in JSON S100126 title');
-assert(onDisk100126.author === 'Yu-Sheng', 'checked-in JSON S100126 author');
+assert(onDisk100126.author === siteAuthor(), 'checked-in JSON S100126 author');
 assert(onDisk100126.where === 'Jiaoxi overnight Wufengqi short waterfall', 'checked-in JSON S100126 where');
 assert(onDisk100126.tags === '想去', 'checked-in JSON S100126 tags');
 assert(onDisk100126.visibility === 'public', 'checked-in JSON S100126 visibility');
@@ -1223,94 +1224,94 @@ assert(normalizeStoryTags('bucket list') === '', 'normalize drops non-vocab tags
 assert(normalizeStoryTags('吃,吃,去過') === '吃,去過', 'normalize de-dupes');
 
 const storiesCsv = fs.readFileSync(path.join(ROOT, 'data', 'stories.csv'), 'utf8');
-assert(/1024,,新竹牛肉麵五選,blog,,Yu-Sheng,blog,Hsinchu,,"吃,去過",,public,2026-09-02,,/.test(storiesCsv),
+assert(/1024,,新竹牛肉麵五選,blog,,@site,blog,Hsinchu,,"吃,去過",,public,2026-09-02,,/.test(storiesCsv),
   'S1024 CSV row must quote the tags field so 吃,去過 stay in tags');
 assert(!/Hsinchu,,,吃,去過,,public/.test(storiesCsv), 'S1024 must not split unquoted tags into thumbnail/visibility');
-assert(/1025,,陽明山：住一晚，走兩天,blog,,Yu-Sheng,blog,Yangmingshan,,"去過,渡假",,public,2026-09-04,,/.test(storiesCsv),
+assert(/1025,,陽明山：住一晚，走兩天,blog,,@site,blog,Yangmingshan,,"去過,渡假",,public,2026-09-04,,/.test(storiesCsv),
   'S1025 CSV row must quote the tags field so 去過,渡假 stay in tags');
 assert(!/Yangmingshan,,,去過,渡假,,public/.test(storiesCsv), 'S1025 must not split unquoted tags into thumbnail/visibility');
-assert(/1027,,東京桌上遊戲市集：怎麼住幕張、哪天充電（2026 秋）,blog,,Yu-Sheng,blog,Makuhari,,"渡假,想去",,public,2026-09-04,,/.test(storiesCsv),
+assert(/1027,,東京桌上遊戲市集：怎麼住幕張、哪天充電（2026 秋）,blog,,@site,blog,Makuhari,,"渡假,想去",,public,2026-09-04,,/.test(storiesCsv),
   'S1027 CSV row must quote the tags field so 渡假,想去 stay in tags');
 assert(!/Makuhari,,,渡假,想去,,public/.test(storiesCsv), 'S1027 must not split unquoted tags into thumbnail/visibility');
-assert(/1028,,南特造船廠裡，有隻會走路的大象,blog,,Yu-Sheng,blog,Nantes,,想去,,public,2026-09-05,,/.test(storiesCsv),
+assert(/1028,,南特造船廠裡，有隻會走路的大象,blog,,@site,blog,Nantes,,想去,,public,2026-09-05,,/.test(storiesCsv),
   'S1028 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Nantes,,,想去,,public/.test(storiesCsv), 'S1028 must not split tags into thumbnail/visibility');
-assert(/1029,,福隆：住一晚，騎舊草嶺,blog,,Yu-Sheng,blog,Fulong,,"渡假,想去",,public,2026-09-05,,/.test(storiesCsv),
+assert(/1029,,福隆：住一晚，騎舊草嶺,blog,,@site,blog,Fulong,,"渡假,想去",,public,2026-09-05,,/.test(storiesCsv),
   'S1029 CSV row must quote the tags field so 渡假,想去 stay in tags');
 assert(!/Fulong,,,渡假,想去,,public/.test(storiesCsv), 'S1029 must not split unquoted tags into thumbnail/visibility');
-assert(/1030,,秋芳洞：地下十七度，電梯上去是台地,blog,,Yu-Sheng,blog,Akiyoshido,,想去,,public,2026-09-05,,/.test(storiesCsv),
+assert(/1030,,秋芳洞：地下十七度，電梯上去是台地,blog,,@site,blog,Akiyoshido,,想去,,public,2026-09-05,,/.test(storiesCsv),
   'S1030 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Akiyoshido,,,想去,,public/.test(storiesCsv), 'S1030 must not split tags into thumbnail/visibility');
-assert(/1031,,越生：黒山園釣烤，順路三座瀑布,blog,,Yu-Sheng,blog,Ogose,,想去,,public,2026-09-06,,/.test(storiesCsv),
+assert(/1031,,越生：黒山園釣烤，順路三座瀑布,blog,,@site,blog,Ogose,,想去,,public,2026-09-06,,/.test(storiesCsv),
   'S1031 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Ogose,,,想去,,public/.test(storiesCsv), 'S1031 must not split tags into thumbnail/visibility');
-assert(/1032,,河津：山側七座瀑布，海岸另半天,blog,,Yu-Sheng,blog,Kawazu,,想去,,public,2026-09-06,,/.test(storiesCsv),
+assert(/1032,,河津：山側七座瀑布，海岸另半天,blog,,@site,blog,Kawazu,,想去,,public,2026-09-06,,/.test(storiesCsv),
   'S1032 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Kawazu,,,想去,,public/.test(storiesCsv), 'S1032 must not split tags into thumbnail/visibility');
-assert(/1033,,立山室堂：兩千四百五十公尺的平地,blog,,Yu-Sheng,blog,Tateyama Murodo,,想去,,public,2026-09-06,,/.test(storiesCsv),
+assert(/1033,,立山室堂：兩千四百五十公尺的平地,blog,,@site,blog,Tateyama Murodo,,想去,,public,2026-09-06,,/.test(storiesCsv),
   'S1033 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Tateyama Murodo,,,想去,,public/.test(storiesCsv), 'S1033 must not split tags into thumbnail/visibility');
-assert(/1034,,稲取赤尾：住一晚，看漁港與相模灣,blog,,Yu-Sheng,blog,Inatori Akao,,"渡假,想去",,public,2026-09-06,,/.test(storiesCsv),
+assert(/1034,,稲取赤尾：住一晚，看漁港與相模灣,blog,,@site,blog,Inatori Akao,,"渡假,想去",,public,2026-09-06,,/.test(storiesCsv),
   'S1034 CSV row must quote the tags field so 渡假,想去 stay in tags');
 assert(!/Inatori Akao,,,渡假,想去,,public/.test(storiesCsv), 'S1034 must not split unquoted tags into thumbnail/visibility');
-assert(/100026,,日本粉雪三選：湯澤、留壽都、富良野,blog,,Yu-Sheng,blog,Japan powder ski,,想去,,public,2026-09-06,,/.test(storiesCsv),
+assert(/100026,,日本粉雪三選：湯澤、留壽都、富良野,blog,,@site,blog,Japan powder ski,,想去,,public,2026-09-06,,/.test(storiesCsv),
   'S100026 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Japan powder ski,,,想去,,public/.test(storiesCsv), 'S100026 must not split tags into thumbnail/visibility');
-assert(/100030,,雙灣：淺水灣騎到白沙灣,blog,,Yu-Sheng,blog,Shuangwan North Coast,,"渡假,想去",,public,2026-09-06,,/.test(storiesCsv),
+assert(/100030,,雙灣：淺水灣騎到白沙灣,blog,,@site,blog,Shuangwan North Coast,,"渡假,想去",,public,2026-09-06,,/.test(storiesCsv),
   'S100030 CSV row must quote the tags field so 渡假,想去 stay in tags');
 assert(!/Shuangwan North Coast,,,渡假,想去,,public/.test(storiesCsv), 'S100030 must not split unquoted tags into thumbnail/visibility');
-assert(/100074,,台東活水湖：住一晚，安靜練開放水域,blog,,Yu-Sheng,blog,Taitung Huoshui Lake,,"渡假,想去",,public,2026-09-14,,/.test(storiesCsv),
+assert(/100074,,台東活水湖：住一晚，安靜練開放水域,blog,,@site,blog,Taitung Huoshui Lake,,"渡假,想去",,public,2026-09-14,,/.test(storiesCsv),
   'S100074 CSV row must quote the tags field so 渡假,想去 stay in tags');
 assert(!/Taitung Huoshui Lake,,,渡假,想去,,public/.test(storiesCsv), 'S100074 must not split unquoted tags into thumbnail/visibility');
-assert(/100086,,巴黎 SATISFY：Fuel Station 補給再跑運河,blog,,Yu-Sheng,blog,Paris Satisfy Fuel Station,,"渡假,想去",,public,2026-09-15,,/.test(storiesCsv),
+assert(/100086,,巴黎 SATISFY：Fuel Station 補給再跑運河,blog,,@site,blog,Paris Satisfy Fuel Station,,"渡假,想去",,public,2026-09-15,,/.test(storiesCsv),
   'S100086 CSV row must quote the tags field so 渡假,想去 stay in tags');
 assert(!/Paris Satisfy Fuel Station,,,渡假,想去,,public/.test(storiesCsv), 'S100086 must not split unquoted tags into thumbnail/visibility');
-assert(/100088,,神保町書泉グランデ：五樓鐵道迷的櫃,blog,,Yu-Sheng,blog,Jimbocho Shosen Grande 5F Railway,,想去,,public,2026-09-16,,/.test(storiesCsv),
+assert(/100088,,神保町書泉グランデ：五樓鐵道迷的櫃,blog,,@site,blog,Jimbocho Shosen Grande 5F Railway,,想去,,public,2026-09-16,,/.test(storiesCsv),
   'S100088 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Jimbocho Shosen Grande 5F Railway,,,想去,,public/.test(storiesCsv), 'S100088 must not split tags into thumbnail/visibility');
-assert(/100092,,群馬四万温泉・豊島屋：渓流掛流し，住一晚聽川,blog,,Yu-Sheng,blog,Shima Onsen Toshimaya Nakanojo Gunma,,"渡假,想去",,public,2026-09-18,,/.test(storiesCsv),
+assert(/100092,,群馬四万温泉・豊島屋：渓流掛流し，住一晚聽川,blog,,@site,blog,Shima Onsen Toshimaya Nakanojo Gunma,,"渡假,想去",,public,2026-09-18,,/.test(storiesCsv),
   'S100092 CSV row must quote the tags field so 渡假,想去 stay in tags');
 assert(!/Shima Onsen Toshimaya Nakanojo Gunma,,,渡假,想去,,public/.test(storiesCsv), 'S100092 must not split unquoted tags into thumbnail/visibility');
-assert(/100094,,大分壁湯温泉・福元屋：洞窟混浴，住一晚,blog,,Yu-Sheng,blog,Kabeyu Onsen Fukumotoya Oita,,想去,,public,2026-09-18,,/.test(storiesCsv),
+assert(/100094,,大分壁湯温泉・福元屋：洞窟混浴，住一晚,blog,,@site,blog,Kabeyu Onsen Fukumotoya Oita,,想去,,public,2026-09-18,,/.test(storiesCsv),
   'S100094 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Kabeyu Onsen Fukumotoya Oita,,,想去,,public/.test(storiesCsv), 'S100094 must not split tags into thumbnail/visibility');
-assert(/100093,,群馬法師温泉・長寿館：山間一軒宿，住一晚,blog,,Yu-Sheng,blog,Hoshi Onsen Chojukan Minakami Gunma,,想去,,public,2026-09-18,,/.test(storiesCsv),
+assert(/100093,,群馬法師温泉・長寿館：山間一軒宿，住一晚,blog,,@site,blog,Hoshi Onsen Chojukan Minakami Gunma,,想去,,public,2026-09-18,,/.test(storiesCsv),
   'S100093 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Hoshi Onsen Chojukan Minakami Gunma,,,想去,,public/.test(storiesCsv), 'S100093 must not split tags into thumbnail/visibility');
-assert(/100099,,神樂坂：簡訊密碼開鎖——燻製泉屋的預約晚餐,blog,,Yu-Sheng,blog,Kagurazaka Kunsei Izumiya Shinjuku,,想去,,public,2026-09-19,,/.test(storiesCsv),
+assert(/100099,,神樂坂：簡訊密碼開鎖——燻製泉屋的預約晚餐,blog,,@site,blog,Kagurazaka Kunsei Izumiya Shinjuku,,想去,,public,2026-09-19,,/.test(storiesCsv),
   'S100099 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Kagurazaka Kunsei Izumiya Shinjuku,,,想去,,public/.test(storiesCsv), 'S100099 must not split tags into thumbnail/visibility');
-assert(/100102,,東京工藝節’26：到巨人城體育場摸木材質感,blog,,Yu-Sheng,blog,Tokyo Craft Festival 2026 Giants Town Stadium,,想去,,public,2026-09-19,,/.test(storiesCsv),
+assert(/100102,,東京工藝節’26：到巨人城體育場摸木材質感,blog,,@site,blog,Tokyo Craft Festival 2026 Giants Town Stadium,,想去,,public,2026-09-19,,/.test(storiesCsv),
   'S100102 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Tokyo Craft Festival 2026 Giants Town Stadium,,,想去,,public/.test(storiesCsv), 'S100102 must not split tags into thumbnail/visibility');
-assert(/100104,,西伊豆雲見園：漁村海鹽泉住一晚,blog,,Yu-Sheng,blog,Kumomi-en Kumomi Onsen Matsuzaki Shizuoka,,想去,,public,2026-09-19,,/.test(storiesCsv),
+assert(/100104,,西伊豆雲見園：漁村海鹽泉住一晚,blog,,@site,blog,Kumomi-en Kumomi Onsen Matsuzaki Shizuoka,,想去,,public,2026-09-19,,/.test(storiesCsv),
   'S100104 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Kumomi-en Kumomi Onsen Matsuzaki Shizuoka,,,想去,,public/.test(storiesCsv), 'S100104 must not split tags into thumbnail/visibility');
-assert(/100106,,新穗高槍見館：山岳絕景住一晚,blog,,Yu-Sheng,blog,Yarimikan Shinhotaka Okuhida Gifu,,想去,,public,2026-09-19,,/.test(storiesCsv),
+assert(/100106,,新穗高槍見館：山岳絕景住一晚,blog,,@site,blog,Yarimikan Shinhotaka Okuhida Gifu,,想去,,public,2026-09-19,,/.test(storiesCsv),
   'S100106 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Yarimikan Shinhotaka Okuhida Gifu,,,想去,,public/.test(storiesCsv), 'S100106 must not split tags into thumbnail/visibility');
-assert(/100105,,栃尾又寶巖堂：外湯溫溫泡住一晚,blog,,Yu-Sheng,blog,Hougandou Tochiomata Onsen Uonuma Niigata,,想去,,public,2026-09-19,,/.test(storiesCsv),
+assert(/100105,,栃尾又寶巖堂：外湯溫溫泡住一晚,blog,,@site,blog,Hougandou Tochiomata Onsen Uonuma Niigata,,想去,,public,2026-09-19,,/.test(storiesCsv),
   'S100105 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Hougandou Tochiomata Onsen Uonuma Niigata,,,想去,,public/.test(storiesCsv), 'S100105 must not split tags into thumbnail/visibility');
-assert(/100111,,京都綠壽庵清水：百萬遍金平糖專賣一訪,blog,,Yu-Sheng,blog,Kyoto Ryokujuan Shimizu Hyakumanben Konpeito,,想去,,public,2026-09-21,,/.test(storiesCsv),
+assert(/100111,,京都綠壽庵清水：百萬遍金平糖專賣一訪,blog,,@site,blog,Kyoto Ryokujuan Shimizu Hyakumanben Konpeito,,想去,,public,2026-09-21,,/.test(storiesCsv),
   'S100111 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Kyoto Ryokujuan Shimizu Hyakumanben Konpeito,,,想去,,public/.test(storiesCsv), 'S100111 must not split tags into thumbnail/visibility');
-assert(/100110,,京都開化堂：手造茶筒老舖一訪,blog,,Yu-Sheng,blog,Kyoto Kaikado Shimogyo Tea Caddy,,想去,,public,2026-09-21,,/.test(storiesCsv),
+assert(/100110,,京都開化堂：手造茶筒老舖一訪,blog,,@site,blog,Kyoto Kaikado Shimogyo Tea Caddy,,想去,,public,2026-09-21,,/.test(storiesCsv),
   'S100110 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Kyoto Kaikado Shimogyo Tea Caddy,,,想去,,public/.test(storiesCsv), 'S100110 must not split tags into thumbnail/visibility');
-assert(/100118,,大阪田尻漁港朝市：週日早鳥海鮮半日,blog,,Yu-Sheng,blog,Tajiri Asaichi Sennan Osaka,,想去,,public,2026-09-24,,,cursor/.test(storiesCsv),
+assert(/100118,,大阪田尻漁港朝市：週日早鳥海鮮半日,blog,,@site,blog,Tajiri Asaichi Sennan Osaka,,想去,,public,2026-09-24,,,cursor/.test(storiesCsv),
   'S100118 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Tajiri Asaichi Sennan Osaka,,,想去,,public/.test(storiesCsv), 'S100118 must not split tags into thumbnail/visibility');
-assert(/100112,,京都永樂屋一帶：室町手拭棉布半日,blog,,Yu-Sheng,blog,Kyoto Eirakuya Muromachi Tenugui,,想去,,public,2026-09-24,,,cursor/.test(storiesCsv),
+assert(/100112,,京都永樂屋一帶：室町手拭棉布半日,blog,,@site,blog,Kyoto Eirakuya Muromachi Tenugui,,想去,,public,2026-09-24,,,cursor/.test(storiesCsv),
   'S100112 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Kyoto Eirakuya Muromachi Tenugui,,,想去,,public/.test(storiesCsv), 'S100112 must not split tags into thumbnail/visibility');
-assert(/100122,,京都一保堂一帶：寺町二条茶葉和菓子半日,blog,,Yu-Sheng,blog,Kyoto Ippodo Teramachi Tea Wagashi,,想去,,public,2026-09-24,,,cursor/.test(storiesCsv),
+assert(/100122,,京都一保堂一帶：寺町二条茶葉和菓子半日,blog,,@site,blog,Kyoto Ippodo Teramachi Tea Wagashi,,想去,,public,2026-09-24,,,cursor/.test(storiesCsv),
   'S100122 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Kyoto Ippodo Teramachi Tea Wagashi,,,想去,,public/.test(storiesCsv), 'S100122 must not split tags into thumbnail/visibility');
-assert(/100085,,西伊豆堂之島：遊船、公園、海邊隱湯,blog,,Yu-Sheng,blog,Nishi-Izu Dogashima boat park onsen,,想去,,public,2026-09-24,,,cursor/.test(storiesCsv),
+assert(/100085,,西伊豆堂之島：遊船、公園、海邊隱湯,blog,,@site,blog,Nishi-Izu Dogashima boat park onsen,,想去,,public,2026-09-24,,,cursor/.test(storiesCsv),
   'S100085 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Nishi-Izu Dogashima boat park onsen,,,想去,,public/.test(storiesCsv), 'S100085 must not split tags into thumbnail/visibility');
-assert(/100126,,礁溪住一晚：走五峰旗短瀑,blog,,Yu-Sheng,blog,Jiaoxi overnight Wufengqi short waterfall,,想去,,public,2026-09-24,,,cursor/.test(storiesCsv),
+assert(/100126,,礁溪住一晚：走五峰旗短瀑,blog,,@site,blog,Jiaoxi overnight Wufengqi short waterfall,,想去,,public,2026-09-24,,,cursor/.test(storiesCsv),
   'S100126 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Jiaoxi overnight Wufengqi short waterfall,,,想去,,public/.test(storiesCsv), 'S100126 must not split tags into thumbnail/visibility');
 const landmarksCsv = fs.readFileSync(path.join(ROOT, 'data', 'landmarks.csv'), 'utf8');
@@ -1613,9 +1614,9 @@ assert(coverCreditLines('100085', blogHtml)[0] === '照片：Photos of Japan／W
 assert(coverCreditLines('100131', blogHtml)[0] === '照片：別府市（別府画像ライブラリー）', '100131 keeps the caption credit without inventing a license');
 expectedShareIds.forEach(id => {
   const lines = coverCreditLines(id, blogHtml);
-  assert(lines[lines.length - 1] === 'Listmap · ioksengtan', id + ' share image ends with the site signature');
+  assert(lines[lines.length - 1] === require('./compile-og-images').SITE_SIGNATURE, id + ' share image ends with the site signature');
   lines.forEach(line => {
-    assert(!/Yu-Sheng|Yu Sheng|Ivan Chen/.test(line), id + ' share credit must not use a personal name');
+    assert(!require('./compile-og-images').FORBIDDEN_NAME.test(line), id + ' share credit must not use a personal name');
   });
 });
 
@@ -1628,6 +1629,10 @@ assert(staticDataJs.includes('data-story-page'), 'catalogUrl must detect data-st
 assert(staticDataJs.includes("data/stories/'"), 'story pages must load data/stories/<id>.json');
 assert(/\$\.getJSON\(\s*catalogUrl\(\s*\)\s*\)/.test(staticDataJs), 'ListmapData.load must use catalogUrl()');
 assert(staticDataJs.includes("assetUrl('data/static.json')"), 'homepage/blog.html still load data/static.json');
+assert(staticDataJs.includes("data/site-config.json"), 'bylines load the site author config');
+assert(staticDataJs.includes('resolveAuthor'), 'client resolves the site author token');
+assert(blogJs.includes('showStoryByline'), 'story pages show the author byline');
+assert(blogJs.includes('ListmapData.resolveAuthor'), 'story byline reads the site author');
 assert((blogHtml.match(/<section\s+data-story-id="/g) || []).length > 50, 'blog.html remains the multi-story hub');
 assert(blogJs.includes('storyPageUrl'), 'blog.js should navigate between permalink pages');
 assert(blogJs.includes("ListmapData.assetUrl('blog.html')"), 'permalink back button should return to blog.html via assetUrl');

@@ -1,5 +1,8 @@
 node_modules/
 
+# Allowlisted Pages output. Assembled by scripts/build-site.js; not source.
+_site/
+
 # Local agent worktrees and operating-system/editor noise
 .claude/worktrees/
 .DS_Store

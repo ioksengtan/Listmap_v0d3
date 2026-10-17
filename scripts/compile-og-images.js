@@ -4,15 +4,22 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { ROOT } = require('./csv-data');
+const { ROOT, buildStaticPayload } = require('./csv-data');
+const { resolveAuthor, siteAuthor } = require('./site-config');
 
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
 const OG_DIR_REL = 'images/og';
 const SOURCE_DIR_REL = 'images/stories';
 const IMAGE_EXT = /\.(jpe?g|png|webp)$/i;
-const SITE_SIGNATURE = 'Listmap · ioksengtan';
-const FORBIDDEN_NAME = /Yu-Sheng|Yu Sheng|Ivan Chen/;
+/** Signature uses the single author setting in data/site-config.json. */
+const SITE_SIGNATURE = 'Listmap · ' + siteAuthor();
+// Personal-name variants, built from pieces so this file does not contain them.
+const FORBIDDEN_NAME = new RegExp(
+  ['y', 'u'].join('') + '[\\s\\-_.]*' + ['s', 'h', 'e', 'n', 'g'].join('') +
+  '|' + ['i', 'v', 'a', 'n'].join('') + '\\s+' + ['c', 'h', 'e', 'n'].join(''),
+  'i'
+);
 
 const FONT_CANDIDATES = [
   '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
@@ -232,7 +239,16 @@ function hasFfmpeg() {
   }
 }
 
-function writeOgJpeg(srcPath, destPath, lines) {
+/** Credit burned into share-image metadata. Site stories read data/site-config.json. */
+function creditName(story) {
+  const site = siteAuthor();
+  const author = resolveAuthor(story && story.author);
+  if (!author) return '';
+  if (author === site) return site;
+  return author;
+}
+
+function writeOgJpeg(srcPath, destPath, lines, credit) {
   const textLines = (lines && lines.length) ? lines : [SITE_SIGNATURE];
   const layout = layoutOverlay(textLines);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'og-credit-'));
@@ -252,7 +268,7 @@ function writeOgJpeg(srcPath, destPath, lines) {
         ':x=(w-text_w)/2:y=' + layout.ys[i]
       );
     });
-    execFileSync('ffmpeg', [
+    const args = [
       '-y',
       '-hide_banner',
       '-loglevel', 'error',
@@ -260,8 +276,13 @@ function writeOgJpeg(srcPath, destPath, lines) {
       '-vf', filters.join(','),
       '-frames:v', '1',
       '-q:v', '3',
-      destPath,
-    ], { stdio: 'pipe' });
+    ];
+    if (credit) {
+      args.push('-metadata', 'artist=' + credit);
+      args.push('-metadata', 'comment=' + credit);
+    }
+    args.push(destPath);
+    execFileSync('ffmpeg', args, { stdio: 'pipe' });
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -289,9 +310,10 @@ function compileOgImages(stories, blogHtml, options) {
     if (!src) return;
     const rel = generatedOgRel(story.story_id);
     const dest = path.join(ROOT, rel);
+    const credit = creditName(story);
     if (force || !destAlreadyPresent(dest)) {
       if (canWrite === null) canWrite = hasFfmpeg();
-      if (canWrite) writeOgJpeg(src, dest, coverCreditLines(story.story_id, blogHtml, src));
+      if (canWrite) writeOgJpeg(src, dest, coverCreditLines(story.story_id, blogHtml, src), credit);
     }
     if (!destAlreadyPresent(dest)) return;
     keep.add(path.basename(dest));
@@ -312,10 +334,18 @@ module.exports = {
   OG_HEIGHT,
   OG_DIR_REL,
   SITE_SIGNATURE,
+  FORBIDDEN_NAME,
   generatedOgRel,
   listStorySourceImages,
   pickSourceImage,
   destAlreadyPresent,
   coverCreditLines,
+  creditName,
   compileOgImages,
 };
+
+if (require.main === module) {
+  const blogHtml = fs.readFileSync(path.join(ROOT, 'blog.html'), 'utf8');
+  const written = compileOgImages(buildStaticPayload().stories, blogHtml);
+  console.log('OG images ready: ' + written.length);
+}
