@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { ROOT } = require('./csv-data');
+const { ROOT, buildStaticPayload } = require('./csv-data');
 
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
@@ -114,3 +114,9 @@ module.exports = {
   destAlreadyPresent,
   compileOgImages,
 };
+
+if (require.main === module) {
+  const blogHtml = fs.readFileSync(path.join(ROOT, 'blog.html'), 'utf8');
+  const written = compileOgImages(buildStaticPayload().stories, blogHtml);
+  console.log('OG images ready: ' + written.length);
+}

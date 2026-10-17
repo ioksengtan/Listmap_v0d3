@@ -6,21 +6,16 @@
   "scripts": {
     "start": "node app.js",
     "compile-data": "node scripts/compile-static-data.js",
+    "build:site": "node scripts/build-site.js",
+    "verify:site": "node scripts/verify-site.js",
     "build:area-energy": "node scripts/build-area-energy.js",
     "test:area-energy": "node scripts/test-area-energy.js",
     "check:ids": "node scripts/check-unique-ids.js",
     "test": "node scripts/check-unique-ids.js && node scripts/test-static-data.js && node scripts/test-area-energy.js && node scripts/test-public-data.js"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/ioksengtan/ListMap_v0d3.git"
-  },
   "author": "",
   "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/ioksengtan/ListMap_v0d3/issues"
-  },
-  "homepage": "https://github.com/ioksengtan/ListMap_v0d3#readme",
+  "homepage": "https://ioksengtan.github.io/Listmap_v0d3/",
   "dependencies": {
     "csv-parse": "^7.0.2",
     "ejs": "^6.0.1",
