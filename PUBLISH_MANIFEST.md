@@ -4,7 +4,7 @@ GitHub Pages for this repo is assembled by `scripts/build-site.js` into `_site/`
 
 `_site/` is gitignored. This file is repository-only and is not part of the artifact.
 
-Counts below are from the allowlist assembly of the current tree (492 files).
+Counts below are from the allowlist assembly of the current tree (493 files).
 
 ## What is published
 
@@ -19,6 +19,7 @@ Counts below are from the allowlist assembly of the current tree (492 files).
 | `images/` | 236 | Story photos (107), generated Open Graph JPEGs (64), `CREDITS.md` (63), and image READMEs (`images/og/README.md`, `images/stories/100131/README.md`). Credit notices travel with the photos. |
 | `img/og-default.png` | 1 | Fallback Open Graph image used by a share page that has no crop. |
 | `data/static.json` | 1 | Catalog fetched by the home page, blog, games, and experiment maps. Already limited to public rows by `npm run compile-data`. |
+| `data/site-config.json` | 1 | Site author display name. `js/static-data.js` fetches it with the catalog and resolves `@site`. |
 | `data/stories/*.json` | 106 | Per-story payload fetched by `stories/<id>.html`. |
 | `data/story-i18n.json` | 1 | English copy fetched by `js/language.js`. Keys for internal/private stories are dropped when present. |
 | `data/stories.csv` | 1 | Filtered public copy. Source has 117 rows; the artifact has 115. Rows with `visibility` `internal` or `private` (stories 1001 and 1011) and soft-deleted rows are omitted. |
@@ -28,7 +29,7 @@ Counts below are from the allowlist assembly of the current tree (492 files).
 
 `blog.html` in the artifact is not a raw copy. Sections with `data-story-id` 1001 and 1011, sections for a private collection, and HTML comments that name those story ids are removed so the internal articles are not in the page source. The copy in git is unchanged, so localhost authoring still sees them.
 
-Directories in the artifact: 76. Top-level file counts: root 9, `css` 3, `data` 114, `exp` 9, `images` 236, `img` 1, `js` 14, `stories` 106.
+Directories in the artifact: 76. Top-level file counts: root 9, `css` 3, `data` 115, `exp` 9, `images` 236, `img` 1, `js` 14, `stories` 106.
 
 ## What is excluded, and why
 
@@ -47,7 +48,7 @@ Directories in the artifact: 76. Top-level file counts: root 9, `css` 3, `data` 
 | `img/` except `img/og-default.png` | Icons, PSD sources, and `img/heidelberg.PNG` are not referenced by the published pages. The Heidelberg image was only inside the internal story section. |
 | `countries.json`, `gemeenten2017.topojson`, root icons, `App.vue`, Python/geo helper scripts, `json_list_coord*` | Used by old demos or local tools, not by the pages in the allowlist. |
 
-Runtime fetches were taken from `src`, `href`, `fetch`, `$.getJSON`, and `assetUrl(...)` in `index.html`, `blog.html`, `about.html`, the games, `stories/*.html`, `exp/*.html`, and the scripts those pages load. The home page and blog load `data/static.json`. A story page loads `data/stories/<id>.json`. `js/language.js` loads `data/story-i18n.json`. `js/blog.js` loads `data/regions/<id>.geojson` for each `data-region` in the published HTML. `exp/footprint-map.html` loads the two boundary GeoJSON files and `data/static.json`. The flower pages load `exp/area_energy.json`. The quiz loads `exp/quiz-listmap-places.json`.
+Runtime fetches were taken from `src`, `href`, `fetch`, `$.getJSON`, and `assetUrl(...)` in `index.html`, `blog.html`, `about.html`, the games, `stories/*.html`, `exp/*.html`, and the scripts those pages load. The home page and blog load `data/static.json` and `data/site-config.json` (the `@site` display name). A story page loads `data/stories/<id>.json` and the same config. `js/language.js` loads `data/story-i18n.json`. `js/blog.js` loads `data/regions/<id>.geojson` for each `data-region` in the published HTML. `exp/footprint-map.html` loads the two boundary GeoJSON files and `data/static.json`. The flower pages load `exp/area_energy.json`. The quiz loads `exp/quiz-listmap-places.json`.
 
 ## Check
 
@@ -55,7 +56,8 @@ Runtime fetches were taken from `src`, `href`, `fetch`, `$.getJSON`, and `assetU
 
 - `_site` contains root `README.md`, `SPEC.md`, `PROJECT_CONTEXT.md`, `AGENTS.md`, `scripts/`, `package.json`, `package-lock.json`, `node_modules/`, `.github/`, `docs/`, a root CSV, or a `listmap - *.csv` file. `README.md` is also rejected anywhere except the image credit notes under `images/` and the boundary license note `data/boundaries/README.md`.
 - Published `data/stories.csv`, `data/landmarks.csv`, `data/static.json`, or `blog.html` still contains an `internal` or `private` story (or a landmark that belongs to one).
-- A local `href`, `src`, `fetch`, `$.getJSON`, or `assetUrl` path in published `index.html`, `about.html`, `blog.html`, the game pages, `stories/*.html`, `exp/*.html`, or their JS resolves to a file that is not in `_site`. Same-site `og:image` URLs and `data-region` GeoJSON files are included. Each `stories/<id>.html` must have `data/stories/<id>.json`.
+- A local `href`, `src`, `fetch`, `$.getJSON`, or `assetUrl` path in published `index.html`, `about.html`, `blog.html`, the game pages, `stories/*.html`, `exp/*.html`, or their JS resolves to a file that is not in `_site`. Same-site `og:image` URLs and `data-region` GeoJSON files are included. Each `stories/<id>.html` must have `data/stories/<id>.json`. `data/site-config.json` is required because `js/static-data.js` fetches it.
+- Any published text file (HTML, JS, JSON, CSV, XML, CSS, SVG, Markdown, YAML, GeoJSON) contains `Yu-Sheng`, case-insensitive.
 - Headless Chrome cannot load the home page (story cards, Leaflet map, `data/static.json`) or story pages 100174, 100158, and 100156 (section, map, that story's JSON, and every local image in the section).
 
 ## After merge

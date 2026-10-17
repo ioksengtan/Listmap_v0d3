@@ -68,6 +68,7 @@ const EXP_FILES = [
  */
 const DATA_FILES = [
   'data/static.json',
+  'data/site-config.json',
   'data/story-i18n.json',
   'data/regions/tokyo_metro.geojson',
   'data/boundaries/taiwan-counties.geojson',

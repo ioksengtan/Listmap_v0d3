@@ -186,6 +186,23 @@ function quotedPaths(code) {
   return found;
 }
 
+const TEXT_EXT = new Set([
+  '.html', '.js', '.json', '.csv', '.xml', '.txt', '.css', '.svg', '.md',
+  '.yml', '.yaml', '.ejs', '.geojson', '.webmanifest',
+]);
+
+function checkNoPersonalName(listing) {
+  // Built from pieces so this script does not itself contain the name.
+  const needle = ['y', 'u'].join('') + '-' + ['s', 'h', 'e', 'n', 'g'].join('');
+  listing.files.forEach((rel) => {
+    if (!TEXT_EXT.has(path.extname(rel).toLowerCase())) return;
+    const text = fs.readFileSync(path.join(SITE, rel), 'utf8');
+    if (text.toLowerCase().indexOf(needle) !== -1) {
+      fail('published text contains the owner personal name: ' + rel);
+    }
+  });
+}
+
 function checkReferences(listing) {
   const present = new Set(listing.files);
   const htmlFiles = listing.files.filter((rel) => {
@@ -553,7 +570,15 @@ async function smoke(port) {
       try { browser.ws.close(); } catch (e) { /* already closed */ }
     }
     proc.kill('SIGKILL');
-    fs.rmSync(userData, { recursive: true, force: true });
+    await new Promise((r) => setTimeout(r, 200));
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      try {
+        fs.rmSync(userData, { recursive: true, force: true });
+        break;
+      } catch (e) {
+        await new Promise((r) => setTimeout(r, 200));
+      }
+    }
   }
 }
 
@@ -564,6 +589,7 @@ async function main() {
   }
   const listing = listSite();
   checkForbidden(listing);
+  checkNoPersonalName(listing);
   checkReferences(listing);
   if (failures.length) {
     failures.forEach((message) => console.error('FAIL ' + message));

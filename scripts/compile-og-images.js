@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { ROOT, buildStaticPayload } = require('./csv-data');
+const { resolveAuthor, siteAuthor } = require('./site-config');
 
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
@@ -51,8 +52,17 @@ function hasFfmpeg() {
   }
 }
 
-function writeOgJpeg(srcPath, destPath) {
-  execFileSync('ffmpeg', [
+/** Credit burned into share-image metadata. Site stories read data/site-config.json. */
+function creditName(story) {
+  const site = siteAuthor();
+  const author = resolveAuthor(story && story.author);
+  if (!author) return '';
+  if (author === site) return site;
+  return author;
+}
+
+function writeOgJpeg(srcPath, destPath, credit) {
+  const args = [
     '-y',
     '-hide_banner',
     '-loglevel', 'error',
@@ -61,8 +71,13 @@ function writeOgJpeg(srcPath, destPath) {
     'scale=' + OG_WIDTH + ':' + OG_HEIGHT + ':force_original_aspect_ratio=increase,crop=' + OG_WIDTH + ':' + OG_HEIGHT,
     '-frames:v', '1',
     '-q:v', '3',
-    destPath,
-  ], { stdio: 'pipe' });
+  ];
+  if (credit) {
+    args.push('-metadata', 'artist=' + credit);
+    args.push('-metadata', 'comment=' + credit);
+  }
+  args.push(destPath);
+  execFileSync('ffmpeg', args, { stdio: 'pipe' });
 }
 
 function destAlreadyPresent(destPath) {
@@ -86,9 +101,10 @@ function compileOgImages(stories, blogHtml) {
     if (!src) return;
     const rel = generatedOgRel(story.story_id);
     const dest = path.join(ROOT, rel);
+    const credit = creditName(story);
     if (!destAlreadyPresent(dest)) {
       if (canWrite === null) canWrite = hasFfmpeg();
-      if (canWrite) writeOgJpeg(src, dest);
+      if (canWrite) writeOgJpeg(src, dest, credit);
     }
     if (!destAlreadyPresent(dest)) return;
     keep.add(path.basename(dest));
@@ -112,6 +128,7 @@ module.exports = {
   listStorySourceImages,
   pickSourceImage,
   destAlreadyPresent,
+  creditName,
   compileOgImages,
 };
 
