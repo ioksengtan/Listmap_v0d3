@@ -336,8 +336,10 @@ function startServer() {
 }
 
 function getWebSocket() {
+  // Node 20 ships a global WebSocket, enabled with --experimental-websocket.
+  // Do not require('undici'): the deploy runner only installs package.json deps.
   if (typeof WebSocket === 'function') return WebSocket;
-  return require('undici').WebSocket;
+  throw new Error('global WebSocket is missing; Node 20 needs --experimental-websocket');
 }
 
 function findChrome() {

@@ -52,6 +52,9 @@ jobs:
 
       - name: Verify published files and smoke-test pages
         run: node scripts/verify-site.js
+        env:
+          # Node 20's built-in WebSocket is behind this flag. fetch is already global.
+          NODE_OPTIONS: --experimental-websocket
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
