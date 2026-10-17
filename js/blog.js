@@ -621,6 +621,7 @@ function loadStory(story, fromCollection) {
     $('[data-story-id], [data-collection-id]').hide();
     var section = $('[data-story-id="' + story.story_id + '"]').show();
     injectStoryHashtags(section, story.tags);
+    showStoryByline(story);
     if (story.visibility === 'internal') {
         section.find('h2').first().append('<span class="story-internal-badge">' + i18nText('badge.internal', 'Internal') + '</span>');
     }
@@ -866,6 +867,25 @@ function initScrollytelling(sectionEl, story) {
     setTimeout(onLayout, 700);
 }
 
+function displayAuthor(story) {
+    var raw = story && story.author ? story.author : '';
+    if (window.ListmapData && ListmapData.resolveAuthor) return ListmapData.resolveAuthor(raw);
+    return raw;
+}
+
+function showStoryByline(story) {
+    var authorName = displayAuthor(story);
+    $('#blog-story-title').hide();
+    $('#blog-story-author').text(authorName);
+    if (authorName) $('#blog-story-header').show();
+    else $('#blog-story-header').hide();
+}
+
+function hideStoryByline() {
+    $('#blog-story-author').text('');
+    $('#blog-story-header').hide();
+}
+
 function injectFieldNoteHeader($section, story) {
     $section.find('.story-field-note').remove();
     var fullStory = (window.ListmapData && ListmapData.stories)
@@ -1047,6 +1067,7 @@ $(document).on('change', '.map-layer-item input[type=checkbox]', function() {
 
 function blogGoBack() {
     clearMapLayers();
+    hideStoryByline();
     $('#blog-back-btn').hide();
 
     if (previousView && previousView.type === 'collection') {
@@ -1111,6 +1132,7 @@ function loadCollectionById(collection_id) {
     showPanelBackBtn(i18nText('home.backHome', '回首頁'), "blogGoBack()");
     if (mapBackControl) $(mapBackControl.getContainer()).hide();
 
+    hideStoryByline();
     $('#blog-welcome').hide();
     $('[data-story-id], [data-collection-id]').hide();
     $('[data-collection-id="' + collection_id + '"]').show();
@@ -1151,6 +1173,10 @@ function loadStoryById(story_id, from_collection_id) {
             $('[data-story-id], [data-collection-id]').hide();
             var section = $('[data-story-id="' + story_id + '"]').show();
             injectStoryHashtags(section, tagsForStoryId(story_id));
+            var fullStory = (ListmapData.stories ? ListmapData.stories() : []).find(function (s) {
+                return String(s.story_id) === String(story_id);
+            });
+            showStoryByline(fullStory);
         }
     }
 

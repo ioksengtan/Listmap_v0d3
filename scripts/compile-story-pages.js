@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { ROOT } = require('./csv-data');
+const { resolveAuthor } = require('./site-config');
 const { generatedOgRel, compileOgImages } = require('./compile-og-images');
 
 /** GitHub project Pages origin. Do not invent a custom domain. */
@@ -175,6 +176,8 @@ function shareableStories(stories, blogHtml) {
 
 function ogBlock(story, description, imageRel) {
   const title = story.title || ('S' + story.story_id);
+  const authorName = resolveAuthor(story.author);
+  const imageAlt = authorName ? (title + ' · ' + authorName) : (title + ' · Listmap');
   const pageUrl = absolutePagesUrl(storyPageRel(story.story_id));
   const imageUrl = resolveImageUrl(imageRel);
   const isDefault = imageRel === DEFAULT_OG_IMAGE;
@@ -191,7 +194,7 @@ function ogBlock(story, description, imageRel) {
     '      <meta property="og:description" content="' + escapeAttr(description) + '">',
     '      <meta property="og:url" content="' + escapeAttr(pageUrl) + '">',
     '      <meta property="og:image" content="' + escapeAttr(imageUrl) + '">',
-    '      <meta property="og:image:alt" content="' + escapeAttr(title + ' · Listmap') + '">',
+    '      <meta property="og:image:alt" content="' + escapeAttr(imageAlt) + '">',
   ];
   if (isDefault || isGeneratedOg) {
     lines.push('      <meta property="og:image:width" content="' + OG_WIDTH + '">');
@@ -231,7 +234,7 @@ function jsonLdScript(story, description, imageUrl, storyLandmarks) {
     url: pageUrl,
     inLanguage: 'zh-TW',
     image: [imageUrl],
-    author: { '@type': 'Person', name: story.author || 'Listmap' },
+    author: { '@type': 'Person', name: resolveAuthor(story.author) || 'Listmap' },
     publisher: { '@type': 'Organization', name: 'Listmap' },
   };
   if (story.created_at) article.datePublished = story.created_at;
