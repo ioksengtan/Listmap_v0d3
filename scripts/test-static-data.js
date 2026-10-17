@@ -1339,6 +1339,10 @@ assert(!/100287,100122,船はしや総本店,.*座標未知/.test(landmarksCsv),
 assert(blogJs.includes('injectStoryHashtags'), 'blog.js should render story hashtags');
 assert(/function refreshDynamicI18n\(\) \{[\s\S]*injectStoryHashtags\(vis/.test(blogJs),
   'language overlay must re-inject hashtags after replacing story HTML');
+assert(/function refreshDynamicI18n\(\) \{[\s\S]*injectFieldNoteHeader\(vis/.test(blogJs),
+  'language overlay must re-inject the field note after replacing story HTML');
+assert(blogJs.includes("i18nText('field.entry', '現場筆記')"), 'field note label is 現場筆記');
+assert(!/entryLine = 'FIELD ENTRY'/.test(blogJs), 'field note must not hard-code FIELD ENTRY');
 assert(indexJs.includes('hashtagsHtml'), 'index.js should render story hashtags on homepage list');
 assert(fs.readFileSync(path.join(ROOT, 'js', 'static-data.js'), 'utf8').includes('parseAllowedTags'),
   'static-data.js should filter tags to the public vocabulary');
@@ -1374,6 +1378,10 @@ I18n.setLocale('en', { persist: false, force: true });
 assert(I18n.t('nav.home') === 'Home', 'English chrome');
 I18n.setLocale('zh-TW', { persist: false, force: true });
 assert(I18n.t('nav.home') === '首頁', 'Traditional Chinese chrome');
+assert(I18n.t('field.entry') === '現場筆記', 'zh-TW field note label');
+I18n.setLocale('en', { persist: false, force: true });
+assert(I18n.t('field.entry') === 'FIELD ENTRY', 'en field note label');
+I18n.setLocale('zh-TW', { persist: false, force: true });
 
 const storyI18nPath = path.join(ROOT, 'data', 'story-i18n.json');
 assert(fs.existsSync(storyI18nPath), 'data/story-i18n.json missing');
@@ -1573,7 +1581,7 @@ const {
   generatedOgRel,
   ogImageRel,
 } = require('./compile-story-pages');
-const { listStorySourceImages, destAlreadyPresent } = require('./compile-og-images');
+const { listStorySourceImages, destAlreadyPresent, coverCreditLines } = require('./compile-og-images');
 const { buildSitemapXml, buildRobotsTxt, compileSitemap } = require('./compile-sitemap');
 
 assert(PAGES_ORIGIN === 'https://ioksengtan.github.io/Listmap_v0d3', 'Pages origin must stay on github.io (no custom domain)');
@@ -1596,6 +1604,20 @@ assert(shareableIds.indexOf('1001') === -1, 'internal Heidelberg must not get a 
 assert(shareableIds.indexOf('258') === -1, 'NY test story must not get a public share page');
 assert(shareableIds.length === expectedShareIds.length,
   'shareable set must be exactly the public blog stories, got ' + shareableIds.join(','));
+
+assert(coverCreditLines('100156', blogHtml)[0] === '照片：皓月旗／Wikimedia Commons／CC BY-SA 4.0', '100156 cover credit');
+assert(coverCreditLines('100158', blogHtml)[0] === '照片：Jakub Hałun／Wikimedia Commons／CC BY-SA 4.0', '100158 cover credit strips the work title');
+assert(coverCreditLines('100174', blogHtml)[0] === '照片：Maulits／Wikimedia Commons／CC BY-SA 4.0', '100174 cover credit');
+assert(coverCreditLines('1024', blogHtml)[0] === '照片：Jirka Matousek／Wikimedia Commons／CC BY 2.0', '1024 caption credit');
+assert(coverCreditLines('100085', blogHtml)[0] === '照片：Photos of Japan／Wikimedia Commons／CC0', '100085 credit comes from CREDITS.md');
+assert(coverCreditLines('100131', blogHtml)[0] === '照片：別府市（別府画像ライブラリー）', '100131 keeps the caption credit without inventing a license');
+expectedShareIds.forEach(id => {
+  const lines = coverCreditLines(id, blogHtml);
+  assert(lines[lines.length - 1] === 'Listmap · ioksengtan', id + ' share image ends with the site signature');
+  lines.forEach(line => {
+    assert(!/Yu-Sheng|Yu Sheng|Ivan Chen/.test(line), id + ' share credit must not use a personal name');
+  });
+});
 
 const staticDataJs = fs.readFileSync(path.join(ROOT, 'js', 'static-data.js'), 'utf8');
 assert(staticDataJs.includes('l.story_id) === String(s.story_id) && l.lat && l.lng'),
@@ -2155,6 +2177,56 @@ const rewritten = compileStoryPages(payload.stories, payload.landmarks, { routes
 assert(rewritten.join(',') === shareableIds.join(','), 'compileStoryPages should emit exactly the public share set');
 const sitemapAfter = compileSitemap(payload.stories);
 assert(sitemapAfter.urlCount === 3 + expectedShareIds.length, 'sitemap url count is static pages + public stories');
+
+const footprintHtml = fs.readFileSync(path.join(ROOT, 'exp', 'footprint-map.html'), 'utf8');
+const boundaryReadme = fs.readFileSync(path.join(ROOT, 'data', 'boundaries', 'README.md'), 'utf8');
+assert(footprintHtml.includes('離島面積門檻 0.46 km²'), 'footprint map comments the 0.46 km² threshold');
+assert(footprintHtml.includes('北方四島不另成一區，仍併在北海道裡計數'), 'footprint map keeps 北方四島 with 北海道');
+assert(boundaryReadme.includes('0.46 km²'), 'boundary readme notes the 0.46 km² threshold');
+assert(!footprintHtml.includes('小於 5 平方公里'), 'footprint footer no longer says the 5 km² cutoff');
+
+function ringContains(x, y, ring) {
+  let inside = false;
+  const n = ring.length;
+  let j = n - 1;
+  for (let i = 0; i < n; i++) {
+    const xi = ring[i][0], yi = ring[i][1];
+    const xj = ring[j][0], yj = ring[j][1];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    j = i;
+  }
+  return inside;
+}
+function geometryContains(geom, lng, lat) {
+  const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates;
+  for (let p = 0; p < polys.length; p++) {
+    const rings = polys[p];
+    if (!ringContains(lng, lat, rings[0])) continue;
+    let inHole = false;
+    for (let h = 1; h < rings.length; h++) {
+      if (ringContains(lng, lat, rings[h])) { inHole = true; break; }
+    }
+    if (!inHole) return true;
+  }
+  return false;
+}
+function regionNameAt(collection, lng, lat) {
+  const hit = collection.features.find(feature => geometryContains(feature.geometry, lng, lat));
+  return hit ? hit.properties.name : '';
+}
+const taiwanCounties = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'boundaries', 'taiwan-counties.geojson'), 'utf8'));
+const japanPrefectures = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'boundaries', 'japan-prefectures.geojson'), 'utf8'));
+assert(taiwanCounties.features.length === 22, 'Taiwan stays 22 counties');
+assert(japanPrefectures.features.length === 47, 'Japan stays 47 prefectures');
+assert(!japanPrefectures.features.some(feature => /北方/.test(feature.properties.name || '')), '北方四島 are not a separate prefecture');
+assert(regionNameAt(taiwanCounties, 116.724, 20.703) === '高雄市', '東沙島 counts as 高雄市');
+assert(regionNameAt(taiwanCounties, 114.365, 10.377) === '高雄市', '太平島 counts as 高雄市');
+assert(regionNameAt(taiwanCounties, 123.474, 25.744) === '宜蘭縣', '釣魚臺 counts as 宜蘭縣');
+assert(regionNameAt(taiwanCounties, 123.682, 25.924) === '宜蘭縣', '黃尾嶼 counts as 宜蘭縣');
+assert(regionNameAt(japanPrefectures, 147.8, 45.05) === '北海道', '択捉 counts as 北海道');
+assert(regionNameAt(japanPrefectures, 145.85, 44.15) === '北海道', '国後 counts as 北海道');
+assert(regionNameAt(japanPrefectures, 146.75, 43.8) === '北海道', '色丹 counts as 北海道');
+assert(regionNameAt(japanPrefectures, 146.15, 43.5) === '北海道', '歯舞 counts as 北海道');
 
 console.log('OK: static data compile + Pages wiring checks passed');
 console.log('  stories=' + payload.stories.length + ' landmarks=' + payload.landmarks.length);

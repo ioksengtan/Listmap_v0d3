@@ -84,7 +84,8 @@
       'layers.landmarks': '地標',
       'layers.routes': '路線',
       'layers.regions': '區域',
-      'badge.internal': 'Internal'
+      'badge.internal': 'Internal',
+      'field.entry': '現場筆記'
     },
     en: {
       'nav.home': 'Home',
@@ -156,7 +157,8 @@
       'layers.landmarks': 'Landmarks',
       'layers.routes': 'Routes',
       'layers.regions': 'Regions',
-      'badge.internal': 'Internal'
+      'badge.internal': 'Internal',
+      'field.entry': 'FIELD ENTRY'
     }
   };
 
