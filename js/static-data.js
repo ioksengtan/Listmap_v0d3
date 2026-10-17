@@ -71,13 +71,30 @@
 
   var cache = null;
   var loadPromise = null;
+  var siteConfig = { author: '' };
+  var SITE_AUTHOR_TOKEN = '@site';
+
+  function siteAuthor() {
+    return siteConfig && siteConfig.author ? String(siteConfig.author).trim() : '';
+  }
+
+  function resolveAuthor(raw) {
+    var author = String(raw == null ? '' : raw);
+    if (author.trim() === SITE_AUTHOR_TOKEN) return siteAuthor();
+    return author;
+  }
 
   function load() {
     if (cache) {
       return $.Deferred().resolve(cache).promise();
     }
     if (loadPromise) return loadPromise;
-    loadPromise = $.getJSON(catalogUrl()).then(function (data) {
+    loadPromise = $.when(
+      $.getJSON(catalogUrl()),
+      $.getJSON(assetUrl('data/site-config.json'))
+    ).then(function (catalogArgs, configArgs) {
+      var data = catalogArgs[0];
+      siteConfig = (configArgs && configArgs[0]) || { author: '' };
       cache = data || { stories: [], landmarks: [], collections: [], routes: [] };
       cache.stories = cache.stories || [];
       cache.landmarks = cache.landmarks || [];
@@ -129,7 +146,7 @@
       return {
         story_id: s.story_id,
         title: s.title,
-        author: s.author,
+        author: resolveAuthor(s.author),
         tags: s.tags,
         type: s.type,
         visibility: s.visibility || 'public',
@@ -234,5 +251,7 @@
     ALLOWED_STORY_TAGS: ALLOWED_STORY_TAGS,
     parseAllowedTags: parseAllowedTags,
     hashtagsHtml: hashtagsHtml,
+    siteAuthor: siteAuthor,
+    resolveAuthor: resolveAuthor,
   };
 })(window);
