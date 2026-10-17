@@ -148,6 +148,7 @@ function refreshDynamicI18n() {
     if (vis.length) {
         var sid = vis.attr('data-story-id');
         injectStoryHashtags(vis, tagsForStoryId(sid));
+        injectFieldNoteHeader(vis, { story_id: sid });
         buildLayersPanel(sid);
     }
 }
@@ -912,7 +913,7 @@ function injectFieldNoteHeader($section, story) {
     if (!date && !coordStr) return;
 
     var $note = $('<div class="story-field-note">');
-    var entryLine = 'FIELD ENTRY' + (date ? ' · ' + date : '');
+    var entryLine = i18nText('field.entry', '現場筆記') + (date ? ' · ' + date : '');
     $note.append($('<span class="story-field-note-entry">').text(entryLine));
     if (coordStr) $note.append($('<span class="story-field-note-coords">').text(coordStr));
 
