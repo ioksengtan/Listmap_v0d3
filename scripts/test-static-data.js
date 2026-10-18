@@ -1648,8 +1648,22 @@ shareable.forEach(function (story) {
   const ldMatch = page.match(/<script type="application\/ld\+json">\r?\n([\s\S]*?)\r?\n\s*<\/script>/);
   assert(ldMatch, story.story_id + ' JSON-LD block parseable');
   const ld = JSON.parse(ldMatch[1]);
-  assert(Array.isArray(ld['@graph']) && ld['@graph'].length === 2, story.story_id + ' JSON-LD @graph has Article + Breadcrumb');
+  const ldStoryPlaces = payload.landmarks.filter(function (lm) { return lm.story_id === story.story_id && lm.lat && lm.lng; });
+  assert(Array.isArray(ld['@graph']) && ld['@graph'].length === (ldStoryPlaces.length ? 3 : 2),
+    story.story_id + ' JSON-LD @graph has Article (+ TouristTrip when it has places) + Breadcrumb');
   const ldArticle = ld['@graph'][0];
+  assert(ldArticle.author && ldArticle.author.name === 'ioksengtan', story.story_id + ' JSON-LD author is the site author');
+  if (ldStoryPlaces.length) {
+    const ldTrip = ld['@graph'][1];
+    assert(ldTrip['@type'] === 'TouristTrip', story.story_id + ' JSON-LD TouristTrip');
+    assert(ldArticle.about && ldArticle.about['@id'] === ldTrip['@id'], story.story_id + ' Article is about the TouristTrip');
+    assert(ldTrip.itinerary.itemListElement.length === ldStoryPlaces.length, story.story_id + ' TouristTrip itinerary covers all places');
+  }
+  assert(ld['@graph'][ld['@graph'].length - 1]['@type'] === 'BreadcrumbList', story.story_id + ' JSON-LD Breadcrumb last');
+  const descMatch = page.match(/<meta name="description" content="([^"]*)"/);
+  const descText = descMatch ? descMatch[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') : '';
+  assert(descText.length >= 20 && descText.length <= 120, story.story_id + ' meta description is a 20–120 character summary');
+  assert(!/(照片|Photo)\s*[:：]|CC BY/i.test(descMatch[1]), story.story_id + ' meta description is not a photo credit');
   assert(ldArticle['@type'] === 'BlogPosting', story.story_id + ' JSON-LD Article type');
   assert(ldArticle.headline === story.title, story.story_id + ' JSON-LD headline matches title');
   assert(ldArticle.url === 'https://ioksengtan.github.io/Listmap_v0d3/stories/' + story.story_id + '.html',
