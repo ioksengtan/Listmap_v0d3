@@ -76,8 +76,8 @@ const DATA_FILES = [
   'data/boundaries/README.md',
 ];
 
-/** Fallback Open Graph image referenced from share pages that have no crop. */
-const IMG_FILES = ['img/og-default.png'];
+/** Share images and site icons: story fallback, homepage/blog preview, favicon, home-screen icon. */
+const IMG_FILES = ['img/og-default.png', 'img/og-home.png', 'img/favicon-32.png', 'img/apple-touch-icon.png'];
 
 function isNonPublicVisibility(value) {
   const v = String(value || '').trim();
