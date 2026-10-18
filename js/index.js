@@ -92,7 +92,7 @@ function renderVisitorStories() {
         var $link = $('<a>').attr('href', 'stories/' + s.story_id + '.html').text(s.title || s.story_id);
         $copy.append($link);
         if (s.where) {
-            $copy.append($('<span class="visitor-story-where">').text(s.where));
+            $copy.append($('<span class="visitor-story-where">').attr('title', s.where).text(s.where));
         }
         var $preview = $('<button type="button" class="visitor-story-preview">')
             .attr('aria-label', (window.ListmapI18n ? ListmapI18n.t('visitor.previewMap') : '在地圖預覽') + '：' + (s.title || s.story_id))
