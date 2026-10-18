@@ -176,6 +176,19 @@ function creditLineFromCredits(storyId, filename) {
   return '';
 }
 
+/** True when the story's CREDITS.md lists images/og/<id>.jpg as cropped by this site (本站裁切).
+ *  Opt-in per story, so share images that are already checked in keep their current strip. */
+function ogCroppedBySite(storyId) {
+  const creditsPath = path.join(ROOT, SOURCE_DIR_REL, String(storyId), 'CREDITS.md');
+  if (!fs.existsSync(creditsPath)) return false;
+  const ogRel = generatedOgRel(storyId);
+  return fs.readFileSync(creditsPath, 'utf8').split(/\r?\n/).some((line) => {
+    if (line.charAt(0) !== '|') return false;
+    const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
+    return cells[0] === ogRel && cells.some((cell) => cell.indexOf('本站裁切') !== -1);
+  });
+}
+
 /** Lines burned into images/og/<id>.jpg: an optional third-party photo credit, then the site signature. */
 function coverCreditLines(storyId, blogHtml, srcPath) {
   const src = srcPath || pickSourceImage(storyId, blogHtml);
@@ -187,6 +200,7 @@ function coverCreditLines(storyId, blogHtml, srcPath) {
     if (!photo) photo = creditLineFromCredits(storyId, filename);
     if (!photo) photo = looseCreditFromPlain(caption);
   }
+  if (photo && ogCroppedBySite(storyId) && photo.indexOf('本站裁切') === -1) photo += '（本站裁切）';
   const lines = [];
   if (photo) lines.push(photo);
   lines.push(SITE_SIGNATURE);
@@ -340,6 +354,7 @@ module.exports = {
   pickSourceImage,
   destAlreadyPresent,
   coverCreditLines,
+  ogCroppedBySite,
   creditName,
   compileOgImages,
 };
