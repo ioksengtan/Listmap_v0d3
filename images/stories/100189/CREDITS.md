@@ -1,6 +1,6 @@
 # S100189 image credits
 
-這個資料夾的照片都來自 Wikimedia Commons，著作權屬各自的作者（CC0 的照片除外），依下表標示的授權使用；照片不隨本 repository 的授權釋出。轉用時請照原授權條款與原作者署名。
+這個資料夾的照片都來自 Wikimedia Commons，著作權屬各自的作者（CC0 的照片除外），依下表標示的授權使用；照片不隨本程式碼儲存庫的授權釋出。轉用時請照原授權條款與原作者署名。
 
 The photos in this folder are third-party works from Wikimedia Commons. Their copyright belongs to each author (except the CC0 photos) and they are used under the license listed below; they are not covered by this repository's license.
 
