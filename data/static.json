@@ -7124,6 +7124,25 @@
       "start_date": "",
       "end_date": "",
       "contributor": "claude-sonnet-5"
+    },
+    {
+      "story_id": "100192",
+      "collection_id": "",
+      "title": "Bellevue 圖書館裡的免費 Makerspace",
+      "type": "blog",
+      "link": "https://kcls.org/bellevuemakerspace/",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "Bellevue, Washington, USA",
+      "avatar": "",
+      "tags": "想去",
+      "thumbnail": "",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-10-23",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "claude-sonnet-5"
     }
   ],
   "landmarks": [
@@ -28694,6 +28713,20 @@
       "lat": "34.6688",
       "lng": "135.5015",
       "content": "IG 貼文列出的最後一站，只有店名。我沒查到確切是哪一間分店，座標是難波一帶的大略位置，不確定。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "209600",
+      "story_id": "100192",
+      "name": "Bellevue Library Makerspace",
+      "lat": "47.6192",
+      "lng": "-122.1937",
+      "content": "King County Library System 的 Bellevue 圖書館內的 Makerspace。據 KCLS 官網：使用免費、不需要借書證；3D 列印機、雷射切割機、CNC、Cricut、縫紉機、電子焊台、錄音設備等。預約每人每週兩小時（雷射切割一小時），要提前24小時以上，部分機器要簽切結書。官網沒有列街道地址。我沒去過。 座標是依貝爾維尤市區一帶估算，尚待地圖校正。",
       "link": "",
       "address": "",
       "tags": "",
