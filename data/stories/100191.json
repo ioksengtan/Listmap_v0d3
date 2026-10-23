@@ -1,0 +1,83 @@
+{
+  "stories": [
+    {
+      "story_id": "100191",
+      "collection_id": "",
+      "title": "大阪午夜約會：住島之內，去千日前打網球、吃壽司",
+      "type": "blog",
+      "link": "",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "Osaka, Japan",
+      "avatar": "",
+      "tags": "想去",
+      "thumbnail": "",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-10-23",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "claude-sonnet-5"
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "209550",
+      "story_id": "100191",
+      "name": "Hotel Kuramoto（倉本旅館）",
+      "lat": "34.6685",
+      "lng": "135.5008",
+      "content": "大阪市中央區島之內2-11-7。據大阪觀光局介紹，離道頓堀步行約3分鐘，從日本橋站或長堀橋站6號出口步行約7分鐘；每間房有獨立衛浴、設有大浴場，16:00入住、10:00退房。我沒住過。 座標是依大阪難波、島之內一帶估算，尚待地圖校正。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "209551",
+      "story_id": "100191",
+      "name": "Feed Me Orange",
+      "lat": "34.669",
+      "lng": "135.502",
+      "content": "IG 貼文列出的地點之一，只有店名。我沒查到它的類型、地址與營業時間，座標是難波一帶的大略位置，不確定。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "209552",
+      "story_id": "100191",
+      "name": "Round1 Stadium 千日前店",
+      "lat": "34.6663",
+      "lng": "135.5031",
+      "content": "IG 貼文列出的地點，貼文用網球與直排輪溜冰的表情符號。我沒查到它午夜的營業時間與現行價格。 座標是依大阪難波、島之內一帶估算，尚待地圖校正。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "209553",
+      "story_id": "100191",
+      "name": "Hello Sushi",
+      "lat": "34.6688",
+      "lng": "135.5015",
+      "content": "IG 貼文列出的最後一站，只有店名。我沒查到確切是哪一間分店，座標是難波一帶的大略位置，不確定。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "claude-sonnet-5",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}
