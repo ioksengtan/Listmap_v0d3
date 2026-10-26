@@ -473,7 +473,7 @@ assert(s1034.visibility === 'public', 'story 1034 visibility must stay public (n
 assert(s1034.thumbnail === '', 'story 1034 thumbnail must stay empty');
 assert(s1034.avatar === '', 'story 1034 avatar must stay empty');
 assert(s1034.created_at === '2026-09-06', 'story 1034 created_at');
-assert(!s1034.contributor, 'story 1034 contributor stays blank like other low-lane rows');
+assert(s1034.contributor === 'ioksengtan', 'story 1034 contributor is ioksengtan');
 
 const lm1034 = payload.landmarks.filter(l => l.story_id === '1034');
 assert(lm1034.length === 3, 'story 1034 should have 3 landmarks');
@@ -1077,7 +1077,7 @@ assert(onDisk100118.author === siteAuthor(), 'checked-in JSON S100118 author');
 assert(onDisk100118.tags === '想去', 'checked-in JSON S100118 tags');
 assert(onDisk100118.visibility === 'public', 'checked-in JSON S100118 visibility');
 assert(onDisk100118.thumbnail === '', 'checked-in JSON S100118 thumbnail');
-assert(onDisk100118.contributor === 'cursor', 'checked-in JSON S100118 contributor');
+assert(onDisk100118.contributor === 'ioksengtan', 'checked-in JSON S100118 contributor');
 assert(onDisk.landmarks.map(l => l.landmark_id).filter(id => id === '100275' || id === '100276' || id === '100277' || id === '100278').join(',') === '100275,100276,100277,100278',
   'S100118 landmarks must be exactly 100275, 100276, 100277, 100278');
 assert(onDisk.landmarks.find(l => l.story_id === '100118' && l.landmark_id === '100275').name === '田尻漁港／日曜朝市會場', 'checked-in JSON 100275 name');
@@ -1100,7 +1100,7 @@ assert(onDisk100112.author === siteAuthor(), 'checked-in JSON S100112 author');
 assert(onDisk100112.tags === '想去', 'checked-in JSON S100112 tags');
 assert(onDisk100112.visibility === 'public', 'checked-in JSON S100112 visibility');
 assert(onDisk100112.thumbnail === '', 'checked-in JSON S100112 thumbnail');
-assert(onDisk100112.contributor === 'cursor', 'checked-in JSON S100112 contributor');
+assert(onDisk100112.contributor === 'ioksengtan', 'checked-in JSON S100112 contributor');
 assert(onDisk.landmarks.map(l => l.landmark_id).filter(id => id === '100279' || id === '100280' || id === '100281' || id === '100282').join(',') === '100279,100280,100281,100282',
   'S100112 landmarks must be exactly 100279, 100280, 100281, 100282');
 assert(onDisk.landmarks.find(l => l.story_id === '100112' && l.landmark_id === '100279').name === '永樂屋本店／細辻伊兵衛美術館', 'checked-in JSON 100279 name');
@@ -1127,7 +1127,7 @@ assert(onDisk100122.where === 'Kyoto Ippodo Teramachi Tea Wagashi', 'checked-in 
 assert(onDisk100122.tags === '想去', 'checked-in JSON S100122 tags');
 assert(onDisk100122.visibility === 'public', 'checked-in JSON S100122 visibility');
 assert(onDisk100122.thumbnail === '', 'checked-in JSON S100122 thumbnail');
-assert(onDisk100122.contributor === 'cursor', 'checked-in JSON S100122 contributor');
+assert(onDisk100122.contributor === 'ioksengtan', 'checked-in JSON S100122 contributor');
 assert(onDisk.landmarks.map(l => l.landmark_id).filter(id => id === '100283' || id === '100284' || id === '100285' || id === '100286' || id === '100287').join(',') === '100283,100284,100285,100286,100287',
   'S100122 landmarks must be exactly 100283, 100284, 100285, 100286, 100287');
 assert(onDisk.landmarks.find(l => l.story_id === '100122' && l.landmark_id === '100283').name === '一保堂茶舗 京都本店', 'checked-in JSON 100283 name');
@@ -1163,7 +1163,7 @@ assert(onDisk100085.where === 'Nishi-Izu Dogashima boat park onsen', 'checked-in
 assert(onDisk100085.tags === '想去', 'checked-in JSON S100085 tags');
 assert(onDisk100085.visibility === 'public', 'checked-in JSON S100085 visibility');
 assert(onDisk100085.thumbnail === '', 'checked-in JSON S100085 thumbnail');
-assert(onDisk100085.contributor === 'cursor', 'checked-in JSON S100085 contributor');
+assert(onDisk100085.contributor === 'ioksengtan', 'checked-in JSON S100085 contributor');
 assert(onDisk100085.created_at === '2026-09-24', 'checked-in JSON S100085 created_at');
 assert(onDisk.landmarks.map(l => l.landmark_id).filter(id => id === '100295' || id === '100296' || id === '100297').join(',') === '100295,100296,100297',
   'S100085 landmarks must be exactly 100295, 100296, 100297');
@@ -1194,7 +1194,7 @@ assert(onDisk100126.where === 'Jiaoxi overnight Wufengqi short waterfall', 'chec
 assert(onDisk100126.tags === '想去', 'checked-in JSON S100126 tags');
 assert(onDisk100126.visibility === 'public', 'checked-in JSON S100126 visibility');
 assert(onDisk100126.thumbnail === '', 'checked-in JSON S100126 thumbnail');
-assert(onDisk100126.contributor === 'cursor', 'checked-in JSON S100126 contributor');
+assert(onDisk100126.contributor === 'ioksengtan', 'checked-in JSON S100126 contributor');
 assert(onDisk100126.created_at === '2026-09-24', 'checked-in JSON S100126 created_at');
 assert(onDisk.landmarks.map(l => l.landmark_id).filter(id => id === '100298' || id === '100299' || id === '100300').join(',') === '100298,100299,100300',
   'S100126 landmarks must be exactly 100298, 100299, 100300');
@@ -1299,19 +1299,19 @@ assert(!/Kyoto Ryokujuan Shimizu Hyakumanben Konpeito,,,想去,,public/.test(sto
 assert(/100110,,京都開化堂：手造茶筒老舖一訪,blog,,@site,blog,Kyoto Kaikado Shimogyo Tea Caddy,,想去,,public,2026-09-21,,/.test(storiesCsv),
   'S100110 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Kyoto Kaikado Shimogyo Tea Caddy,,,想去,,public/.test(storiesCsv), 'S100110 must not split tags into thumbnail/visibility');
-assert(/100118,,大阪田尻漁港朝市：週日早鳥海鮮半日,blog,,@site,blog,Tajiri Asaichi Sennan Osaka,,想去,,public,2026-09-24,,,cursor/.test(storiesCsv),
+assert(/100118,,大阪田尻漁港朝市：週日早鳥海鮮半日,blog,,@site,blog,Tajiri Asaichi Sennan Osaka,,想去,,public,2026-09-24,,,ioksengtan/.test(storiesCsv),
   'S100118 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Tajiri Asaichi Sennan Osaka,,,想去,,public/.test(storiesCsv), 'S100118 must not split tags into thumbnail/visibility');
-assert(/100112,,京都永樂屋一帶：室町手拭棉布半日,blog,,@site,blog,Kyoto Eirakuya Muromachi Tenugui,,想去,,public,2026-09-24,,,cursor/.test(storiesCsv),
+assert(/100112,,京都永樂屋一帶：室町手拭棉布半日,blog,,@site,blog,Kyoto Eirakuya Muromachi Tenugui,,想去,,public,2026-09-24,,,ioksengtan/.test(storiesCsv),
   'S100112 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Kyoto Eirakuya Muromachi Tenugui,,,想去,,public/.test(storiesCsv), 'S100112 must not split tags into thumbnail/visibility');
-assert(/100122,,京都一保堂一帶：寺町二条茶葉和菓子半日,blog,,@site,blog,Kyoto Ippodo Teramachi Tea Wagashi,,想去,,public,2026-09-24,,,cursor/.test(storiesCsv),
+assert(/100122,,京都一保堂一帶：寺町二条茶葉和菓子半日,blog,,@site,blog,Kyoto Ippodo Teramachi Tea Wagashi,,想去,,public,2026-09-24,,,ioksengtan/.test(storiesCsv),
   'S100122 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Kyoto Ippodo Teramachi Tea Wagashi,,,想去,,public/.test(storiesCsv), 'S100122 must not split tags into thumbnail/visibility');
-assert(/100085,,西伊豆堂之島：遊船、公園、海邊隱湯,blog,,@site,blog,Nishi-Izu Dogashima boat park onsen,,想去,,public,2026-09-24,,,cursor/.test(storiesCsv),
+assert(/100085,,西伊豆堂之島：遊船、公園、海邊隱湯,blog,,@site,blog,Nishi-Izu Dogashima boat park onsen,,想去,,public,2026-09-24,,,ioksengtan/.test(storiesCsv),
   'S100085 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Nishi-Izu Dogashima boat park onsen,,,想去,,public/.test(storiesCsv), 'S100085 must not split tags into thumbnail/visibility');
-assert(/100126,,礁溪住一晚：走五峰旗短瀑,blog,,@site,blog,Jiaoxi overnight Wufengqi short waterfall,,想去,,public,2026-09-24,,,cursor/.test(storiesCsv),
+assert(/100126,,礁溪住一晚：走五峰旗短瀑,blog,,@site,blog,Jiaoxi overnight Wufengqi short waterfall,,想去,,public,2026-09-24,,,ioksengtan/.test(storiesCsv),
   'S100126 CSV row must keep single-token 想去 in tags with no comma spill');
 assert(!/Jiaoxi overnight Wufengqi short waterfall,,,想去,,public/.test(storiesCsv), 'S100126 must not split tags into thumbnail/visibility');
 const landmarksCsv = fs.readFileSync(path.join(ROOT, 'data', 'landmarks.csv'), 'utf8');
@@ -1596,7 +1596,7 @@ assert(fs.statSync(path.join(ROOT, DEFAULT_OG_IMAGE)).size < 500000, 'default OG
 
 const shareable = shareableStories(payload.stories, blogHtml);
 const shareableIds = shareable.map(s => s.story_id);
-const expectedShareIds = ['1024', '1025', '1027', '1028', '1029', '1030', '1031', '1032', '1033', '1034', '100023', '100024', '100026', '100030', '100032', '100033', '100034', '100035', '100036', '100037', '100038', '100039', '100040', '100041', '100042', '100043', '100044', '100045', '100046', '100047', '100048', '100049', '100050', '100051', '100052', '100053', '100054', '100055', '100057', '100059', '100060', '100062', '100063', '100064', '100065', '100066', '100067', '100068', '100069', '100070', '100071', '100072', '100073', '100074', '100075', '100078', '100079', '100080', '100081', '100082', '100083', '100084', '100085', '100086', '100088', '100092', '100093', '100094', '100099', '100102', '100104', '100106', '100105', '100111', '100110', '100116', '100117', '100118', '100112', '100122', '100121', '100126', '100124', '100128', '100129', '100132', '100131', '100135', '100147', '100146', '100149', '100148', '100155', '100156', '100159', '100160', '100161', '100168', '100163', '100164', '100166', '100170', '100174', '100158', '100177', '100172', '100184', '100191', '100192', '100195', '100197'];
+const expectedShareIds = ['1024', '1025', '1027', '1028', '1029', '1030', '1031', '1032', '1033', '1034', '100023', '100024', '100026', '100030', '100032', '100033', '100034', '100035', '100036', '100037', '100038', '100039', '100040', '100041', '100042', '100043', '100044', '100045', '100046', '100047', '100048', '100049', '100050', '100051', '100052', '100053', '100054', '100055', '100057', '100059', '100060', '100062', '100063', '100064', '100065', '100066', '100067', '100068', '100069', '100070', '100071', '100072', '100073', '100074', '100075', '100078', '100079', '100080', '100081', '100082', '100083', '100084', '100085', '100086', '100088', '100092', '100093', '100094', '100099', '100102', '100104', '100106', '100105', '100111', '100110', '100116', '100117', '100118', '100112', '100122', '100121', '100126', '100124', '100128', '100129', '100132', '100131', '100135', '100147', '100146', '100149', '100148', '100155', '100156', '100159', '100160', '100161', '100168', '100163', '100164', '100166', '100170', '100174', '100158', '100177', '100172', '100184', '100191', '100192', '100195', '100189', '100197'];
 
 expectedShareIds.forEach(id => {
   assert(shareableIds.indexOf(id) !== -1, 'shareable list must include public story ' + id);
@@ -1610,6 +1610,7 @@ assert(coverCreditLines('100156', blogHtml)[0] === '照片：皓月旗／Wikimed
 assert(coverCreditLines('100158', blogHtml)[0] === '照片：Jakub Hałun／Wikimedia Commons／CC BY-SA 4.0', '100158 cover credit strips the work title');
 assert(coverCreditLines('100174', blogHtml)[0] === '照片：Maulits／Wikimedia Commons／CC BY-SA 4.0', '100174 cover credit');
 assert(coverCreditLines('100184', blogHtml)[0] === '照片：Suicasmo／Wikimedia Commons／CC BY-SA 4.0（本站裁切）', '100184 cropped share image says 本站裁切 (CREDITS.md og row)');
+assert(coverCreditLines('100189', blogHtml)[0] === '照片：Suicasmo／Wikimedia Commons／CC BY-SA 4.0（本站裁切）', '100189 cropped share image says 本站裁切 (CREDITS.md og row)');
 assert(coverCreditLines('1024', blogHtml)[0] === '照片：Jirka Matousek／Wikimedia Commons／CC BY 2.0', '1024 caption credit');
 assert(coverCreditLines('100085', blogHtml)[0] === '照片：Photos of Japan／Wikimedia Commons／CC0', '100085 credit comes from CREDITS.md');
 assert(coverCreditLines('100131', blogHtml)[0] === '照片：別府市（別府画像ライブラリー）', '100131 keeps the caption credit without inventing a license');
