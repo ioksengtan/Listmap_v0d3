@@ -17,7 +17,7 @@
       "created_at": "2026-09-23",
       "start_date": "",
       "end_date": "",
-      "contributor": "claude-sonnet-5"
+      "contributor": "ioksengtan"
     }
   ],
   "landmarks": [
@@ -31,7 +31,7 @@
       "link": "https://www.hotel-juraku.co.jp/ito/",
       "address": "",
       "tags": "",
-      "contributor": "claude-sonnet-5",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     },
@@ -45,7 +45,7 @@
       "link": "https://ichinobo.com/matsushima/",
       "address": "",
       "tags": "",
-      "contributor": "claude-sonnet-5",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     },
@@ -59,7 +59,7 @@
       "link": "https://www.shiretoko.co.jp/",
       "address": "",
       "tags": "",
-      "contributor": "claude-sonnet-5",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     },
@@ -73,7 +73,7 @@
       "link": "https://www.ichinobo.com/yutomori-club/",
       "address": "",
       "tags": "",
-      "contributor": "claude-sonnet-5",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     }

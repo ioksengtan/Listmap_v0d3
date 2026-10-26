@@ -17,7 +17,7 @@
       "created_at": "2026-09-24",
       "start_date": "",
       "end_date": "",
-      "contributor": "cursor"
+      "contributor": "ioksengtan"
     }
   ],
   "landmarks": [
@@ -31,7 +31,7 @@
       "link": "https://www.eirakuya.jp/",
       "address": "",
       "tags": "",
-      "contributor": "cursor",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     },
@@ -45,7 +45,7 @@
       "link": "",
       "address": "",
       "tags": "",
-      "contributor": "cursor",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     },
@@ -59,7 +59,7 @@
       "link": "https://www.bunpaku.or.jp/",
       "address": "",
       "tags": "",
-      "contributor": "cursor",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     },
@@ -73,7 +73,7 @@
       "link": "https://baisenan.co.jp/about/shop/",
       "address": "",
       "tags": "",
-      "contributor": "cursor",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     }
