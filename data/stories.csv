@@ -88,39 +88,40 @@ story_id,collection_id,title,type,link,author,what,where,avatar,tags,thumbnail,v
 100111,,京都綠壽庵清水：百萬遍金平糖專賣一訪,blog,,@site,blog,Kyoto Ryokujuan Shimizu Hyakumanben Konpeito,,想去,,public,2026-09-21,,,ioksengtan
 100110,,京都開化堂：手造茶筒老舖一訪,blog,,@site,blog,Kyoto Kaikado Shimogyo Tea Caddy,,想去,,public,2026-09-21,,,ioksengtan
 
-100116,,日本超值溫泉飯店合輯：伊東、松島、知床、藏王四選,blog,,@site,blog,Japan,,想去,,public,2026-09-23,,,claude-sonnet-5
-100117,,紐約餐飲教父 Danny Meyer：從一間小餐館到待客哲學帝國,blog,,@site,blog,"New York, USA",,"想去,人物",,public,2026-09-23,,,claude-sonnet-5
-100118,,大阪田尻漁港朝市：週日早鳥海鮮半日,blog,,@site,blog,Tajiri Asaichi Sennan Osaka,,想去,,public,2026-09-24,,,cursor
-100112,,京都永樂屋一帶：室町手拭棉布半日,blog,,@site,blog,Kyoto Eirakuya Muromachi Tenugui,,想去,,public,2026-09-24,,,cursor
-100122,,京都一保堂一帶：寺町二条茶葉和菓子半日,blog,,@site,blog,Kyoto Ippodo Teramachi Tea Wagashi,,想去,,public,2026-09-24,,,cursor
-100121,,星野佳路與星野集團：從輕井澤一間溫泉旅館到五個品牌的版圖,blog,,@site,blog,Japan,,"想去,人物",,public,2026-09-24,,,claude-sonnet-5
-100126,,礁溪住一晚：走五峰旗短瀑,blog,,@site,blog,Jiaoxi overnight Wufengqi short waterfall,,想去,,public,2026-09-24,,,cursor
-100124,,隈研吾：從東京奧運主場館到花蓮貨櫃星巴克,blog,,@site,blog,Japan,,"想去,人物",,public,2026-09-24,,,claude-sonnet-5
-100128,,台東美濃冰品：退休台糖員工開的竹管厝冰店,blog,,@site,blog,"Beinan, Taitung, Taiwan",,想去,,public,2026-09-24,,,claude-sonnet-5
-100129,,台9線卑南半日：遺址草地、竹管厝吃冰、牧場收尾,blog,,@site,blog,Taitung Beinan Highway 9 half-day Beinan Site Park Mino Ice Chulu Ranch,,想去,,public,2026-09-25,,
-100132,,陽明山巫雲山莊半日：石頭厝、美軍宿舍、前山公園,blog,,@site,blog,Yangmingshan Shanzihou Wuyun Villa US Military Dormitories Qianshan Park half-day,,想去,,public,2026-09-28,,
-100131,,別府明礬到鐵輪：住一晚，隔天早上走湯煙坡道,blog,,@site,blog,Beppu Myoban Onsen overnight then Kannawa Onsen steam slopes next morning,,想去,images/stories/100131/cover-206555-kannawa-steam-from-tenbodai-beppu-city-615.jpg,public,2026-09-29,,
-100135,,佛羅倫斯美食巡禮：牛肚三明治、中央市場與丁骨牛排,blog,,@site,blog,"Florence, Italy",,想去,,public,2026-09-28,,,claude-sonnet-5
-100147,,台南安平半日：古堡、樹屋、老街、億載金城,blog,,@site,blog,"Anping, Tainan, Taiwan",,台灣,,public,2026-10-04,,,claude-sonnet-4-6
-100146,,烏來福山半日：卡拉莫基步道看南勢溪，大羅蘭溪踏淺水,blog,,@site,blog,Fushan Wulai New Taipei half day: Kalamoji Trail by the Nanshi River and wading the Tranan Creek shallows,,想去,images/stories/100146/cover-207300-nanshi-river-under-fushan-bridge-1-commons-taiwankengo.jpg,public,2026-10-05,,,
-100149,,群馬霧積溫泉：從橫川站進山，走半小時山路住進金湯館,blog,,@site,blog,Kirizumi Onsen Gunma: from JR Yokokawa Station a 30-minute mountain walk up to Kintokan inn then the Usui No. 3 Bridge,,"想去,渡假",images/stories/100149/cover-207452-kirizumi-onsen-parking-commons-bruno-plus.jpg,public,2026-10-05,,,
-100148,,大分長湯溫泉住一晚：隔天走田間路，去七里田溫泉的下湯,blog,,@site,blog,Nagayu Onsen Taketa Oita overnight then bus and field walk to Shichirida Onsen Shitayu next morning,,想去,images/stories/100148/cover-207400-ramune-onsen-exterior-commons-belle-equipe.jpg,public,2026-10-05,,,
-100155,,普利亞五天：以巴里為基地的小鎮日遊,blog,,@site,blog,"Puglia, Italy",,想去,,public,2026-10-07,,,claude-sonnet-5
-100156,,新潟三條：公車坐到八木鼻岩壁，沿溪走半小時住進嵐溪莊,blog,,@site,blog,Sanjo Niigata: Echigo Kotsu bus from JR Higashi-Sanjo Station to the Yagigahana cliff then a 30-minute walk along the Morikado River to Echigo-Nagano Onsen Rankeiso inn,,"想去,渡假",images/stories/100156/cover-207803-rankeiso-ryokufukan-commons-kougetsuki.jpg,public,2026-10-07,,,
-100159,,葡萄牙萊薩達帕爾梅拉：把游泳池藏進大西洋的岩石裡,blog,,@site,blog,"Porto, Portugal",,想去,,public,2026-10-09,,,claude-sonnet-5
-100160,,西薩 Álvaro Siza：從海邊泳池到普立茲克獎的波爾圖建築師,blog,,@site,blog,Portugal,,"想去,人物",,public,2026-10-09,,,claude-sonnet-5
-100161,,2026台灣設計展最後一天下午：桃園會展中心到光流方舟,blog,https://www.designexpo.org.tw/,@site,blog,"Qingpu, Taoyuan, Taiwan",,"想去,台灣",,public,2026-10-11,,,claude-sonnet-5
-100168,,安藤忠雄 Tadao Ando：從拳擊手到普立茲克獎的清水混凝土建築師,blog,,@site,blog,"Japan",,"想去,人物",,public,2026-10-12,,,claude-sonnet-5
-100163,,好市有戲：五個市場與商圈,blog,https://designexpo.org.tw/designexpo/zh-TW/news/30,@site,blog,Taiwan,,"想去,台灣",,public,2026-10-11,,,claude-sonnet-5
-100164,,平溪老街散步地圖：十個點走一圈,blog,,@site,blog,"Pingxi, New Taipei, Taiwan",,"想去,台灣",,public,2026-10-11,,,claude-sonnet-5
-100166,,飛機一落地，先去泡酵素浴：赤坂的發酵 SPA Re+,blog,,@site,blog,"Akasaka, Tokyo, Japan",,"想去,日本,渡假",,public,2026-10-11,,,claude-sonnet-5
-100170,,黑川溫泉住兩晚：白天阿蘇，晚上吃 Au Kurokawa,blog,,@site,blog,"Kurokawa Onsen, Kumamoto, Japan",,"想去,日本,渡假",,public,2026-10-13,,,claude-sonnet-5
-100174,,群馬水上：坐電動巴士看一之倉澤紅葉，走回山腳住進仙壽庵,blog,,@site,blog,"Minakami Gunma: Kan-etsu Kotsu bus from JR Minakami Station to Tanigawadake Joch, the Ichinokurasawa electric guide bus from the Mount Tanigawa Museum, a one-hour walk back down the old Route 291 past Machigasawa, then Tanigawa Onsen Bettei Senjuan inn",,"想去,渡假",images/stories/100174/cover-208702-ichinokurasawa-commons-maulits.jpg,public,2026-10-14,,,
-100158,,峇里島烏魯瓦圖（Uluwatu）：健身、蒸氣、瑜珈，再住進懸崖,blog,,@site,blog,"Uluwatu Bali: five wellness spots from an Instagram Reel (Bambu Fitness gym, Atmos steam and cold plunge, Alchemy Yoga, Chao Villa stay, The Istana cliff retreat); wish list, not visited",,"想去,渡假",images/stories/100158/cover-uluwatu-temple-commons-jakub-halun.jpg,public,2026-10-14,,,
-100177,,COMO Metropolitan：曼谷設計飯店的老大哥,blog,,@site,blog,"Sathon, Bangkok, Thailand",,"想去,泰國,渡假",,public,2026-10-15,,,claude-sonnet-5
-100172,,躺在山上的竹屋：巴厘島賽德曼 Veluvana,blog,,@site,blog,"Sidemen, Bali, Indonesia",,"想去,巴厘島,渡假",,public,2026-10-13,,,claude-sonnet-5
-100184,,熱海：繞來宮神社的大楠、逛起雲閣，住進隈研吾的玻璃屋海峯樓,blog,,@site,blog,"Atami Shizuoka: the shopping streets in front of JR Atami Station, the Ito Line to Kinomiya for the 2,100-year-old camphor tree at Kinomiya Shrine, the 1919 Kiunkaku villa, Atami Sun Beach, then one night at ATAMI Kaihourou, the four-room inn in Kengo Kuma's 1995 Water/Glass building; wish list, not visited",,"想去,渡假",images/stories/100184/cover-209203-atami-sun-beach-commons-suicasmo.jpg,public,2026-10-17,,,
-100191,,大阪午夜約會：住島之內，去千日前打網球、吃壽司,blog,,@site,blog,"Osaka, Japan",,"想去,日本,大阪",,public,2026-10-23,,,claude-sonnet-5
-100192,,Bellevue 圖書館裡的免費 Makerspace,blog,https://kcls.org/bellevuemakerspace/,@site,blog,"Bellevue, Washington, USA",,"想去,美國,Makerspace",,public,2026-10-23,,,claude-sonnet-5
+100116,,日本超值溫泉飯店合輯：伊東、松島、知床、藏王四選,blog,,@site,blog,Japan,,想去,,public,2026-09-23,,,ioksengtan
+100117,,紐約餐飲教父 Danny Meyer：從一間小餐館到待客哲學帝國,blog,,@site,blog,"New York, USA",,"想去,人物",,public,2026-09-23,,,ioksengtan
+100118,,大阪田尻漁港朝市：週日早鳥海鮮半日,blog,,@site,blog,Tajiri Asaichi Sennan Osaka,,想去,,public,2026-09-24,,,ioksengtan
+100112,,京都永樂屋一帶：室町手拭棉布半日,blog,,@site,blog,Kyoto Eirakuya Muromachi Tenugui,,想去,,public,2026-09-24,,,ioksengtan
+100122,,京都一保堂一帶：寺町二条茶葉和菓子半日,blog,,@site,blog,Kyoto Ippodo Teramachi Tea Wagashi,,想去,,public,2026-09-24,,,ioksengtan
+100121,,星野佳路與星野集團：從輕井澤一間溫泉旅館到五個品牌的版圖,blog,,@site,blog,Japan,,"想去,人物",,public,2026-09-24,,,ioksengtan
+100126,,礁溪住一晚：走五峰旗短瀑,blog,,@site,blog,Jiaoxi overnight Wufengqi short waterfall,,想去,,public,2026-09-24,,,ioksengtan
+100124,,隈研吾：從東京奧運主場館到花蓮貨櫃星巴克,blog,,@site,blog,Japan,,"想去,人物",,public,2026-09-24,,,ioksengtan
+100128,,台東美濃冰品：退休台糖員工開的竹管厝冰店,blog,,@site,blog,"Beinan, Taitung, Taiwan",,想去,,public,2026-09-24,,,ioksengtan
+100129,,台9線卑南半日：遺址草地、竹管厝吃冰、牧場收尾,blog,,@site,blog,Taitung Beinan Highway 9 half-day Beinan Site Park Mino Ice Chulu Ranch,,想去,,public,2026-09-25,,,ioksengtan
+100132,,陽明山巫雲山莊半日：石頭厝、美軍宿舍、前山公園,blog,,@site,blog,Yangmingshan Shanzihou Wuyun Villa US Military Dormitories Qianshan Park half-day,,想去,,public,2026-09-28,,,ioksengtan
+100131,,別府明礬到鐵輪：住一晚，隔天早上走湯煙坡道,blog,,@site,blog,Beppu Myoban Onsen overnight then Kannawa Onsen steam slopes next morning,,想去,images/stories/100131/cover-206555-kannawa-steam-from-tenbodai-beppu-city-615.jpg,public,2026-09-29,,,ioksengtan
+100135,,佛羅倫斯美食巡禮：牛肚三明治、中央市場與丁骨牛排,blog,,@site,blog,"Florence, Italy",,想去,,public,2026-09-28,,,ioksengtan
+100147,,台南安平半日：古堡、樹屋、老街、億載金城,blog,,@site,blog,"Anping, Tainan, Taiwan",,台灣,,public,2026-10-04,,,ioksengtan
+100146,,烏來福山半日：卡拉莫基步道看南勢溪，大羅蘭溪踏淺水,blog,,@site,blog,Fushan Wulai New Taipei half day: Kalamoji Trail by the Nanshi River and wading the Tranan Creek shallows,,想去,images/stories/100146/cover-207300-nanshi-river-under-fushan-bridge-1-commons-taiwankengo.jpg,public,2026-10-05,,,ioksengtan
+100149,,群馬霧積溫泉：從橫川站進山，走半小時山路住進金湯館,blog,,@site,blog,Kirizumi Onsen Gunma: from JR Yokokawa Station a 30-minute mountain walk up to Kintokan inn then the Usui No. 3 Bridge,,"想去,渡假",images/stories/100149/cover-207452-kirizumi-onsen-parking-commons-bruno-plus.jpg,public,2026-10-05,,,ioksengtan
+100148,,大分長湯溫泉住一晚：隔天走田間路，去七里田溫泉的下湯,blog,,@site,blog,Nagayu Onsen Taketa Oita overnight then bus and field walk to Shichirida Onsen Shitayu next morning,,想去,images/stories/100148/cover-207400-ramune-onsen-exterior-commons-belle-equipe.jpg,public,2026-10-05,,,ioksengtan
+100155,,普利亞五天：以巴里為基地的小鎮日遊,blog,,@site,blog,"Puglia, Italy",,想去,,public,2026-10-07,,,ioksengtan
+100156,,新潟三條：公車坐到八木鼻岩壁，沿溪走半小時住進嵐溪莊,blog,,@site,blog,Sanjo Niigata: Echigo Kotsu bus from JR Higashi-Sanjo Station to the Yagigahana cliff then a 30-minute walk along the Morikado River to Echigo-Nagano Onsen Rankeiso inn,,"想去,渡假",images/stories/100156/cover-207803-rankeiso-ryokufukan-commons-kougetsuki.jpg,public,2026-10-07,,,ioksengtan
+100159,,葡萄牙萊薩達帕爾梅拉：把游泳池藏進大西洋的岩石裡,blog,,@site,blog,"Porto, Portugal",,想去,,public,2026-10-09,,,ioksengtan
+100160,,西薩 Álvaro Siza：從海邊泳池到普立茲克獎的波爾圖建築師,blog,,@site,blog,Portugal,,"想去,人物",,public,2026-10-09,,,ioksengtan
+100161,,2026台灣設計展最後一天下午：桃園會展中心到光流方舟,blog,https://www.designexpo.org.tw/,@site,blog,"Qingpu, Taoyuan, Taiwan",,"想去,台灣",,public,2026-10-11,,,ioksengtan
+100168,,安藤忠雄 Tadao Ando：從拳擊手到普立茲克獎的清水混凝土建築師,blog,,@site,blog,"Japan",,"想去,人物",,public,2026-10-12,,,ioksengtan
+100163,,好市有戲：五個市場與商圈,blog,https://designexpo.org.tw/designexpo/zh-TW/news/30,@site,blog,Taiwan,,"想去,台灣",,public,2026-10-11,,,ioksengtan
+100164,,平溪老街散步地圖：十個點走一圈,blog,,@site,blog,"Pingxi, New Taipei, Taiwan",,"想去,台灣",,public,2026-10-11,,,ioksengtan
+100166,,飛機一落地，先去泡酵素浴：赤坂的發酵 SPA Re+,blog,,@site,blog,"Akasaka, Tokyo, Japan",,"想去,日本,渡假",,public,2026-10-11,,,ioksengtan
+100170,,黑川溫泉住兩晚：白天阿蘇，晚上吃 Au Kurokawa,blog,,@site,blog,"Kurokawa Onsen, Kumamoto, Japan",,"想去,日本,渡假",,public,2026-10-13,,,ioksengtan
+100174,,群馬水上：坐電動巴士看一之倉澤紅葉，走回山腳住進仙壽庵,blog,,@site,blog,"Minakami Gunma: Kan-etsu Kotsu bus from JR Minakami Station to Tanigawadake Joch, the Ichinokurasawa electric guide bus from the Mount Tanigawa Museum, a one-hour walk back down the old Route 291 past Machigasawa, then Tanigawa Onsen Bettei Senjuan inn",,"想去,渡假",images/stories/100174/cover-208702-ichinokurasawa-commons-maulits.jpg,public,2026-10-14,,,ioksengtan
+100158,,峇里島烏魯瓦圖（Uluwatu）：健身、蒸氣、瑜珈，再住進懸崖,blog,,@site,blog,"Uluwatu Bali: five wellness spots from an Instagram Reel (Bambu Fitness gym, Atmos steam and cold plunge, Alchemy Yoga, Chao Villa stay, The Istana cliff retreat); wish list, not visited",,"想去,渡假",images/stories/100158/cover-uluwatu-temple-commons-jakub-halun.jpg,public,2026-10-14,,,ioksengtan
+100177,,COMO Metropolitan：曼谷設計飯店的老大哥,blog,,@site,blog,"Sathon, Bangkok, Thailand",,"想去,泰國,渡假",,public,2026-10-15,,,ioksengtan
+100172,,躺在山上的竹屋：巴厘島賽德曼 Veluvana,blog,,@site,blog,"Sidemen, Bali, Indonesia",,"想去,巴厘島,渡假",,public,2026-10-13,,,ioksengtan
+100184,,熱海：繞來宮神社的大楠、逛起雲閣，住進隈研吾的玻璃屋海峯樓,blog,,@site,blog,"Atami Shizuoka: the shopping streets in front of JR Atami Station, the Ito Line to Kinomiya for the 2,100-year-old camphor tree at Kinomiya Shrine, the 1919 Kiunkaku villa, Atami Sun Beach, then one night at ATAMI Kaihourou, the four-room inn in Kengo Kuma's 1995 Water/Glass building; wish list, not visited",,"想去,渡假",images/stories/100184/cover-209203-atami-sun-beach-commons-suicasmo.jpg,public,2026-10-17,,,ioksengtan
+100191,,大阪午夜約會：住島之內，去千日前打網球、吃壽司,blog,,@site,blog,"Osaka, Japan",,"想去,日本,大阪",,public,2026-10-23,,,ioksengtan
+100192,,Bellevue 圖書館裡的免費 Makerspace,blog,https://kcls.org/bellevuemakerspace/,@site,blog,"Bellevue, Washington, USA",,"想去,美國,Makerspace",,public,2026-10-23,,,ioksengtan
 100195,,台東一天吃十家：台11線北上那界、東河、成功，傍晚回台東市,blog,,@site,blog,"Taitung, Taiwan",,"想去,台灣,美食",images/stories/100195/209750-xinlan-harbor-commons-eric-deng.jpg,public,2026-10-23,,,ioksengtan
-100197,,京都伏見半日：稻荷大社千本鳥居與伏見酒藏,blog,,@site,blog,"Fushimi, Kyoto, Japan",,"想去,日本,京都",,public,2026-10-26,,,claude-sonnet-5
+100189,,箱根一天：大涌谷吃黑蛋、走過關所和箱根神社，住進松坂屋本店,blog,,@site,blog,"Hakone Kanagawa: the Hakone Ropeway from Sounzan to Owakudani for black eggs, the pirate ship across Lake Ashi to the Hakone Checkpoint (rebuilt in 2007), the old cedar avenue to Hakone Shrine and its Peace Torii in the lake, then the H-line bus to one night at Matsuzakaya Honten in Ashinoyu, an inn founded in 1662; wish list, not visited",,"想去,渡假",images/stories/100189/cover-209453-heiwa-torii-commons-suicasmo.jpg,public,2026-10-21,,,ioksengtan
+100197,,京都伏見半日：稻荷大社千本鳥居與伏見酒藏,blog,,@site,blog,"Fushimi, Kyoto, Japan",,"想去,日本,京都",,public,2026-10-26,,,ioksengtan
