@@ -1,0 +1,97 @@
+{
+  "stories": [
+    {
+      "story_id": "100189",
+      "collection_id": "",
+      "title": "箱根一天：大涌谷吃黑蛋、走過關所和箱根神社，住進松坂屋本店",
+      "type": "blog",
+      "link": "",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "Hakone Kanagawa: the Hakone Ropeway from Sounzan to Owakudani for black eggs, the pirate ship across Lake Ashi to the Hakone Checkpoint (rebuilt in 2007), the old cedar avenue to Hakone Shrine and its Peace Torii in the lake, then the H-line bus to one night at Matsuzakaya Honten in Ashinoyu, an inn founded in 1662; wish list, not visited",
+      "avatar": "",
+      "tags": "想去,渡假",
+      "thumbnail": "images/stories/100189/cover-209453-heiwa-torii-commons-suicasmo.jpg",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-10-21",
+      "start_date": "",
+      "end_date": "",
+      "contributor": ""
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "209450",
+      "story_id": "100189",
+      "name": "大涌谷",
+      "lat": "35.2444297",
+      "lng": "139.0196074",
+      "content": "路線第一站。箱根町仙石原 1251（大涌谷站）。箱根空中纜車（箱根ロープウェイ）早雲山、大涌谷、姥子、桃源台四站，每段約 10 分，約 1 分一班；2 月到 11 月 9:00–17:00、12 月到 1 月 9:00–16:15；天候不佳、定期檢修時會停駛（箱根ナビ）。神奈川縣「箱根・大涌谷情報」（2026-05-27 更新）：纜車沒有因火山活動的特別運行限制；自然研究路要網路預約並付協力金 800 日圓；有氣喘、支氣管、呼吸道、心臟疾病或裝心律調節器的人請勿前往大涌谷園地。2026-10-21 氣象廳現行噴火警報清單沒有箱根山（噴火警戒等級 1）。黑蛋 4 顆 500 日圓，販售 9:00–16:40，可能賣完（大涌谷くろたまご館官網）。座標採 OpenStreetMap 大涌谷站 way/240474980 的中心點，與國土地理院「仙石原 1251 番地」相差約 380 公尺（地址點在大涌谷站北邊）。",
+      "link": "https://www.pref.kanagawa.jp/docs/j8g/cnt/f532566/",
+      "address": "",
+      "tags": "",
+      "contributor": "",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "209451",
+      "story_id": "100189",
+      "name": "箱根關所（箱根関所）",
+      "lat": "35.1922482",
+      "lng": "139.0263584",
+      "content": "路線第二站。箱根町箱根 1。從桃源台坐箱根海賊船到箱根町港約 25–40 分（箱根ナビ），箱根町港走 5 分（箱根関所官網）。約 1619 年（元和 5 年）設在現址（箱根関所官網資料頁）；2007 年依江戶末期大修的紀錄復原江戶後期的樣子（箱根町觀光協會）。開館 9:00–17:00（12 月到 2 月到 16:30），閉館前 30 分停止入場；大人 500 日圓、小孩 250 日圓（官網）。座標採 OpenStreetMap 箱根関所 way/772690985（tourism=museum），與國土地理院「箱根 1 番地」相差約 50 公尺。",
+      "link": "https://www.hakonesekisyo.jp/",
+      "address": "",
+      "tags": "",
+      "contributor": "",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "209452",
+      "story_id": "100189",
+      "name": "箱根神社",
+      "lat": "35.2039578",
+      "lng": "139.0255666",
+      "content": "路線第三站。箱根町元箱根 80-1。757 年萬卷上人在現址建社殿；1618 年東海道整修、設箱根宿與關所後成為交通平安祈願所（神社官網）。第四鳥居旁正參道 90 級石階（神社官網境內介紹）。元箱根港走約 10 分（神社官網交通頁）。御札所與御神印受理 8:15–17:00、寶物殿 9:00–16:00（神社官網）。從箱根關所過來沿舊街道杉並木：杉並木從元箱根到恩賜箱根公園約 500 公尺、四百多棵，傳 1618 年植（箱根町觀光協會）。座標採 OpenStreetMap 箱根神社 way/553740875。",
+      "link": "https://hakonejinja.or.jp/hakone/",
+      "address": "",
+      "tags": "",
+      "contributor": "",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "209453",
+      "story_id": "100189",
+      "name": "平和鳥居（平和の鳥居）",
+      "lat": "35.2027502",
+      "lng": "139.0257668",
+      "content": "路線第四站。箱根神社在芦之湖湖上的鳥居。1952 年為慶祝上皇立太子禮與講和條約簽訂而建；1964 年為慶祝鎮座 1200 年與東京奧運掛上吉田茂親筆的「平和」匾額；箱根神社其他鳥居是明神鳥居，只有這座是兩部鳥居（神社官網境內介紹）。到元箱根港的公車站地圖直線約 490 公尺。座標採 OpenStreetMap 平和の鳥居 way/387591959。",
+      "link": "https://hakonejinja.or.jp/hakone/keidai.html",
+      "address": "",
+      "tags": "",
+      "contributor": "",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "209454",
+      "story_id": "100189",
+      "name": "松坂屋本店",
+      "lat": "35.2214656",
+      "lng": "139.0420518",
+      "content": "路線第五站，過夜點。箱根町芦之湯 57。官網寫 1662 年創業；明治時代木戶孝允與西鄉隆盛在此會面，勝海舟、山岡鐵舟、副島種臣住過；四千坪土地上五棟館、二十一間房，兩千坪庭園；自家源泉每分鐘約 200 公升，源泉放流、不加水不加溫，剛湧出時翡翠綠、會依天氣氣溫變白濁（官網「ご案内」）。入住 15:00、退房 11:00（官網客房頁）。大浴場男女各一，入住到 0:00、5:00–9:30；五間包租露天溫泉 15:00–23:45、7:00–9:45，每次 60 分，入住後在櫃台預約（官網溫泉頁）。交通：箱根湯本站坐 H 路線往箱根町港或元箱根港的箱根登山巴士約 25 分到「東芦の湯」，走 3 分（官網交通頁）；本篇反方向從元箱根港坐 H 路線往箱根湯本（箱根ナビ元箱根港頁：經芦の湯）。2026-10-21 查看時官網最新消息 2026.9.17、空房查詢可用，營業中。座標採官網交通頁 Google 地圖連結座標，與國土地理院「芦之湯 57 番地」相差約 20 公尺；OpenStreetMap 沒有標這間旅館。 2026 年 10 月旅館官網公告：訂房管理系統被第三方入侵，部分住客資料可能外流；訂房後收到要你點連結確認訂房或付款的訊息，直接打電話問旅館（https://kinnotake-resorts.com/matsuzakayahonten/en/news_detail/211/）。",
+      "link": "https://kinnotake-resorts.com/matsuzakayahonten/about/",
+      "address": "",
+      "tags": "",
+      "contributor": "",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}
