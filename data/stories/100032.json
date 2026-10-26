@@ -17,7 +17,7 @@
       "created_at": "2026-09-06",
       "start_date": "2027-03-28",
       "end_date": "",
-      "contributor": "claude-sonnet-5"
+      "contributor": "ioksengtan"
     }
   ],
   "landmarks": [
@@ -31,7 +31,7 @@
       "link": "",
       "address": "",
       "tags": "",
-      "contributor": "claude-sonnet-5",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     },
@@ -45,7 +45,7 @@
       "link": "",
       "address": "",
       "tags": "",
-      "contributor": "claude-sonnet-5",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     },
@@ -59,7 +59,7 @@
       "link": "",
       "address": "",
       "tags": "",
-      "contributor": "claude-sonnet-5",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     },
@@ -73,7 +73,7 @@
       "link": "",
       "address": "",
       "tags": "",
-      "contributor": "claude-sonnet-5",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     },
@@ -87,7 +87,7 @@
       "link": "",
       "address": "",
       "tags": "",
-      "contributor": "claude-sonnet-5",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     },
@@ -101,7 +101,7 @@
       "link": "",
       "address": "",
       "tags": "",
-      "contributor": "claude-sonnet-5",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     },
@@ -111,12 +111,12 @@
       "name": "金剛山",
       "lat": "34.4139",
       "lng": "135.6547",
-      "content": "大阪府與奈良縣交界。約1",
-      "link": "125公尺，中級一日，比較有「爬山」的感覺。",
+      "content": "大阪府與奈良縣交界。約1,125公尺，中級一日，比較有「爬山」的感覺。",
+      "link": "",
       "address": "",
       "tags": "",
-      "contributor": "",
-      "bounds": "claude-sonnet-5",
+      "contributor": "ioksengtan",
+      "bounds": "",
       "geojson_file": ""
     },
     {
@@ -129,7 +129,7 @@
       "link": "",
       "address": "",
       "tags": "",
-      "contributor": "claude-sonnet-5",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     },
@@ -143,7 +143,7 @@
       "link": "",
       "address": "",
       "tags": "",
-      "contributor": "claude-sonnet-5",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     },
@@ -157,7 +157,7 @@
       "link": "",
       "address": "",
       "tags": "",
-      "contributor": "claude-sonnet-5",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     },
@@ -171,7 +171,7 @@
       "link": "",
       "address": "",
       "tags": "",
-      "contributor": "claude-sonnet-5",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     },
@@ -185,7 +185,7 @@
       "link": "",
       "address": "",
       "tags": "",
-      "contributor": "claude-sonnet-5",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     },
@@ -199,7 +199,7 @@
       "link": "",
       "address": "",
       "tags": "",
-      "contributor": "claude-sonnet-5",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     },
@@ -213,7 +213,7 @@
       "link": "",
       "address": "",
       "tags": "",
-      "contributor": "claude-sonnet-5",
+      "contributor": "ioksengtan",
       "bounds": "",
       "geojson_file": ""
     }

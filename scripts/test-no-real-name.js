@@ -74,7 +74,11 @@ if (failures.length) {
 
 const storiesCsv = fs.readFileSync(path.join(ROOT, 'data', 'stories.csv'), 'utf8');
 assert(storiesCsv.includes(',' + SITE_AUTHOR_TOKEN + ','), 'owner rows keep the site-author token');
-assert(storiesCsv.indexOf(siteAuthor()) === -1, 'stories.csv must not copy the display author');
+// The author column must use the token, not a copy of the display author.
+// (The contributor column is required to be exactly the account name; see test-contributor.js.)
+const { parse: parseCsv } = require('csv-parse/sync');
+const authorRows = parseCsv(storiesCsv, { columns: true, relax_column_count: true, skip_empty_lines: true });
+assert(authorRows.every(function (r) { return r.author !== siteAuthor(); }), 'stories.csv author column must not copy the display author');
 assert(fs.existsSync(path.join(ROOT, CONFIG_REL)), 'site author config missing');
 assert(creditName({ author: SITE_AUTHOR_TOKEN }) === siteAuthor(), 'share-image credit reads the site author');
 assert(creditName({ author: siteAuthor() }) === siteAuthor(), 'share-image credit accepts the resolved site author');
