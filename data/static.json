@@ -7238,6 +7238,25 @@
       "start_date": "",
       "end_date": "",
       "contributor": "ioksengtan"
+    },
+    {
+      "story_id": "100219",
+      "collection_id": "",
+      "title": "搭小火車進洞：斯洛維尼亞波斯托伊納鐘乳洞",
+      "type": "blog",
+      "link": "",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "Slovenia",
+      "avatar": "",
+      "tags": "想去",
+      "thumbnail": "",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-10-31",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "ioksengtan"
     }
   ],
   "landmarks": [
@@ -29354,6 +29373,20 @@
       "lat": "35.7945",
       "lng": "140.335",
       "content": "影片說從站前可搭接駁車，京成成田站班次約15分鐘一班，到成田機場約一小時一班。座標只是成田市區東北方的大略位置，可能差上一兩公里，不確定。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "210950",
+      "story_id": "100219",
+      "name": "波斯托伊納鐘乳洞（斯洛維尼亞）",
+      "lat": "45.782667",
+      "lng": "14.203667",
+      "content": "斯洛維尼亞西南部、波斯托伊納（Postojna）鎮旁。據官方頁面：洞內全年約10度、導覽約1.5小時（含火車與步行）、每日開放、導覽語言有斯洛維尼亞語、義大利語、英語、德語，上車前15分鐘集合；Wikipedia 寫洞穴全長約24.3公里、對外開放約5公里，火車約3.5公里加步行約1.5公里。座標取自 Wikipedia。我沒去過。",
       "link": "",
       "address": "",
       "tags": "",
