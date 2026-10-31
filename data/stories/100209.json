@@ -1,0 +1,55 @@
+{
+  "stories": [
+    {
+      "story_id": "100209",
+      "collection_id": "",
+      "title": "藏在山裡的博物館：貝聿銘的 MIHO MUSEUM",
+      "type": "blog",
+      "link": "",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "Shigaraki, Shiga, Japan",
+      "avatar": "",
+      "tags": "想去",
+      "thumbnail": "",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-10-30",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "ioksengtan"
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "210450",
+      "story_id": "100209",
+      "name": "MIHO MUSEUM",
+      "lat": "34.915",
+      "lng": "136.061",
+      "content": "滋賀縣甲賀市信樂町（據 Japan Objects 的地址為信樂町300）。貝聿銘設計，1997年開館，據介紹約八成建築在地下，以隧道與橋連到入口；開放10:00到17:00、週一休（該頁面寫的，我沒有核對官方）。我沒去過。 座標是我依地區大略估算，沒有查到精確位置，尚待地圖校正。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "210451",
+      "story_id": "100209",
+      "name": "石山站（前往 MIHO MUSEUM 的巴士起點）",
+      "lat": "34.9617",
+      "lng": "135.9006",
+      "content": "據 Japan Objects 與日本政府觀光局頁面，從京都搭 JR 東海道本線到石山站，再轉帝產巴士約50分鐘到博物館；日本政府觀光局頁面寫搭帝產巴士150路、在3號站牌上車。 座標是我依地區大略估算，沒有查到精確位置，尚待地圖校正。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}
