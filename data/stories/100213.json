@@ -1,0 +1,41 @@
+{
+  "stories": [
+    {
+      "story_id": "100213",
+      "collection_id": "",
+      "title": "一個人的雪見風呂：秋田夏瀬溫泉",
+      "type": "blog",
+      "link": "",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "Japan",
+      "avatar": "",
+      "tags": "想去",
+      "thumbnail": "",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-10-31",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "ioksengtan"
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "210650",
+      "story_id": "100213",
+      "name": "夏瀬溫泉 都わすれ",
+      "lat": "39.629868",
+      "lng": "140.699488",
+      "content": "秋田縣仙北市田澤湖卒田字夏瀬84，位在抱返溪谷裡。據 Jalan 頁面：全館10間房、15:00入住、11:00退房；據 るるぶ：泉質為鈉．鈣－硫酸鹽泉、泉溫41度、可飲用，檜木造的浴舍分熱湯與溫湯，另有包租露天風呂「夏瀬の湯っこ」。從JR角館站車程約30分鐘，接駁車（有條件）要事先預約，可選14:30或16:30。座標取自 るるぶ頁面。我沒去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}
