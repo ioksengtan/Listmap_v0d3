@@ -1,0 +1,41 @@
+{
+  "stories": [
+    {
+      "story_id": "100225",
+      "collection_id": "",
+      "title": "把圖書館搬到溪水邊：首爾清溪川「책읽는 맑은냇가」",
+      "type": "blog",
+      "link": "",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "Seoul",
+      "avatar": "",
+      "tags": "想去",
+      "thumbnail": "",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-11-02",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "ioksengtan"
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "211250",
+      "story_id": "100225",
+      "name": "清溪川 毛廛橋到廣通橋一帶（書讀清澈溪邊）",
+      "lat": "37.5689",
+      "lng": "126.9799",
+      "content": "首爾清溪川「책읽는 맑은냇가」（書讀清澈溪邊）的位置，據國際新聞報導在「毛廛橋到廣通橋一帶」。2026年這個戶外閱讀活動，報導說辦到11月1日、11:00到18:00。座標是我依兩座橋的大略位置取的中間點，沒有精確核對。我沒去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}
