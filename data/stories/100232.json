@@ -1,0 +1,97 @@
+{
+  "stories": [
+    {
+      "story_id": "100232",
+      "collection_id": "",
+      "title": "世界的五稜郭：展示板上那幾顆星",
+      "type": "blog",
+      "link": "",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "Japan",
+      "avatar": "",
+      "tags": "想去",
+      "thumbnail": "",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-11-04",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "ioksengtan"
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "211600",
+      "story_id": "100232",
+      "name": "函館五稜郭",
+      "lat": "41.7969",
+      "lng": "140.757",
+      "content": "展示板「世界的五稜郭」上的函館（日本）。展示板放在地圖正中的就是它。據 ANA 旅遊頁面：函館五稜郭是江戶時代末期建的星形城郭，用的是15世紀前後在歐洲想出來的星形要塞形式，周圍有土壘和水濠，現在是史跡公園，也是賞櫻名所；旁邊的五稜郭塔高107公尺，可以看到完整的星形。展示板寫的是它被當成「模型」，歐洲有許多這種稜堡式的城塞都市和要塞。 座標是我依地區大略標示，沒有核對；我沒去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "211601",
+      "story_id": "100232",
+      "name": "佐久（龍岡城五稜郭）",
+      "lat": "36.261",
+      "lng": "138.492",
+      "content": "展示板「世界的五稜郭」上的長野縣佐久（日本）。地圖上日本的第二顆星標的是佐久。據旅遊頁面：龍岡城是奧殿藩的陣屋，1863年獲准遷到信濃國並開始興建，石垣與土壘在1866年12月完成，仿的是法國式（Vauban式）的稜堡；規模約是函館的一半，1872年被拆除，現在只剩御臺所櫓。學校用地不開放，要看櫓的內部需事先向佐久市教育委員會預約。 座標是我依地區大略標示，沒有核對；我沒去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "211602",
+      "story_id": "100232",
+      "name": "台南",
+      "lat": "22.9999",
+      "lng": "120.227",
+      "content": "展示板「世界的五稜郭」上的台南（台灣）。地圖上台灣的標示只寫「台南／Tainan」，沒有寫是哪個堡，所以我只標台南市的大略位置，不指定是哪一座。 座標是我依地區大略標示，沒有核對；我沒去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "211603",
+      "story_id": "100232",
+      "name": "順化（Hue）",
+      "lat": "16.4637",
+      "lng": "107.5909",
+      "content": "展示板「世界的五稜郭」上的順化（越南）。展示板寫的是「フエ／Hue」，同樣沒有指出是哪個建築，所以我只標順化的市中心。 座標是我依地區大略標示，沒有核對；我沒去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "211604",
+      "story_id": "100232",
+      "name": "北寧（Bac Ninh）",
+      "lat": "21.1861",
+      "lng": "106.0763",
+      "content": "展示板「世界的五稜郭」上的北寧（越南）。展示板寫的是「バクニン／Bac Ninh」，同樣沒有指出是哪個建築，我只標北寧的市區。 座標是我依地區大略標示，沒有核對；我沒去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}
