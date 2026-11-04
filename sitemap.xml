@@ -2,15 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ioksengtan.github.io/Listmap_v0d3/index.html</loc>
-    <lastmod>2026-11-02</lastmod>
+    <lastmod>2026-11-04</lastmod>
   </url>
   <url>
     <loc>https://ioksengtan.github.io/Listmap_v0d3/about.html</loc>
-    <lastmod>2026-11-02</lastmod>
+    <lastmod>2026-11-04</lastmod>
   </url>
   <url>
     <loc>https://ioksengtan.github.io/Listmap_v0d3/blog.html</loc>
-    <lastmod>2026-11-02</lastmod>
+    <lastmod>2026-11-04</lastmod>
   </url>
   <url>
     <loc>https://ioksengtan.github.io/Listmap_v0d3/stories/1024.html</loc>
@@ -469,6 +469,10 @@
     <lastmod>2026-10-28</lastmod>
   </url>
   <url>
+    <loc>https://ioksengtan.github.io/Listmap_v0d3/stories/100207.html</loc>
+    <lastmod>2026-10-28</lastmod>
+  </url>
+  <url>
     <loc>https://ioksengtan.github.io/Listmap_v0d3/stories/100219.html</loc>
     <lastmod>2026-10-31</lastmod>
   </url>
@@ -503,5 +507,13 @@
   <url>
     <loc>https://ioksengtan.github.io/Listmap_v0d3/stories/100225.html</loc>
     <lastmod>2026-11-02</lastmod>
+  </url>
+  <url>
+    <loc>https://ioksengtan.github.io/Listmap_v0d3/stories/100228.html</loc>
+    <lastmod>2026-11-04</lastmod>
+  </url>
+  <url>
+    <loc>https://ioksengtan.github.io/Listmap_v0d3/stories/100230.html</loc>
+    <lastmod>2026-11-04</lastmod>
   </url>
 </urlset>
