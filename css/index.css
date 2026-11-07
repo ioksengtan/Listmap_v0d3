@@ -487,3 +487,15 @@ margin-top:10px;
   margin-left: 6px;
   font-size: 12px;
 }
+
+/*
+  Shared header (css/header.css) stays at z-index 1100 so both products match.
+  Bootstrap 5.0 paints .modal-backdrop at 1040, .modal at 1050, .popover at 1060
+  and .tooltip at 1070, which would sit under that bar. Raise only this site's
+  overlay stack, in the same order, so a dialog and its backdrop cover the header.
+  css/header.css is not modified.
+*/
+.modal-backdrop { z-index: 1200; }
+.modal { z-index: 1210; }
+.popover { z-index: 1220; }
+.tooltip { z-index: 1230; }
