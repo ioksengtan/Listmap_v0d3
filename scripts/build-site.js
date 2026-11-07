@@ -26,7 +26,7 @@ const ROOT_HTML = [
 const ROOT_META = ['sitemap.xml', 'robots.txt'];
 
 /** Stylesheets referenced by those pages (link rel=stylesheet). */
-const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css'];
+const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css', 'css/header.css'];
 
 /**
  * Scripts referenced by index, about, blog, story pages, and the games.
@@ -352,3 +352,4 @@ module.exports = {
   isNonPublicVisibility,
   nonPublicStoryIds,
 };
+
