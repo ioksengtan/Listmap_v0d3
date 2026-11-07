@@ -1,0 +1,41 @@
+{
+  "stories": [
+    {
+      "story_id": "100241",
+      "collection_id": "",
+      "title": "為了雪中的原木浴槽去北海道：銀婚湯",
+      "type": "blog",
+      "link": "",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "Japan",
+      "avatar": "",
+      "tags": "想去",
+      "thumbnail": "",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-11-07",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "ioksengtan"
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "212050",
+      "story_id": "100241",
+      "name": "銀婚湯（上之湯溫泉）",
+      "lat": "42.15",
+      "lng": "140.35",
+      "content": "北海道二海郡八雲町上の湯199。據日本秘湯を守る會頁面：泉質為鈉－氯化物．碳酸氫鹽泉、源泉放流；21間客房；入住13:00、退房11:00。從JR落部站約10公里、車程約15分鐘，住宿者前一天預約可接送。座標我沒有查到，只依「八雲町上の湯」一帶大略標示，可能差數公里，請以地址為準。我沒去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}
