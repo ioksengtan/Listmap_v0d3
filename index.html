@@ -43,7 +43,9 @@
       <link rel="preconnect" href="https://fonts.googleapis.com">
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
       <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+      <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
 	  <link rel="stylesheet" href="css/index.css">
+      <link rel="stylesheet" href="css/header.css">
 
 	<script src="js/language.js"></script>
   <script src="js/map-core.js"></script>
@@ -53,10 +55,25 @@
    </head>
    <body>
 
+      <!-- 共用頁首：地圖故事為作用中。連結為絕對網址、同一分頁。 -->
+      <header class="listmap-shared-header" data-lmsh-variant="map-stories">
+         <div class="listmap-shared-header__inner">
+            <a class="listmap-shared-header__brand" href="https://ioksengtan.github.io/Listmap_v0d3/">Listmap</a>
+            <nav class="listmap-shared-header__nav" aria-label="Listmap 產品">
+               <ul class="listmap-shared-header__list">
+                  <li>
+                     <a class="listmap-shared-header__tab is-active" href="https://ioksengtan.github.io/Listmap_v0d3/" aria-current="page">地圖故事</a>
+                  </li>
+                  <li>
+                     <a class="listmap-shared-header__tab" href="https://ioksengtan.github.io/season_rail/">賽季軌道</a>
+                  </li>
+               </ul>
+            </nav>
+         </div>
+      </header>
       <nav class="navbar navbar-expand-lg navbar-light bg-light">
          <div class="container-fluid">
-            <a class="navbar-brand" href="index.html">Listmap</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation" data-i18n-aria="nav.toggle">
+            <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation" data-i18n-aria="nav.toggle">
             <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">

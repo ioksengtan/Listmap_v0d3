@@ -1,0 +1,198 @@
+/*
+ * Listmap shared brand header
+ * All rules are scoped under .listmap-shared-header — do not copy unscoped resets.
+ * Uniform height: 52px (border-box). Touch targets min-height 44px.
+ */
+
+.listmap-shared-header {
+  --lmsh-height: 52px;
+  --lmsh-touch: 44px;
+  --lmsh-bg: #ffffff;
+  --lmsh-ink: #222222;
+  --lmsh-muted: #5f6368;
+  --lmsh-line: #e2e5ea;
+  --lmsh-accent: #1f5f4a;
+  --lmsh-accent-hover: #174837;
+  --lmsh-active-bg: #edf5f1;
+  --lmsh-focus: #0b6e99;
+  --lmsh-font-sans: "Source Sans 3", "Noto Sans TC", system-ui, sans-serif;
+  --lmsh-font-mark: "Fraunces", Georgia, "Noto Serif TC", serif;
+
+  box-sizing: border-box;
+  height: var(--lmsh-height);
+  min-height: var(--lmsh-height);
+  max-height: var(--lmsh-height);
+  margin: 0;
+  padding: 0 12px;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--lmsh-bg);
+  color: var(--lmsh-ink);
+  border-bottom: 1px solid var(--lmsh-line);
+  font-family: var(--lmsh-font-sans);
+  font-size: 14px;
+  line-height: 1.3;
+  position: relative;
+  z-index: 1100;
+  flex-shrink: 0;
+  -webkit-text-size-adjust: 100%;
+}
+
+.listmap-shared-header *,
+.listmap-shared-header *::before,
+.listmap-shared-header *::after {
+  box-sizing: border-box;
+}
+
+.listmap-shared-header__inner {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 100%;
+}
+
+.listmap-shared-header__brand {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  max-width: 42%;
+  min-width: 0;
+  min-height: var(--lmsh-touch);
+  height: var(--lmsh-touch);
+  padding: 0 2px;
+  margin: 0;
+  color: var(--lmsh-ink);
+  font-family: var(--lmsh-font-mark);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.listmap-shared-header__brand:hover {
+  color: var(--lmsh-accent);
+}
+
+.listmap-shared-header__nav {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.listmap-shared-header__list {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listmap-shared-header__list li {
+  margin: 0;
+  padding: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.listmap-shared-header__tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: var(--lmsh-touch);
+  height: var(--lmsh-touch);
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--lmsh-muted);
+  font-family: var(--lmsh-font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.listmap-shared-header__tab:hover {
+  color: var(--lmsh-accent);
+  background: var(--lmsh-active-bg);
+}
+
+.listmap-shared-header__tab.is-active,
+.listmap-shared-header__tab[aria-current="page"] {
+  color: var(--lmsh-accent);
+  background: var(--lmsh-active-bg);
+  border-color: #dcebe4;
+  font-weight: 700;
+}
+
+.listmap-shared-header__brand:focus,
+.listmap-shared-header__tab:focus {
+  outline: none;
+}
+
+/* Inset focus so the ring is not clipped by the header's overflow: hidden */
+.listmap-shared-header__brand:focus-visible,
+.listmap-shared-header__tab:focus-visible {
+  outline: 2px solid var(--lmsh-focus);
+  outline-offset: -2px;
+}
+
+@media (max-width: 390px) {
+  .listmap-shared-header {
+    padding: 0 8px;
+    gap: 6px;
+  }
+
+  .listmap-shared-header__inner {
+    gap: 6px;
+  }
+
+  .listmap-shared-header__brand {
+    font-size: 0.98rem;
+    max-width: 38%;
+    min-height: var(--lmsh-touch);
+    height: var(--lmsh-touch);
+  }
+
+  .listmap-shared-header__list {
+    gap: 2px;
+  }
+
+  .listmap-shared-header__tab {
+    padding: 0 8px;
+    font-size: 0.8125rem;
+    min-height: var(--lmsh-touch);
+    height: var(--lmsh-touch);
+  }
+}

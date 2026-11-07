@@ -649,6 +649,27 @@ const aboutHtml = fs.readFileSync(path.join(ROOT, 'about.html'), 'utf8');
 const aboutJs = fs.readFileSync(path.join(ROOT, 'js', 'about.js'), 'utf8');
 
 assert(/個人地圖故事/.test(indexHtml), 'homepage copy should say 個人地圖故事');
+assert(indexHtml.includes('css/header.css'), 'homepage loads the shared header stylesheet');
+assert(indexHtml.includes('family=Noto+Sans+TC'), 'homepage loads Noto Sans TC used by the shared header');
+const sharedHeader = indexHtml.match(/<header class="listmap-shared-header"[\s\S]*?<\/header>/);
+assert(sharedHeader, 'homepage has the shared header');
+assert(sharedHeader[0].includes('data-lmsh-variant="map-stories"'), 'homepage header uses the map-stories variant');
+assert(sharedHeader[0].includes('aria-label="Listmap 產品"'), 'product navigation has its accessible name');
+assert(sharedHeader[0].includes('href="https://ioksengtan.github.io/Listmap_v0d3/"'), 'wordmark and 地圖故事 keep the existing homepage URL');
+assert(sharedHeader[0].includes('href="https://ioksengtan.github.io/season_rail/"'), '賽季軌道 keeps the existing product URL');
+assert(/class="listmap-shared-header__tab is-active"[\s\S]*aria-current="page"[\s\S]*地圖故事/.test(sharedHeader[0]), '地圖故事 is the active tab');
+assert(!/target\s*=/.test(sharedHeader[0]), 'shared header links stay in the same tab');
+assert(!/class="navbar-brand"/.test(indexHtml), 'navbar does not repeat the Listmap wordmark');
+assert(indexHtml.includes('href="blog.html"'), 'story index link stays');
+assert(indexHtml.includes('href="about.html"'), 'about link stays');
+assert(indexHtml.includes('href="game.html"'), 'game link stays');
+const headerCss = fs.readFileSync(path.join(ROOT, 'css', 'header.css'), 'utf8');
+assert(headerCss.includes('--lmsh-height: 52px'), 'shared header height stays 52px');
+assert(headerCss.includes('--lmsh-touch: 44px'), 'shared header touch target stays 44px');
+assert(headerCss.includes('z-index: 1100'), 'shared header file keeps z-index 1100');
+assert(headerCss.includes('#1f5f4a') && headerCss.includes('#ffffff') && headerCss.includes('Fraunces') && headerCss.includes('Source Sans 3'), 'shared header keeps the locked color and font tokens');
+assert(/\.modal-backdrop\s*\{\s*z-index:\s*1200/.test(indexCss), 'modal backdrop stacks above the shared header');
+assert(/\.modal\s*\{\s*z-index:\s*1210/.test(indexCss), 'modal stacks above the shared header');
 assert(/個人地圖故事/.test(aboutHtml), 'about copy should say 個人地圖故事');
 // Homepage cards are rendered client-side from data/static.json (see js/index.js
 // renderVisitorStories), capped at HOMEPAGE_MAX_SHOWN — so individual story links
