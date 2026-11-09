@@ -7542,6 +7542,25 @@
       "start_date": "",
       "end_date": "",
       "contributor": "ioksengtan"
+    },
+    {
+      "story_id": "100246",
+      "collection_id": "",
+      "title": "瓦爾斯溫泉 Therme Vals：把山挖開泡湯的 Peter Zumthor",
+      "type": "blog",
+      "link": "",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "Switzerland",
+      "avatar": "",
+      "tags": "想去",
+      "thumbnail": "",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-11-09",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "ioksengtan"
     }
   ],
   "landmarks": [
@@ -30610,6 +30629,20 @@
       "lat": "35.702207035",
       "lng": "139.815264438",
       "content": "東京都墨田區太平4-14-6。據 るるぶ：營業6:00到9:00、11:00到24:30（週六15:00起），公休為第2、第4個週一，週三男女湯對調；大人550日圓、桑拿另計（2小時制）。Time Out 寫從錦糸町站北口步行約6分鐘。座標取自 るるぶ 頁面，我沒有實地確認，我沒去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "212300",
+      "story_id": "100246",
+      "name": "Therme Vals",
+      "lat": "46.6197",
+      "lng": "9.1886",
+      "content": "瑞士格勞賓登州瓦爾斯村，建築師 Peter Zumthor 設計的溫泉浴場，1996年啟用。座標是依村莊位置大略標示，沒有核對。營業與入場資訊我沒查。我沒去過。",
       "link": "",
       "address": "",
       "tags": "",
