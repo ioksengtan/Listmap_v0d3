@@ -421,7 +421,10 @@ async function smoke(port) {
   let browser;
   try {
     let version;
-    for (let i = 0; i < 50; i += 1) {
+    // Freshly-installed Chrome on a cold CI runner can take well over 5s to
+    // expose its DevTools endpoint; poll up to ~15s (150 × 100ms) so a slow
+    // first start does not fail the deploy.
+    for (let i = 0; i < 150; i += 1) {
       try {
         const res = await fetch('http://127.0.0.1:' + debugPort + '/json/version');
         if (res.ok) {
@@ -482,8 +485,39 @@ async function smoke(port) {
       return evaluated.result && evaluated.result.value;
     }
 
-    await goto('/index.html');
-    const homeValue = await evalPage(`(() => new Promise((resolve) => {
+    const SMOKE_ATTEMPTS = 3;
+
+    // Retry a page's smoke check, reloading between attempts, so one transient
+    // third-party CDN hiccup on a single navigation does not fail the whole
+    // deploy. Leaflet/markercluster/jQuery/Bootstrap load from unpkg,
+    // code.jquery.com and jsdelivr; if one of them fails to load on a given
+    // navigation, index.js's $(document).ready handler throws inside initMap()
+    // before it ever fetches data/static.json, so the home check sees
+    // cards=0 / map=false / staticJson=false. The assertions below are
+    // unchanged — the page must still render cards, initialize the map, and
+    // load its JSON — a reload just gives a flaky network another chance first.
+    async function smokeCheck(label, urlPath, expression, assess) {
+      let problems = ['no result for ' + label];
+      for (let attempt = 1; attempt <= SMOKE_ATTEMPTS; attempt += 1) {
+        try {
+          await goto(urlPath);
+          const result = assess(await evalPage(expression, label));
+          problems = result.problems;
+          if (!problems.length) {
+            if (result.okLog) console.log(result.okLog);
+            return;
+          }
+        } catch (err) {
+          problems = ['smoke ' + label + ' error: ' + (err && err.message ? err.message : err)];
+        }
+        if (attempt < SMOKE_ATTEMPTS) {
+          console.log('retry ' + label + ' after attempt ' + attempt + ': ' + problems.join(' | '));
+        }
+      }
+      problems.forEach((message) => fail(message));
+    }
+
+    await smokeCheck('home', '/index.html', `(() => new Promise((resolve) => {
       const started = Date.now();
       function tick() {
         const cards = document.querySelectorAll('#visitor-story-list .visitor-story-card');
@@ -502,15 +536,16 @@ async function smoke(port) {
         setTimeout(tick, 100);
       }
       tick();
-    }))()`, 'home');
-    if (!homeValue || homeValue.cards < 1) fail('home page did not render story cards: ' + JSON.stringify(homeValue));
-    if (!homeValue || !homeValue.map) fail('home page map did not initialize: ' + JSON.stringify(homeValue));
-    if (!homeValue || !homeValue.staticJson) fail('home page did not load data/static.json: ' + JSON.stringify(homeValue));
-    else console.log('smoke home ok ' + JSON.stringify(homeValue));
+    }))()`, (homeValue) => {
+      const problems = [];
+      if (!homeValue || homeValue.cards < 1) problems.push('home page did not render story cards: ' + JSON.stringify(homeValue));
+      if (!homeValue || !homeValue.map) problems.push('home page map did not initialize: ' + JSON.stringify(homeValue));
+      if (!homeValue || !homeValue.staticJson) problems.push('home page did not load data/static.json: ' + JSON.stringify(homeValue));
+      return { problems: problems, okLog: 'smoke home ok ' + JSON.stringify(homeValue) };
+    });
 
     for (const id of SMOKE_STORIES) {
-      await goto('/stories/' + id + '.html');
-      const value = await evalPage(`(() => new Promise((resolve) => {
+      await smokeCheck('story ' + id, '/stories/' + id + '.html', `(() => new Promise((resolve) => {
         const id = ${JSON.stringify(id)};
         const started = Date.now();
         function localImages() {
@@ -553,17 +588,21 @@ async function smoke(port) {
           setTimeout(tick, 150);
         }
         tick();
-      }))()`, 'story ' + id);
-      if (!value || !value.section) fail('story ' + id + ' section missing: ' + JSON.stringify(value));
-      if (!value || !value.map) fail('story ' + id + ' map did not initialize: ' + JSON.stringify(value));
-      if (!value || !value.storyJson) fail('story ' + id + ' did not load story JSON: ' + JSON.stringify(value));
-      if (!value || value.localImages < 1 || value.loaded.length < 1) {
-        fail('story ' + id + ' images did not load: ' + JSON.stringify(value));
-      } else if (value.loaded.length < value.localImages) {
-        fail('story ' + id + ' images partially loaded: ' + JSON.stringify(value));
-      } else {
-        console.log('smoke story ' + id + ' ok images=' + value.loaded.length + '/' + value.localImages);
-      }
+      }))()`, (value) => {
+        const problems = [];
+        if (!value || !value.section) problems.push('story ' + id + ' section missing: ' + JSON.stringify(value));
+        if (!value || !value.map) problems.push('story ' + id + ' map did not initialize: ' + JSON.stringify(value));
+        if (!value || !value.storyJson) problems.push('story ' + id + ' did not load story JSON: ' + JSON.stringify(value));
+        if (!value || value.localImages < 1 || value.loaded.length < 1) {
+          problems.push('story ' + id + ' images did not load: ' + JSON.stringify(value));
+        } else if (value.loaded.length < value.localImages) {
+          problems.push('story ' + id + ' images partially loaded: ' + JSON.stringify(value));
+        }
+        return {
+          problems: problems,
+          okLog: 'smoke story ' + id + ' ok images=' + (value && value.loaded ? value.loaded.length : 0) + '/' + (value && value.localImages),
+        };
+      });
     }
   } catch (err) {
     fail('smoke test error: ' + (err && err.message ? err.message : err));
