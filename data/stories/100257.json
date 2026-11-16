@@ -1,0 +1,97 @@
+{
+  "stories": [
+    {
+      "story_id": "100257",
+      "collection_id": "",
+      "title": "香川豐島美術館：一滴水落在棚田上，再走下坡去聽心臓音",
+      "type": "blog",
+      "link": "",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "香川縣小豆郡土庄町豐島唐櫃。從家浦港坐豐島接駁巴士到豐島美術館（內藤禮《母型》、西澤立衛建築），去唐櫃的清水，再到唐櫃濱的心臓音のアーカイブ，最後從唐櫃港離島。想去，尚未去過；營業資訊 2026-11-16 查官方頁。",
+      "avatar": "",
+      "tags": "想去",
+      "thumbnail": "images/stories/100257/cover-212851-teshima-art-museum-shells-commons-kentaro-ohno.jpg",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-11-16",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "ioksengtan"
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "212850",
+      "story_id": "100257",
+      "name": "家浦港（豐島）",
+      "lat": "34.4900759",
+      "lng": "134.0609824",
+      "content": "路線起點。豐島西側的港口，Benesse Art Site 直島的交通頁列出高松－家浦（豐島渡輪，直行約 35 分）、宇野－家浦（小豆島豐島渡輪，渡輪約 39 分、高速船約 25 分）與宮浦（直島）－家浦（約 30 分）。座標採 OpenStreetMap node/4890815376（ferry_terminal，Ieura Ferry Port）。尚未去過。",
+      "link": "https://www.openstreetmap.org/node/4890815376",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "212851",
+      "story_id": "100257",
+      "name": "豐島美術館（豊島美術館）",
+      "lat": "34.4900105",
+      "lng": "134.0913214",
+      "content": "〒761-4662 香川縣小豆郡土庄町豐島唐櫃607。藝術家內藤禮、建築家西澤立衛；作品《母型》2010 年。官方頁（2026-11-16 查）：3/1–9/30 10:00–17:00（最後入館 16:30），10/1–2 月底 10:00–16:00（最後入館 15:30）；3/1–11/30 週二休，12/1–2 月底週二到週四休；網路購票 1,800 日圓、窗口 2,000 日圓，15 歲以下免費，日期時段指定預約制。座標採 OpenStreetMap way/1466139467 的中心。尚未去過。",
+      "link": "https://benesse-artsite.jp/art/teshima-artmuseum.html",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "212852",
+      "story_id": "100257",
+      "name": "唐櫃的清水（唐櫃の清水）",
+      "lat": "34.4857874",
+      "lng": "134.0858253",
+      "content": "唐櫃岡聚落的湧水。OpenStreetMap 上沒有找到這處泉水本身的點，座標暫用附近巴士站「清水前」（node/13447424044），不是泉水的實測位置。照片檔名寫 2013-03-27。尚未去過。",
+      "link": "https://www.openstreetmap.org/node/13447424044",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "212853",
+      "story_id": "100257",
+      "name": "心臓音のアーカイブ（Les Archives du Cœur）",
+      "lat": "34.4878754",
+      "lng": "134.1031091",
+      "content": "唐櫃濱海邊的小美術館，藝術家 Christian Boltanski，2010 年。官方頁（2026-11-16 查）：開館時間與休館日同豐島美術館；網路購票 600 日圓、窗口 700 日圓，15 歲以下免費；在錄音室錄自己的心跳另收登錄費 1,570 日圓。座標採 OpenStreetMap node/2916091602。尚未去過。",
+      "link": "https://benesse-artsite.jp/art/boltanski.html",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "212854",
+      "story_id": "100257",
+      "name": "唐櫃港（豐島）",
+      "lat": "34.4899509",
+      "lng": "134.0955682",
+      "content": "路線終點。交通頁列出小豆島豐島渡輪宇野－家浦－唐櫃－土庄線停唐櫃，唐櫃－土庄渡輪約 30 分、高速船約 20 分；高松－唐櫃直行只在特定日期運航。座標採 OpenStreetMap way/1465161902（小豆島豊島フェリー 唐櫃港 チケット売り場）的中心。尚未去過。",
+      "link": "https://www.openstreetmap.org/way/1465161902",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}
