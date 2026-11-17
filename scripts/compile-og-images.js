@@ -27,6 +27,16 @@ const FONT_CANDIDATES = [
   '/usr/share/fonts/truetype/wqy/wqy-microhei.ttc',
 ];
 
+// The CJK font above has no Latin Extended-A (e.g. ł in "Hałun"), so missing
+// glyphs render as tofu boxes. These Latin-covering fonts are used as a fallback
+// for exactly the characters the primary font lacks. Keep a space-free path first
+// so it can be dropped into an ffmpeg drawtext filter without extra escaping.
+const FALLBACK_FONT_CANDIDATES = [
+  '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+  '/usr/share/fonts/opentype/noto/NotoSans-Regular.ttf',
+  '/usr/share/fonts/truetype/sand-box/google/Noto Sans/NotoSans-VariableFont_wdth,wght.ttf',
+];
+
 function generatedOgRel(storyId) {
   return OG_DIR_REL + '/' + storyId + '.jpg';
 }
@@ -215,6 +225,90 @@ function fontFile() {
   return FONT_CANDIDATES[0];
 }
 
+function fallbackFontFile() {
+  for (let i = 0; i < FALLBACK_FONT_CANDIDATES.length; i++) {
+    if (fs.existsSync(FALLBACK_FONT_CANDIDATES[i])) return FALLBACK_FONT_CANDIDATES[i];
+  }
+  return '';
+}
+
+/** Codepoint ranges the primary font covers, read once via fc-query.
+ *  Returns null when fontconfig is unavailable so callers assume full coverage
+ *  (i.e. keep the old single-font behaviour rather than crash). */
+let primaryCoverageCache;
+function primaryCoverage() {
+  if (primaryCoverageCache !== undefined) return primaryCoverageCache;
+  primaryCoverageCache = null;
+  try {
+    const out = execFileSync('fc-query', ['-f', '%{charset}', fontFile()], {
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).toString();
+    const ranges = [];
+    (out.split('\n')[0] || '').trim().split(/\s+/).forEach((token) => {
+      if (!token) return;
+      const parts = token.split('-');
+      const lo = parseInt(parts[0], 16);
+      const hi = parts[1] ? parseInt(parts[1], 16) : lo;
+      if (!Number.isNaN(lo) && !Number.isNaN(hi)) ranges.push([lo, hi]);
+    });
+    if (ranges.length) primaryCoverageCache = ranges;
+  } catch (e) {
+    primaryCoverageCache = null;
+  }
+  return primaryCoverageCache;
+}
+
+function primaryCovers(codepoint) {
+  const ranges = primaryCoverage();
+  if (!ranges) return true;
+  for (let i = 0; i < ranges.length; i++) {
+    if (codepoint >= ranges[i][0] && codepoint <= ranges[i][1]) return true;
+  }
+  return false;
+}
+
+function isLatinLetter(ch) {
+  const cp = ch.codePointAt(0);
+  return cp < 0x2E80 && /\p{L}/u.test(ch);
+}
+
+/** Split a line into same-font runs: characters the primary font lacks (e.g. ł)
+ *  are rendered in the Latin fallback font, the rest stay on the primary font.
+ *  A whole Latin word is kept in one font (if any letter needs the fallback the
+ *  whole word uses it), so run boundaries fall at spaces/punctuation rather than
+ *  mid-word, and the estimated-width offsets stay close to the real glyph widths. */
+function fontRuns(line) {
+  const primary = fontFile();
+  const fallback = fallbackFontFile();
+  const chars = Array.from(String(line || ''));
+  if (!fallback || fallback === primary || !chars.length) {
+    return chars.length ? [{ font: primary, text: chars.join('') }] : [];
+  }
+  const fonts = chars.map((ch) => (primaryCovers(ch.codePointAt(0)) ? primary : fallback));
+  // Promote a whole Latin word to the fallback font when any of its letters needs it.
+  let i = 0;
+  while (i < chars.length) {
+    if (!isLatinLetter(chars[i])) { i += 1; continue; }
+    let j = i;
+    while (j < chars.length && isLatinLetter(chars[j])) j += 1;
+    if (fonts.slice(i, j).indexOf(fallback) !== -1) {
+      for (let k = i; k < j; k++) fonts[k] = fallback;
+    }
+    i = j;
+  }
+  const runs = [];
+  let current = null;
+  for (let k = 0; k < chars.length; k++) {
+    if (current && current.font === fonts[k]) {
+      current.text += chars[k];
+    } else {
+      current = { font: fonts[k], text: chars[k] };
+      runs.push(current);
+    }
+  }
+  return runs;
+}
+
 function estimateWidth(text, size) {
   let width = 0;
   const chars = Array.from(String(text || ''));
@@ -272,15 +366,38 @@ function writeOgJpeg(srcPath, destPath, lines, credit) {
   ];
   try {
     textLines.forEach((line, i) => {
-      const file = path.join(tmp, i + '.txt');
-      fs.writeFileSync(file, line, 'utf8');
-      filters.push(
-        'drawtext=fontfile=' + fontFile() +
-        ':textfile=' + file +
-        ':fontsize=' + layout.size +
-        ':fontcolor=white' +
-        ':x=(w-text_w)/2:y=' + layout.ys[i]
-      );
+      const runs = fontRuns(line);
+      // Single-font line: let ffmpeg measure the text so centring is pixel-exact.
+      if (runs.length <= 1) {
+        const file = path.join(tmp, i + '.txt');
+        fs.writeFileSync(file, line, 'utf8');
+        filters.push(
+          'drawtext=fontfile=' + (runs[0] ? runs[0].font : fontFile()) +
+          ':textfile=' + file +
+          ':fontsize=' + layout.size +
+          ':fontcolor=white' +
+          ':x=(w-text_w)/2:y=' + layout.ys[i]
+        );
+        return;
+      }
+      // Mixed-font line (primary + Latin fallback): place each run left→right at an
+      // estimated offset, centring the whole line as one block. Estimated widths sum
+      // to estimateWidth(line), so the group stays centred like the single-font path.
+      const total = estimateWidth(line, layout.size);
+      let offset = 0;
+      runs.forEach((run, r) => {
+        const file = path.join(tmp, i + '_' + r + '.txt');
+        fs.writeFileSync(file, run.text, 'utf8');
+        filters.push(
+          'drawtext=fontfile=' + run.font +
+          ':textfile=' + file +
+          ':fontsize=' + layout.size +
+          ':fontcolor=white' +
+          ':x=(w-' + total.toFixed(2) + ')/2+' + offset.toFixed(2) +
+          ':y=' + layout.ys[i]
+        );
+        offset += estimateWidth(run.text, layout.size);
+      });
     });
     const args = [
       '-y',

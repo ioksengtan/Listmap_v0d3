@@ -7,7 +7,7 @@ The photos in this folder are third-party works from Wikimedia Commons. Their co
 | file | source | license | credit | changes |
 |---|---|---|---|---|
 | cover-211901-simatai-great-wall-commons-jakub-halun.jpg | https://commons.wikimedia.org/wiki/File:20090529_Great_Wall_Simatai_1034_8335.jpg | CC BY-SA 4.0 | Jakub Hałun | 只縮圖 resized only（3008×2000 → 1600×1064）；未裁切、未調色、未疊字 |
-| images/og/100238.jpg | https://commons.wikimedia.org/wiki/File:20090529_Great_Wall_Simatai_1034_8335.jpg | CC BY-SA 4.0 | Jakub Hałun | 本站裁切：從封面裁成 1200×630，下方加上署名條 cropped by this site to 1200×630 with an added credit strip |
+| images/og/100238.jpg | https://commons.wikimedia.org/wiki/File:20090529_Great_Wall_Simatai_1034_8335.jpg | CC BY-SA 4.0 | Jakub Hałun | 本站裁切：從封面裁成 1200×630，下方加上署名條「照片：Jakub Hałun／Wikimedia Commons／CC BY-SA 4.0（本站裁切）」；這張改作的分享圖同樣以 CC BY-SA 4.0 釋出 cropped by this site to 1200×630 with an added credit strip; the adapted image is also released under CC BY-SA 4.0 |
 
 License link: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
 
