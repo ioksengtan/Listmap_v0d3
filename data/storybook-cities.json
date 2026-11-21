@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "illustrator": "OpenAI Codex",
+  "ai_disclaimer": "人工智慧繪製插畫，非實地寫生",
+  "source_note": "地標名稱與座標查證見 research/city-storybook-2026-11-20/fact-check.md（查閱日 2026-11-20）。欲換圖時，重跑 scripts/build-storybook-images.py 後，只需更新本檔的 version 與 image 路徑。",
+  "cities": [
+    {
+      "slug": "london",
+      "name_zh": "倫敦",
+      "name_en": "London",
+      "country": "英國",
+      "coord": { "lat": 51.5085, "lng": -0.1257 },
+      "blurb": "大笨鐘旁的紅色雙層巴士與電話亭，老城的一個午後。",
+      "drawn_date": "2026-11-14",
+      "version": "v2",
+      "image": {
+        "large": "images/storybook/london/london.webp",
+        "thumb": "images/storybook/london/london-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的倫敦街景插畫：大本鐘與西敏宮、遠處的倫敦眼，街上有紅色雙層巴士、紅色電話亭與郵筒。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "",
+      "main_landmarks": [
+        { "name_zh": "大本鐘／伊莉莎白塔", "name_orig": "Big Ben / Elizabeth Tower", "lat": 51.5007, "lng": -0.1245, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Big_Ben" },
+        { "name_zh": "西敏宮／國會大廈", "name_orig": "Palace of Westminster", "lat": 51.4992, "lng": -0.1247, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Palace_of_Westminster" },
+        { "name_zh": "倫敦眼", "name_orig": "London Eye", "lat": 51.5033, "lng": -0.1194, "confirmed": true, "source": "https://en.wikipedia.org/wiki/London_Eye" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "紅色雙層巴士", "name_orig": "red double-decker bus", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "紅色電話亭", "name_orig": "K6 telephone box", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "皇家郵政郵筒", "name_orig": "Royal Mail pillar box", "confirmed": true, "note": "街景意象，非特定座標" }
+      ]
+    },
+    {
+      "slug": "taipei",
+      "name_zh": "台北",
+      "name_en": "Taipei",
+      "country": "台灣",
+      "coord": { "lat": 25.0531, "lng": 121.5264 },
+      "blurb": "廟埕香火裊裊，遠方矗立台北101的午後街景。",
+      "drawn_date": "2026-11-15",
+      "version": "v4",
+      "image": {
+        "large": "images/storybook/taipei/taipei.webp",
+        "thumb": "images/storybook/taipei/taipei-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的台北街景插畫：龍飾屋脊的傳統廟宇與廟埕香火，遠方是台北101。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "100039",
+      "main_landmarks": [
+        { "name_zh": "台北101", "name_orig": "Taipei 101", "lat": 25.0336, "lng": 121.5647, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Taipei_101" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "傳統廟宇（未確認）", "name_orig": "traditional temple (unconfirmed)", "confirmed": false, "note": "未確認：龍飾屋脊、龍柱、石獅為台灣廟宇通用特徵，無法自插圖判定為哪一座廟，不給座標" },
+        { "name_zh": "市區公車", "name_orig": "city bus", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "腳踏車與機車", "name_orig": "bicycle and scooter", "confirmed": true, "note": "街景意象，非特定座標" }
+      ]
+    },
+    {
+      "slug": "kaohsiung",
+      "name_zh": "高雄",
+      "name_en": "Kaohsiung",
+      "country": "台灣",
+      "coord": { "lat": 22.6163, "lng": 120.3133 },
+      "blurb": "哈瑪星紅磚領事館，望向港邊輕軌與85大樓。",
+      "drawn_date": "2026-11-15",
+      "version": "v4",
+      "image": {
+        "large": "images/storybook/kaohsiung/kaohsiung.webp",
+        "thumb": "images/storybook/kaohsiung/kaohsiung-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的高雄街景插畫：紅磚拱廊的打狗英國領事館，港邊的輕軌電車與遠方的85大樓。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "",
+      "main_landmarks": [
+        { "name_zh": "高雄85大樓／東帝士85國際廣場", "name_orig": "Tuntex Sky Tower / 85 Sky Tower", "lat": 22.6117, "lng": 120.3000, "confirmed": true, "source": "https://en.wikipedia.org/wiki/85_Sky_Tower" },
+        { "name_zh": "打狗英國領事館", "name_orig": "Former British Consulate at Takao", "lat": 22.6189, "lng": 120.2669, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Former_British_Consulate_at_Takao" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "高雄輕軌／環狀輕軌", "name_orig": "Kaohsiung Light Rail / Circular Line", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "高雄港貨櫃碼頭起重機", "name_orig": "port gantry cranes", "confirmed": true, "note": "街景意象，非特定座標" }
+      ]
+    },
+    {
+      "slug": "lisbon",
+      "name_zh": "里斯本",
+      "name_en": "Lisbon",
+      "country": "葡萄牙",
+      "coord": { "lat": 38.7251, "lng": -9.1498 },
+      "blurb": "黃色電車爬上石板坡，升降機與主教座堂相望。",
+      "drawn_date": "2026-11-15",
+      "version": "v1",
+      "image": {
+        "large": "images/storybook/lisbon/lisbon.webp",
+        "thumb": "images/storybook/lisbon/lisbon-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的里斯本街景插畫：黃色電車、聖胡斯塔升降機、里斯本主教座堂與山丘上的聖若熱城堡，牆上有葡萄牙花磚。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "",
+      "main_landmarks": [
+        { "name_zh": "聖胡斯塔升降機", "name_orig": "Elevador de Santa Justa", "lat": 38.7122, "lng": -9.1394, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Santa_Justa_Lift" },
+        { "name_zh": "里斯本主教座堂", "name_orig": "Sé de Lisboa", "lat": 38.7097, "lng": -9.1331, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Lisbon_Cathedral" },
+        { "name_zh": "聖若熱城堡", "name_orig": "Castelo de São Jorge", "lat": 38.7139, "lng": -9.1336, "confirmed": true, "source": "https://en.wikipedia.org/wiki/S%C3%A3o_Jorge_Castle" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "黃色電車／28路電車", "name_orig": "Eléctrico de Lisboa / tram 28", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "葡萄牙花磚", "name_orig": "azulejo", "confirmed": true, "note": "街景意象，非特定座標" }
+      ]
+    },
+    {
+      "slug": "mexico-city",
+      "name_zh": "墨西哥城",
+      "name_en": "Mexico City",
+      "country": "墨西哥",
+      "coord": { "lat": 19.4285, "lng": -99.1277 },
+      "blurb": "藍花楹花落滿地，美術宮與獨立天使並肩入畫。",
+      "drawn_date": "2026-11-15",
+      "version": "v2",
+      "image": {
+        "large": "images/storybook/mexico-city/mexico-city.webp",
+        "thumb": "images/storybook/mexico-city/mexico-city-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的墨西哥城街景插畫：圓頂的美術宮、金色的獨立天使紀念柱、盛開的藍花楹與粉紅色計程車。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "",
+      "main_landmarks": [
+        { "name_zh": "美術宮", "name_orig": "Palacio de Bellas Artes", "lat": 19.4353, "lng": -99.1414, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Palacio_de_Bellas_Artes" },
+        { "name_zh": "獨立天使紀念柱", "name_orig": "El Ángel de la Independencia", "lat": 19.4270, "lng": -99.1677, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Angel_of_Independence" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "藍花楹", "name_orig": "jacaranda", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "粉紅色計程車", "name_orig": "pink taxi", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "背景雙塔圓頂教堂（未確認）", "name_orig": "twin-tower domed church (unconfirmed)", "confirmed": false, "note": "未確認：無法自插圖判定為哪座教堂，不給座標" }
+      ]
+    },
+    {
+      "slug": "marrakech",
+      "name_zh": "馬拉喀什",
+      "name_en": "Marrakech",
+      "country": "摩洛哥",
+      "coord": { "lat": 31.6342, "lng": -7.9999 },
+      "blurb": "宣禮塔前的香料市集，遠方是亞特拉斯雪山。",
+      "drawn_date": "2026-11-20",
+      "version": "v1",
+      "image": {
+        "large": "images/storybook/marrakech/marrakech.webp",
+        "thumb": "images/storybook/marrakech/marrakech-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的馬拉喀什街景插畫：庫圖比亞清真寺的宣禮塔、紅色城牆與香料市集，遠方是亞特拉斯雪山。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "",
+      "main_landmarks": [
+        { "name_zh": "庫圖比亞清真寺（宣禮塔）", "name_orig": "Koutoubia Mosque / جامع الكتبية", "lat": 31.6241, "lng": -7.9935, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Koutoubia_Mosque" },
+        { "name_zh": "亞特拉斯山脈", "name_orig": "Atlas Mountains", "lat": 31.0596, "lng": -7.9151, "confirmed": true, "note": "綿延山系的代表座標，非插圖特定視角", "source": "https://en.wikipedia.org/wiki/Atlas_Mountains" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "舊城紅色城牆", "name_orig": "medina walls", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "傳統市集", "name_orig": "souk", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "摩爾式馬蹄拱城門", "name_orig": "Moorish horseshoe-arch gate", "confirmed": true, "note": "街景意象，非特定座標" }
+      ]
+    },
+    {
+      "slug": "buenos-aires",
+      "name_zh": "布宜諾斯艾利斯",
+      "name_en": "Buenos Aires",
+      "country": "阿根廷",
+      "coord": { "lat": -34.6131, "lng": -58.3772 },
+      "blurb": "博卡的彩色鐵皮屋，遛狗人與60路公車的日常。",
+      "drawn_date": "2026-11-20",
+      "version": "v1",
+      "image": {
+        "large": "images/storybook/buenos-aires/buenos-aires.webp",
+        "thumb": "images/storybook/buenos-aires/buenos-aires-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的布宜諾斯艾利斯街景插畫：博卡區卡米尼托的彩色鐵皮屋、遠方的方尖碑、黃藍色60路公車與遛狗人。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "",
+      "main_landmarks": [
+        { "name_zh": "方尖碑", "name_orig": "Obelisco de Buenos Aires", "lat": -34.6036, "lng": -58.3817, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Obelisco_de_Buenos_Aires" },
+        { "name_zh": "博卡區卡米尼托彩色鐵皮屋", "name_orig": "La Boca / Caminito", "lat": -34.6393, "lng": -58.3628, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Caminito" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "60路公車", "name_orig": "colectivo línea 60", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "馬黛茶", "name_orig": "mate", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "遛狗人", "name_orig": "paseaperros", "confirmed": true, "note": "街景意象，非特定座標" }
+      ]
+    }
+  ]
+}
