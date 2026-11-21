@@ -36,6 +36,7 @@ const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css', 'css/header
 const JS_FILES = [
   'js/about.js',
   'js/blog.js',
+  'js/energy-layer.js',
   'js/index.js',
   'js/language.js',
   'js/leaflet-arrowheads.js',
