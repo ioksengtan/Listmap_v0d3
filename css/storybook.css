@@ -83,6 +83,12 @@ body {
 .sb-pin:hover { transform: scale(1.12) rotate(-3deg); }
 .sb-pin__glyph { transform: translateY(-1px); }
 
+/* 低倍縮放時台北、高雄的圖示有視覺偏移（見 js/storybook.js 的 PIN_SPREAD）。
+   點擊範圍須跟著圖示本體走：關掉透明 30px 外框的 pointer events，
+   否則兩城的外框在世界視野下重疊，會攔截到對方圖示的點擊。 */
+.leaflet-marker-icon.sb-pin-wrap { pointer-events: none; }
+.sb-pin-wrap .sb-pin { pointer-events: auto; }
+
 .leaflet-popup-content .sb-pop { width: 200px; }
 .sb-pop img { width: 100%; height: auto; border-radius: 8px; display: block; background: #eee; }
 .sb-pop h3 { margin: 8px 0 2px; font-size: 1rem; font-family: 'Fraunces', Georgia, serif; }
