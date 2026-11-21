@@ -1,7 +1,8 @@
 {
   "version": "v0.2",
   "do_not_merge": true,
-  "note": "One published story → one primary_area. Hand mapping only. S1028 is pocket-style 想去地景.",
+  "frozen": "2026-11-21",
+  "note": "規則凍結於 0.2 版（2026-11-21，數字一個都不改）。One published story → one primary_area. Hand mapping only. S1028 is pocket-style 想去地景. 新增歸屬皆為人工判定，只收明確屬於該區且 visibility=public 的故事；幕張、成田、新北不自動併入台北或東京。reason 欄記錄每筆理由。",
   "stories": [
     {
       "story_id": "1024",
@@ -26,6 +27,69 @@
       "country": "fr",
       "primary_area": "fr-nantes",
       "pocket": true
+    },
+    {
+      "story_id": "100132",
+      "country": "tw",
+      "primary_area": "tw-yangmingshan",
+      "pocket": false,
+      "reason": "〈陽明山巫雲山莊半日〉四個釘點（石頭厝、美軍宿舍、前山公園等）全在陽明山、距陽明山中心點約 3.9 公里，明確屬於既有陽明山區。"
+    },
+    {
+      "story_id": "100039",
+      "country": "tw",
+      "primary_area": "tw-taipei",
+      "pocket": false,
+      "reason": "〈台北夜遊四路線〉where=Taipei，八個釘點（迪化街、大稻埕、西門紅樓、北門、國父紀念館、象山等）位於台北市，明確屬於台北市舊城到信義天際線；淡水屬新北但為同一故事的延伸路線，故事主體仍是台北。"
+    },
+    {
+      "story_id": "100036",
+      "country": "jp",
+      "primary_area": "jp-tokyo",
+      "pocket": false,
+      "reason": "〈東京台場〉台場海浜公園、彩虹大橋皆在東京都港區／江東區灣岸，明確屬於東京都。"
+    },
+    {
+      "story_id": "100088",
+      "country": "jp",
+      "primary_area": "jp-tokyo",
+      "pocket": false,
+      "reason": "〈神保町書泉グランデ〉書泉、神保町駅、三省堂本店皆在東京都千代田區神保町書店街，明確屬於東京都。"
+    },
+    {
+      "story_id": "100099",
+      "country": "jp",
+      "primary_area": "jp-tokyo",
+      "pocket": false,
+      "reason": "〈神樂坂燻製泉屋〉燻製泉屋、神樂坂站、牛込神樂坂站皆在東京都新宿區神樂坂，明確屬於東京都。"
+    },
+    {
+      "story_id": "100102",
+      "country": "jp",
+      "primary_area": "jp-tokyo",
+      "pocket": false,
+      "reason": "〈東京工藝節’26〉巨人城體育場、稻城站、京王讀賣樂園站皆在東京都稻城市（都內多摩地區），屬東京都；雖為都心西側郊區但仍是東京都。"
+    },
+    {
+      "story_id": "100166",
+      "country": "jp",
+      "primary_area": "jp-tokyo",
+      "pocket": false,
+      "reason": "〈赤坂發酵 SPA Re+〉釘點在東京都港區赤坂，明確屬於東京都。"
+    },
+    {
+      "story_id": "100223",
+      "country": "jp",
+      "primary_area": "jp-tokyo",
+      "pocket": false,
+      "reason": "〈東京沒那麼觀光的15個地方〉十五個釘點（根津、谷中、巢鴨、柴又、青梅、奧多摩、等等力、砧公園、戶越、神樂坂、神宮外苑、清澄白河、深川、門前仲町、月島）全在東京都（含都心與多摩西部），明確屬於東京都。"
+    },
+    {
+      "story_id": "100243",
+      "country": "jp",
+      "primary_area": "jp-tokyo",
+      "pocket": false,
+      "reason": "〈錦糸町黃金湯〉釘點在東京都墨田區錦糸町，明確屬於東京都。"
     }
   ]
 }

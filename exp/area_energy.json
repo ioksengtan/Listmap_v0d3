@@ -99,21 +99,21 @@
         },
         "week": {
           "radius_km": 80,
-          "energy": 16,
+          "energy": 22,
           "story_count": 1,
-          "landmark_count": 11,
+          "landmark_count": 23,
           "bloom_ready": false,
           "story_energy": 8,
-          "landmark_energy": 8
+          "landmark_energy": 14
         },
         "fortnight": {
           "radius_km": 200,
-          "energy": 19,
+          "energy": 31,
           "story_count": 1,
-          "landmark_count": 11,
+          "landmark_count": 23,
           "bloom_ready": false,
           "story_energy": 8,
-          "landmark_energy": 11
+          "landmark_energy": 23
         }
       }
     },
@@ -124,8 +124,8 @@
       "name": "陽明山",
       "name_en": "Yangmingshan",
       "centroid": {
-        "lat": 25.176517,
-        "lng": 121.5742
+        "lat": 25.162203,
+        "lng": 121.563441
       },
       "stories": [
         {
@@ -134,37 +134,44 @@
           "tags": "去過,渡假",
           "score": 8,
           "pocket": false
+        },
+        {
+          "story_id": "100132",
+          "title": "陽明山巫雲山莊半日：石頭厝、美軍宿舍、前山公園",
+          "tags": "想去",
+          "score": 5,
+          "pocket": false
         }
       ],
       "has_been_or_pocket": true,
-      "pin_count": 6,
+      "pin_count": 10,
       "flowers": {
         "weekend": {
           "radius_km": 30,
-          "energy": 14,
-          "story_count": 1,
-          "landmark_count": 6,
-          "bloom_ready": false,
-          "story_energy": 8,
-          "landmark_energy": 6
+          "energy": 31,
+          "story_count": 2,
+          "landmark_count": 18,
+          "bloom_ready": true,
+          "story_energy": 13,
+          "landmark_energy": 18
         },
         "week": {
           "radius_km": 80,
-          "energy": 16.5,
-          "story_count": 1,
-          "landmark_count": 11,
+          "energy": 33.5,
+          "story_count": 2,
+          "landmark_count": 23,
           "bloom_ready": false,
-          "story_energy": 8,
-          "landmark_energy": 8.5
+          "story_energy": 13,
+          "landmark_energy": 20.5
         },
         "fortnight": {
           "radius_km": 200,
-          "energy": 19,
-          "story_count": 1,
-          "landmark_count": 11,
+          "energy": 36,
+          "story_count": 2,
+          "landmark_count": 23,
           "bloom_ready": false,
-          "story_energy": 8,
-          "landmark_energy": 11
+          "story_energy": 13,
+          "landmark_energy": 23
         }
       }
     },
@@ -192,30 +199,30 @@
       "flowers": {
         "weekend": {
           "radius_km": 30,
-          "energy": 9,
+          "energy": 19.5,
           "story_count": 1,
-          "landmark_count": 4,
+          "landmark_count": 25,
           "bloom_ready": false,
           "story_energy": 5,
-          "landmark_energy": 4
+          "landmark_energy": 14.5
         },
         "week": {
           "radius_km": 80,
-          "energy": 9,
+          "energy": 35,
           "story_count": 1,
-          "landmark_count": 4,
+          "landmark_count": 31,
           "bloom_ready": false,
           "story_energy": 5,
-          "landmark_energy": 4
+          "landmark_energy": 30
         },
         "fortnight": {
           "radius_km": 200,
-          "energy": 9,
+          "energy": 37,
           "story_count": 1,
-          "landmark_count": 4,
+          "landmark_count": 32,
           "bloom_ready": false,
           "story_energy": 5,
-          "landmark_energy": 4
+          "landmark_energy": 32
         }
       }
     },
@@ -267,6 +274,150 @@
           "bloom_ready": false,
           "story_energy": 5,
           "landmark_energy": 5
+        }
+      }
+    },
+    {
+      "id": "tw-taipei",
+      "country": "tw",
+      "slug": "taipei",
+      "name": "台北",
+      "name_en": "Taipei",
+      "centroid": {
+        "lat": 25.077725,
+        "lng": 121.5008
+      },
+      "stories": [
+        {
+          "story_id": "100039",
+          "title": "台北夜遊四路線：從老城到天際線",
+          "tags": "想去",
+          "score": 5,
+          "pocket": false
+        }
+      ],
+      "has_been_or_pocket": false,
+      "pin_count": 8,
+      "flowers": {
+        "weekend": {
+          "radius_km": 30,
+          "energy": 23,
+          "story_count": 1,
+          "landmark_count": 18,
+          "bloom_ready": false,
+          "story_energy": 5,
+          "landmark_energy": 18
+        },
+        "week": {
+          "radius_km": 80,
+          "energy": 25.5,
+          "story_count": 1,
+          "landmark_count": 23,
+          "bloom_ready": false,
+          "story_energy": 5,
+          "landmark_energy": 20.5
+        },
+        "fortnight": {
+          "radius_km": 200,
+          "energy": 28,
+          "story_count": 1,
+          "landmark_count": 23,
+          "bloom_ready": false,
+          "story_energy": 5,
+          "landmark_energy": 23
+        }
+      }
+    },
+    {
+      "id": "jp-tokyo",
+      "country": "jp",
+      "slug": "tokyo",
+      "name": "東京",
+      "name_en": "Tokyo",
+      "centroid": {
+        "lat": 35.685571,
+        "lng": 139.686749
+      },
+      "stories": [
+        {
+          "story_id": "100036",
+          "title": "東京台場：橋、海、跟一場意外入鏡的婚紗",
+          "tags": "想去",
+          "score": 5,
+          "pocket": false
+        },
+        {
+          "story_id": "100088",
+          "title": "神保町書泉グランデ：五樓鐵道迷的櫃",
+          "tags": "想去",
+          "score": 5,
+          "pocket": false
+        },
+        {
+          "story_id": "100099",
+          "title": "神樂坂：簡訊密碼開鎖——燻製泉屋的預約晚餐",
+          "tags": "想去",
+          "score": 5,
+          "pocket": false
+        },
+        {
+          "story_id": "100102",
+          "title": "東京工藝節’26：到巨人城體育場摸木材質感",
+          "tags": "想去",
+          "score": 5,
+          "pocket": false
+        },
+        {
+          "story_id": "100166",
+          "title": "飛機一落地，先去泡酵素浴：赤坂的發酵 SPA Re+",
+          "tags": "想去,日本,渡假",
+          "score": 5,
+          "pocket": false
+        },
+        {
+          "story_id": "100223",
+          "title": "東京沒那麼觀光的15個地方",
+          "tags": "想去,日本,東京,散步",
+          "score": 5,
+          "pocket": false
+        },
+        {
+          "story_id": "100243",
+          "title": "新舊融合的錢湯：錦糸町黃金湯",
+          "tags": "想去,日本,東京,錢湯",
+          "score": 5,
+          "pocket": false
+        }
+      ],
+      "has_been_or_pocket": false,
+      "pin_count": 28,
+      "flowers": {
+        "weekend": {
+          "radius_km": 30,
+          "energy": 60.5,
+          "story_count": 7,
+          "landmark_count": 26,
+          "bloom_ready": false,
+          "story_energy": 35,
+          "landmark_energy": 25.5
+        },
+        "week": {
+          "radius_km": 80,
+          "energy": 66.5,
+          "story_count": 7,
+          "landmark_count": 32,
+          "bloom_ready": false,
+          "story_energy": 35,
+          "landmark_energy": 31.5
+        },
+        "fortnight": {
+          "radius_km": 200,
+          "energy": 67,
+          "story_count": 7,
+          "landmark_count": 32,
+          "bloom_ready": false,
+          "story_energy": 35,
+          "landmark_energy": 32
         }
       }
     }

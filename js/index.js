@@ -123,6 +123,11 @@ $(document).ready(function () {
         initMap();
     }
 
+    // 預設關閉的「區域能量」實驗圖層：只加圖層開關，打開後才讀 exp/area_energy.json。
+    if (window.ListmapEnergyLayer && typeof mymap !== 'undefined' && mymap) {
+        ListmapEnergyLayer.attach(mymap);
+    }
+
     $('#explore-map-btn').on('click', function () {
         var mapEl = document.getElementById('map');
         if (mapEl && window.matchMedia('(max-width: 767.98px)').matches) {

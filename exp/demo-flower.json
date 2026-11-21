@@ -1,0 +1,94 @@
+{
+  "demo": true,
+  "manual_threshold": true,
+  "frozen_rules": "v0.2（2026-11-21，規則數字凍結）",
+  "collection_id": "C-jp-tokyo-week-2026",
+  "area_id": "jp-tokyo",
+  "area_name": "東京",
+  "flower_type": "week",
+  "flower_label": "一週花",
+  "radius_km": 80,
+  "override_note": "示範、手動門檻。東京以凍結 0.2 版公式算得能量最高（一週花能量 66.5、故事 7、釘點 32，皆過門檻），但七篇故事依資料全部是『想去』、沒有任何『去過』或 pocket，依規則的『至少一篇去過或 pocket』條件無法自動開花。這裡以手動門檻覆寫，開一朵示範花，示範把既有釘點重排成多天草稿行程的樣子。僅用既有釘點、不新增景點；一律草稿，不自動發布，不從首頁或部落格連出。",
+  "area_reason": "東京區為人工收錄七篇明確屬於東京都的已公開故事（100036 台場、100088 神保町、100099 神樂坂、100102 稻城工藝節、100166 赤坂、100223 東京15個地方、100243 錦糸町），共 28 個既有釘點。幕張、成田不併入。",
+  "honesty_note": "所有釘點依故事標記皆為『想去』，無任何『去過』。此草稿誠實標示為想去清單，不捏造造訪紀錄。",
+  "time_distance_note": "所有天數安排、停留時間與移動距離一律為『大約』，只是草稿的粗排。",
+  "days": [
+    {
+      "day": 1,
+      "theme": "神保町書街",
+      "about": "大約半天，從住處出發，書店街步行範圍很小。",
+      "pins": [
+        { "landmark_id": "100231", "story_id": "100088", "name": "神保町駅（靖國通／A7 側）", "status": "想去" },
+        { "landmark_id": "100230", "story_id": "100088", "name": "書泉グランデ", "status": "想去" },
+        { "landmark_id": "100232", "story_id": "100088", "name": "三省堂書店 神田神保町本店", "status": "想去" }
+      ]
+    },
+    {
+      "day": 2,
+      "theme": "神樂坂與赤坂",
+      "about": "大約一天，神樂坂巷弄步行，赤坂另安排半天。",
+      "pins": [
+        { "landmark_id": "100245", "story_id": "100099", "name": "神樂坂站", "status": "想去" },
+        { "landmark_id": "100246", "story_id": "100099", "name": "牛込神樂坂站", "status": "想去" },
+        { "landmark_id": "211159", "story_id": "100223", "name": "神樂坂", "status": "想去" },
+        { "landmark_id": "100244", "story_id": "100099", "name": "燻製泉屋（燻製いづみや，需預約）", "status": "想去" },
+        { "landmark_id": "208300", "story_id": "100166", "name": "發酵 SPA Re+（赤坂店）", "status": "想去" }
+      ]
+    },
+    {
+      "day": 3,
+      "theme": "谷根千與巢鴨",
+      "about": "大約一天，下町老街散步，站與站之間用電車約幾站。",
+      "pins": [
+        { "landmark_id": "211150", "story_id": "100223", "name": "根津神社（後山步道）", "status": "想去" },
+        { "landmark_id": "211151", "story_id": "100223", "name": "谷中銀座", "status": "想去" },
+        { "landmark_id": "211152", "story_id": "100223", "name": "巢鴨（地藏通商店街）", "status": "想去" }
+      ]
+    },
+    {
+      "day": 4,
+      "theme": "神宮外苑與世田谷溪谷",
+      "about": "大約一天，外苑一帶步行，世田谷幾個綠地點之間移動約半小時起跳。",
+      "pins": [
+        { "landmark_id": "211160", "story_id": "100223", "name": "神宮外苑銀杏道（國立競技場一帶）", "status": "想去" },
+        { "landmark_id": "211156", "story_id": "100223", "name": "等等力溪谷", "status": "想去" },
+        { "landmark_id": "211157", "story_id": "100223", "name": "砧公園", "status": "想去" },
+        { "landmark_id": "211158", "story_id": "100223", "name": "戶越銀座", "status": "想去" }
+      ]
+    },
+    {
+      "day": 5,
+      "theme": "灣岸台場與深川",
+      "about": "大約一天，台場看橋與海，再往深川、清澄白河一帶。",
+      "pins": [
+        { "landmark_id": "100064", "story_id": "100036", "name": "台場海浜公園", "status": "想去" },
+        { "landmark_id": "100065", "story_id": "100036", "name": "レインボーブリッジ（彩虹大橋）", "status": "想去" },
+        { "landmark_id": "211164", "story_id": "100223", "name": "月島", "status": "想去" },
+        { "landmark_id": "211163", "story_id": "100223", "name": "門前仲町", "status": "想去" },
+        { "landmark_id": "211162", "story_id": "100223", "name": "深川江戶資料館", "status": "想去" },
+        { "landmark_id": "211161", "story_id": "100223", "name": "清澄白河", "status": "想去" }
+      ]
+    },
+    {
+      "day": 6,
+      "theme": "下町東側與錢湯",
+      "about": "大約半天到一天，柴又在東邊盡頭，錦糸町回程泡湯。",
+      "pins": [
+        { "landmark_id": "211153", "story_id": "100223", "name": "柴又帝釋天參道", "status": "想去" },
+        { "landmark_id": "212150", "story_id": "100243", "name": "黃金湯（錦糸町）", "status": "想去" }
+      ]
+    },
+    {
+      "day": 7,
+      "theme": "多摩西側與稻城",
+      "about": "大約一天，往都心西側跑，點與點距離較遠、移動約一小時起跳。",
+      "pins": [
+        { "landmark_id": "100249", "story_id": "100102", "name": "稻城站（稲城駅）", "status": "想去" },
+        { "landmark_id": "100247", "story_id": "100102", "name": "巨人城體育場（GIANTS TOWN STADIUM）", "status": "想去" },
+        { "landmark_id": "100248", "story_id": "100102", "name": "京王讀賣樂園站（京王よみうりランド駅）", "status": "想去" },
+        { "landmark_id": "211154", "story_id": "100223", "name": "青梅老街", "status": "想去" },
+        { "landmark_id": "211155", "story_id": "100223", "name": "奧多摩溪谷", "status": "想去" }
+      ]
+    }
+  ]
+}
