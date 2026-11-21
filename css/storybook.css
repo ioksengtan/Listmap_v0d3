@@ -1,0 +1,209 @@
+/* 城市繪本集 storybook.html — 世界地圖釘點 + 翻頁繪本。自成一格，不沿用 index.css 的
+   body flex / #map 規則，避免版面衝突。 */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Source Sans 3', 'Noto Sans TC', system-ui, sans-serif;
+  color: #26211a;
+  background: #fbf6ec;
+}
+
+.sb-wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 16px 48px;
+}
+
+.sb-intro { text-align: center; margin: 8px 0 18px; }
+.sb-kicker {
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-size: .78rem;
+  color: #b07a2c;
+  margin: 0 0 4px;
+}
+.sb-intro h1 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.6rem, 6vw, 2.4rem);
+  margin: 0 0 8px;
+}
+.sb-lead { margin: 0 auto; max-width: 42rem; color: #5a5146; }
+.sb-ai-note {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 3px 12px;
+  font-size: .8rem;
+  color: #7a5a22;
+  background: #f3e4c6;
+  border-radius: 999px;
+}
+
+.sb-section-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.2rem;
+  margin: 28px 0 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.sb-section-title small { font-family: inherit; color: #8a7f70; font-size: .85rem; font-weight: 400; }
+
+/* ---- Map ---- */
+#storybook-map {
+  width: 100%;
+  height: 56vh;
+  min-height: 320px;
+  border-radius: 14px;
+  border: 1px solid #e3d4b4;
+  overflow: hidden;
+  background: #eef3f6;
+}
+
+/* City pin — deliberately unlike the story map's blue teardrop markers:
+   a warm, framed-picture square badge. */
+.sb-pin {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: linear-gradient(145deg, #f0b84e, #d9772f);
+  border: 2px solid #fffdf7;
+  box-shadow: 0 2px 5px rgba(60, 40, 10, .35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1;
+  transition: transform .12s ease;
+}
+.sb-pin:hover { transform: scale(1.12) rotate(-3deg); }
+.sb-pin__glyph { transform: translateY(-1px); }
+
+.leaflet-popup-content .sb-pop { width: 200px; }
+.sb-pop img { width: 100%; height: auto; border-radius: 8px; display: block; background: #eee; }
+.sb-pop h3 { margin: 8px 0 2px; font-size: 1rem; font-family: 'Fraunces', Georgia, serif; }
+.sb-pop .sb-pop__en { color: #8a7f70; font-size: .8rem; margin: 0 0 4px; }
+.sb-pop p { margin: 0 0 6px; font-size: .86rem; color: #4a4238; }
+.sb-pop .sb-pop__ai { font-size: .72rem; color: #9a7a3a; margin: 0 0 8px; }
+.sb-pop__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.sb-btn {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: .82rem;
+  border: 1px solid #d9772f;
+  background: #d9772f;
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+}
+.sb-btn--ghost { background: #fff; color: #b05a1f; }
+
+/* ---- Flipbook ---- */
+.sb-book { margin-top: 8px; }
+.sb-viewport {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid #e3d4b4;
+  background: #fff;
+  touch-action: pan-y;
+}
+.sb-track {
+  display: flex;
+  transition: transform .32s ease;
+  will-change: transform;
+}
+.sb-page {
+  flex: 0 0 100%;
+  width: 100%;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.sb-figure {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  text-align: center;
+}
+.sb-figure img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #efe7d6;
+  cursor: zoom-in;
+  box-shadow: 0 3px 10px rgba(60, 40, 10, .14);
+}
+.sb-figure figcaption { margin-top: 10px; }
+.sb-figure h3 { font-family: 'Fraunces', Georgia, serif; font-size: 1.15rem; margin: 0; }
+.sb-figure .sb-en { color: #8a7f70; font-size: .82rem; }
+.sb-figure .sb-blurb { color: #4a4238; margin: 6px auto 4px; max-width: 32rem; }
+.sb-figure .sb-ai { font-size: .72rem; color: #9a7a3a; margin: 4px 0 0; }
+.sb-figure .sb-storylink { display: inline-block; margin-top: 8px; font-size: .86rem; color: #b05a1f; }
+
+.sb-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+.sb-nav {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #d9b877;
+  background: #fff;
+  color: #9a6a22;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+.sb-nav:disabled { opacity: .35; cursor: default; }
+.sb-counter { font-variant-numeric: tabular-nums; color: #6a6052; min-width: 56px; text-align: center; }
+.sb-hint { text-align: center; color: #9a8f7e; font-size: .78rem; margin-top: 8px; }
+
+/* ---- Lightbox ---- */
+.sb-lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 14, 6, .86);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 2000;
+}
+.sb-lightbox.is-open { display: flex; }
+.sb-lightbox img { max-width: 100%; max-height: 86vh; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+.sb-lightbox__cap {
+  position: absolute;
+  bottom: 14px;
+  left: 0; right: 0;
+  text-align: center;
+  color: #f4ead3;
+  font-size: .82rem;
+}
+.sb-lightbox__close {
+  position: absolute;
+  top: 14px; right: 16px;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,.14);
+  color: #fff;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  #storybook-map { height: 60vh; }
+  .sb-figure { max-width: 360px; }
+}

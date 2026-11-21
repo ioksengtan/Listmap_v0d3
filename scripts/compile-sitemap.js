@@ -10,7 +10,7 @@ const {
   shareableStories,
 } = require('./compile-story-pages');
 
-const STATIC_PAGES = ['index.html', 'about.html', 'blog.html'];
+const STATIC_PAGES = ['index.html', 'about.html', 'blog.html', 'storybook.html'];
 
 function escapeXml(value) {
   return String(value == null ? '' : value)
