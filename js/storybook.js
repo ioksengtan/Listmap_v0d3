@@ -72,24 +72,65 @@
   /* ---------- Map ---------- */
   function buildMap(cities) {
     var map = window.ListmapMapCore.createMap('storybook-map', { center: [20, 5], zoom: 2 });
-    var icon = function () {
+    // 允許 1/4 級縮放：fitBounds 在 390px 窄螢幕才挑得到剛好框住七城的倍率，
+    // 不會因整數縮放放不下而跳到世界圖重複的 zoom 0。
+    map.options.zoomSnap = 0.25;
+
+    // 台北、高雄相距僅約 1.2 度，世界視野下兩個釘點會疊成一點。
+    // 縮放低於 PIN_SPREAD_UNTIL_ZOOM 時把兩個「圖示」反向錯開（台北往東北、
+    // 高雄往西南，維持真實相對方位；只動圖示，資料座標不變），放大後移回原位。
+    var PIN_SPREAD = { taipei: [6, -16], kaohsiung: [-6, 16] };
+    var PIN_SPREAD_UNTIL_ZOOM = 4.5;
+
+    var icon = function (offset) {
+      var dx = offset ? offset[0] : 0;
+      var dy = offset ? offset[1] : 0;
+      var style = (dx || dy) ? ' style="margin-left:' + dx + 'px;margin-top:' + dy + 'px"' : '';
       return L.divIcon({
         className: 'sb-pin-wrap',
-        html: '<div class="sb-pin"><span class="sb-pin__glyph">⌁</span></div>',
+        html: '<div class="sb-pin"' + style + '><span class="sb-pin__glyph">⌁</span></div>',
         iconSize: [30, 30],
         iconAnchor: [15, 15],
-        popupAnchor: [0, -16]
+        popupAnchor: [dx, dy - 16]
       });
     };
     var markers = [];
     cities.forEach(function (city) {
       if (!city.coord) return;
-      var marker = L.marker([city.coord.lat, city.coord.lng], { icon: icon(), title: city.name_zh });
+      var marker = L.marker([city.coord.lat, city.coord.lng], { icon: icon(null), title: city.name_zh });
       marker.bindPopup(popupHtml(city), { minWidth: 210, className: 'sb-popup' });
       marker.on('popupopen', function (e) { wirePopup(e.popup, city); });
       marker.addTo(map);
       marker._sbSlug = city.slug;
       markers.push(marker);
+    });
+
+    function applyPinSpread() {
+      var low = map.getZoom() < PIN_SPREAD_UNTIL_ZOOM;
+      markers.forEach(function (m) {
+        var offset = low ? PIN_SPREAD[m._sbSlug] : null;
+        var key = offset ? offset.join() : '';
+        if (m._sbSpreadKey === key) return;
+        m._sbSpreadKey = key;
+        m.setIcon(icon(offset));
+      });
+    }
+
+    // 載入時把七個釘點全部框進畫面並留邊距；視窗改變大小時重新框。
+    function fitAllPins() {
+      window.ListmapMapCore.fitLocations(
+        map,
+        cities.map(function (c) { return c.coord; }).filter(Boolean),
+        [24, 24]
+      );
+    }
+    fitAllPins();
+    applyPinSpread();
+    map.on('zoomend', applyPinSpread);
+    var resizeTimer = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(fitAllPins, 150);
     });
 
     // Deep link: storybook.html#<slug> opens that city's pin.
@@ -106,6 +147,7 @@
     window.StorybookDebug.dataCount = cities.length;
     window.StorybookDebug.pinCount = document.querySelectorAll('#storybook-map .sb-pin').length;
     window.StorybookDebug.map = true;
+    window.StorybookDebug.leafletMap = map;
     return map;
   }
 
