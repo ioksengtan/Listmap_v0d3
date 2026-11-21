@@ -2188,6 +2188,7 @@ assert(normalizeNewlines(robotsTxt) === normalizeNewlines(buildRobotsTxt()), 'ro
 assert(sitemapXml.indexOf('https://ioksengtan.github.io/Listmap_v0d3/index.html') !== -1, 'sitemap lists homepage');
 assert(sitemapXml.indexOf('https://ioksengtan.github.io/Listmap_v0d3/about.html') !== -1, 'sitemap lists about');
 assert(sitemapXml.indexOf('https://ioksengtan.github.io/Listmap_v0d3/blog.html') !== -1, 'sitemap lists blog');
+assert(sitemapXml.indexOf('https://ioksengtan.github.io/Listmap_v0d3/storybook.html') !== -1, 'sitemap lists storybook');
 assert(sitemapXml.indexOf('https://ioksengtan.github.io/Listmap_v0d3/stories/1032.html') !== -1, 'sitemap lists S1032');
 assert(sitemapXml.indexOf('https://ioksengtan.github.io/Listmap_v0d3/stories/100086.html') !== -1, 'sitemap lists S100086');
 assert(sitemapXml.indexOf('https://ioksengtan.github.io/Listmap_v0d3/stories/100088.html') !== -1, 'sitemap lists S100088');
@@ -2243,7 +2244,7 @@ assert(destAlreadyPresent(path.join(ROOT, generatedOgRel('1032'))), 'S1032 crop 
 const rewritten = compileStoryPages(payload.stories, payload.landmarks, { routes: payload.routes });
 assert(rewritten.join(',') === shareableIds.join(','), 'compileStoryPages should emit exactly the public share set');
 const sitemapAfter = compileSitemap(payload.stories);
-assert(sitemapAfter.urlCount === 3 + expectedShareIds.length, 'sitemap url count is static pages + public stories');
+assert(sitemapAfter.urlCount === 4 + expectedShareIds.length, 'sitemap url count is static pages + public stories');
 
 const footprintHtml = fs.readFileSync(path.join(ROOT, 'exp', 'footprint-map.html'), 'utf8');
 const boundaryReadme = fs.readFileSync(path.join(ROOT, 'data', 'boundaries', 'README.md'), 'utf8');
