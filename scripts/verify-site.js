@@ -207,7 +207,7 @@ function checkReferences(listing) {
   const present = new Set(listing.files);
   const htmlFiles = listing.files.filter((rel) => {
     if (!rel.endsWith('.html')) return false;
-    if (rel === 'index.html' || rel === 'blog.html' || rel === 'about.html') return true;
+    if (rel === 'index.html' || rel === 'blog.html' || rel === 'about.html' || rel === 'storybook.html') return true;
     if (rel.startsWith('stories/')) return true;
     if (rel.startsWith('exp/') && rel.endsWith('.html')) return true;
     if (rel === 'game.html' || rel === 'gomoku.html' || rel === 'landmark-guesser.html' || rel === 'route-challenge.html') return true;
@@ -542,6 +542,36 @@ async function smoke(port) {
       if (!homeValue || !homeValue.map) problems.push('home page map did not initialize: ' + JSON.stringify(homeValue));
       if (!homeValue || !homeValue.staticJson) problems.push('home page did not load data/static.json: ' + JSON.stringify(homeValue));
       return { problems: problems, okLog: 'smoke home ok ' + JSON.stringify(homeValue) };
+    });
+
+    // storybook.html: the map must init, there must be exactly one pin per city
+    // in data/storybook-cities.json, and the first flipbook image must load.
+    await smokeCheck('storybook', '/storybook.html', `(() => new Promise((resolve) => {
+      const started = Date.now();
+      function tick() {
+        const dbg = window.StorybookDebug || {};
+        const map = !!document.querySelector('.leaflet-container');
+        const pins = document.querySelectorAll('#storybook-map .sb-pin').length;
+        const firstImg = document.querySelector('#sb-track img');
+        const imgLoaded = !!(firstImg && firstImg.complete && firstImg.naturalWidth > 0);
+        const resources = performance.getEntriesByType('resource').map((r) => r.name);
+        const dataJson = resources.some((name) => name.indexOf('data/storybook-cities.json') !== -1);
+        const ready = map && dbg.dataCount > 0 && pins === dbg.dataCount && imgLoaded && dataJson;
+        if (ready || Date.now() - started > 15000) {
+          resolve({ dataCount: dbg.dataCount || 0, pins: pins, map: map, imgLoaded: imgLoaded, dataJson: dataJson });
+          return;
+        }
+        setTimeout(tick, 150);
+      }
+      tick();
+    }))()`, (value) => {
+      const problems = [];
+      if (!value || !value.map) problems.push('storybook map did not initialize: ' + JSON.stringify(value));
+      if (!value || !value.dataJson) problems.push('storybook did not load data/storybook-cities.json: ' + JSON.stringify(value));
+      if (!value || value.dataCount < 1) problems.push('storybook has no city data: ' + JSON.stringify(value));
+      if (!value || value.pins !== value.dataCount) problems.push('storybook pin count != city count: ' + JSON.stringify(value));
+      if (!value || !value.imgLoaded) problems.push('storybook first illustration did not load: ' + JSON.stringify(value));
+      return { problems: problems, okLog: 'smoke storybook ok ' + JSON.stringify(value) };
     });
 
     for (const id of SMOKE_STORIES) {

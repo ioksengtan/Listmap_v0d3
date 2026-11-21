@@ -17,6 +17,7 @@ const ROOT_HTML = [
   'index.html',
   'about.html',
   'blog.html',
+  'storybook.html',
   'game.html',
   'gomoku.html',
   'landmark-guesser.html',
@@ -26,7 +27,7 @@ const ROOT_HTML = [
 const ROOT_META = ['sitemap.xml', 'robots.txt'];
 
 /** Stylesheets referenced by those pages (link rel=stylesheet). */
-const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css', 'css/header.css'];
+const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css', 'css/header.css', 'css/storybook.css'];
 
 /**
  * Scripts referenced by index, about, blog, story pages, and the games.
@@ -42,6 +43,7 @@ const JS_FILES = [
   'js/map-core.js',
   'js/map.js',
   'js/markdown.js',
+  'js/storybook.js',
   'js/mdpp.js',
   'js/mdppParser.js',
   'js/static-data.js',
@@ -68,6 +70,7 @@ const EXP_FILES = [
  */
 const DATA_FILES = [
   'data/static.json',
+  'data/storybook-cities.json',
   'data/site-config.json',
   'data/story-i18n.json',
   'data/regions/tokyo_metro.geojson',
