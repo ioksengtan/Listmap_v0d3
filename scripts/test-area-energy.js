@@ -48,9 +48,9 @@ const c = averageCentroid([
 ]);
 assert(c.lat === 25 && c.lng === 121, 'centroid is the mean of pins');
 
-const taipei = { lat: 25.033, lng: 121.565 };
+const taipeiPt = { lat: 25.033, lng: 121.565 };
 const hsinchuApprox = { lat: 24.804, lng: 120.968 };
-const d = haversineKm(taipei, hsinchuApprox);
+const d = haversineKm(taipeiPt, hsinchuApprox);
 assert(d > 60 && d < 90, 'Hsinchu–Taipei haversine should be ~70–80km, got ' + d);
 
 const stories = readCsv('stories.csv');
@@ -66,7 +66,10 @@ assert(stories.some((s) => String(s.story_id) === '1028' && s.visibility === 'pu
 assert(energyJson.areas.some((a) => a.id === 'fr-nantes'), 'fr-nantes must be seeded from S1028');
 
 const ids = energyJson.areas.map((a) => a.id).sort();
-assert(ids.join(',') === 'fr-nantes,jp-makuhari,tw-hsinchu,tw-yangmingshan', 'four seed areas');
+assert(
+  ids.join(',') === 'fr-nantes,jp-makuhari,jp-tokyo,tw-hsinchu,tw-taipei,tw-yangmingshan',
+  'six seed areas (added tw-taipei, jp-tokyo on 2026-11-21)'
+);
 
 const recomputed = computeAreaEnergy({
   areas: areasSeed.areas,
@@ -93,13 +96,25 @@ const hsinchu = energyJson.areas.find((a) => a.id === 'tw-hsinchu');
 const yangming = energyJson.areas.find((a) => a.id === 'tw-yangmingshan');
 const makuhari = energyJson.areas.find((a) => a.id === 'jp-makuhari');
 const nantes = energyJson.areas.find((a) => a.id === 'fr-nantes');
+const taipei = energyJson.areas.find((a) => a.id === 'tw-taipei');
+const tokyo = energyJson.areas.find((a) => a.id === 'jp-tokyo');
 
 assert(hsinchu.stories.length === 1 && hsinchu.stories[0].story_id === '1024', 'S1024 → tw-hsinchu');
-assert(yangming.stories.length === 1 && yangming.stories[0].story_id === '1025', 'S1025 → tw-yangmingshan');
+// 2026-11-21: 人工補 S100132〈陽明山巫雲山莊半日〉→ tw-yangmingshan (second story in this area).
+assert(yangming.stories.length === 2, 'Yangmingshan now has 2 stories (1025 + 100132)');
+assert(yangming.stories.some((s) => s.story_id === '1025') && yangming.stories.some((s) => s.story_id === '100132'),
+  'S1025 and S100132 → tw-yangmingshan');
 assert(makuhari.stories.length === 1 && makuhari.stories[0].story_id === '1027', 'S1027 → jp-makuhari');
 assert(nantes.stories.length === 1 && nantes.stories[0].story_id === '1028', 'S1028 → fr-nantes');
+// 2026-11-21: 新開台北、東京兩區，人工收錄明確屬於該區的已公開故事。
+assert(taipei.stories.length === 1 && taipei.stories[0].story_id === '100039', 'S100039 → tw-taipei');
+assert(taipei.country === 'tw', 'Taipei country is tw');
+const tokyoIds = tokyo.stories.map((s) => s.story_id).sort().join(',');
+assert(tokyoIds === '100036,100088,100099,100102,100166,100223,100243',
+  'Tokyo收錄七篇已公開東京都故事，got ' + tokyoIds);
+assert(tokyo.country === 'jp', 'Tokyo country is jp');
+assert(tokyo.stories.every((s) => s.score === 5), 'Tokyo seven stories are all 想去 (score 5)');
 assert(hsinchu.stories[0].score === 8, 'S1024 去過 = 8');
-assert(yangming.stories[0].score === 8, 'S1025 去過 = 8');
 assert(makuhari.stories[0].score === 5, 'S1027 想去 = 5');
 assert(nantes.stories[0].score === 5, 'S1028 想去 = 5');
 assert(nantes.stories[0].pocket === true, 'S1028 is pocket-style 想去地景');
@@ -107,35 +122,56 @@ assert(nantes.country === 'fr', 'Nantes country is fr');
 assert(nantes.centroid.lat === 47.203462 && nantes.centroid.lng === -1.569861,
   'Nantes centroid is mean of landmarks 495–499, got ' + JSON.stringify(nantes.centroid));
 
+// Frozen v0.2 snapshot after the 2026-11-21 hand-mapping (rule constants unchanged;
+// energies move because more published pins now fall inside same-country radii).
 assert(hsinchu.flowers.weekend.energy === 13, 'Hsinchu weekend = 8 + 5 own pins');
 assert(hsinchu.flowers.weekend.story_count === 1, 'Hsinchu story count');
 assert(hsinchu.flowers.weekend.landmark_count === 5, 'Hsinchu weekend landmarks stay local');
-assert(hsinchu.flowers.week.landmark_count === 11, 'Hsinchu week picks up Yangmingshan pins');
-assert(hsinchu.flowers.week.energy === 16, 'Hsinchu week = 8 + 5 + 6×0.5');
-assert(hsinchu.flowers.fortnight.landmark_count === 11, 'Hsinchu fortnight same-country pins');
-assert(hsinchu.flowers.fortnight.energy === 19, 'Hsinchu fortnight = 8 + 5 + 6×1');
+assert(hsinchu.flowers.week.landmark_count === 23, 'Hsinchu week now picks up Taipei/Yangmingshan pins');
+assert(hsinchu.flowers.week.energy === 22, 'Hsinchu week recomputed');
+assert(hsinchu.flowers.fortnight.landmark_count === 23, 'Hsinchu fortnight same-country pins');
+assert(hsinchu.flowers.fortnight.energy === 31, 'Hsinchu fortnight recomputed');
 
-assert(yangming.flowers.weekend.energy === 14, 'Yangmingshan weekend = 8 + 6');
-assert(yangming.flowers.weekend.landmark_count === 6, 'Yangmingshan weekend landmarks');
-assert(yangming.flowers.week.energy === 16.5, 'Yangmingshan week = 8 + 6 + 5×0.5');
-assert(yangming.flowers.fortnight.energy === 19, 'Yangmingshan fortnight = 8 + 6 + 5');
+assert(yangming.flowers.weekend.energy === 31, 'Yangmingshan weekend recomputed (8 + 5 story + nearby Taipei pins)');
+assert(yangming.flowers.weekend.story_count === 2, 'Yangmingshan weekend 2 stories');
+assert(yangming.flowers.weekend.landmark_count === 18, 'Yangmingshan weekend landmarks');
+assert(yangming.flowers.weekend.bloom_ready === true,
+  'Yangmingshan weekend now blooms (去過 + 2 stories + ≥6 pins + E≥22)');
+assert(yangming.flowers.week.energy === 33.5, 'Yangmingshan week recomputed');
+assert(yangming.flowers.fortnight.energy === 36, 'Yangmingshan fortnight recomputed');
 
-assert(makuhari.flowers.weekend.energy === 9, 'Makuhari = 5 + 4');
-assert(makuhari.flowers.week.energy === 9, 'Makuhari week unchanged (TW pins are cross-country)');
-assert(makuhari.flowers.fortnight.energy === 9, 'Makuhari fortnight unchanged');
-assert(makuhari.flowers.weekend.landmark_count === 4, 'Makuhari own pins only');
+assert(makuhari.flowers.weekend.energy === 19.5, 'Makuhari weekend recomputed (Tokyo pins are same-country jp)');
+assert(makuhari.flowers.week.energy === 35, 'Makuhari week recomputed');
+assert(makuhari.flowers.fortnight.energy === 37, 'Makuhari fortnight recomputed');
+assert(makuhari.flowers.weekend.landmark_count === 25, 'Makuhari weekend now sees nearby Tokyo pins');
 assert(makuhari.has_been_or_pocket === false, 'Makuhari has 想去, not 去過/pocket');
 assert(nantes.has_been_or_pocket === true, 'Nantes pocket-style satisfies 去過-or-pocket gate');
 
+assert(taipei.flowers.weekend.energy === 23 && taipei.flowers.weekend.landmark_count === 18, 'Taipei weekend snapshot');
+assert(taipei.flowers.week.energy === 25.5, 'Taipei week snapshot');
+assert(taipei.flowers.fortnight.energy === 28, 'Taipei fortnight snapshot');
+assert(taipei.has_been_or_pocket === false, 'Taipei only 想去, no 去過/pocket');
+
+assert(tokyo.flowers.weekend.energy === 60.5 && tokyo.flowers.weekend.landmark_count === 26, 'Tokyo weekend snapshot');
+assert(tokyo.flowers.week.energy === 66.5 && tokyo.flowers.week.story_count === 7, 'Tokyo week snapshot');
+assert(tokyo.flowers.fortnight.energy === 67, 'Tokyo fortnight snapshot');
+assert(tokyo.has_been_or_pocket === false,
+  'Tokyo seven stories are all 想去 → cannot auto-bloom; demo flower uses manual override');
+
+// Nantes stays fully local; nothing new within France.
 ['weekend', 'week', 'fortnight'].forEach((flower) => {
   assert(nantes.flowers[flower].energy === 10, 'Nantes ' + flower + ' = 5 + 5 own pins');
   assert(nantes.flowers[flower].story_count === 1, 'Nantes ' + flower + ' story count');
   assert(nantes.flowers[flower].landmark_count === 5, 'Nantes ' + flower + ' landmarks stay local');
   assert(nantes.flowers[flower].bloom_ready === false, 'Nantes ' + flower + ' not bloom_ready');
   assert(hsinchu.flowers[flower].bloom_ready === false, 'Hsinchu ' + flower + ' not bloom_ready');
-  assert(yangming.flowers[flower].bloom_ready === false, 'Yangmingshan ' + flower + ' not bloom_ready');
   assert(makuhari.flowers[flower].bloom_ready === false, 'Makuhari ' + flower + ' not bloom_ready');
+  // Tokyo has the highest energy but all-想去 → no auto-bloom on any flower.
+  assert(tokyo.flowers[flower].bloom_ready === false, 'Tokyo ' + flower + ' not auto-bloom (no 去過/pocket)');
 });
+// Yangmingshan auto-blooms only at weekend; week/fortnight still miss a gate.
+assert(yangming.flowers.week.bloom_ready === false, 'Yangmingshan week not yet bloom_ready');
+assert(yangming.flowers.fortnight.bloom_ready === false, 'Yangmingshan fortnight not yet bloom_ready');
 
 const nantesPins = landmarks.filter((l) => String(l.story_id) === '1028');
 assert(nantesPins.length === 5, 'S1028 has 5 landmarks');
