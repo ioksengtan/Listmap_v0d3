@@ -12,7 +12,7 @@
     progress_T = min(E/Et, S/St, L/Lt) capped at 1  (same three bloom gates, not energy alone)
     max_progress = max(progress_weekend, progress_week, progress_fortnight)
     fillOpacity = 0.12 + 0.43 * max_progress  (about 0.12–0.55)
-    Halo fill / darker stroke: 新竹 #E8A838, 陽明山 #5B8C5A, 幕張 #4A90A4, 南特 #C45C6A
+    Halo fill / darker stroke: 新竹 #E8A838, 陽明山 #5B8C5A, 幕張 #4A90A4, 南特 #C45C6A, 台北 #A8584F, 東京 #5A6BA8
     Flower marker: not ready → none (halo only); 可以開花（草稿）→ gray dashed; published → solid.
     This exp page defaults: 區域能量 ON, 故事釘點 ON.
   -->
@@ -254,7 +254,7 @@
     <aside class="sidebar">
       <p class="kicker">實驗頁</p>
       <h1>區域能量地圖（實驗）</h1>
-      <p class="lead">四個區域各畫一圈一週花涵蓋範圍（80 公里）。圓的深淺依三種花型的最佳進度。目前皆尚未達標，所以只有光暈、沒有實心彩色花標。</p>
+      <p class="lead">六個區域各畫一圈一週花涵蓋範圍（80 公里）。圓的深淺依三種花型的最佳進度。達標的區域會出現灰色虛線花標（草稿），其餘只有光暈。</p>
       <div id="area-list" class="area-list">正在載入各區域…</div>
       <div id="detail"><p class="placeholder">點地圖光暈或上方區域，查看長週末花／一週花／兩週花進度。</p></div>
       <p class="footnote">圖層可開關。此頁預設開啟「區域能量」與「故事釘點」。正式分享地圖應關閉區域能量層。未從首頁或部落格連出。<a href="index.html">實驗目錄</a> · <a href="quiz-listmap.html">地點問答</a></p>
@@ -274,7 +274,9 @@
       'tw-hsinchu': '#E8A838',
       'tw-yangmingshan': '#5B8C5A',
       'jp-makuhari': '#4A90A4',
-      'fr-nantes': '#C45C6A'
+      'fr-nantes': '#C45C6A',
+      'tw-taipei': '#A8584F',
+      'jp-tokyo': '#5A6BA8'
     };
     var COUNTRY_LABEL = { tw: '台灣', jp: '日本', fr: '法國' };
 

@@ -1,7 +1,7 @@
 {
   "version": "v0.2",
   "do_not_merge": true,
-  "note": "Hand-seeded experimental areas. Centroid = average of that area's published pins. No auto-merge, no ML.",
+  "note": "規則凍結於 0.2 版（2026-11-21）：門檻、權重、半徑、分數等規則數字一個都不改，只人工補區域歸屬後重算能量。見 exp/RULES-v0.2-FROZEN.md。Hand-seeded experimental areas. Centroid = average of that area's published pins. No auto-merge, no ML.",
   "areas": [
     {
       "id": "tw-hsinchu",
@@ -22,10 +22,10 @@
       "name": "陽明山",
       "name_en": "Yangmingshan",
       "centroid": {
-        "lat": 25.176517,
-        "lng": 121.5742
+        "lat": 25.162203,
+        "lng": 121.563441
       },
-      "pin_count": 6
+      "pin_count": 10
     },
     {
       "id": "jp-makuhari",
@@ -50,6 +50,32 @@
         "lng": -1.569861
       },
       "pin_count": 5
+    },
+    {
+      "id": "tw-taipei",
+      "country": "tw",
+      "slug": "taipei",
+      "name": "台北",
+      "name_en": "Taipei",
+      "centroid": {
+        "lat": 25.077725,
+        "lng": 121.5008
+      },
+      "centroid_basis": "依凍結 0.2 版公式，實際中心點＝該區已公開故事釘點的平均座標（由 build-area-energy 計算後覆寫此欄）。概念錨點取台北車站（約 25.0478, 121.5173）做為台北市舊城／都心核心的定位依據；陽明山另立 tw-yangmingshan 區，不併入。",
+      "pin_count": 8
+    },
+    {
+      "id": "jp-tokyo",
+      "country": "jp",
+      "slug": "tokyo",
+      "name": "東京",
+      "name_en": "Tokyo",
+      "centroid": {
+        "lat": 35.685571,
+        "lng": 139.686749
+      },
+      "centroid_basis": "依凍結 0.2 版公式，實際中心點＝該區已公開故事釘點的平均座標（由 build-area-energy 計算後覆寫此欄）。概念錨點取東京車站（約 35.6812, 139.7671）做為東京都心的定位依據；幕張（jp-makuhari）、成田（千葉）不人工併入東京。",
+      "pin_count": 28
     }
   ]
 }

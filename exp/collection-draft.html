@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>行程合集草稿（實驗丙）</title>
+  <!--
+    Experiment C / 實驗丙：示範花的草稿行程頁。
+    Data: exp/demo-flower.json（手動門檻覆寫的示範花，collection_id C-jp-tokyo-week-2026）。
+    規則：只用既有釘點、不新增景點；時間與距離一律「大約」；誠實標去過／想去（依故事標記）；
+    明顯標「草稿」；noindex；不從首頁、部落格或任何其他頁面連出，本頁也不連回其他頁面。
+  -->
+  <style>
+    :root {
+      --ink: #1d1a16;
+      --muted: #6b6258;
+      --paper: #f7f1e6;
+      --card: #fffdf8;
+      --line: #e4d8c4;
+      --warn: #8a3b12;
+      --warn-bg: #fff1d6;
+      --been: #2f6b3a;
+      --been-bg: #e5f4e8;
+      --wish: #2b6cb0;
+      --wish-bg: #e5eefb;
+      --week: #2b6cb0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Iwanami", "Source Han Serif TC", "Noto Serif TC", "Georgia", serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .banner {
+      background: #8a3b12;
+      color: #fff8ee;
+      padding: 10px 20px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+    .draft-flag {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-bottom: 1px dashed var(--warn);
+      padding: 7px 20px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-align: center;
+    }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    .kicker {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+    h1 { font-size: 1.8rem; margin: 0 0 6px; }
+    .watermark {
+      display: inline-block;
+      margin-left: 8px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--warn);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn);
+      border-radius: 999px;
+      padding: 2px 10px;
+      vertical-align: middle;
+    }
+    .lead, .note {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      color: #3f392f;
+      font-size: 14px;
+    }
+    .lead { margin: 10px 0; }
+    .meta-row {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+    .note {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 16px 0 26px;
+    }
+    .note p { margin: 6px 0; }
+    .legend {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 20px;
+    }
+    .day {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px 12px;
+      margin: 0 0 16px;
+    }
+    .day-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .day-num {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #fff8ee;
+      background: var(--week);
+      border-radius: 999px;
+      padding: 2px 10px;
+    }
+    .day h2 { margin: 0; font-size: 1.25rem; }
+    .day-about {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 2px 0 10px;
+    }
+    ol.pins { margin: 0; padding-left: 0; list-style: none; }
+    ol.pins li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      border-top: 1px dashed var(--line);
+      font-size: 15px;
+    }
+    ol.pins li:first-child { border-top: 0; }
+    .seq {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 12px;
+      color: var(--muted);
+      flex: 0 0 auto;
+      width: 1.6em;
+      text-align: right;
+    }
+    .pin-name { flex: 1 1 auto; }
+    .status {
+      flex: 0 0 auto;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+    .status.been { background: var(--been-bg); color: var(--been); }
+    .status.wish { background: var(--wish-bg); color: var(--wish); }
+    .footnote {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 28px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="banner">實驗頁 · 這是草稿，不是正式行程 · 不會自動發布</div>
+  <div class="draft-flag">草稿 DRAFT · 時間與距離皆為「大約」 · 僅用既有釘點</div>
+  <main>
+    <p class="kicker">實驗丙 · 示範花草稿行程</p>
+    <h1 id="title">行程合集草稿<span class="watermark">草稿 DRAFT</span></h1>
+    <p class="meta-row" id="meta">正在載入示範花…</p>
+    <p class="lead" id="lead"></p>
+    <div class="note" id="override"></div>
+    <p class="legend">標記說明：<span class="status been">去過</span> 依故事資料確實造訪過 · <span class="status wish">想去</span> 尚未造訪、屬想去清單。本頁只依故事既有標記呈現，不捏造造訪紀錄。</p>
+    <div id="days"></div>
+    <p class="footnote" id="footnote"></p>
+  </main>
+  <script>
+    function esc(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function statusTag(status) {
+      var been = status === '去過';
+      return '<span class="status ' + (been ? 'been' : 'wish') + '">' + esc(status) + '</span>';
+    }
+
+    function renderDay(day) {
+      var pins = (day.pins || []).map(function (p, i) {
+        return (
+          '<li>' +
+            '<span class="seq">' + (i + 1) + '.</span>' +
+            '<span class="pin-name">' + esc(p.name) + '</span>' +
+            statusTag(p.status) +
+          '</li>'
+        );
+      }).join('');
+      return (
+        '<section class="day">' +
+          '<div class="day-head">' +
+            '<span class="day-num">第 ' + esc(day.day) + ' 天</span>' +
+            '<h2>' + esc(day.theme) + '</h2>' +
+          '</div>' +
+          '<p class="day-about">' + esc(day.about) + '</p>' +
+          '<ol class="pins">' + pins + '</ol>' +
+        '</section>'
+      );
+    }
+
+    fetch('demo-flower.json', { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var pinTotal = (data.days || []).reduce(function (sum, d) {
+          return sum + ((d.pins || []).length);
+        }, 0);
+        document.getElementById('title').innerHTML =
+          esc(data.area_name) + '・' + esc(data.flower_label) + '草稿' +
+          '<span class="watermark">草稿 DRAFT</span>';
+        document.getElementById('meta').innerHTML =
+          '合集編號 <strong>' + esc(data.collection_id) + '</strong>' +
+          ' · 區域 ' + esc(data.area_name) + '（' + esc(data.area_id) + '）' +
+          ' · 花型 ' + esc(data.flower_label) + '（涵蓋範圍約 ' + esc(data.radius_km) + ' 公里）' +
+          ' · 共 ' + (data.days || []).length + ' 天、' + pinTotal + ' 個既有釘點';
+        document.getElementById('lead').textContent =
+          '這是一份「大約」的草稿：把東京區既有的地圖釘點粗排成多天路線，給之後人工確認用。天數、停留時間、點與點的距離全部只是大概，實際要再排。';
+        document.getElementById('override').innerHTML =
+          '<p><strong>示範花（手動門檻覆寫）</strong></p>' +
+          '<p>' + esc(data.override_note) + '</p>' +
+          '<p>' + esc(data.area_reason) + '</p>' +
+          '<p>' + esc(data.honesty_note) + '</p>';
+        document.getElementById('days').innerHTML =
+          (data.days || []).map(renderDay).join('');
+        document.getElementById('footnote').textContent =
+          '規則凍結版本：' + data.frozen_rules + '。此頁為實驗草稿（noindex），未從首頁、部落格或任何其他頁面連出，本頁也不連回其他頁面。達標只標記「可以開花（草稿）」，公開一律人工確認，絕不自動發布。';
+      })
+      .catch(function (err) {
+        document.getElementById('meta').textContent =
+          '無法載入示範花資料（' + err.message + '）。請以網頁方式開啟此頁。';
+      });
+  </script>
+</body>
+</html>
