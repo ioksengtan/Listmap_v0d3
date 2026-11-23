@@ -131,7 +131,9 @@ function cleanLicense(raw) {
   const version = parts.pop();
   if (parts[0] !== 'CC' || parts[1] !== 'BY' || !version) return '';
   const extras = parts.slice(2);
-  return 'CC BY' + (extras.length ? '-' + extras.join('-') : '') + ' ' + version;
+  // Keep a ported licence's jurisdiction (e.g. "CC BY 2.1 JP"): it is a different licence from the unported one.
+  const port = s.slice(m.index + m[0].length).match(/^\s+([A-Z]{2})\b/);
+  return 'CC BY' + (extras.length ? '-' + extras.join('-') : '') + ' ' + version + (port ? ' ' + port[1] : '');
 }
 
 function formatCredit(author, source, license) {
