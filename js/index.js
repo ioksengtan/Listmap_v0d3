@@ -20,6 +20,20 @@ function publicHomepageStories() {
     });
 }
 
+function keepHomepageMapCovered(map) {
+    // Web Mercator tiles wrap horizontally, but stop at the north and south edges.
+    var world = map.getPixelWorldBounds(0);
+    var south = map.unproject(world.getBottomLeft(), 0).lat;
+    var north = map.unproject(world.getTopRight(), 0).lat;
+    map.setMaxBounds([[south, -Infinity], [north, Infinity]]);
+    function updateMinimumZoom() {
+        var zoom = Math.ceil(Math.log2(map.getSize().y / world.getSize().y));
+        map.setMinZoom(Math.max(0, zoom));
+    }
+    updateMinimumZoom();
+    map.on('resize', updateMinimumZoom);
+}
+
 function zoomHomepageStories(ids) {
     if (typeof mymap === 'undefined' || !mymap) return;
     var latlngs = [];
@@ -122,6 +136,7 @@ $(document).ready(function () {
     if (typeof mymap === 'undefined' || !mymap) {
         initMap();
     }
+    keepHomepageMapCovered(mymap);
 
     // 預設關閉的「區域能量」實驗圖層：只加圖層開關，打開後才讀 exp/area_energy.json。
     if (window.ListmapEnergyLayer && typeof mymap !== 'undefined' && mymap) {
