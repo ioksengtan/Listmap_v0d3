@@ -34,6 +34,31 @@ function keepHomepageMapCovered(map) {
     map.on('resize', updateMinimumZoom);
 }
 
+function homepagePointIcon(selected) {
+    return L.divIcon({
+        className: selected ? 'homepage-map-point homepage-map-point-selected' : 'homepage-map-point',
+        iconSize: [32, 32]
+    });
+}
+
+function homepageClusterIcon(cluster) {
+    var count = cluster.getChildCount();
+    var size = 32;
+    var density = 'small';
+    if (count >= 100) {
+        size = 48;
+        density = 'large';
+    } else if (count >= 10) {
+        size = 40;
+        density = 'medium';
+    }
+    return L.divIcon({
+        className: 'homepage-map-cluster homepage-map-cluster-' + density,
+        html: '<span>' + count + '</span>',
+        iconSize: [size, size]
+    });
+}
+
 function zoomHomepageStories(ids) {
     if (typeof mymap === 'undefined' || !mymap) return;
     var latlngs = [];
@@ -42,15 +67,17 @@ function zoomHomepageStories(ids) {
         homepageStoryLayer = null;
     }
     homepageStoryLayer = L.layerGroup().addTo(mymap);
-    var cluster = L.markerClusterGroup();
+    var cluster = L.markerClusterGroup({ iconCreateFunction: homepageClusterIcon });
     (ids || []).forEach(function (storyId) {
         ListmapData.landmarksByStoryId(storyId).forEach(function (lm) {
             var lat = parseFloat(lm.lat);
             var lng = parseFloat(lm.lng);
             if (isNaN(lat) || isNaN(lng)) return;
             latlngs.push([lat, lng]);
-            L.marker([lat, lng])
+            L.marker([lat, lng], { icon: homepagePointIcon(false), title: lm.name })
                 .bindPopup('<b>' + escapeHtml(lm.name) + '</b>' + (lm.content ? '<br>' + escapeHtml(lm.content) : ''))
+                .on('popupopen', function () { this.setIcon(homepagePointIcon(true)); })
+                .on('popupclose', function () { this.setIcon(homepagePointIcon(false)); })
                 .addTo(cluster);
         });
     });

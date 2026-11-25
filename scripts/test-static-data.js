@@ -676,6 +676,18 @@ mapHeight = 309;
 resizeMap();
 assert(minimumZoom === 1, 'phone homepage map allows zoom 1 while keeping its height covered');
 
+homepage.L = { divIcon: (options) => options };
+for (const [count, density, size] of [[9, 'small', 32], [10, 'medium', 40], [99, 'medium', 40], [100, 'large', 48]]) {
+  const icon = homepage.homepageClusterIcon({ getChildCount: () => count });
+  assert(icon.className.includes('homepage-map-cluster-' + density) && icon.iconSize.every(dimension => dimension === size),
+    'homepage cluster diameter increases with the count');
+  assert(icon.html === '<span>' + count + '</span>', 'homepage cluster shows its marker count');
+}
+assert(homepage.homepagePointIcon(false).className === 'homepage-map-point', 'homepage point has the default brand style');
+assert(homepage.homepagePointIcon(true).className.includes('homepage-map-point-selected'), 'homepage point has a selected style');
+assert(/\.homepage-map-point-selected::before\s*\{[^}]*background: var\(--homepage-map-selection\)/.test(indexCss),
+  'homepage selection accent is used on the point shape');
+
 
 const aboutHtml = fs.readFileSync(path.join(ROOT, 'about.html'), 'utf8');
 const aboutJs = fs.readFileSync(path.join(ROOT, 'js', 'about.js'), 'utf8');
