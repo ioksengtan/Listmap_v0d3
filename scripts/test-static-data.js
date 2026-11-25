@@ -2341,6 +2341,7 @@ runningRoutes.forEach(([name, bounds], index) => {
       assert(feature.properties[key], filename + ' ' + key);
     }
     assert(/OpenStreetMap/.test(feature.properties.copyright), filename + ' attribution');
+    assert(feature.properties.license_uri === 'https://opendatacommons.org/licenses/odbl/1-0/', filename + ' license URI');
     assert(/Open Database License|ODbL/.test(feature.properties.license), filename + ' license');
   });
 });
