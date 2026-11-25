@@ -688,6 +688,22 @@ assert(homepage.homepagePointIcon(true).className.includes('homepage-map-point-s
 assert(/\.homepage-map-point-selected::before\s*\{[^}]*background: var\(--homepage-map-selection\)/.test(indexCss),
   'homepage selection accent is used on the point shape');
 
+assert(!homepage.HOMEPAGE_REVIEWED_COVERS.has('100131'),
+  'Beppu story photos are excluded from homepage reuse');
+assert(homepage.homepageThumbnail({ story_id: '100131', thumbnail: 'images/stories/100131/cover-photo.jpg' }) === '',
+  'a restricted story with a cover field still uses the placeholder');
+assert(homepage.homepageThumbnail({ story_id: '100274', thumbnail: 'images/stories/100131/cover-photo.jpg' }) === '',
+  'a reviewed story cannot borrow a cover from another story');
+for (const story of payload.stories) {
+  if (!homepage.HOMEPAGE_REVIEWED_COVERS.has(story.story_id)) continue;
+  const thumbnail = homepage.homepageThumbnail(story);
+  assert(thumbnail && fs.existsSync(path.join(ROOT, thumbnail)), 'reviewed homepage cover exists for ' + story.story_id);
+  const credits = fs.readFileSync(path.join(ROOT, 'images', 'stories', story.story_id, 'CREDITS.md'), 'utf8');
+  assert(credits.split('\n').some(line => line.startsWith('| ' + path.basename(thumbnail) + ' |')),
+    'reviewed homepage cover has an exact credit entry for ' + story.story_id);
+}
+assert(indexCss.includes('.visitor-story-thumbnail-missing'), 'homepage editorial list has a thumbnail fallback style');
+
 
 const aboutHtml = fs.readFileSync(path.join(ROOT, 'about.html'), 'utf8');
 const aboutJs = fs.readFileSync(path.join(ROOT, 'js', 'about.js'), 'utf8');
