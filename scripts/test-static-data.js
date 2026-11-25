@@ -2353,6 +2353,68 @@ assert(payload.landmarks.find(item => item.landmark_id === '213105').content.inc
 const blogScript = fs.readFileSync(path.join(ROOT, 'js/blog.js'), 'utf8');
 assert(/type === 'LineString' \|\| type === 'MultiLineString'[\s\S]*?weight: 5, fill: false/.test(blogScript), 'route line style');
 
+const marathonLandmarks = payload.landmarks.filter(item => item.story_id === '100265');
+assert(marathonLandmarks.length === 7, 'marathon story has seven start markers');
+const marathonRoutes = {
+  '213251': ['100265-boston-marathon.geojson', 'relation/11680552'],
+  '213252': ['100265-london-marathon-red.geojson', 'relation/2086183']
+};
+marathonLandmarks.forEach(landmark => {
+  const expected = marathonRoutes[landmark.landmark_id];
+  if (!expected) {
+    assert(!landmark.geojson_file && !landmark.bounds, landmark.landmark_id + ' stays a point');
+    return;
+  }
+  assert(landmark.geojson_file === expected[0], landmark.landmark_id + ' route file');
+  const route = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/areas', expected[0]), 'utf8'));
+  assert(route.features.length === 1 && route.features[0].geometry.type === 'LineString', expected[0] + ' single line');
+  const properties = route.features[0].properties;
+  assert(properties.source_ids.includes(expected[1]), expected[0] + ' relation');
+  assert(properties.copyright === '© OpenStreetMap contributors' && properties.license === 'ODbL-1.0', expected[0] + ' attribution');
+  assert(properties.license_url === 'https://www.openstreetmap.org/copyright', expected[0] + ' license link');
+  assert(properties.length_km >= 41 && properties.length_km <= 43, expected[0] + ' marathon length');
+  assert(landmark.bounds.split(',').map(Number).join() === properties.bounds_south_west_north_east.join(), expected[0] + ' bounds');
+});
+const marathonStory = fs.readFileSync(path.join(ROOT, 'blog.html'), 'utf8')
+  .match(/<section data-story-id="100265"[\s\S]*?<\/section>/)[0];
+assert(/路線為非官方示意[\s\S]*© OpenStreetMap contributors/.test(marathonStory), 'marathon story attribution');
+assert(marathonStory.includes('https://www.openstreetmap.org/copyright'), 'marathon story copyright link');
+
+const displayedRoutes = new Set();
+const zoomCalls = [];
+const marathonMap = {
+  document: {},
+  $: () => ({ ready() {}, on() {} }),
+  mymap: {
+    fitBounds(bounds) { zoomCalls.push({ bounds }); },
+    flyTo(point) { zoomCalls.push({ point }); }
+  }
+};
+vm.createContext(marathonMap);
+vm.runInContext(blogScript, marathonMap);
+marathonMap.currentStoryLandmarks = marathonLandmarks;
+marathonMap.currentStoryBounds = marathonLandmarks.map(landmark => [Number(landmark.lat), Number(landmark.lng)]);
+marathonMap.currentLandmarkLayer = { removeLayer: layer => displayedRoutes.delete(layer) };
+Object.keys(marathonRoutes).forEach(id => {
+  const layer = { addTo() { displayedRoutes.add(layer); } };
+  marathonMap.scrollyLandmarkLayers.set(id, layer);
+});
+marathonMap.flyScrollyStep({ view: 'all' });
+assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'marathon overview shows starts');
+marathonMap.zoomToLandmarkId('213251', 13, false);
+assert(displayedRoutes.size === 0 && zoomCalls.at(-1).point, 'inactive route link zooms to its start');
+for (const id of Object.keys(marathonRoutes)) {
+  marathonMap.flyScrollyStep({ landmark: id });
+  assert(displayedRoutes.size === 1 && displayedRoutes.has(marathonMap.scrollyLandmarkLayers.get(id)), id + ' route appears alone');
+  const expected = marathonLandmarks.find(landmark => landmark.landmark_id === id).bounds.split(',').map(Number);
+  assert(String(zoomCalls.at(-1).bounds) === String(expected), id + ' zoom fits entire route');
+}
+marathonMap.flyScrollyStep({ landmark: '213253' });
+assert(displayedRoutes.size === 0 && zoomCalls.at(-1).point, 'leaving a route removes it and zooms to the next start');
+marathonMap.flyScrollyStep({ landmark: '213251' });
+marathonMap.flyScrollyStep({ view: 'all' });
+assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'return to overview clears the route');
+
 console.log('OK: static data compile + Pages wiring checks passed');
 console.log('  stories=' + payload.stories.length + ' landmarks=' + payload.landmarks.length);
 console.log('  share pages=' + shareableIds.join(','));
