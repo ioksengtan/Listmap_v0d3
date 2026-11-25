@@ -3,6 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 const { ROOT, buildStaticPayload, normalizeStoryTags } = require('./csv-data');
 const { siteAuthor } = require('./site-config');
 
@@ -644,6 +645,37 @@ assert(/@media \(max-width:\s*767/.test(indexCss), 'index.css needs a narrow-scr
 assert(/flex-direction:\s*column/.test(blogCss), 'blog.css should stack map above copy on narrow screens');
 assert(/flex-direction:\s*column/.test(indexCss), 'index.css should stack map above copy on narrow screens');
 assert(!/javascript:zoomto/.test(indexJs), 'index.js must not use javascript:zoomto');
+
+assert(/\.map-split > #map,\s*\.map-split > \.right\s*\{[^}]*flex: 0 0 50%;[^}]*height: 100%;/.test(indexCss),
+  'homepage map and content should each fill one half of the desktop split');
+const homepage = { document: {}, $: () => ({ ready() {} }) };
+vm.runInNewContext(indexJs, homepage);
+let mapHeight = 792;
+let minimumZoom;
+let resizeMap;
+homepage.keepHomepageMapCovered({
+  getPixelWorldBounds: () => ({
+    getBottomLeft: () => ({ y: 256 }),
+    getTopRight: () => ({ y: 0 }),
+    getSize: () => ({ y: 256 })
+  }),
+  unproject: (point) => ({ lat: point.y ? -85 : 85 }),
+  setMaxBounds: (bounds) => {
+    assert(bounds[0][0] === -85 && bounds[1][0] === 85, 'homepage map stops at the tile latitude limits');
+    assert(bounds[0][1] === -Infinity && bounds[1][1] === Infinity, 'homepage map allows horizontal wrapping');
+  },
+  getSize: () => ({ y: mapHeight }),
+  setMinZoom: (zoom) => { minimumZoom = zoom; },
+  on: (event, listener) => {
+    assert(event === 'resize', 'homepage minimum zoom updates on map resize');
+    resizeMap = listener;
+  }
+});
+assert(minimumZoom === 2, 'desktop homepage map requires at least zoom 2 to fill its height');
+mapHeight = 309;
+resizeMap();
+assert(minimumZoom === 1, 'phone homepage map allows zoom 1 while keeping its height covered');
+
 
 const aboutHtml = fs.readFileSync(path.join(ROOT, 'about.html'), 'utf8');
 const aboutJs = fs.readFileSync(path.join(ROOT, 'js', 'about.js'), 'utf8');
@@ -1377,7 +1409,6 @@ assert(langJs.includes("'nav.home'"), 'language.js chrome keys');
 assert(langJs.includes('data/story-i18n.json'), 'language.js loads static story-i18n JSON');
 assert(!/\/api/.test(langJs), 'language.js must not call /api');
 
-const vm = require('vm');
 const sandbox = {
   window: {
     localStorage: { getItem: function () { return null; }, setItem: function () {} }
