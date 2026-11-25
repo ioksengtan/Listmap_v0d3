@@ -46,8 +46,24 @@ function listSite() {
 
 function isAllowedReadme(rel) {
   if (rel.startsWith('images/') && rel.endsWith('/README.md')) return true;
-  if (rel === 'data/boundaries/README.md') return true;
+  if (rel === 'data/boundaries/README.md' || rel === 'data/areas/README.md') return true;
   return false;
+}
+
+function checkAreaFiles(listing) {
+  const areaDir = 'data/areas';
+  if (!listing.dirs.includes(areaDir)) {
+    fail('missing published directory ' + areaDir);
+    return;
+  }
+
+  const source = { files: [], dirs: [] };
+  walk(path.join(ROOT, areaDir), areaDir, source);
+  const published = new Set(listing.files);
+  source.files.forEach((rel) => {
+    if (rel === areaDir + '/.gitkeep') return;
+    if (!published.has(rel)) fail('missing published file ' + rel);
+  });
 }
 
 function checkForbidden(listing) {
@@ -659,6 +675,7 @@ async function main() {
     process.exit(1);
   }
   const listing = listSite();
+  checkAreaFiles(listing);
   checkForbidden(listing);
   checkNoPersonalName(listing);
   checkReferences(listing);

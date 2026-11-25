@@ -80,6 +80,15 @@ const DATA_FILES = [
   'data/boundaries/taiwan-counties.geojson',
   'data/boundaries/japan-prefectures.geojson',
   'data/boundaries/README.md',
+  'data/areas/100262-brooklyn-bridge.geojson',
+  'data/areas/100262-central-park-outer-loop.geojson',
+  'data/areas/100262-central-park-reservoir.geojson',
+  'data/areas/100262-high-line-to-battery.geojson',
+  'data/areas/100262-riverside-to-cloisters.geojson',
+  'data/areas/100262-roosevelt-island.geojson',
+  'data/areas/100265-boston-marathon.geojson',
+  'data/areas/100265-london-marathon-red.geojson',
+  'data/areas/README.md',
 ];
 
 /** Share images and site icons: story fallback, homepage/blog preview, favicon, home-screen icon. */
