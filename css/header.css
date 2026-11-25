@@ -4,17 +4,29 @@
  * Uniform height: 52px (border-box). Touch targets min-height 44px.
  */
 
+:root {
+  --listmap-surface: #ffffff;
+  --listmap-ink: #222;
+  --listmap-muted: #5f6368;
+  --listmap-border: #e2e5ea;
+  --listmap-brand: #1f5f4a;
+  --listmap-brand-hover: #174837;
+  --listmap-brand-tint: #edf5f1;
+  --listmap-brand-tint-hover: #dcebe4;
+  --listmap-focus: #0b6e99;
+}
+
 .listmap-shared-header {
   --lmsh-height: 52px;
   --lmsh-touch: 44px;
-  --lmsh-bg: #ffffff;
-  --lmsh-ink: #222222;
-  --lmsh-muted: #5f6368;
-  --lmsh-line: #e2e5ea;
-  --lmsh-accent: #1f5f4a;
-  --lmsh-accent-hover: #174837;
-  --lmsh-active-bg: #edf5f1;
-  --lmsh-focus: #0b6e99;
+  --lmsh-bg: var(--listmap-surface);
+  --lmsh-ink: var(--listmap-ink);
+  --lmsh-muted: var(--listmap-muted);
+  --lmsh-line: var(--listmap-border);
+  --lmsh-accent: var(--listmap-brand);
+  --lmsh-accent-hover: var(--listmap-brand-hover);
+  --lmsh-active-bg: var(--listmap-brand-tint);
+  --lmsh-focus: var(--listmap-focus);
   --lmsh-font-sans: "Source Sans 3", "Noto Sans TC", system-ui, sans-serif;
   --lmsh-font-mark: "Fraunces", Georgia, "Noto Serif TC", serif;
 
@@ -152,7 +164,7 @@
 .listmap-shared-header__tab[aria-current="page"] {
   color: var(--lmsh-accent);
   background: var(--lmsh-active-bg);
-  border-color: #dcebe4;
+  border-color: var(--listmap-brand-tint-hover);
   font-weight: 700;
 }
 

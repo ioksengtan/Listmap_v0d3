@@ -696,6 +696,11 @@ assert(indexHtml.includes('href="blog.html"'), 'story index link stays');
 assert(indexHtml.includes('href="about.html"'), 'about link stays');
 assert(indexHtml.includes('href="game.html"'), 'game link stays');
 const headerCss = fs.readFileSync(path.join(ROOT, 'css', 'header.css'), 'utf8');
+assert(headerCss.includes('--lmsh-accent: var(--listmap-brand)'), 'product navigation uses the shared brand color');
+assert(/\.lang-btn\.is-active\s*\{[^}]*background: var\(--listmap-brand\)/.test(indexCss),
+  'homepage language control uses the shared brand color');
+assert(indexCss.includes('--homepage-navigation-height: 44px'), 'homepage navigation keeps a 44px touch target');
+assert(/body > \.navbar\s*\{[^}]*padding-block: 0/.test(indexCss), 'homepage secondary navigation uses compact vertical spacing');
 assert(headerCss.includes('--lmsh-height: 52px'), 'shared header height stays 52px');
 assert(headerCss.includes('--lmsh-touch: 44px'), 'shared header touch target stays 44px');
 assert(headerCss.includes('z-index: 1100'), 'shared header file keeps z-index 1100');
