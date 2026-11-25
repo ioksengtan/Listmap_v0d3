@@ -2385,6 +2385,39 @@ assert(regionNameAt(japanPrefectures, 145.85, 44.15) === '北海道', '国後 co
 assert(regionNameAt(japanPrefectures, 146.75, 43.8) === '北海道', '色丹 counts as 北海道');
 assert(regionNameAt(japanPrefectures, 146.15, 43.5) === '北海道', '歯舞 counts as 北海道');
 
+const runningRoutes = [
+  ['brooklyn-bridge', '40.700762,-74.005676,40.712524,-73.990277'],
+  ['central-park-reservoir', '40.781988,-73.966721,40.789003,-73.957436'],
+  ['central-park-outer-loop', '40.766876,-73.979971,40.799566,-73.953307'],
+  ['high-line-to-battery', '40.701495,-74.018229,40.756449,-74.001934'],
+  ['roosevelt-island', '40.752842,-73.958543,40.772928,-73.940076'],
+  ['riverside-to-cloisters', '40.778285,-73.989539,40.864460,-73.933407'],
+];
+runningRoutes.forEach(([name, bounds], index) => {
+  const filename = '100262-' + name + '.geojson';
+  const landmark = payload.landmarks.find(item => item.landmark_id === String(213100 + index));
+  assert(landmark && landmark.geojson_file === filename && landmark.bounds === bounds, filename + ' landmark');
+  const route = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/areas', filename), 'utf8'));
+  assert(route.type === 'FeatureCollection' && route.features.length > 0, filename + ' collection');
+  route.features.forEach(feature => {
+    assert(['LineString', 'MultiLineString'].includes(feature.geometry.type), filename + ' geometry');
+    for (const key of ['source', 'source_ids', 'retrieved', 'license', 'copyright', 'license_url']) {
+      assert(feature.properties[key], filename + ' ' + key);
+    }
+    assert(/OpenStreetMap/.test(feature.properties.copyright), filename + ' attribution');
+    assert(feature.properties.license_uri === 'https://opendatacommons.org/licenses/odbl/1-0/', filename + ' license URI');
+    assert(/Open Database License|ODbL/.test(feature.properties.license), filename + ' license');
+  });
+});
+const runningStory = fs.readFileSync(path.join(ROOT, 'blog.html'), 'utf8')
+  .match(/<section data-story-id="100262"[\s\S]*?<\/section>/)[0];
+assert(/路線為非官方示意[\s\S]*© OpenStreetMap contributors/.test(runningStory), 'running story attribution');
+assert(runningStory.includes('https://www.openstreetmap.org/copyright'), 'running story copyright link');
+assert(runningStory.includes('西 72 街') && !/東\s*72\s*街/.test(runningStory), 'running story West 72nd Street');
+assert(payload.landmarks.find(item => item.landmark_id === '213105').content.includes('西 72 街'), 'running landmark West 72nd Street');
+const blogScript = fs.readFileSync(path.join(ROOT, 'js/blog.js'), 'utf8');
+assert(/type === 'LineString' \|\| type === 'MultiLineString'[\s\S]*?weight: 5, fill: false/.test(blogScript), 'route line style');
+
 console.log('OK: static data compile + Pages wiring checks passed');
 console.log('  stories=' + payload.stories.length + ' landmarks=' + payload.landmarks.length);
 console.log('  share pages=' + shareableIds.join(','));

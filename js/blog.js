@@ -458,6 +458,10 @@ function zoomToLandmarkId(landmarkId, zoom, openPopup) {
 
     // Area landmark: has bounds or geojson_file
     var bounds = parseLandmarkBounds(lm.bounds);
+    if (!bounds && lm.geojson) {
+        var geometryBounds = L.geoJSON(lm.geojson).getBounds();
+        if (geometryBounds.isValid()) bounds = geometryBounds;
+    }
     if (bounds) {
         mymap.flyToBounds(bounds, { padding: [30, 30], animate: true });
         return true;
@@ -507,10 +511,19 @@ function loadStory(story, fromCollection) {
             // Area landmark: render GeoJSON polygon if available, else rectangle
             if (lm.geojson) {
                 var geoLayer = L.geoJSON(lm.geojson, {
-                    style: { color: '#3498db', weight: 1.5, fillColor: '#3498db', fillOpacity: 0.2 }
+                    style: function(feature) {
+                        var type = feature.geometry && feature.geometry.type;
+                        if (type === 'LineString' || type === 'MultiLineString') {
+                            return { color: '#3498db', weight: 5, fill: false };
+                        }
+                        return { color: '#3498db', weight: 1.5, fillColor: '#3498db', fillOpacity: 0.2 };
+                    }
                 });
-                geoLayer.on('mouseover', function() { geoLayer.setStyle({ fillOpacity: 0.4 }); });
-                geoLayer.on('mouseout', function() { geoLayer.setStyle({ fillOpacity: 0.2 }); });
+                geoLayer.eachLayer(function(layer) {
+                    if (!layer.options || !layer.options.fill || !layer.setStyle) return;
+                    layer.on('mouseover', function() { layer.setStyle({ fillOpacity: 0.4 }); });
+                    layer.on('mouseout', function() { layer.setStyle({ fillOpacity: 0.2 }); });
+                });
                 geoLayer.on('click', function() { zoomToLandmarkId(lm.landmark_id); });
                 geoLayer.bindPopup('<b>' + lm.name + '</b>' + (lm.content ? '<br>' + lm.content : ''));
                 geoLayer.addTo(currentLandmarkLayer);
