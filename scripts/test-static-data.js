@@ -1403,7 +1403,9 @@ assert(I18n.t('nav.home') === '首頁', 'Traditional Chinese chrome');
 assert(I18n.t('field.entry') === '現場筆記', 'zh-TW field note label');
 I18n.setLocale('en', { persist: false, force: true });
 assert(I18n.t('field.entry') === 'FIELD ENTRY', 'en field note label');
+assert(I18n.t('nav.cityStorybooks') === 'City Storybooks', 'en city storybooks nav label');
 I18n.setLocale('zh-TW', { persist: false, force: true });
+assert(I18n.t('nav.cityStorybooks') === '城市繪本集', 'zh-TW city storybooks nav label');
 
 const storyI18nPath = path.join(ROOT, 'data', 'story-i18n.json');
 assert(fs.existsSync(storyI18nPath), 'data/story-i18n.json missing');
@@ -1774,6 +1776,29 @@ assert(page100024.indexOf('https://ioksengtan.github.io/Listmap_v0d3/stories/100
 
 const page100026 = fs.readFileSync(path.join(ROOT, 'stories', '100026.html'), 'utf8');
 assert(page100026.indexOf('https://ioksengtan.github.io/Listmap_v0d3/stories/100026.html') !== -1, 'S100026 absolute Pages URL');
+
+// 城市繪本集 (storybook.html) must sit right after 故事 in the top nav, carry
+// data-i18n="nav.cityStorybooks" and link to storybook.html (base-relative, not ../).
+function assertCityStorybookNav(html, label) {
+  const storiesPos = html.indexOf('>故事</a>');
+  const cityPos = html.indexOf('href="storybook.html" data-i18n="nav.cityStorybooks"');
+  const gamesPos = html.indexOf('id="navGames"');
+  assert(storiesPos !== -1, label + ': top nav keeps the 故事 link');
+  assert(cityPos !== -1, label + ': 城市繪本集 nav link with href="storybook.html" data-i18n="nav.cityStorybooks"');
+  assert(cityPos > storiesPos, label + ': 城市繪本集 appears after 故事 in the nav');
+  assert(gamesPos !== -1 && cityPos < gamesPos, label + ': 城市繪本集 sits between 故事 and the 遊戲 dropdown');
+  assert(html.indexOf('href="../storybook.html"') === -1, label + ': nav must not use ../storybook.html (base-relative only)');
+}
+const storybookHtml = fs.readFileSync(path.join(ROOT, 'storybook.html'), 'utf8');
+const gomokuHtml = fs.readFileSync(path.join(ROOT, 'gomoku.html'), 'utf8');
+assertCityStorybookNav(blogHtml, 'blog.html');
+assertCityStorybookNav(aboutHtml, 'about.html');
+assertCityStorybookNav(indexHtml, 'index.html');
+assertCityStorybookNav(gomokuHtml, 'gomoku.html');
+assertCityStorybookNav(page100026, 'stories/100026.html');
+// storybook.html marks its own entry active but still tags it for i18n.
+assert(/<a class="nav-link active" aria-current="page" href="storybook.html" data-i18n="nav.cityStorybooks">城市繪本集<\/a>/.test(storybookHtml),
+  'storybook.html keeps its own 城市繪本集 entry active + aria-current + data-i18n');
 
 const page1034 = fs.readFileSync(path.join(ROOT, 'stories', '1034.html'), 'utf8');
 assert(page1034.indexOf('https://ioksengtan.github.io/Listmap_v0d3/stories/1034.html') !== -1, 'S1034 absolute Pages URL');
