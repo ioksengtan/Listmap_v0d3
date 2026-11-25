@@ -16,7 +16,7 @@ body {
   font-family: 'Source Sans 3', 'Noto Sans TC', system-ui, sans-serif;
 }
 .visitor-intro h1,
-.visitor-story-card a {
+.visitor-story-copy > a:first-child {
   font-family: 'Fraunces', Georgia, serif;
 }
 .visitor-kicker {
@@ -460,21 +460,34 @@ margin-top:10px;
   color: var(--listmap-ink);
 }
 .visitor-story-card {
-  display: flex;
-  align-items: baseline;
+  display: grid;
+  grid-template-columns: clamp(72px, 15vw, 112px) minmax(0, 1fr) auto;
+  align-items: center;
   gap: var(--homepage-space-medium);
-  padding: var(--homepage-space-medium) 0;
+  padding: var(--homepage-space-large) 0;
   border-bottom: 1px solid var(--listmap-border);
 }
-.visitor-story-copy {
-  /* Title on the first line, place on a second line (same as phones), so a long
-     English place name can never squeeze the title into one character per line. */
+.visitor-story-thumbnail {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--homepage-space-small);
+  background: var(--listmap-brand-tint);
+}
+.visitor-story-thumbnail img {
   display: block;
-  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.visitor-story-thumbnail-missing {
+  background: linear-gradient(153deg, var(--listmap-brand-tint) 50%, var(--listmap-brand-tint-hover) 50%);
+}
+.visitor-story-copy {
   min-width: 0;
 }
 .visitor-story-preview {
-  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
   border: 0;
   border-radius: 999px;
   padding: var(--homepage-space-small) var(--homepage-space-medium);
@@ -486,17 +499,23 @@ margin-top:10px;
 }
 .visitor-story-preview:hover,
 .visitor-story-preview:focus { background: var(--listmap-brand-tint-hover); }
-.visitor-story-card a {
+.visitor-story-copy > a:first-child {
   display: block;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--listmap-ink);
   text-decoration: none;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.visitor-story-card a:hover {
+.visitor-story-copy > a:first-child:hover {
   color: var(--listmap-brand-hover);
+}
+.visitor-story-credits {
+  display: inline-block;
+  margin-top: var(--homepage-space-small);
+  font-size: 12px;
+  color: var(--listmap-brand);
 }
 .visitor-story-where {
   display: block;

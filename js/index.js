@@ -2,6 +2,8 @@ StoriesDict = {};
 var homepageStoryLayer = null;
 
 var HOMEPAGE_MAX_SHOWN = 8;
+// Only cover files reviewed against the corresponding CREDITS.md are eligible.
+var HOMEPAGE_REVIEWED_COVERS = new Set(['100154', '100246', '100248', '100252', '100257', '100274']);
 
 function escapeHtml(str) {
     return String(str || '')
@@ -121,30 +123,62 @@ function renderHomepageList() {
     $('#maplist').addClass('maplist-visible');
 }
 
+function homepageThumbnail(story) {
+    if (!HOMEPAGE_REVIEWED_COVERS.has(String(story.story_id))) return '';
+    var path = story.thumbnail || '';
+    var prefix = 'images/stories/' + story.story_id + '/';
+    return path.startsWith(prefix) && /^cover-[a-z0-9-]+\.jpg$/.test(path.slice(prefix.length)) ? path : '';
+}
+
 function renderVisitorStories() {
     var $container = $('#visitor-story-list');
     if (!$container.length) return;
     var stories = publicHomepageStories();
     var shown = stories.slice(0, HOMEPAGE_MAX_SHOWN);
     $container.empty();
+    var translate = window.ListmapI18n ? ListmapI18n.t : function (key) {
+        return {
+            'visitor.previewMap': '在地圖預覽',
+            'visitor.preview': '地圖',
+            'visitor.imageCredits': '圖片署名',
+            'visitor.homeMoreStories': '查看全部 {count} 篇故事 →'
+        }[key];
+    };
     shown.forEach(function (s) {
         var $card = $('<div class="visitor-story-card">');
+        var $thumbnail = $('<div class="visitor-story-thumbnail visitor-story-thumbnail-missing" aria-hidden="true">');
         var $copy = $('<div class="visitor-story-copy">');
         var $link = $('<a>').attr('href', 'stories/' + s.story_id + '.html').text(s.title || s.story_id);
         $copy.append($link);
         if (s.where) {
             $copy.append($('<span class="visitor-story-where">').attr('title', s.where).text(s.where));
         }
+        var thumbnail = homepageThumbnail(s);
+        if (thumbnail) {
+            var $credits = $('<a class="visitor-story-credits">')
+                .attr('href', 'images/stories/' + s.story_id + '/CREDITS.md')
+                .text(translate('visitor.imageCredits'));
+            var $image = $('<img alt="" loading="lazy" decoding="async">')
+                .one('error', function () {
+                    $thumbnail.addClass('visitor-story-thumbnail-missing');
+                    $image.remove();
+                    $credits.remove();
+                });
+            $thumbnail.removeClass('visitor-story-thumbnail-missing').append($image);
+            $copy.append($credits);
+            $image.attr('src', thumbnail);
+        }
         var $preview = $('<button type="button" class="visitor-story-preview">')
-            .attr('aria-label', (window.ListmapI18n ? ListmapI18n.t('visitor.previewMap') : '在地圖預覽') + '：' + (s.title || s.story_id))
-            .text(window.ListmapI18n ? ListmapI18n.t('visitor.preview') : '地圖');
+            .attr('aria-label', translate('visitor.previewMap') + '：' + (s.title || s.story_id))
+            .text(translate('visitor.preview'));
         $preview.on('click', function () { zoomHomepageStory(s.story_id); });
-        $card.append($copy).append($preview);
+        $card.append($thumbnail, $copy, $preview);
         $container.append($card);
     });
     var total = stories.length;
     if (total > 0) {
-        var $more = $('<a class="visitor-stories-more" href="blog.html">查看全部 ' + total + ' 篇故事 →</a>');
+        var $more = $('<a class="visitor-stories-more" href="blog.html">')
+            .text(translate('visitor.homeMoreStories').replace('{count}', total));
         $container.append($more);
     }
 }
@@ -153,6 +187,7 @@ $(document).ready(function () {
     if (window.ListmapI18n) {
         ListmapI18n.init({
             onChange: function () {
+                renderVisitorStories();
                 if (typeof mymap !== 'undefined' && mymap && typeof mymap.invalidateSize === 'function') {
                     mymap.invalidateSize();
                 }
