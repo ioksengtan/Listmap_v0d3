@@ -1,0 +1,83 @@
+{
+  "stories": [
+    {
+      "story_id": "100154",
+      "collection_id": "",
+      "title": "台北大稻埕半日：永樂市場看布，走迪化街到碼頭看河",
+      "type": "blog",
+      "link": "",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "Dadaocheng, Taipei: a half-day on foot from Yongle Market (fabric stalls on the second floor) to Xiahai City God Temple, north along Dihua Street's Baroque shophouses, and west to Dadaocheng Wharf on the Tamsui River; wish list, not visited",
+      "avatar": "",
+      "tags": "想去",
+      "thumbnail": "images/stories/100154/cover-207702-dihua-baroque-commons-supanut.jpg",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-11-18",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "ioksengtan"
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "207700",
+      "story_id": "100154",
+      "name": "永樂市場（永樂布業商場）",
+      "lat": "25.0548967",
+      "lng": "121.5105532",
+      "content": "路線第一站。台北市大同區迪化街一段21號，臺北市公有永樂市場。現在建築外觀招牌寫「永樂布業商場」，二樓是布行集中處。市場處寫：一樓星期一休市（遇農曆初一十五、初二十六不休市），二樓與三樓星期日休市；營業時間一樓 8:00–16:00、二至三樓 9:00–18:00。各店營業時間不一。市場處資料：民國前 4 年成立，民國 71 年原市場拆除改建綜合大樓、74 年開業。座標採 OpenStreetMap relation/7034883（永樂市場）中心點。想去，還沒去過。",
+      "link": "https://www.tcma.gov.taipei/News_Content.aspx?n=1A4C7120ABFD0F9F&s=C58B40D5621B5A00&sms=26C5BF03E7963F4E",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "207701",
+      "story_id": "100154",
+      "name": "台北霞海城隍廟",
+      "lat": "25.0556263",
+      "lng": "121.5102099",
+      "content": "路線第二站。台北市大同區迪化街一段61號，電話 (02) 2558-0346。廟方官網：服務時間每日早上 07:00 至晚上 07:00、全年無休（除公告之颱風、天然災害外）；道光元年（1821）由福建同安下店鄉移民奉城隍爺金身來台，咸豐六年（1856）動工、咸豐九年（1859）落成於今址。官網寫建廟以來一直保持初建時的格局，並未隨著香火興盛而擴建；列入古蹟後也要維持外觀。同祀月下老人等神明。參拜方式以廟方現場公告為準。座標採 OpenStreetMap way/201280869。從永樂市場直線約 88 公尺（用座標算，不是步行路線）。想去，還沒去過。",
+      "link": "http://www.tpecitygod.org/travel-information.html",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "207702",
+      "story_id": "100154",
+      "name": "迪化街一段（老店屋街區）",
+      "lat": "25.0568709",
+      "lng": "121.5112494",
+      "content": "路線第三站。這一段以前是南北貨、中藥材和布莊集中的街（臺北市大同區公所），日治時期稱永樂町。街屋樣式隨年代不同：北段多閩南式與仿洋樓式，南段和中段多洋樓式、巴洛克式及近代建築式（臺北旅遊網畫刊）。1977 年（民國 66 年）的計畫要把迪化街拓寬成 20 公尺，1988 年（民國 77 年）準備徵收、街屋面臨拆除時，文化界和輿論希望暫停；2000 年 2 月 1 日（民國 89 年 2 月 1 日）起實施「大稻埕歷史風貌特定專用區」，路寬改回約 7.8 到 8 公尺，之後近 300 棟街屋逐步修復（台北市都市計畫說明書、臺北旅遊網畫刊）。地圖提醒：圖釘放在靠近民生西路口的一點（OpenStreetMap node/3188090053），不是整條街的範圍；四個地標的座標都取自 OpenStreetMap，距離都是用座標算的直線距離，不是實際步行路線。從霞海城隍廟直線約 174 公尺。想去，還沒去過。",
+      "link": "https://www.travel.taipei/zh-tw/pictorial/article/18490",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "207703",
+      "story_id": "100154",
+      "name": "大稻埕碼頭",
+      "lat": "25.056729",
+      "lng": "121.5079287",
+      "content": "路線第四站。淡水河邊、民生西路盡頭的五號水門外。這裡以前是台北最熱鬧的茶葉和布料集散地，現在是河邊散步的地方。水利工程處「河濱公園輕食區」頁將此處貨櫃市集名稱寫作「延平河濱公園貨櫃市集」，營業時間平日 16:00 到 22:00、國定例假日 12:00 到 22:00；出發前仍以現場或營運方公告為準。河邊遇到管制或漲水，就照現場的指示。同處「延平河濱公園」介紹頁寫「民生西路底水門外即是大稻埕碼頭」「大稻埕碼頭(五號水門)」；水利工程處新聞稿亦使用「大稻埕碼頭貨櫃市集」一名。來源：https://heo.gov.taipei/cp.aspx?n=381E79DC033A0624 、https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&s=092AD6C9EF3ABCB0&sms=3A0FD6D3764BFBA7 。座標採 OpenStreetMap node/3419699341；從迪化街與民生西路口直線約 335 公尺（用座標算，不是步行路線）。想去，還沒去過。",
+      "link": "https://travel.taipei/zh-tw/attraction/details/1",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}
