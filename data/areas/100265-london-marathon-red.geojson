@@ -796,6 +796,7 @@
         "retrieved": "2026-11-26",
         "license": "ODbL-1.0",
         "license_url": "https://www.openstreetmap.org/copyright",
+        "license_uri": "https://opendatacommons.org/licenses/odbl/1-0/",
         "copyright": "© OpenStreetMap contributors",
         "notes": "以 OpenStreetMap 關聯第 646 版為主，依共用節點重排路段，並以 Salter Street 的三段相接道路補足交叉口。路線為非官方示意。",
         "length_m_raw": 42997.2,

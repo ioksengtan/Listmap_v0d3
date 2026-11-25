@@ -2373,6 +2373,7 @@ marathonLandmarks.forEach(landmark => {
   assert(properties.source_ids.includes(expected[1]), expected[0] + ' relation');
   assert(properties.copyright === '© OpenStreetMap contributors' && properties.license === 'ODbL-1.0', expected[0] + ' attribution');
   assert(properties.license_url === 'https://www.openstreetmap.org/copyright', expected[0] + ' license link');
+  assert(properties.license_uri === 'https://opendatacommons.org/licenses/odbl/1-0/', expected[0] + ' license URI');
   assert(properties.length_km >= 41 && properties.length_km <= 43, expected[0] + ' marathon length');
   assert(landmark.bounds.split(',').map(Number).join() === properties.bounds_south_west_north_east.join(), expected[0] + ' bounds');
 });

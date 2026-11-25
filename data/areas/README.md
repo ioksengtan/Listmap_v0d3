@@ -30,6 +30,8 @@
 | 100262-high-line-to-battery.geojson | https://www.openstreetmap.org/relation/14533868 與相接道路，完整編號見檔內 `source_ids` |
 | 100262-riverside-to-cloisters.geojson | https://www.openstreetmap.org/relation/14533868 、https://www.openstreetmap.org/relation/20452067 與相接道路 |
 | 100262-roosevelt-island.geojson | https://www.openstreetmap.org/relation/3003115 |
+| 100265-boston-marathon.geojson | https://www.openstreetmap.org/relation/11680552 （擷取時第 106 版） |
+| 100265-london-marathon-red.geojson | https://www.openstreetmap.org/relation/2086183 （擷取時第 646 版），交叉口以 https://www.openstreetmap.org/way/11549339 、https://www.openstreetmap.org/way/1046714325 、https://www.openstreetmap.org/way/210409889 （Salter Street）補接 |
 
 ## 下載
 
