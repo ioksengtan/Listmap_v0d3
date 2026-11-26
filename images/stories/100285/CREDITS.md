@@ -6,7 +6,7 @@ The photos in this folder are third-party works from Wikimedia Commons. Their co
 
 | file | source | license | credit | changes |
 |---|---|---|---|---|
-| cover-214252-lefay-pool-commons-7777777kz.jpg | https://commons.wikimedia.org/wiki/File:Gargnano,_Province_of_Brescia,_Italy_-_panoramio_(3).jpg | CC BY 3.0 | 7777777kz | 只縮圖 resized only（5184×3456 → 1600×1067）；作品原題：Gargnano, Province of Brescia, Italy（Panoramio 原頁標題，經 Internet Archive 存檔核對） |
+| cover-214252-lefay-pool-commons-7777777kz.jpg | https://commons.wikimedia.org/wiki/File:Gargnano,_Province_of_Brescia,_Italy_-_panoramio_(3).jpg | CC BY 3.0 | 7777777kz | 只縮圖 resized only（5184×3456 → 1600×1067）；Panoramio 原頁未另取標題（頁面標題為 Untitled photo），頁面以地名 Gargnano, Province of Brescia, Italy 顯示；Panoramio 已關站，原頁存檔 https://web.archive.org/web/20161025160800/http://www.panoramio.com/photo/74325381 |
 | 214250-salo-duomo-commons-syrio.jpg | https://commons.wikimedia.org/wiki/File:Sal%C3%B2,_chiesa_di_Santa_Maria_Annunziata.jpg | CC BY-SA 4.0 | Syrio | 只縮圖 resized only；作品原題：Salò, chiesa di Santa Maria Annunziata |
 | 214251-gargnano-san-francesco-cloister-commons-syrio.jpg | https://commons.wikimedia.org/wiki/File:Gargnano_-_Chiostro_del_convento_di_San_Francesco_01.jpg | CC BY-SA 4.0 | Syrio | 只縮圖 resized only；作品原題：Gargnano - Chiostro del convento di San Francesco 01 |
 | 214253-limonaia-del-castel-commons-damaskyn.jpg | https://commons.wikimedia.org/wiki/File:Il_terzo_Livello_della_Limonaia.jpg | CC BY-SA 4.0 | Damaskyn | 只縮圖 resized only；作品原題：Il terzo Livello della Limonaia |
