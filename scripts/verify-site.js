@@ -590,6 +590,53 @@ async function smoke(port) {
       return { problems: problems, okLog: 'smoke storybook ok ' + JSON.stringify(value) };
     });
 
+    // Flipbook → map sync: on load the map is the world overview (low zoom);
+    // after flipping one page forward the map flyTo's to the second city
+    // (by drawn_date that is Taipei) at a city-level zoom. Tolerances are wide
+    // and the wait is long so a slow flyTo animation cannot flicker-fail.
+    await smokeCheck('storybook flip', '/storybook.html', `(() => new Promise((resolve) => {
+      const target = { lat: 25.0531, lng: 121.5264 }; // Taipei coord from storybook-cities.json
+      const started = Date.now();
+      let initialZoom = null;
+      let clicked = false;
+      function tick() {
+        const dbg = window.StorybookDebug || {};
+        const map = dbg.leafletMap;
+        const ready = map && dbg.dataCount > 0 && dbg.bookPages > 0;
+        if (!ready) {
+          if (Date.now() - started > 15000) { resolve({ ok: false, reason: 'not ready' }); return; }
+          setTimeout(tick, 150); return;
+        }
+        if (!clicked) {
+          initialZoom = map.getZoom();           // overview, before any flip
+          const next = document.getElementById('sb-next');
+          if (next) { next.click(); clicked = true; }
+          setTimeout(tick, 150); return;
+        }
+        const c = map.getCenter();
+        const near = Math.abs(c.lat - target.lat) < 1 && Math.abs(c.lng - target.lng) < 1;
+        if (near && map.getZoom() >= 10) {
+          resolve({ ok: true, initialZoom: initialZoom, zoom: map.getZoom(), slug: dbg.currentSlug });
+          return;
+        }
+        if (Date.now() - started > 15000) {
+          resolve({ ok: false, initialZoom: initialZoom, zoom: map.getZoom(), lat: c.lat, lng: c.lng });
+          return;
+        }
+        setTimeout(tick, 150);
+      }
+      tick();
+    }))()`, (value) => {
+      const problems = [];
+      if (!value || value.initialZoom == null || value.initialZoom >= 10) {
+        problems.push('storybook initial view was not a world overview: ' + JSON.stringify(value));
+      }
+      if (!value || !value.ok) {
+        problems.push('storybook flip did not fly map to the second city: ' + JSON.stringify(value));
+      }
+      return { problems: problems, okLog: 'smoke storybook flip ok ' + JSON.stringify(value) };
+    });
+
     for (const id of SMOKE_STORIES) {
       await smokeCheck('story ' + id, '/stories/' + id + '.html', `(() => new Promise((resolve) => {
         const id = ${JSON.stringify(id)};

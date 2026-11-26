@@ -83,6 +83,16 @@ body {
 .sb-pin:hover { transform: scale(1.12) rotate(-3deg); }
 .sb-pin__glyph { transform: translateY(-1px); }
 
+/* 目前翻到的那座城市的釘點：加亮、放大並套上光環，讓人一眼對上下方繪本。
+   由 js/storybook.js 的 refreshMarkers 以 .sb-pin-wrap--current 切換（不自動開彈出層）。 */
+.sb-pin-wrap--current { z-index: 1000 !important; }
+.sb-pin-wrap--current .sb-pin {
+  transform: scale(1.25);
+  border-color: #fffdf7;
+  box-shadow: 0 0 0 3px rgba(217, 119, 47, .45), 0 3px 8px rgba(60, 40, 10, .5);
+}
+.sb-pin-wrap--current .sb-pin:hover { transform: scale(1.3) rotate(-3deg); }
+
 /* 低倍縮放時台北、高雄的圖示有視覺偏移（見 js/storybook.js 的 PIN_SPREAD）。
    點擊範圍須跟著圖示本體走：關掉透明 30px 外框的 pointer events，
    否則兩城的外框在世界視野下重疊，會攔截到對方圖示的點擊。 */
