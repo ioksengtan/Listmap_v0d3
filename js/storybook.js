@@ -105,14 +105,25 @@
       markers.push(marker);
     });
 
-    function applyPinSpread() {
+    // 目前翻到哪座城市（由 flyToCity 設定）。用來替該城釘點加上選取樣式，
+    // 不自動開彈出層——使用者正看下方繪本，不必每翻一頁就彈視窗。
+    var currentSlug = null;
+
+    // 同時處理兩件事：低倍縮放時台北／高雄圖示的錯位（PIN_SPREAD），
+    // 以及目前城市釘點的選取樣式。放大／縮小（含 flyTo 收尾的 zoomend）都會重跑，
+    // 因為 setIcon 會重建釘點的 DOM，選取樣式必須在重建後重新套上。
+    function refreshMarkers() {
       var low = map.getZoom() < PIN_SPREAD_UNTIL_ZOOM;
       markers.forEach(function (m) {
         var offset = low ? PIN_SPREAD[m._sbSlug] : null;
         var key = offset ? offset.join() : '';
-        if (m._sbSpreadKey === key) return;
-        m._sbSpreadKey = key;
-        m.setIcon(icon(offset));
+        if (m._sbSpreadKey !== key) {
+          m._sbSpreadKey = key;
+          m.setIcon(icon(offset));
+        }
+        if (m._icon) {
+          m._icon.classList.toggle('sb-pin-wrap--current', m._sbSlug === currentSlug);
+        }
       });
     }
 
@@ -125,13 +136,31 @@
       );
     }
     fitAllPins();
-    applyPinSpread();
-    map.on('zoomend', applyPinSpread);
+    refreshMarkers();
+    map.on('zoomend', refreshMarkers);
+
+    // 使用者只要依翻頁跳到過某城（hasFlown），改變大小就不再重設回世界全圖：
+    // 僅 invalidateSize（維持中心，使該城續留視野）。尚未翻頁前仍維持框住全部釘點。
+    var hasFlown = false;
     var resizeTimer = null;
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(fitAllPins, 150);
+      resizeTimer = setTimeout(function () {
+        if (hasFlown) map.invalidateSize();
+        else fitAllPins();
+      }, 150);
     });
+
+    // 翻頁時平滑跳到該頁城市「已有的」coord（lat／lng），不另編座標、
+    // 不改用地標座標。縮放 12 與 fitLocations 對單一釘點的倍率一致，清楚看出到站。
+    // 沒有 coord 的頁：地圖停在原處（繪本仍可翻到）。
+    function flyToCity(city) {
+      if (!city || !city.coord) return;
+      hasFlown = true;
+      currentSlug = city.slug;
+      refreshMarkers();
+      map.flyTo([city.coord.lat, city.coord.lng], 12);
+    }
 
     // Deep link: storybook.html#<slug> opens that city's pin.
     function openFromHash() {
@@ -148,7 +177,7 @@
     window.StorybookDebug.pinCount = document.querySelectorAll('#storybook-map .sb-pin').length;
     window.StorybookDebug.map = true;
     window.StorybookDebug.leafletMap = map;
-    return map;
+    return { map: map, flyToCity: flyToCity };
   }
 
   function popupHtml(city) {
@@ -184,7 +213,7 @@
   }
 
   /* ---------- Flipbook ---------- */
-  function buildBook(cities) {
+  function buildBook(cities, mapApi) {
     var pages = cities.slice().sort(function (a, b) {
       return String(a.drawn_date).localeCompare(String(b.drawn_date));
     });
@@ -226,6 +255,9 @@
         if (!img.src && img.getAttribute('data-sb-src')) img.src = img.getAttribute('data-sb-src');
       });
     }
+    // 第一次呼叫（go(0)）只就定位，不動地圖——保留「框住全部釘點」的世界視野。
+    // 之後使用者翻頁（按鈕／鍵盤／滑動都走這裡，含回到第一頁）才平滑跳到該城。
+    var started = false;
     function go(i) {
       current = Math.max(0, Math.min(pages.length - 1, i));
       track.style.transform = 'translateX(' + (-current * 100) + '%)';
@@ -233,6 +265,11 @@
       prev.disabled = current === 0;
       next.disabled = current === pages.length - 1;
       loadPage(current);
+      if (started && mapApi && mapApi.flyToCity) mapApi.flyToCity(pages[current]);
+      started = true;
+      window.StorybookDebug = window.StorybookDebug || {};
+      window.StorybookDebug.currentIndex = current;
+      window.StorybookDebug.currentSlug = pages[current] ? pages[current].slug : null;
     }
 
     prev.addEventListener('click', function () { go(current - 1); });
@@ -271,8 +308,8 @@
     ensureLightbox();
     fetchJsonWithRetry(DATA_URL, 3).then(function (data) {
       var cities = (data && data.cities) || [];
-      buildMap(cities);
-      buildBook(cities);
+      var mapApi = buildMap(cities);
+      buildBook(cities, mapApi);
     }).catch(function (err) {
       console.error('storybook: failed to load ' + DATA_URL, err);
       var map = document.getElementById('storybook-map');
