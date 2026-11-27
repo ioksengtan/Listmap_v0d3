@@ -1308,6 +1308,8 @@ assert(normalizeStoryTags('吃,去過') === '吃,去過', 'normalize keeps allow
 assert(normalizeStoryTags('吃, unknown,去過,想去') === '吃,去過,想去', 'normalize drops unknown tokens');
 assert(normalizeStoryTags('bucket list') === '', 'normalize drops non-vocab tags');
 assert(normalizeStoryTags('吃,吃,去過') === '吃,去過', 'normalize de-dupes');
+assert(normalizeStoryTags('整理') === '整理', 'normalize keeps 整理 tag');
+assert(normalizeStoryTags('整理, unknown') === '整理', 'normalize keeps 整理 but still drops unknown tokens');
 
 const storiesCsv = fs.readFileSync(path.join(ROOT, 'data', 'stories.csv'), 'utf8');
 assert(/1024,,新竹牛肉麵五選,blog,,@site,blog,Hsinchu,,"吃,去過",,public,2026-09-02,,/.test(storiesCsv),
@@ -1712,6 +1714,19 @@ expectedShareIds.forEach(id => {
 });
 
 const staticDataJs = fs.readFileSync(path.join(ROOT, 'js', 'static-data.js'), 'utf8');
+{
+  const tagSandbox = { window: {}, location: { pathname: '/' } };
+  tagSandbox.$ = function () { return { on: function () {} }; };
+  tagSandbox.document = {};
+  vm.createContext(tagSandbox);
+  vm.runInContext(staticDataJs, tagSandbox);
+  const ListmapDataForTags = tagSandbox.window.ListmapData;
+  assert(ListmapDataForTags.ALLOWED_STORY_TAGS.indexOf('整理') !== -1, 'static-data.js allowed tags include 整理');
+  assert(ListmapDataForTags.parseAllowedTags('整理').join(',') === '整理', 'frontend keeps 整理 tag');
+  assert(ListmapDataForTags.parseAllowedTags('整理,bucket list').join(',') === '整理', 'frontend still drops unknown tags');
+  assert(ListmapDataForTags.parseAllowedTags('bucket list').length === 0, 'frontend drops non-vocab tags');
+  assert(ListmapDataForTags.hashtagsHtml('整理').indexOf('data-tag="整理"') !== -1, 'hashtagsHtml renders 整理');
+}
 assert(staticDataJs.includes('l.story_id) === String(s.story_id) && l.lat && l.lng'),
   'getStoriesIndex must skip landmarks with empty lat/lng so S100110 can index on 100260');
 assert(staticDataJs.includes('data-asset-base'), 'assetUrl must honor data-asset-base on nested story pages');
