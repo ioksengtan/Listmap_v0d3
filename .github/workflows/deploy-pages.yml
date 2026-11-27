@@ -38,17 +38,19 @@ jobs:
       - name: Compile OG images
         run: node scripts/compile-og-images.js
 
-      - name: Test and id gate
-        run: npm test && npm run check:ids
-
       - name: Assemble allowlisted site
         run: node scripts/build-site.js
 
-      - name: Install Chrome for the smoke test
+      - name: Install Chrome for scroll tests and the smoke test
         run: |
           sudo apt-get update
           wget -q -O /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
           sudo apt-get install -y /tmp/chrome.deb
+
+      - name: Run tests including Chromium story scrolling and check IDs
+        run: npm test && npm run check:ids
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
 
       - name: Verify published files and smoke-test pages
         run: node scripts/verify-site.js

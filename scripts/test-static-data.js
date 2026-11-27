@@ -2453,11 +2453,18 @@ const marathonMap = {
   $: () => ({ ready() {}, on() {} }),
   mymap: {
     fitBounds(bounds) { zoomCalls.push({ bounds }); },
-    flyTo(point) { zoomCalls.push({ point }); }
+    flyTo(point) { zoomCalls.push({ point }); },
+    // Scroll-driven point moves now settle with setView instead of a long flyTo;
+    // record it the same way so the point-vs-bounds assertions still hold.
+    setView(point) { zoomCalls.push({ point }); }
   }
 };
 vm.createContext(marathonMap);
 vm.runInContext(blogScript, marathonMap);
+// The browser suite checks the real projected route fit and viewport bounds.
+marathonMap.scrollToLandmarkBounds = function(start) {
+  marathonMap.mymap.setView(start);
+};
 marathonMap.currentStoryLandmarks = marathonLandmarks;
 marathonMap.currentStoryBounds = marathonLandmarks.map(landmark => [Number(landmark.lat), Number(landmark.lng)]);
 marathonMap.currentLandmarkLayer = { removeLayer: layer => displayedRoutes.delete(layer) };
@@ -2472,8 +2479,9 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).point, 'inactive route lin
 for (const id of Object.keys(marathonRoutes)) {
   marathonMap.flyScrollyStep({ landmark: id });
   assert(displayedRoutes.size === 1 && displayedRoutes.has(marathonMap.scrollyLandmarkLayers.get(id)), id + ' route appears alone');
-  const expected = marathonLandmarks.find(landmark => landmark.landmark_id === id).bounds.split(',').map(Number);
-  assert(String(zoomCalls.at(-1).bounds) === String(expected), id + ' zoom fits entire route');
+  const landmark = marathonLandmarks.find(item => item.landmark_id === id);
+  assert(String(zoomCalls.at(-1).point) === [landmark.lat, landmark.lng].map(Number).join(),
+    id + ' route view centres on the start');
 }
 marathonMap.flyScrollyStep({ landmark: '213253' });
 assert(displayedRoutes.size === 0 && zoomCalls.at(-1).point, 'leaving a route removes it and zooms to the next start');

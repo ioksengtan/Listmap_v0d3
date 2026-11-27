@@ -14,8 +14,8 @@ var mapBackControl = null;
 // 'home' | { type: 'collection', id, title } | null
 var previousView = null;
 var currentStoryBounds = null; // 當前故事所有有效座標（全景視角用）
-var currentScrollyObserver = null; // 捲動敘事 IntersectionObserver
-var currentScrollyResize = null;
+var currentScrollySection = null;
+var cleanupScrolly = null;
 var scrollyLandmarkLayers = new Map();
 var activeScrollyLandmarkId = null;
 var currentScrollyStepId = null; // 當前啟動的 step 標識
@@ -52,6 +52,10 @@ $(document).ready(function() {
             mymap.invalidateSize();
         }
     }
+
+    $(document).on('listmap:story-content-changed', function(event) {
+        if (event.target === currentScrollySection) initScrollytelling(currentScrollySection);
+    });
 
     if (window.ListmapI18n) {
         ListmapI18n.init({ onChange: afterLanguageChange });
@@ -326,20 +330,16 @@ function showScrollyLandmark(landmarkId) {
     activeScrollyLandmarkId = next ? nextId : null;
 }
 
-function clearMapLayers() {
-    if (currentScrollyObserver) {
-        currentScrollyObserver.disconnect();
-        currentScrollyObserver = null;
-    }
-    if (currentScrollyResize) {
-        currentScrollyResize.disconnect();
-        currentScrollyResize = null;
-    }
-    var reachTail = document.getElementById('scrolly-reach-tail');
-    if (reachTail && reachTail.parentNode) reachTail.parentNode.removeChild(reachTail);
-    $('#gpstory_main').off('scroll.scrolly');
-    $(window).off('.scrolly');
+function stopScrollytelling() {
+    if (cleanupScrolly) cleanupScrolly();
+    cleanupScrolly = null;
+    currentScrollySection = null;
     currentScrollyStepId = null;
+}
+
+function clearMapLayers() {
+    stopScrollytelling();
+    $('#scrolly-reach-tail').remove();
     currentStoryBounds = null;
     scrollyLandmarkLayers.clear();
     activeScrollyLandmarkId = null;
@@ -466,10 +466,28 @@ function parseLandmarkBounds(boundsStr) {
     return [[parts[0], parts[1]], [parts[2], parts[3]]];
 }
 
-function zoomToLandmarkId(landmarkId, zoom, openPopup) {
+// Fit the feature around its landmark coordinate using symmetric projected bounds.
+function scrollToLandmarkBounds(start, bounds) {
+    var origin = mymap.project(start, 0);
+    var southwest = mymap.project(bounds[0], 0).subtract(origin);
+    var northeast = mymap.project(bounds[1], 0).subtract(origin);
+    var extent = L.point(
+        Math.max(Math.abs(southwest.x), Math.abs(northeast.x)),
+        Math.max(Math.abs(southwest.y), Math.abs(northeast.y))
+    );
+    var centeredBounds = [mymap.unproject(origin.subtract(extent), 0), mymap.unproject(origin.add(extent), 0)];
+    var zoom = mymap.getBoundsZoom(centeredBounds, false, [60, 60]);
+    mymap.setView(start, zoom, { animate: false });
+}
+
+// Scroll-driven camera changes land immediately at the requested view.
+function zoomToLandmarkId(landmarkId, zoom, openPopup, scrolly) {
     var lm = findStoryLandmark(landmarkId);
     if (!lm) return false;
     if (typeof mymap === 'undefined' || !mymap) return false;
+
+    var lat = parseFloat(lm.lat);
+    var lng = parseFloat(lm.lng);
 
     // Area landmark: has bounds or geojson_file
     var id = String(landmarkId);
@@ -478,10 +496,12 @@ function zoomToLandmarkId(landmarkId, zoom, openPopup) {
     var bounds = showGeometry ? parseLandmarkBounds(lm.bounds) : null;
     if (showGeometry && !bounds && lm.geojson) {
         var geometryBounds = L.geoJSON(lm.geojson).getBounds();
-        if (geometryBounds.isValid()) bounds = geometryBounds;
+        if (geometryBounds.isValid()) bounds = [geometryBounds.getSouthWest(), geometryBounds.getNorthEast()];
     }
     if (bounds) {
-        if (scrollRoute) {
+        if (scrolly && Number.isFinite(lat) && Number.isFinite(lng)) {
+            scrollToLandmarkBounds([lat, lng], bounds);
+        } else if (scrolly || scrollRoute) {
             mymap.fitBounds(bounds, { padding: [30, 30], animate: false });
         } else {
             mymap.flyToBounds(bounds, { padding: [30, 30], animate: true });
@@ -489,11 +509,13 @@ function zoomToLandmarkId(landmarkId, zoom, openPopup) {
         return true;
     }
 
-    var lat = parseFloat(lm.lat);
-    var lng = parseFloat(lm.lng);
     if (isNaN(lat) || isNaN(lng)) return false;
     var z = parseInt(zoom, 10);
     if (isNaN(z) || z <= 0) z = 17;
+    if (scrolly) {
+        mymap.setView([lat, lng], z, { animate: false });
+        return true;
+    }
     mymap.flyTo([lat, lng], z, { animate: true });
     // Scrolling should stay on the landmark. Opening the popup lets the
     // cluster pull the view toward a neighbour on a short map.
@@ -669,11 +691,8 @@ function loadStory(story, fromCollection) {
     }
     injectReminderButton(section, story);
     injectFieldNoteHeader(section, story);
-    initScrollytelling(section.get(0), story);
+    initScrollytelling(section.get(0));
 }
-
-var scrollyTicking = false;
-var scrollyGeneration = 0;
 
 function scrollyTriggerY() {
     var sc = document.getElementById('gpstory_main');
@@ -784,40 +803,33 @@ function flyScrollyStep(step) {
     showScrollyLandmark(step.view === 'all' ? null : step.landmark);
     if (step.view === 'all') {
         if (currentStoryBounds && currentStoryBounds.length > 0 && typeof mymap !== 'undefined' && mymap) {
-            if (scrollyLandmarkLayers.size) {
-                mymap.fitBounds(currentStoryBounds, { padding: [14, 14], animate: false });
-            } else if (typeof mymap.flyToBounds === 'function') {
-                mymap.flyToBounds(currentStoryBounds, { padding: [40, 40], animate: true });
-            } else {
-                mymap.fitBounds(currentStoryBounds, { padding: [40, 40], animate: true });
-            }
+            var pad = scrollyLandmarkLayers.size ? [14, 14] : [40, 40];
+            mymap.fitBounds(currentStoryBounds, { padding: pad, animate: false });
         }
         return;
     }
     if (step.landmark) {
-        zoomToLandmarkId(step.landmark, step.zoom, false);
+        zoomToLandmarkId(step.landmark, step.zoom, false, true);
         return;
     }
     if (step.latlng && typeof mymap !== 'undefined' && mymap) {
         var z = parseInt(step.zoom, 10);
         if (isNaN(z) || z <= 0) z = 16;
-        mymap.flyTo([step.latlng.lat, step.latlng.lng], z, { animate: true });
+        mymap.setView([step.latlng.lat, step.latlng.lng], z, { animate: false });
     }
 }
 
-function initScrollytelling(sectionEl, story) {
-    if (currentScrollyObserver) {
-        currentScrollyObserver.disconnect();
-        currentScrollyObserver = null;
-    }
-    $('#gpstory_main').off('scroll.scrolly');
-    $(window).off('.scrolly');
-    currentScrollyStepId = null;
+function initScrollytelling(sectionEl) {
+    stopScrollytelling();
     if (!sectionEl) return;
+    currentScrollySection = sectionEl;
 
     var explicit = explicitScrollySteps(sectionEl);
     var steps = explicit.length ? explicit : collectFallbackSteps(sectionEl);
-    if (!steps.length) return;
+    if (!steps.length) {
+        $('#scrolly-reach-tail').remove();
+        return;
+    }
 
     var checkSteps = function() {
         var triggerY = scrollyTriggerY();
@@ -854,14 +866,13 @@ function initScrollytelling(sectionEl, story) {
         flyScrollyStep(active);
     };
 
+    var frame = null;
     var onScroll = function() {
-        if (!scrollyTicking) {
-            window.requestAnimationFrame(function() {
-                checkSteps();
-                scrollyTicking = false;
-            });
-            scrollyTicking = true;
-        }
+        if (frame !== null) return;
+        frame = window.requestAnimationFrame(function() {
+            frame = null;
+            checkSteps();
+        });
     };
 
     // Short stories (and the last step of a long one) never reach a trigger
@@ -889,27 +900,30 @@ function initScrollytelling(sectionEl, story) {
         tail.style.height = want + 'px';
     };
 
-    var generation = ++scrollyGeneration;
     var onLayout = function() {
-        if (generation !== scrollyGeneration) return;
         ensureScrollyReach();
         onScroll();
     };
 
-    $('#gpstory_main').on('scroll.scrolly', onScroll);
+    var panel = $('#gpstory_main');
+    var images = $(sectionEl).find('img').filter(function() { return !this.complete; });
+    panel.on('scroll.scrolly', onScroll);
     $(window).on('scroll.scrolly resize.scrolly', onLayout);
+    images.one('load.scrolly', onLayout);
+    var observer = window.ResizeObserver && new ResizeObserver(onLayout);
+    if (observer && panel.length) observer.observe(panel.get(0));
 
-    sectionEl.querySelectorAll('img').forEach(function(img) {
-        if (!img.complete) img.addEventListener('load', onLayout);
-    });
-    if (window.ResizeObserver) {
-        currentScrollyResize = new ResizeObserver(onLayout);
-        var scEl = document.getElementById('gpstory_main');
-        if (scEl) currentScrollyResize.observe(scEl);
-    }
-
-    setTimeout(onLayout, 150);
-    setTimeout(onLayout, 700);
+    var layoutSoon = setTimeout(onLayout, 150);
+    var layoutLater = setTimeout(onLayout, 700);
+    cleanupScrolly = function() {
+        panel.off('scroll.scrolly', onScroll);
+        $(window).off('scroll.scrolly resize.scrolly', onLayout);
+        images.off('load.scrolly', onLayout);
+        if (observer) observer.disconnect();
+        clearTimeout(layoutSoon);
+        clearTimeout(layoutLater);
+        if (frame !== null) window.cancelAnimationFrame(frame);
+    };
 }
 
 function displayAuthor(story) {

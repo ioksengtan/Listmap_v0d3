@@ -32,10 +32,14 @@ npm start
 npm run compile-data
 ```
 
-跑測試（含 CSV 唯一性檢查）：
+跑測試（含 CSV 唯一性與 Chromium 故事捲動檢查）：
 
 ```bash
+npx playwright-core install chromium
+npm run build:site
 npm test
 ```
+
+若已安裝 Chromium 或 Google Chrome，可設定 `CHROMIUM_PATH` 指向執行檔，省略瀏覽器安裝步驟。
 
 更完整的資料模型、ID 命名規則等說明，請見 [SPEC.md](SPEC.md)。
