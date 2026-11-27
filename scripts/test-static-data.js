@@ -1308,6 +1308,8 @@ assert(normalizeStoryTags('吃,去過') === '吃,去過', 'normalize keeps allow
 assert(normalizeStoryTags('吃, unknown,去過,想去') === '吃,去過,想去', 'normalize drops unknown tokens');
 assert(normalizeStoryTags('bucket list') === '', 'normalize drops non-vocab tags');
 assert(normalizeStoryTags('吃,吃,去過') === '吃,去過', 'normalize de-dupes');
+assert(normalizeStoryTags('整理') === '整理', 'normalize keeps 整理 tag');
+assert(normalizeStoryTags('整理, unknown') === '整理', 'normalize keeps 整理 but still drops unknown tokens');
 
 const storiesCsv = fs.readFileSync(path.join(ROOT, 'data', 'stories.csv'), 'utf8');
 assert(/1024,,新竹牛肉麵五選,blog,,@site,blog,Hsinchu,,"吃,去過",,public,2026-09-02,,/.test(storiesCsv),
@@ -1683,7 +1685,7 @@ assert(fs.statSync(path.join(ROOT, DEFAULT_OG_IMAGE)).size < 500000, 'default OG
 
 const shareable = shareableStories(payload.stories, blogHtml);
 const shareableIds = shareable.map(s => s.story_id);
-const expectedShareIds = ['1024', '1025', '1027', '1028', '1029', '1030', '1031', '1032', '1033', '1034', '100023', '100024', '100026', '100030', '100032', '100033', '100034', '100035', '100036', '100037', '100038', '100039', '100040', '100041', '100042', '100043', '100044', '100045', '100046', '100047', '100048', '100049', '100050', '100051', '100052', '100053', '100054', '100055', '100057', '100059', '100060', '100062', '100063', '100064', '100065', '100066', '100067', '100068', '100069', '100070', '100071', '100072', '100073', '100074', '100075', '100078', '100079', '100080', '100081', '100082', '100083', '100084', '100085', '100086', '100088', '100092', '100093', '100094', '100099', '100102', '100104', '100106', '100105', '100111', '100110', '100116', '100117', '100118', '100112', '100122', '100121', '100126', '100124', '100128', '100129', '100132', '100131', '100135', '100147', '100146', '100149', '100148', '100155', '100156', '100159', '100160', '100161', '100168', '100163', '100164', '100166', '100170', '100174', '100158', '100177', '100172', '100184', '100191', '100192', '100195', '100189', '100197', '100203', '100205', '100207', '100209', '100211', '100213', '100215', '100217', '100219', '100221', '100223', '100228', '100230', '100225', '100232', '100238', '100241', '100243', '100246', '100248', '100252', '100257', '100262', '100265', '100274', '100154', '100285'];
+const expectedShareIds = ['1024', '1025', '1027', '1028', '1029', '1030', '1031', '1032', '1033', '1034', '100023', '100024', '100026', '100030', '100032', '100033', '100034', '100035', '100036', '100037', '100038', '100039', '100040', '100041', '100042', '100043', '100044', '100045', '100046', '100047', '100048', '100049', '100050', '100051', '100052', '100053', '100054', '100055', '100057', '100059', '100060', '100062', '100063', '100064', '100065', '100066', '100067', '100068', '100069', '100070', '100071', '100072', '100073', '100074', '100075', '100078', '100079', '100080', '100081', '100082', '100083', '100084', '100085', '100086', '100088', '100092', '100093', '100094', '100099', '100102', '100104', '100106', '100105', '100111', '100110', '100116', '100117', '100118', '100112', '100122', '100121', '100126', '100124', '100128', '100129', '100132', '100131', '100135', '100147', '100146', '100149', '100148', '100155', '100156', '100159', '100160', '100161', '100168', '100163', '100164', '100166', '100170', '100174', '100158', '100177', '100172', '100184', '100191', '100192', '100195', '100189', '100197', '100203', '100205', '100207', '100209', '100211', '100213', '100215', '100217', '100219', '100221', '100223', '100228', '100230', '100225', '100232', '100238', '100241', '100243', '100246', '100248', '100252', '100257', '100262', '100265', '100274', '100154', '100285', '100289'];
 
 expectedShareIds.forEach(id => {
   assert(shareableIds.indexOf(id) !== -1, 'shareable list must include public story ' + id);
@@ -1712,6 +1714,19 @@ expectedShareIds.forEach(id => {
 });
 
 const staticDataJs = fs.readFileSync(path.join(ROOT, 'js', 'static-data.js'), 'utf8');
+{
+  const tagSandbox = { window: {}, location: { pathname: '/' } };
+  tagSandbox.$ = function () { return { on: function () {} }; };
+  tagSandbox.document = {};
+  vm.createContext(tagSandbox);
+  vm.runInContext(staticDataJs, tagSandbox);
+  const ListmapDataForTags = tagSandbox.window.ListmapData;
+  assert(ListmapDataForTags.ALLOWED_STORY_TAGS.indexOf('整理') !== -1, 'static-data.js allowed tags include 整理');
+  assert(ListmapDataForTags.parseAllowedTags('整理').join(',') === '整理', 'frontend keeps 整理 tag');
+  assert(ListmapDataForTags.parseAllowedTags('整理,bucket list').join(',') === '整理', 'frontend still drops unknown tags');
+  assert(ListmapDataForTags.parseAllowedTags('bucket list').length === 0, 'frontend drops non-vocab tags');
+  assert(ListmapDataForTags.hashtagsHtml('整理').indexOf('data-tag="整理"') !== -1, 'hashtagsHtml renders 整理');
+}
 assert(staticDataJs.includes('l.story_id) === String(s.story_id) && l.lat && l.lng'),
   'getStoriesIndex must skip landmarks with empty lat/lng so S100110 can index on 100260');
 assert(staticDataJs.includes('data-asset-base'), 'assetUrl must honor data-asset-base on nested story pages');

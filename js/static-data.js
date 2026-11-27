@@ -194,7 +194,7 @@
       });
   }
 
-  var ALLOWED_STORY_TAGS = ['去過', '想去', '渡假', '吃'];
+  var ALLOWED_STORY_TAGS = ['去過', '想去', '渡假', '吃', '整理'];
 
   function escapeHtml(str) {
     return String(str || '')

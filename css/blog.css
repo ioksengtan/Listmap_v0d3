@@ -9,6 +9,10 @@ body {
   font-family: 'Fraunces', Georgia, serif;
 }
 
+#gpstory_main {
+  overflow-wrap: anywhere;
+}
+
 /* Always set the map height explicitly to define the size of the div
  * element that contains the map. */
  .navbar {
