@@ -72,36 +72,68 @@
   /* ---------- Map ---------- */
   function buildMap(cities) {
     var map = window.ListmapMapCore.createMap('storybook-map', { center: [20, 5], zoom: 2 });
-    // 允許 1/4 級縮放：fitBounds 在 390px 窄螢幕才挑得到剛好框住七城的倍率，
+    // 允許 1/4 級縮放：fitBounds 在 390px 窄螢幕才挑得到剛好框住全部城市的倍率，
     // 不會因整數縮放放不下而跳到世界圖重複的 zoom 0。
     map.options.zoomSnap = 0.25;
 
-    // 台北、高雄相距僅約 1.2 度，世界視野下兩個釘點會疊成一點。
-    // 縮放低於 PIN_SPREAD_UNTIL_ZOOM 時把兩個「圖示」反向錯開（台北往東北、
-    // 高雄往西南，維持真實相對方位；只動圖示，資料座標不變），放大後移回原位。
-    var PIN_SPREAD = { taipei: [6, -16], kaohsiung: [-6, 16] };
-    var PIN_SPREAD_UNTIL_ZOOM = 4.5;
+    // 釘點一律畫在資料的真實座標（city.coord），不再把圖示錯開到假位置。
+    // 世界視野下台北、高雄只差約 2.4 度，會擠在一起，所以低倍縮放時改成
+    // 「小圓點＋短引線＋中文名標籤」：圓點落在真實座標，引線把標籤拉到旁邊，
+    // 兩城的標籤一上一下分開，各自點得到。放大到 LABEL_UNTIL_ZOOM 以上
+    // 城市已彼此分開，就收起標籤、換回原本的方形釘點，不擋地圖。
+    var LABEL_UNTIL_ZOOM = 6;
+    // 引線終點相對真實座標的位移（像素，x 向右、y 向下）。依世界視野的鄰近城市
+    // 手動排開：台北往上、高雄往下；歐洲／北非三城與雷克雅維克往左、右、下錯開。
+    var LABEL_OFFSET = {
+      taipei: [6, -26],
+      kaohsiung: [6, 24],
+      hanoi: [-18, 6],
+      london: [16, -10],
+      lisbon: [-18, -4],
+      marrakech: [2, 18],
+      reykjavik: [-16, -2],
+      'mexico-city': [16, 0],
+      'buenos-aires': [16, 0]
+    };
+    var DEFAULT_OFFSET = [16, 0];
 
-    var icon = function (offset) {
-      var dx = offset ? offset[0] : 0;
-      var dy = offset ? offset[1] : 0;
-      var style = (dx || dy) ? ' style="margin-left:' + dx + 'px;margin-top:' + dy + 'px"' : '';
+    function pinIcon() {
       return L.divIcon({
         className: 'sb-pin-wrap',
-        html: '<div class="sb-pin"' + style + '><span class="sb-pin__glyph">⌁</span></div>',
+        html: '<div class="sb-pin"><span class="sb-pin__glyph">⌁</span></div>',
         iconSize: [30, 30],
         iconAnchor: [15, 15],
-        popupAnchor: [dx, dy - 16]
+        popupAnchor: [0, -16]
       });
-    };
+    }
+    function labelIcon(city) {
+      var off = LABEL_OFFSET[city.slug] || DEFAULT_OFFSET;
+      var dx = off[0], dy = off[1];
+      // 標籤貼在引線終點：水平引線為主時往左／右長，垂直為主時置中往上／下長。
+      var side = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'w' : 'e') : (dy < 0 ? 'n' : 's');
+      return L.divIcon({
+        className: 'sb-pin-wrap sb-pin-wrap--labeled',
+        html: '' +
+          '<svg class="sb-leader" width="1" height="1" aria-hidden="true">' +
+          '<line x1="0" y1="0" x2="' + dx + '" y2="' + dy + '"></line></svg>' +
+          '<div class="sb-pin sb-pin--dot"></div>' +
+          '<span class="sb-label sb-label--' + side + '" style="left:' + dx + 'px;top:' + dy + 'px">' +
+          esc(city.name_zh) + '</span>',
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+        popupAnchor: [0, -6]
+      });
+    }
+
     var markers = [];
     cities.forEach(function (city) {
       if (!city.coord) return;
-      var marker = L.marker([city.coord.lat, city.coord.lng], { icon: icon(null), title: city.name_zh });
+      var marker = L.marker([city.coord.lat, city.coord.lng], { icon: pinIcon(), title: city.name_zh });
       marker.bindPopup(popupHtml(city), { minWidth: 210, className: 'sb-popup' });
       marker.on('popupopen', function (e) { wirePopup(e.popup, city); });
       marker.addTo(map);
       marker._sbSlug = city.slug;
+      marker._sbCity = city;
       markers.push(marker);
     });
 
@@ -109,31 +141,35 @@
     // 不自動開彈出層——使用者正看下方繪本，不必每翻一頁就彈視窗。
     var currentSlug = null;
 
-    // 同時處理兩件事：低倍縮放時台北／高雄圖示的錯位（PIN_SPREAD），
+    // 同時處理兩件事：依縮放切換「圓點＋引線標籤」與「方形釘點」，
     // 以及目前城市釘點的選取樣式。放大／縮小（含 flyTo 收尾的 zoomend）都會重跑，
     // 因為 setIcon 會重建釘點的 DOM，選取樣式必須在重建後重新套上。
     function refreshMarkers() {
-      var low = map.getZoom() < PIN_SPREAD_UNTIL_ZOOM;
+      var labeled = map.getZoom() < LABEL_UNTIL_ZOOM;
       markers.forEach(function (m) {
-        var offset = low ? PIN_SPREAD[m._sbSlug] : null;
-        var key = offset ? offset.join() : '';
-        if (m._sbSpreadKey !== key) {
-          m._sbSpreadKey = key;
-          m.setIcon(icon(offset));
+        var mode = labeled ? 'label' : 'pin';
+        if (m._sbMode !== mode) {
+          m._sbMode = mode;
+          m.setIcon(labeled ? labelIcon(m._sbCity) : pinIcon());
         }
         if (m._icon) {
           m._icon.classList.toggle('sb-pin-wrap--current', m._sbSlug === currentSlug);
         }
       });
+      window.StorybookDebug = window.StorybookDebug || {};
+      window.StorybookDebug.labelMode = labeled;
     }
 
-    // 載入時把七個釘點全部框進畫面並留邊距；視窗改變大小時重新框。
+    // 載入時把全部城市釘點（含標籤）框進畫面並留邊距；視窗改變大小時重新框。
+    // 邊距比釘點本身寬一些，留給引線與標籤。
     function fitAllPins() {
-      window.ListmapMapCore.fitLocations(
-        map,
-        cities.map(function (c) { return c.coord; }).filter(Boolean),
-        [24, 24]
-      );
+      var pts = cities.map(function (c) { return c.coord; }).filter(Boolean)
+        .map(function (c) { return [Number(c.lat), Number(c.lng)]; });
+      if (pts.length > 1) {
+        map.fitBounds(pts, { paddingTopLeft: [28, 36], paddingBottomRight: [40, 30] });
+      } else {
+        window.ListmapMapCore.fitLocations(map, cities.map(function (c) { return c.coord; }).filter(Boolean), [24, 24]);
+      }
     }
     fitAllPins();
     refreshMarkers();
@@ -186,7 +222,10 @@
       : '';
     return '' +
       '<div class="sb-pop">' +
-      '<img loading="lazy" data-sb-thumb="' + esc(city.image.thumb) + '" alt="' + esc(city.alt) + '">' +
+      // width/height 先保留 4:5 版面：縮圖延遲載入，若不先佔位，彈出層開啟後才長高，
+      // Leaflet 的 autoPan 已算完，圖片上緣會被地圖頂端裁掉。
+      '<img loading="lazy" data-sb-thumb="' + esc(city.image.thumb) + '" alt="' + esc(city.alt) + '"' +
+      ' width="' + esc(city.image.thumb_width || 360) + '" height="' + esc(city.image.thumb_height || 450) + '">' +
       '<h3>' + esc(city.name_zh) + '</h3>' +
       '<p class="sb-pop__en">' + esc(city.name_en) + ' · ' + esc(city.country) + '</p>' +
       '<p>' + esc(city.blurb) + '</p>' +

@@ -595,7 +595,7 @@ async function smoke(port) {
     // (by drawn_date that is Taipei) at a city-level zoom. Tolerances are wide
     // and the wait is long so a slow flyTo animation cannot flicker-fail.
     await smokeCheck('storybook flip', '/storybook.html', `(() => new Promise((resolve) => {
-      const target = { lat: 25.0531, lng: 121.5264 }; // Taipei coord from storybook-cities.json
+      const target = { lat: 25.0336, lng: 121.5647 }; // Taipei coord from storybook-cities.json (Taipei 101)
       const started = Date.now();
       let initialZoom = null;
       let clicked = false;

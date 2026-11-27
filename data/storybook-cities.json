@@ -2,7 +2,7 @@
   "schema_version": 1,
   "illustrator": "OpenAI Codex",
   "ai_disclaimer": "人工智慧繪製插畫，非實地寫生",
-  "source_note": "地標名稱與座標查證見 research/city-storybook-2026-11-20/fact-check.md（查閱日 2026-11-20）。欲換圖時，重跑 scripts/build-storybook-images.py 後，只需更新本檔的 version 與 image 路徑。",
+  "source_note": "地標名稱與座標查證見 research/city-storybook-2026-11-20/fact-check.md（查閱日 2026-11-20）。台北、高雄、河內、雷克雅維克的城市釘點 coord 取該城第一個主地標（台北101、高雄85大樓、還劍湖龜塔、哈爾格林姆教堂）經維基百科查證的座標（查閱日 2026-11-27），與 main_landmarks 的 source 相同。欲換圖時，重跑 scripts/build-storybook-images.py 後，只需更新本檔的 version 與 image 路徑。",
   "cities": [
     {
       "slug": "london",
@@ -40,7 +40,7 @@
       "name_zh": "台北",
       "name_en": "Taipei",
       "country": "台灣",
-      "coord": { "lat": 25.0531, "lng": 121.5264 },
+      "coord": { "lat": 25.0336, "lng": 121.5647 },
       "blurb": "廟埕香火裊裊，遠方矗立台北101的午後街景。",
       "drawn_date": "2026-11-15",
       "version": "v4",
@@ -69,7 +69,7 @@
       "name_zh": "高雄",
       "name_en": "Kaohsiung",
       "country": "台灣",
-      "coord": { "lat": 22.6163, "lng": 120.3133 },
+      "coord": { "lat": 22.6117, "lng": 120.3000 },
       "blurb": "哈瑪星紅磚領事館，望向港邊輕軌與85大樓。",
       "drawn_date": "2026-11-15",
       "version": "v4",
@@ -211,6 +211,66 @@
         { "name_zh": "60路公車", "name_orig": "colectivo línea 60", "confirmed": true, "note": "街景意象，非特定座標" },
         { "name_zh": "馬黛茶", "name_orig": "mate", "confirmed": true, "note": "街景意象，非特定座標" },
         { "name_zh": "遛狗人", "name_orig": "paseaperros", "confirmed": true, "note": "街景意象，非特定座標" }
+      ]
+    },
+    {
+      "slug": "hanoi",
+      "name_zh": "河內",
+      "name_en": "Hanoi",
+      "country": "越南",
+      "coord": { "lat": 21.0279, "lng": 105.8523 },
+      "blurb": "還劍湖畔的龜塔與紅色棲旭橋，三輪車慢慢踩過湖邊。",
+      "drawn_date": "2026-11-27",
+      "version": "v2",
+      "image": {
+        "large": "images/storybook/hanoi/hanoi.webp",
+        "thumb": "images/storybook/hanoi/hanoi-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的河內街景插畫：還劍湖小島上的龜塔、湖左側的紅色棲旭橋與遠方的龍編橋鋼桁架，湖邊有人力三輪車、挑扁擔的小販與坐矮凳倒茶的人。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "",
+      "main_landmarks": [
+        { "name_zh": "還劍湖龜塔", "name_orig": "Turtle Tower / Tháp Rùa", "lat": 21.0279, "lng": 105.8523, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Turtle_Tower" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "棲旭橋", "name_orig": "The Huc Bridge / Cầu Thê Húc", "confirmed": true, "note": "畫中次要地標，本頁不給座標" },
+        { "name_zh": "龍編橋", "name_orig": "Long Bien Bridge / Cầu Long Biên", "confirmed": true, "note": "遠景，畫中次要地標，本頁不給座標" },
+        { "name_zh": "人力三輪車", "name_orig": "xích lô", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "扁擔蔬果籃", "name_orig": "shoulder-pole baskets", "confirmed": true, "note": "街景意象，非特定座標" }
+      ]
+    },
+    {
+      "slug": "reykjavik",
+      "name_zh": "雷克雅維克",
+      "name_en": "Reykjavík",
+      "country": "冰島",
+      "coord": { "lat": 64.1417, "lng": -21.9266 },
+      "blurb": "哈爾格林姆教堂下的彩色小屋，黃色公車開過石板街。",
+      "drawn_date": "2026-11-27",
+      "version": "v1",
+      "image": {
+        "large": "images/storybook/reykjavik/reykjavik.webp",
+        "thumb": "images/storybook/reykjavik/reykjavik-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的雷克雅維克街景插畫：高聳的哈爾格林姆教堂、港邊玻璃立面的哈帕音樂廳與遠方帶雪的埃斯亞山，石板街上有黃色市區公車、彩色鐵皮屋與編織毛衣的居民。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "",
+      "main_landmarks": [
+        { "name_zh": "哈爾格林姆教堂", "name_orig": "Hallgrímskirkja", "lat": 64.1417, "lng": -21.9266, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Hallgr%C3%ADmskirkja" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "哈帕音樂廳", "name_orig": "Harpa", "confirmed": true, "note": "畫中次要地標，本頁不給座標" },
+        { "name_zh": "埃斯亞山", "name_orig": "Esja", "confirmed": true, "note": "遠景，畫中次要地標，本頁不給座標" },
+        { "name_zh": "黃色市區公車", "name_orig": "Strætó city bus", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "冰島毛衣", "name_orig": "lopapeysa", "confirmed": true, "note": "街景意象，非特定座標" }
       ]
     }
   ]

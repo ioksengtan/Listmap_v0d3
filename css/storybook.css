@@ -93,11 +93,59 @@ body {
 }
 .sb-pin-wrap--current .sb-pin:hover { transform: scale(1.3) rotate(-3deg); }
 
-/* 低倍縮放時台北、高雄的圖示有視覺偏移（見 js/storybook.js 的 PIN_SPREAD）。
-   點擊範圍須跟著圖示本體走：關掉透明 30px 外框的 pointer events，
-   否則兩城的外框在世界視野下重疊，會攔截到對方圖示的點擊。 */
+/* 釘點的點擊範圍跟著圖示本體（方形釘點／圓點／標籤）走：外框不吃 pointer events，
+   否則世界視野下相鄰城市（台北、高雄）的外框重疊，會攔截到對方的點擊。 */
 .leaflet-marker-icon.sb-pin-wrap { pointer-events: none; }
-.sb-pin-wrap .sb-pin { pointer-events: auto; }
+.sb-pin-wrap .sb-pin,
+.sb-pin-wrap .sb-label { pointer-events: auto; }
+
+/* 低倍縮放：真實座標上的小圓點＋短引線＋中文名標籤（js/storybook.js 的 labelIcon）。
+   外框尺寸為 0、錨點即真實座標；圓點、引線、標籤都以錨點為原點絕對定位。 */
+.sb-pin-wrap--labeled { overflow: visible; }
+.sb-pin.sb-pin--dot {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid #fffdf7;
+  box-shadow: 0 0 0 1px rgba(122, 74, 22, .55), 0 1px 3px rgba(60, 40, 10, .35);
+  box-sizing: border-box;
+  z-index: 2;
+}
+.sb-pin.sb-pin--dot:hover { transform: scale(1.4); }
+.sb-leader {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+.sb-leader line { stroke: #7a4a16; stroke-width: 1.5; stroke-linecap: round; }
+.sb-label {
+  position: absolute;
+  z-index: 3;
+  white-space: nowrap;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgba(255, 253, 247, .94);
+  border: 1px solid #d9a35b;
+  color: #5a3a12;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(60, 40, 10, .25);
+}
+.sb-label:hover { background: #fff3dc; }
+.sb-label--e { transform: translate(0, -50%); }
+.sb-label--w { transform: translate(-100%, -50%); }
+.sb-label--n { transform: translate(-50%, -100%); }
+.sb-label--s { transform: translate(-50%, 0); }
+.sb-pin-wrap--current.sb-pin-wrap--labeled .sb-pin--dot { transform: scale(1.5); }
+.sb-pin-wrap--current .sb-label { background: #f7d9a8; border-color: #d9772f; }
 
 .leaflet-popup-content .sb-pop { width: 200px; }
 .sb-pop img { width: 100%; height: auto; border-radius: 8px; display: block; background: #eee; }
