@@ -1,13 +1,14 @@
 // Exercise the built story pages in Chromium. Set SCROLLY_SHOTS to also
-// capture the settled views and their measurements in that directory.
+// capture the zh-TW views and their measurements in that directory.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const { chromium } = require('playwright-core');
 
 const root = path.resolve(__dirname, '../_site');
 const shots = process.env.SCROLLY_SHOTS;
-const stories = ['100285', '100262', '100265', '100158', '100248'];
+const stories = ['100285', '100262', '100265', '100158', '100248', '100274', '100257'];
 const viewport = { width: 390, height: 844 };
 const mime = {
     '.html': 'text/html; charset=utf-8',
@@ -22,23 +23,13 @@ const mime = {
     '.svg': 'image/svg+xml'
 };
 
-function skip(reason) {
-    if (shots) throw new Error(reason);
-    console.log('SKIP test-scrolly-map: ' + reason);
-}
-
 async function main() {
-    let chromium;
-    try {
-        ({ chromium } = require('playwright-core'));
-    } catch (error) {
-        if (error.code !== 'MODULE_NOT_FOUND') throw error;
-        return skip('install playwright-core to run the browser checks');
-    }
     const executablePath = process.env.CHROMIUM_PATH || chromium.executablePath();
-    if (!fs.existsSync(executablePath)) return skip('Chromium binary unavailable');
+    assert(fs.existsSync(executablePath),
+        'Chromium binary unavailable at ' + executablePath + '; install Chromium or set CHROMIUM_PATH');
     assert(fs.existsSync(path.join(root, 'stories', '100285.html')), 'run npm run build:site first');
 
+    const translations = JSON.parse(fs.readFileSync(path.join(root, 'data/story-i18n.json'), 'utf8'));
     const server = http.createServer((req, res) => {
         const file = path.resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://localhost').pathname));
         if (!file.startsWith(root + path.sep)) return res.writeHead(403).end();
@@ -56,15 +47,49 @@ async function main() {
     try {
         browser = await chromium.launch({ executablePath, args: ['--no-sandbox', '--ignore-certificate-errors'] });
         if (shots) fs.mkdirSync(shots, { recursive: true });
-        for (const story of stories) {
-            const page = await browser.newPage({ viewport, isMobile: true, hasTouch: true });
-            page.on('pageerror', error => console.error(story + ': ' + error.stack));
+        const cases = stories.flatMap(story => ['zh-TW', 'en'].map(locale => ({ story, locale })));
+        for (const { story, locale } of cases) {
+            const label = story + ' ' + locale;
+            const page = await browser.newPage({ viewport, isMobile: true, hasTouch: true, locale });
+            page.on('pageerror', error => console.error(label + ': ' + error.stack));
+            let releaseTranslations;
+            const ready = new Promise(resolve => { releaseTranslations = resolve; });
+            const caseShots = shots && locale === 'zh-TW';
             try {
-                if (!shots) await page.route(/tile\.openstreetmap\.org/, route => route.abort());
+                if (!caseShots) await page.route(/tile\.openstreetmap\.org/, route => route.abort());
+                await page.route('**/data/story-i18n.json', async route => {
+                    // Release only after the original steps drive the map. These stories
+                    // have no English HTML, so add a fixture to exercise the rewrite.
+                    const originalHtml = await ready;
+                    if (page.isClosed()) return;
+                    await route.fulfill({ json: {
+                        ...translations,
+                        [story]: { en: { html: '<p data-test-translation>English fixture</p>' + originalHtml } }
+                    } });
+                });
                 await page.goto('http://127.0.0.1:' + server.address().port + '/stories/' + story + '.html', {
                     waitUntil: 'domcontentloaded', timeout: 30000
                 });
                 await page.waitForFunction(() => window.currentScrollyStepId, null, { timeout: 15000 });
+                const originalHtml = await page.evaluate(id => {
+                    window.stepsBeforeTranslation = Array.from(document.querySelectorAll('.story-step'));
+                    ListmapI18n.onChange(() => { window.translationApplied = true; });
+                    return ListmapI18n.originalStoryHtml[id];
+                }, story);
+                await page.waitForTimeout(2000);
+                releaseTranslations(originalHtml);
+                await page.waitForFunction(() => window.translationApplied);
+                const overlay = await page.evaluate(() => ({
+                    locale: ListmapI18n.getLocale(),
+                    translated: !!document.querySelector('[data-test-translation]'),
+                    retained: window.stepsBeforeTranslation.every(step => step.isConnected)
+                }));
+                assert.deepEqual(overlay, { locale, translated: locale === 'en', retained: locale === 'zh-TW' }, label);
+                assert(await page.evaluate(() => {
+                    const steps = Array.from(document.querySelectorAll('.story-step'));
+                    ListmapI18n.setLocale(ListmapI18n.getLocale(), { persist: false });
+                    return steps.every(step => step.isConnected);
+                }), label + ': applying the same locale replaced story steps');
                 const panel = page.locator('#gpstory_main');
                 await panel.locator('img[loading="lazy"]').evaluateAll(images => {
                     for (const image of images) image.loading = 'eager';
@@ -82,34 +107,37 @@ async function main() {
                 assert(count > 0, story + ': no story steps');
                 assert(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1), story + ': horizontal overflow');
 
+                const initialResultCount = results.length;
                 for (let i = 0; i < count; i++) {
                     const filename = story + '-' + (i + 1) + '.png';
                     try {
                         let result = await checkStep(steps.nth(i), story, i);
-                        if (shots) {
+                        if (caseShots) {
                             await page.waitForFunction(() => !document.querySelector('.leaflet-tile-container img:not(.leaflet-tile-loaded)'), null,
                                 { timeout: 1500 }).catch(() => {});
                             result = await checkStep(steps.nth(i), story, i);
                             await page.screenshot({ path: path.join(shots, filename), timeout: 10000 });
                         }
-                        results.push({ ...result, filename });
+                        results.push({ ...result, locale, filename });
                     } catch (error) {
-                        failures.push(filename + ': ' + error.message);
+                        failures.push(label + ' step ' + (i + 1) + ': ' + error.message);
                     }
                 }
+                console.log(label + ': ' + (results.length - initialResultCount) + '/' + count + ' steps passed after delayed translation');
             } catch (error) {
-                failures.push(story + ': ' + error.message);
+                failures.push(label + ': ' + error.message);
             } finally {
                 await page.close();
+                releaseTranslations();
             }
         }
     } finally {
         if (browser) await browser.close();
         server.close();
-        if (shots) fs.writeFileSync(path.join(shots, 'results.json'), JSON.stringify({ viewport, results, failures }, null, 2) + '\n');
+        if (shots) fs.writeFileSync(path.join(shots, 'results.json'), JSON.stringify({ viewport, results: results.filter(result => result.locale === 'zh-TW'), failures }, null, 2) + '\n');
     }
     assert.equal(failures.length, 0, '\n' + failures.join('\n'));
-    console.log('OK: scrolly map checked ' + results.length + ' steps across ' + stories.length + ' stories');
+    console.log('OK: scrolly map checked ' + results.length + ' steps across ' + stories.length + ' stories in zh-TW and en (story-i18n.json held until scroll initialization plus 2s)');
 }
 
 async function checkStep(locator, story, index) {
@@ -178,7 +206,11 @@ async function checkStep(locator, story, index) {
             const actualZoom = map.getZoom();
             minZoom = Math.min(minZoom, actualZoom);
             const targetDistanceM = map.distance(center, target);
-            if (targetDistanceM > 25 || actualZoom !== zoom) {
+            // Leaflet rounds the viewport center to pixels when invalidating its size.
+            const atTarget = step.dataset.stepView === 'all'
+                ? map.project(center, zoom).distanceTo(map.project(target, zoom)) <= 1
+                : targetDistanceM <= 25;
+            if (!atTarget || actualZoom !== zoom) {
                 stableSince = undefined;
                 continue;
             }
@@ -200,7 +232,7 @@ async function checkStep(locator, story, index) {
             step.classList.contains('story-step-active') + ', distance=' + map.distance(center, target).toFixed(1) +
             'm, zoom=' + map.getZoom() + ', expected=' + zoom + ', scroll=' + panel.scrollTop +
             '/' + (panel.scrollHeight - panel.clientHeight) + ', activeId=' + window.currentScrollyStepId +
-            ', pending=' + window.scrollyTicking + ', trigger=' + window.scrollyTriggerY() +
+            ', trigger=' + window.scrollyTriggerY() +
             ', stepTop=' + step.getBoundingClientRect().top + ', activeCount=' +
             document.querySelectorAll('.story-step-active').length + ')');
     }, { story, index });

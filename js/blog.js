@@ -14,8 +14,8 @@ var mapBackControl = null;
 // 'home' | { type: 'collection', id, title } | null
 var previousView = null;
 var currentStoryBounds = null; // 當前故事所有有效座標（全景視角用）
-var currentScrollyObserver = null; // 捲動敘事 IntersectionObserver
-var currentScrollyResize = null;
+var currentScrollySection = null;
+var cleanupScrolly = null;
 var scrollyLandmarkLayers = new Map();
 var activeScrollyLandmarkId = null;
 var currentScrollyStepId = null; // 當前啟動的 step 標識
@@ -52,6 +52,10 @@ $(document).ready(function() {
             mymap.invalidateSize();
         }
     }
+
+    $(document).on('listmap:story-content-changed', function(event) {
+        if (event.target === currentScrollySection) initScrollytelling(currentScrollySection);
+    });
 
     if (window.ListmapI18n) {
         ListmapI18n.init({ onChange: afterLanguageChange });
@@ -326,20 +330,16 @@ function showScrollyLandmark(landmarkId) {
     activeScrollyLandmarkId = next ? nextId : null;
 }
 
-function clearMapLayers() {
-    if (currentScrollyObserver) {
-        currentScrollyObserver.disconnect();
-        currentScrollyObserver = null;
-    }
-    if (currentScrollyResize) {
-        currentScrollyResize.disconnect();
-        currentScrollyResize = null;
-    }
-    var reachTail = document.getElementById('scrolly-reach-tail');
-    if (reachTail && reachTail.parentNode) reachTail.parentNode.removeChild(reachTail);
-    $('#gpstory_main').off('scroll.scrolly');
-    $(window).off('.scrolly');
+function stopScrollytelling() {
+    if (cleanupScrolly) cleanupScrolly();
+    cleanupScrolly = null;
+    currentScrollySection = null;
     currentScrollyStepId = null;
+}
+
+function clearMapLayers() {
+    stopScrollytelling();
+    $('#scrolly-reach-tail').remove();
     currentStoryBounds = null;
     scrollyLandmarkLayers.clear();
     activeScrollyLandmarkId = null;
@@ -691,11 +691,8 @@ function loadStory(story, fromCollection) {
     }
     injectReminderButton(section, story);
     injectFieldNoteHeader(section, story);
-    initScrollytelling(section.get(0), story);
+    initScrollytelling(section.get(0));
 }
-
-var scrollyTicking = false;
-var scrollyGeneration = 0;
 
 function scrollyTriggerY() {
     var sc = document.getElementById('gpstory_main');
@@ -822,19 +819,17 @@ function flyScrollyStep(step) {
     }
 }
 
-function initScrollytelling(sectionEl, story) {
-    if (currentScrollyObserver) {
-        currentScrollyObserver.disconnect();
-        currentScrollyObserver = null;
-    }
-    $('#gpstory_main').off('scroll.scrolly');
-    $(window).off('.scrolly');
-    currentScrollyStepId = null;
+function initScrollytelling(sectionEl) {
+    stopScrollytelling();
     if (!sectionEl) return;
+    currentScrollySection = sectionEl;
 
     var explicit = explicitScrollySteps(sectionEl);
     var steps = explicit.length ? explicit : collectFallbackSteps(sectionEl);
-    if (!steps.length) return;
+    if (!steps.length) {
+        $('#scrolly-reach-tail').remove();
+        return;
+    }
 
     var checkSteps = function() {
         var triggerY = scrollyTriggerY();
@@ -871,14 +866,13 @@ function initScrollytelling(sectionEl, story) {
         flyScrollyStep(active);
     };
 
+    var frame = null;
     var onScroll = function() {
-        if (!scrollyTicking) {
-            window.requestAnimationFrame(function() {
-                checkSteps();
-                scrollyTicking = false;
-            });
-            scrollyTicking = true;
-        }
+        if (frame !== null) return;
+        frame = window.requestAnimationFrame(function() {
+            frame = null;
+            checkSteps();
+        });
     };
 
     // Short stories (and the last step of a long one) never reach a trigger
@@ -906,27 +900,30 @@ function initScrollytelling(sectionEl, story) {
         tail.style.height = want + 'px';
     };
 
-    var generation = ++scrollyGeneration;
     var onLayout = function() {
-        if (generation !== scrollyGeneration) return;
         ensureScrollyReach();
         onScroll();
     };
 
-    $('#gpstory_main').on('scroll.scrolly', onScroll);
+    var panel = $('#gpstory_main');
+    var images = $(sectionEl).find('img').filter(function() { return !this.complete; });
+    panel.on('scroll.scrolly', onScroll);
     $(window).on('scroll.scrolly resize.scrolly', onLayout);
+    images.one('load.scrolly', onLayout);
+    var observer = window.ResizeObserver && new ResizeObserver(onLayout);
+    if (observer && panel.length) observer.observe(panel.get(0));
 
-    sectionEl.querySelectorAll('img').forEach(function(img) {
-        if (!img.complete) img.addEventListener('load', onLayout);
-    });
-    if (window.ResizeObserver) {
-        currentScrollyResize = new ResizeObserver(onLayout);
-        var scEl = document.getElementById('gpstory_main');
-        if (scEl) currentScrollyResize.observe(scEl);
-    }
-
-    setTimeout(onLayout, 150);
-    setTimeout(onLayout, 700);
+    var layoutSoon = setTimeout(onLayout, 150);
+    var layoutLater = setTimeout(onLayout, 700);
+    cleanupScrolly = function() {
+        panel.off('scroll.scrolly', onScroll);
+        $(window).off('scroll.scrolly resize.scrolly', onLayout);
+        images.off('load.scrolly', onLayout);
+        if (observer) observer.disconnect();
+        clearTimeout(layoutSoon);
+        clearTimeout(layoutLater);
+        if (frame !== null) window.cancelAnimationFrame(frame);
+    };
 }
 
 function displayAuthor(story) {

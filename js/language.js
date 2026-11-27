@@ -171,6 +171,7 @@
   var locale = DEFAULT_LOCALE;
   var storyI18n = {};
   var originalStoryHtml = {};
+  var appliedStoryHtml = new WeakMap();
   var originalStoryText = {};
   var changeListeners = [];
   var translationsLoaded = false;
@@ -245,8 +246,10 @@
     if (typeof root.$ === 'undefined') return;
     root.$('[data-story-id]').each(function () {
       var id = String(root.$(this).attr('data-story-id') || '');
-      if (!id || originalStoryHtml[id]) return;
-      originalStoryHtml[id] = root.$(this).html();
+      if (!id || appliedStoryHtml.has(this)) return;
+      var html = root.$(this).html();
+      if (originalStoryHtml[id] == null) originalStoryHtml[id] = html;
+      appliedStoryHtml.set(this, html);
     });
     root.$('[data-i18n-story]').each(function () {
       var $el = root.$(this);
@@ -283,7 +286,11 @@
       var id = String($sec.attr('data-story-id') || '');
       if (!id || originalStoryHtml[id] == null) return;
       var rec = storyRecord(id);
-      $sec.html(rec && rec.html ? rec.html : originalStoryHtml[id]);
+      var html = rec && rec.html ? rec.html : originalStoryHtml[id];
+      // Compare content sources so runtime decorations do not trigger a rewrite.
+      if (appliedStoryHtml.get(this) === html) return;
+      appliedStoryHtml.set(this, html);
+      $sec.html(html).trigger('listmap:story-content-changed');
     });
     root.$('[data-i18n-story]').each(function () {
       var $el = root.$(this);
@@ -292,7 +299,8 @@
       var key = id + '::' + field;
       var rec = storyRecord(id);
       var original = originalStoryText[key];
-      $el.text((rec && rec[field]) || original || $el.text());
+      var text = (rec && rec[field]) || original || $el.text();
+      if ($el.text() !== text) $el.text(text);
     });
   }
 

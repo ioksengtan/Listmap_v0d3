@@ -14,5 +14,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: npm install --no-audit --no-fund
-      - run: npm test
+      - run: npm ci --no-audit --no-fund
+      - name: Install Chromium for scroll tests
+        run: npx playwright-core install --with-deps chromium
+      - run: npm run build:site
+      - name: Run tests including Chromium story scrolling
+        run: npm test
