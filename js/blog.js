@@ -466,10 +466,28 @@ function parseLandmarkBounds(boundsStr) {
     return [[parts[0], parts[1]], [parts[2], parts[3]]];
 }
 
-function zoomToLandmarkId(landmarkId, zoom, openPopup) {
+// Fit the feature around its landmark coordinate using symmetric projected bounds.
+function scrollToLandmarkBounds(start, bounds) {
+    var origin = mymap.project(start, 0);
+    var southwest = mymap.project(bounds[0], 0).subtract(origin);
+    var northeast = mymap.project(bounds[1], 0).subtract(origin);
+    var extent = L.point(
+        Math.max(Math.abs(southwest.x), Math.abs(northeast.x)),
+        Math.max(Math.abs(southwest.y), Math.abs(northeast.y))
+    );
+    var centeredBounds = [mymap.unproject(origin.subtract(extent), 0), mymap.unproject(origin.add(extent), 0)];
+    var zoom = mymap.getBoundsZoom(centeredBounds, false, [60, 60]);
+    mymap.setView(start, zoom, { animate: false });
+}
+
+// Scroll-driven camera changes land immediately at the requested view.
+function zoomToLandmarkId(landmarkId, zoom, openPopup, scrolly) {
     var lm = findStoryLandmark(landmarkId);
     if (!lm) return false;
     if (typeof mymap === 'undefined' || !mymap) return false;
+
+    var lat = parseFloat(lm.lat);
+    var lng = parseFloat(lm.lng);
 
     // Area landmark: has bounds or geojson_file
     var id = String(landmarkId);
@@ -478,10 +496,12 @@ function zoomToLandmarkId(landmarkId, zoom, openPopup) {
     var bounds = showGeometry ? parseLandmarkBounds(lm.bounds) : null;
     if (showGeometry && !bounds && lm.geojson) {
         var geometryBounds = L.geoJSON(lm.geojson).getBounds();
-        if (geometryBounds.isValid()) bounds = geometryBounds;
+        if (geometryBounds.isValid()) bounds = [geometryBounds.getSouthWest(), geometryBounds.getNorthEast()];
     }
     if (bounds) {
-        if (scrollRoute) {
+        if (scrolly && Number.isFinite(lat) && Number.isFinite(lng)) {
+            scrollToLandmarkBounds([lat, lng], bounds);
+        } else if (scrolly || scrollRoute) {
             mymap.fitBounds(bounds, { padding: [30, 30], animate: false });
         } else {
             mymap.flyToBounds(bounds, { padding: [30, 30], animate: true });
@@ -489,11 +509,13 @@ function zoomToLandmarkId(landmarkId, zoom, openPopup) {
         return true;
     }
 
-    var lat = parseFloat(lm.lat);
-    var lng = parseFloat(lm.lng);
     if (isNaN(lat) || isNaN(lng)) return false;
     var z = parseInt(zoom, 10);
     if (isNaN(z) || z <= 0) z = 17;
+    if (scrolly) {
+        mymap.setView([lat, lng], z, { animate: false });
+        return true;
+    }
     mymap.flyTo([lat, lng], z, { animate: true });
     // Scrolling should stay on the landmark. Opening the popup lets the
     // cluster pull the view toward a neighbour on a short map.
@@ -784,24 +806,19 @@ function flyScrollyStep(step) {
     showScrollyLandmark(step.view === 'all' ? null : step.landmark);
     if (step.view === 'all') {
         if (currentStoryBounds && currentStoryBounds.length > 0 && typeof mymap !== 'undefined' && mymap) {
-            if (scrollyLandmarkLayers.size) {
-                mymap.fitBounds(currentStoryBounds, { padding: [14, 14], animate: false });
-            } else if (typeof mymap.flyToBounds === 'function') {
-                mymap.flyToBounds(currentStoryBounds, { padding: [40, 40], animate: true });
-            } else {
-                mymap.fitBounds(currentStoryBounds, { padding: [40, 40], animate: true });
-            }
+            var pad = scrollyLandmarkLayers.size ? [14, 14] : [40, 40];
+            mymap.fitBounds(currentStoryBounds, { padding: pad, animate: false });
         }
         return;
     }
     if (step.landmark) {
-        zoomToLandmarkId(step.landmark, step.zoom, false);
+        zoomToLandmarkId(step.landmark, step.zoom, false, true);
         return;
     }
     if (step.latlng && typeof mymap !== 'undefined' && mymap) {
         var z = parseInt(step.zoom, 10);
         if (isNaN(z) || z <= 0) z = 16;
-        mymap.flyTo([step.latlng.lat, step.latlng.lng], z, { animate: true });
+        mymap.setView([step.latlng.lat, step.latlng.lng], z, { animate: false });
     }
 }
 
