@@ -2489,6 +2489,69 @@ marathonMap.flyScrollyStep({ landmark: '213251' });
 marathonMap.flyScrollyStep({ view: 'all' });
 assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'return to overview clears the route');
 
+// ---- 城市繪本集 (storybook.html / data/storybook-cities.json) ----
+// 九座城市；每城都有 WebP 大圖／縮圖與 CREDITS.md，倉庫不放 PNG。
+// 台北、高雄、河內、雷克雅維克的城市釘點 coord 必須等於該城第一個已查證主地標
+// （真實座標，不再靠 PIN_SPREAD 只錯開圖示）。
+{
+  const sb = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'storybook-cities.json'), 'utf8'));
+  const slugs = sb.cities.map((c) => c.slug);
+  assert(slugs.join(',') === 'london,taipei,kaohsiung,lisbon,mexico-city,marrakech,buenos-aires,hanoi,reykjavik',
+    'storybook has the nine cities in order, got ' + slugs.join(','));
+  const keyShape = Object.keys(sb.cities[0]).join(',');
+  sb.cities.forEach((c) => {
+    assert(Object.keys(c).join(',') === keyShape, 'storybook ' + c.slug + ' uses the shared field shape');
+    assert(c.ai_note === '人工智慧繪製插畫，非實地寫生', 'storybook ' + c.slug + ' ai_note');
+    assert(c.image.large === 'images/storybook/' + c.slug + '/' + c.slug + '.webp', 'storybook ' + c.slug + ' large path');
+    assert(c.image.thumb === 'images/storybook/' + c.slug + '/' + c.slug + '-thumb.webp', 'storybook ' + c.slug + ' thumb path');
+    const dir = path.join(ROOT, 'images', 'storybook', c.slug);
+    const large = path.join(ROOT, c.image.large);
+    const thumb = path.join(ROOT, c.image.thumb);
+    assert(fs.existsSync(large) && fs.statSync(large).size <= 500 * 1024, 'storybook ' + c.slug + ' large WebP exists and <= 500 KB');
+    assert(fs.existsSync(thumb) && fs.statSync(thumb).size <= 50 * 1024, 'storybook ' + c.slug + ' thumb WebP exists and <= 50 KB');
+    assert(fs.readFileSync(large).slice(8, 12).toString('latin1') === 'WEBP', 'storybook ' + c.slug + ' large is WebP');
+    assert(fs.readdirSync(dir).every((f) => !/\.png$/i.test(f)), 'storybook ' + c.slug + ' folder has no PNG');
+    const credits = fs.readFileSync(path.join(dir, 'CREDITS.md'), 'utf8');
+    assert(credits.indexOf('人工智慧繪製插畫，非實地寫生') !== -1, 'storybook ' + c.slug + ' CREDITS has AI note');
+    assert(credits.indexOf('© 版權所有') === -1 && credits.indexOf('原創著作') === -1, 'storybook ' + c.slug + ' CREDITS has no copyright/原創著作 claim');
+    assert(/來源定稿檔（未納入本倉庫）：art\/[a-z-]+-storybook\/[a-z0-9-]+\.png\n/.test(credits),
+      'storybook ' + c.slug + ' CREDITS uses a relative art/ source path');
+    if (c.related_story_id) {
+      assert(fs.existsSync(path.join(ROOT, 'stories', c.related_story_id + '.html')), 'storybook ' + c.slug + ' related story page exists');
+    }
+    (c.main_landmarks || []).forEach((lm) => {
+      assert(lm.confirmed === true && /^https:\/\//.test(lm.source || ''), 'storybook ' + c.slug + ' main landmark ' + lm.name_zh + ' has confirmed + source');
+    });
+  });
+  const bySlug = Object.fromEntries(sb.cities.map((c) => [c.slug, c]));
+  ['taipei', 'kaohsiung', 'hanoi', 'reykjavik'].forEach((slug) => {
+    const c = bySlug[slug];
+    const lm = c.main_landmarks[0];
+    assert(c.coord.lat === lm.lat && c.coord.lng === lm.lng,
+      'storybook ' + slug + ' pin coord equals its verified main landmark ' + lm.name_zh);
+  });
+  assert(bySlug.taipei.coord.lat === 25.0336 && bySlug.taipei.coord.lng === 121.5647, 'storybook taipei pin at Taipei 101');
+  assert(bySlug.kaohsiung.coord.lat === 22.6117 && bySlug.kaohsiung.coord.lng === 120.3, 'storybook kaohsiung pin at 85 Sky Tower');
+  assert(bySlug.hanoi.coord.lat === 21.0279 && bySlug.hanoi.coord.lng === 105.8523, 'storybook hanoi pin at Turtle Tower');
+  assert(bySlug.reykjavik.coord.lat === 64.1417 && bySlug.reykjavik.coord.lng === -21.9266, 'storybook reykjavik pin at Hallgrímskirkja');
+  assert(bySlug.hanoi.version === 'v2' && bySlug.reykjavik.version === 'v1', 'storybook hanoi v2 / reykjavik v1');
+  assert(bySlug.hanoi.drawn_date === '2026-11-27' && bySlug.reykjavik.drawn_date === '2026-11-27', 'storybook new cities drawn 2026-11-27');
+
+  const sbJs = fs.readFileSync(path.join(ROOT, 'js', 'storybook.js'), 'utf8');
+  assert(sbJs.indexOf('PIN_SPREAD') === -1, 'storybook.js no longer fakes pin positions with PIN_SPREAD');
+  assert(/LABEL_OFFSET\s*=\s*\{[\s\S]*taipei:[\s\S]*kaohsiung:/.test(sbJs), 'storybook.js gives Taipei and Kaohsiung leader-line labels');
+  assert(sbJs.indexOf('sb-leader') !== -1 && sbJs.indexOf('sb-label') !== -1, 'storybook.js renders leader line + label');
+  assert(/map\.on\('zoomend', refreshMarkers\)/.test(sbJs), 'storybook.js switches labels on zoom');
+  assert(/addEventListener\('resize'[\s\S]*fitAllPins\(\)/.test(sbJs), 'storybook.js refits all pins on resize');
+  const sbHtmlText = fs.readFileSync(path.join(ROOT, 'storybook.html'), 'utf8');
+  assert(sbHtmlText.indexOf('七座城市') === -1 && sbHtmlText.indexOf('九座城市') !== -1, 'storybook.html says 九座城市');
+  assert(sbHtmlText.indexOf('河內') !== -1 && sbHtmlText.indexOf('雷克雅維克') !== -1, 'storybook.html meta lists 河內、雷克雅維克');
+  assert(sbHtmlText.indexOf('手繪插畫') === -1, 'storybook.html uses 手繪風插畫, not 手繪插畫');
+  const verifySiteJs = fs.readFileSync(path.join(ROOT, 'scripts', 'verify-site.js'), 'utf8');
+  assert(verifySiteJs.indexOf('lat: ' + bySlug.taipei.coord.lat + ', lng: ' + bySlug.taipei.coord.lng) !== -1,
+    'verify-site storybook flip target matches the Taipei pin coord');
+}
+
 console.log('OK: static data compile + Pages wiring checks passed');
 console.log('  stories=' + payload.stories.length + ' landmarks=' + payload.landmarks.length);
 console.log('  share pages=' + shareableIds.join(','));

@@ -50,6 +50,9 @@ CITIES = [
     ("mexico-city",   "mexico-city-storybook/mexico-city-v2.png",   "2026-11-15", "v2", "2026-11-20"),
     ("marrakech",     "marrakech-storybook/marrakech-v1.png",       "2026-11-20", "v1", None),
     ("buenos-aires",  "buenos-aires-storybook/buenos-aires-v1.png", "2026-11-20", "v1", None),
+    # 河內 v2（2026-11-27）同日只重繪底部「內」字，地標與其餘畫面不變。
+    ("hanoi",         "hanoi-storybook/hanoi-v2.png",               "2026-11-27", "v2", "2026-11-27"),
+    ("reykjavik",     "reykjavik-storybook/reykjavik-v1.png",       "2026-11-27", "v1", None),
 ]
 
 TARGET_RATIO = THUMB_SIZE[0] / THUMB_SIZE[1]  # 0.8 (width/height)
