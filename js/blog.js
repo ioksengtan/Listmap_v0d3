@@ -516,21 +516,45 @@ function zoomToLandmarkId(landmarkId, zoom, openPopup, scrolly) {
         mymap.setView([lat, lng], z, { animate: false });
         return true;
     }
-    mymap.flyTo([lat, lng], z, { animate: true });
     // Scrolling should stay on the landmark. Opening the popup lets the
     // cluster pull the view toward a neighbour on a short map.
-    if (openPopup === false) return true;
-    var item = storyMarkerItems.find(function(it) {
+    var item = openPopup === false ? null : storyMarkerItems.find(function(it) {
         return String(it.landmark_id) === String(landmarkId);
     });
-    if (item && item.marker && item.cluster && typeof item.cluster.zoomToShowLayer === 'function') {
-        item.cluster.zoomToShowLayer(item.marker, function() {
-            item.marker.openPopup();
-        });
-    } else if (item && item.marker) {
-        item.marker.openPopup();
+    if (!item || !item.marker) {
+        mymap.flyTo([lat, lng], z, { animate: true });
+        return true;
     }
+    openLandmarkPopup(item, [lat, lng], z);
     return true;
+}
+
+// Show a landmark's popup and keep it open.
+// The marker must really be on the map before its popup opens. When it is still
+// folded into a cluster icon, Leaflet opens the popup anyway, and the cluster layer
+// then removes the marker on the next moveend (the popup's own autoPan fires one),
+// which closes the popup: it flashes open and shuts by itself. Earlier code made it
+// worse by starting flyTo and the cluster's zoomToShowLayer at the same time.
+// So jump to the landmark, zoom in step by step until the cluster layer shows this
+// marker on its own, and only then open the popup.
+function openLandmarkPopup(item, latlng, zoom) {
+    var marker = item.marker;
+    var cluster = item.cluster;
+    mymap.setView(latlng, zoom, { animate: false });
+    if (cluster && typeof cluster.getVisibleParent === 'function') {
+        var guard = 0;
+        while (cluster.getVisibleParent(marker) !== marker &&
+               mymap.getZoom() < mymap.getMaxZoom() && guard++ < 20) {
+            mymap.setView(latlng, mymap.getZoom() + 1, { animate: false });
+        }
+        if (cluster.getVisibleParent(marker) !== marker) {
+            // Landmarks that share the exact same coordinate never separate by
+            // zooming; the cluster fans them out (spiderfies) instead.
+            cluster.zoomToShowLayer(marker, function() { marker.openPopup(); });
+            return;
+        }
+    }
+    marker.openPopup();
 }
 
 $(document).on('click', '.map-place-link', function(e) {
@@ -552,7 +576,17 @@ function loadStory(story, fromCollection) {
         storyMarkerItems = [];
         var showRoutesOnScroll = String(story.story_id) === '100265';
         if (showRoutesOnScroll) mymap.setMinZoom(0);
-        var clusterLayer = showRoutesOnScroll ? L.layerGroup() : L.markerClusterGroup();
+        // animate:false makes the cluster split/merge on zoom happen at once. With the
+        // animation on, a marker is still folded into a cluster icon for a moment after
+        // the map has already moved, and a popup opened on it then closes by itself.
+        // removeOutsideVisibleBounds:false keeps markers that are scrolled off screen on
+        // the map. A long popup makes the map autoPan so far that its own marker ends up
+        // outside the view (the map is short on a phone); the cluster layer then removed
+        // that marker on the next moveend and the popup closed with it.
+        var clusterLayer = showRoutesOnScroll ? L.layerGroup() : L.markerClusterGroup({
+            animate: false,
+            removeOutsideVisibleBounds: false
+        });
         data.table.forEach(function(lm) {
             // Area landmark: render GeoJSON polygon if available, else rectangle
             if (lm.geojson) {
