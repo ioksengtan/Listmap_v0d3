@@ -66,6 +66,10 @@
   // 驗證路徑（經過任務站）最長可比最短路徑多繞多少：避免為了碰到任務站而繞到很遠的地方
   var DETOUR_RATIO = 1.5;
   var DETOUR_MIN_EXTRA_KM = 60;
+  // 數值上限：存檔超過就視為損毀；遊戲中累加也封頂在此。上限遠小於 Number.MAX_VALUE，任何一次合法加減都不會溢位成 Infinity。
+  var MAX_MONEY = 1e9; // 旅費與累積金額（money、earnedBusk、earnedMission、spent、車資、報酬）
+  var MAX_COUNT = 1e7; // 其他計數與距離（rollCount、rev、step、公里、戳章冊的 stamps/missions）
+  function capMoney(x) { return Math.min(MAX_MONEY, x); }
 
   function hourMs(pace) {
     var p = Number(pace);
@@ -467,8 +471,8 @@
     game.buskRemMs = acc - hours * H;
     game.lastSeen = now;
     var earned = hours * BUSK_PAY;
-    game.money += earned;
-    game.earnedBusk += earned;
+    game.money = capMoney(game.money + earned);
+    game.earnedBusk = capMoney(game.earnedBusk + earned);
     return { earned: earned, hours: hours, clockBack: false, offline: offline, capped: offline && gap > OFFLINE_CAP_HOURS * H };
   }
 
@@ -619,7 +623,7 @@
     if (c.fare > game.money) return { ok: false, reason: 'broke' };
     var leg = { from: game.cur, to: c.node, km: c.km, fare: c.fare, path: c.path, t: now };
     game.money -= c.fare;
-    game.spent += c.fare;
+    game.spent = capMoney(game.spent + c.fare);
     game.legs.push(leg);
     game.route.push(c.node);
     game.cur = c.node;
@@ -700,8 +704,8 @@
     if (!m || !bankOpenAt(game, m.bank, game.cur)) return { ok: false, reason: 'bankclosed' };
     var correct = choiceIdx === m.answer;
     var reward = correct ? m.reward : 0; // 答錯不扣既有旅費，這次也不給報酬
-    game.money += reward;
-    game.earnedMission += reward;
+    game.money = capMoney(game.money + reward);
+    game.earnedMission = capMoney(game.earnedMission + reward);
     if (!game.wrong) game.wrong = {};
     if (correct) {
       game.banks[m.bank] = 'done';
@@ -756,6 +760,8 @@
   var MAX_SAVE_CHARS = 2000000; // 存檔原文上限（字元）
   var MAX_STR = 200; // 一般字串欄位上限
   var MAX_LIST = 20000; // 陣列長度上限
+  // MAX_MONEY / MAX_COUNT 定義在檔案開頭（遊戲邏輯也用它們封頂）
+  var MAX_TIME = 8.64e15; // 時間戳（毫秒）：JavaScript Date 的有效範圍
 
   function Checker() { this.errors = []; }
   Checker.prototype.fail = function (msg) { if (this.errors.length < 20) this.errors.push(msg); return false; };
@@ -765,6 +771,11 @@
   function isIdx(n, x) { return typeof x === 'number' && x % 1 === 0 && x >= 0 && x < n; }
   function isBool(x) { return x === true || x === false; }
   function isArr(x, max) { return Array.isArray(x) && x.length <= (max || MAX_LIST); }
+  function inRange(x, max) { return isFin(x) && x >= 0 && x <= max; }
+  function isCount(x) { return typeof x === 'number' && x % 1 === 0 && x >= 0 && x <= MAX_COUNT; }
+  function isTime(x) { return isFin(x) && Math.abs(x) <= MAX_TIME; }
+  // 以題庫識別碼為鍵的物件（banks、wrong）不接受這些鍵，避免之後寫入時改到原型
+  function isBadKey(k) { return k === '__proto__' || k === 'prototype' || k === 'constructor'; }
 
   /**
    * 驗證對局存檔的結構與型別（必要欄位、陣列、節點索引範圍、有限數值、候選與戳章內容、字串長度）。
@@ -779,18 +790,17 @@
     if (!isFin(g.pace) || g.pace < 1 || g.pace > 100000) c.fail('pace');
     if (!isFin(g.hourMs) || g.hourMs <= 0 || (isFin(g.pace) && Math.abs(g.hourMs - hourMs(g.pace)) > 1e-6 * g.hourMs)) c.fail('hourMs');
     ['start', 'end', 'cur'].forEach(function (k) { if (!isIdx(n, g[k])) c.fail(k); });
-    ['pairDistKm', 'money', 'earnedBusk', 'earnedMission', 'spent', 'distToEndKm'].forEach(function (k) {
-      if (!isFin(g[k]) || g[k] < 0) c.fail(k);
-    });
+    ['money', 'earnedBusk', 'earnedMission', 'spent'].forEach(function (k) { if (!inRange(g[k], MAX_MONEY)) c.fail(k); });
+    ['pairDistKm', 'distToEndKm'].forEach(function (k) { if (!inRange(g[k], MAX_COUNT)) c.fail(k); });
     if (!isFin(g.buskRemMs) || g.buskRemMs < 0 || (isFin(g.hourMs) && g.buskRemMs >= g.hourMs)) c.fail('buskRemMs');
-    ['lastSeen', 'startedAt', 'cooldownUntil'].forEach(function (k) { if (!isFin(g[k])) c.fail(k); });
+    ['lastSeen', 'startedAt', 'cooldownUntil'].forEach(function (k) { if (!isTime(g[k])) c.fail(k); });
     if (!isBool(g.storyPromise)) c.fail('storyPromise');
     if (!isBool(g.over)) c.fail('over');
     if (!(g.outcome === null || g.outcome === 'arrived' || g.outcome === 'ended')) c.fail('outcome');
     if (g.over === true && g.outcome === null) c.fail('outcome/over');
-    if (!(g.endedAt === null || isFin(g.endedAt))) c.fail('endedAt');
-    if (!(typeof g.rollCount === 'number' && g.rollCount % 1 === 0 && g.rollCount >= 0)) c.fail('rollCount');
-    if (g.rev !== undefined && !(typeof g.rev === 'number' && g.rev % 1 === 0 && g.rev >= 0)) c.fail('rev');
+    if (!(g.endedAt === null || isTime(g.endedAt))) c.fail('endedAt');
+    if (!isCount(g.rollCount)) c.fail('rollCount');
+    if (g.rev !== undefined && !isCount(g.rev)) c.fail('rev');
     if (g.id !== undefined && !isStr(g.id, 64)) c.fail('id');
     if (g.sawStory !== undefined && !isBool(g.sawStory)) c.fail('sawStory');
     var pathOk = function (p) {
@@ -800,7 +810,7 @@
     };
     if (!isArr(g.legs)) c.fail('legs');
     else g.legs.forEach(function (l, i) {
-      if (!isObj(l) || !isIdx(n, l.from) || !isIdx(n, l.to) || !isFin(l.km) || l.km < 0 || !isFin(l.fare) || l.fare < 0 || !isFin(l.t) ||
+      if (!isObj(l) || !isIdx(n, l.from) || !isIdx(n, l.to) || !inRange(l.km, MAX_COUNT) || !inRange(l.fare, MAX_MONEY) || !isTime(l.t) ||
         !(l.path === undefined || pathOk(l.path))) c.fail('legs[' + i + ']');
     });
     if (!isArr(g.route) || g.route.length < 1) c.fail('route');
@@ -811,17 +821,22 @@
       if (isArr(g.legs) && g.route.length !== g.legs.length + 1) c.fail('route/legs 長度');
     }
     if (!isArr(g.stamps) || g.stamps.length < 1) c.fail('stamps');
-    else g.stamps.forEach(function (s, i) {
-      if (!isObj(s) || !isIdx(n, s.node) || !isFin(s.t) || !(s.kind === 'start' || s.kind === 'pass' || s.kind === 'end')) c.fail('stamps[' + i + ']');
-    });
+    else {
+      var stampSeen = new Set(); // 同一站在一局裡只蓋一次章
+      g.stamps.forEach(function (s, i) {
+        if (!isObj(s) || !isIdx(n, s.node) || !isTime(s.t) || !(s.kind === 'start' || s.kind === 'pass' || s.kind === 'end')) c.fail('stamps[' + i + ']');
+        else if (stampSeen.has(s.node)) c.fail('stamps[' + i + '] 節點重複');
+        else stampSeen.add(s.node);
+      });
+    }
     if (g.candidates !== null) {
       if (!isArr(g.candidates, 3) || g.candidates.length < 1) c.fail('candidates');
       else g.candidates.forEach(function (x, i) {
-        if (!isObj(x) || !isIdx(n, x.node) || !isFin(x.km) || x.km < 0 || !isFin(x.fare) || x.fare < 0 || !isFin(x.toEndKm) ||
+        if (!isObj(x) || !isIdx(n, x.node) || !inRange(x.km, MAX_COUNT) || !inRange(x.fare, MAX_MONEY) || !inRange(x.toEndKm, MAX_COUNT) ||
           !isBool(x.closer) || !isBool(x.isEnd) || !isBool(x.stamped) || !isBool(x.mission) || !isBool(x.story) || !pathOk(x.path)) c.fail('candidates[' + i + ']');
       });
     }
-    var bankKeyOk = function (k) { return k.length > 0 && k.length <= MAX_STR; };
+    var bankKeyOk = function (k) { return k.length > 0 && k.length <= MAX_STR && !isBadKey(k); };
     if (!isObj(g.banks)) c.fail('banks');
     else Object.keys(g.banks).forEach(function (k) {
       if (!bankKeyOk(k) || !(g.banks[k] === 'done' || g.banks[k] === 'failed')) c.fail('banks.' + k.slice(0, 20));
@@ -835,14 +850,14 @@
     }
     if (!isArr(g.missionLog)) c.fail('missionLog');
     else g.missionLog.forEach(function (x, i) {
-      if (!isObj(x) || !isStr(x.qid) || !isStr(x.bank) || !isIdx(n, x.node) || !isFin(x.t) || !isBool(x.correct) || !isFin(x.reward) ||
+      if (!isObj(x) || !isStr(x.qid) || !isStr(x.bank) || !isIdx(n, x.node) || !isTime(x.t) || !isBool(x.correct) || !inRange(x.reward, MAX_MONEY) ||
         !(x.choice === undefined || (typeof x.choice === 'number' && x.choice % 1 === 0 && x.choice >= 0 && x.choice < 10))) c.fail('missionLog[' + i + ']');
     });
     var d = g.missionDraw;
     if (d !== null) {
-      if (!isObj(d) || !(typeof d.step === 'number' && d.step % 1 === 0 && d.step >= 0) || !isIdx(n, d.node) ||
+      if (!isObj(d) || !isCount(d.step) || !isIdx(n, d.node) ||
         !(d.qid === null || isStr(d.qid)) || !isBool(d.answered) ||
-        !(d.result === null || (isObj(d.result) && isBool(d.result.correct) && isFin(d.result.reward)))) c.fail('missionDraw');
+        !(d.result === null || (isObj(d.result) && isBool(d.result.correct) && inRange(d.result.reward, MAX_MONEY)))) c.fail('missionDraw');
     }
     return { ok: c.errors.length === 0, errors: c.errors };
   }
@@ -853,16 +868,27 @@
     if (!isObj(b)) { c.fail('不是物件'); return { ok: false, errors: c.errors }; }
     if (b.v !== 1) c.fail('v');
     if (!isArr(b.entries, 200000)) c.fail('entries');
-    else b.entries.forEach(function (e, i) {
-      if (!isObj(e) || !isStr(e.node, 16) || !e.node || !isStr(e.name, 100) || !isFin(e.lat) || !isFin(e.lng) ||
-        e.lat < -90 || e.lat > 90 || e.lng < -180 || e.lng > 180 ||
-        !isStr(e.game, 64) || !(e.kind === 'pass' || e.kind === 'end' || e.kind === 'ended') || !isFin(e.t)) c.fail('entries[' + i + ']');
-    });
+    else {
+      var entrySeen = new Set(); // 同一趟旅程（game）同一站只會有一筆
+      b.entries.forEach(function (e, i) {
+        if (!isObj(e) || !isStr(e.node, 16) || !e.node || !isStr(e.name, 100) || !isFin(e.lat) || !isFin(e.lng) ||
+          e.lat < -90 || e.lat > 90 || e.lng < -180 || e.lng > 180 ||
+          !isStr(e.game, 64) || !(e.kind === 'pass' || e.kind === 'end' || e.kind === 'ended') || !isTime(e.t)) { c.fail('entries[' + i + ']'); return; }
+        var k = e.game + '\n' + e.node;
+        if (entrySeen.has(k)) c.fail('entries[' + i + '] 同一旅程節點重複');
+        else entrySeen.add(k);
+      });
+    }
     if (!isArr(b.games, 50000)) c.fail('games');
-    else b.games.forEach(function (x, i) {
-      if (!isObj(x) || !isStr(x.id, 64) || !(x.outcome === 'arrived' || x.outcome === 'ended') || !isStr(x.start, 100) || !isStr(x.end, 100) ||
-        !isFin(x.stamps) || !isFin(x.missions) || !(x.t === null || isFin(x.t))) c.fail('games[' + i + ']');
-    });
+    else {
+      var gameSeen = new Set();
+      b.games.forEach(function (x, i) {
+        if (!isObj(x) || !isStr(x.id, 64) || !(x.outcome === 'arrived' || x.outcome === 'ended') || !isStr(x.start, 100) || !isStr(x.end, 100) ||
+          !isCount(x.stamps) || !isCount(x.missions) || !(x.t === null || isTime(x.t))) { c.fail('games[' + i + ']'); return; }
+        if (gameSeen.has(x.id)) c.fail('games[' + i + '] id 重複');
+        else gameSeen.add(x.id);
+      });
+    }
     return { ok: c.errors.length === 0, errors: c.errors };
   }
 
@@ -1020,6 +1046,8 @@
     OFFLINE_CAP_HOURS: OFFLINE_CAP_HOURS,
     FOREGROUND_GAP_MS: FOREGROUND_GAP_MS,
     MAX_SAVE_CHARS: MAX_SAVE_CHARS,
+    MAX_MONEY: MAX_MONEY,
+    MAX_COUNT: MAX_COUNT,
     STEP_LIMIT_KM: STEP_LIMIT_KM,
     STORY_KM: STORY_KM,
     PAIR_MIN_KM: PAIR_MIN_KM,

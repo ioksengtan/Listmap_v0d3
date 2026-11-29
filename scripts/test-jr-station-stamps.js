@@ -233,6 +233,48 @@ check('pickPair 故事站極少（只有 1 站）時也不因嘗試次數放寬�
   }
   console.log('    承諾 ' + promised + '、放寬（帶內無故事站）' + relaxed);
 });
+check('pickPair 人工小圖：終點帶有故事站、但抽到的終點沒有合法的共同驗證路徑時必須重抽，不放寬', () => {
+  // 星形：中心 C（任務站）向外三支 200 公里：X、Y、T（故事站）。兩支末端之間 400 公里。
+  // 起點 X 時終點帶 = {C, Y, T}，T 在帶內 → 必須經過 T；終點 Y 時 X→T→C→Y = 800 > 600（繞路上限），沒有合法路徑。
+  const mini = E.buildNet({
+    meta: { version: 'mini', companies: [] },
+    lines: ['L'],
+    nodes: [['C', 'C', 35, 135, []], ['X', 'X', 35, 133, []], ['Y', 'Y', 35, 137, []], ['T', 'T', 37, 135, []]],
+    edges: [[0, 1, 200, 0, 0], [0, 2, 200, 0, 0], [0, 3, 200, 0, 0]],
+  });
+  const C = 0, X = 1, Y = 2, T = 3;
+  const ctx = (tries) => ({ missionNodeSet: new Set([C]), storyNodeSet: new Set([T]), maxTries: tries });
+  const seq = (vals) => { let i = 0; return () => vals[i++ % vals.length]; };
+  // 依抽取順序：任務站、起點（mainNodes 第 floor(r*4) 個）、終點（帶內第 floor(r*3) 個）
+  // 第一次：起點 X（0.3→1）、終點 Y（帶 [C,Y,T]，0.4→1）→ 不合格；只給一次嘗試就回傳 null，不放寬
+  assert.equal(E.pickPair(mini, ctx(1), seq([0, 0.3, 0.4])), null, '唯一一次嘗試不合格時應回傳 null');
+  // 給第二次：起點 X、終點 T（0.9→2）→ 合格且經過 T
+  const p2 = E.pickPair(mini, ctx(2), seq([0, 0.3, 0.4, 0, 0.3, 0.9]));
+  assert.ok(p2);
+  assert.deepEqual([p2.start, p2.end], [X, T]);
+  assert.equal(p2.storyPromise, true);
+  assert.equal(p2.storyRelax, null);
+  assert.ok(p2.pathNodes.includes(T));
+  // 起點 X、終點 C（帶內 0.1→0）：直達 200、上限 300，插入 T 要 600 → 也必須重抽
+  assert.equal(E.pickPair(mini, ctx(1), seq([0, 0.3, 0.1])), null, '終點 C 也沒有合法路徑');
+  // 隨機種子：只要起點的終點帶有 T，就一定經過 T
+  let retried = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const base = E.makeRng(seed);
+    let calls = 0;
+    const p = E.pickPair(mini, ctx(), () => { calls++; return base(); });
+    assert.ok(p, '種子 ' + seed);
+    if (calls > 3) retried++;
+    const d = mini.dijkstra(p.start).dist[T];
+    if (d >= 120 && d <= 400) {
+      assert.equal(p.storyRelax, null);
+      assert.equal(p.storyPromise, true);
+      assert.ok(p.pathNodes.includes(T), '種子 ' + seed + ' 未經過故事站');
+    } else assert.equal(p.storyRelax, 'no-story-in-band');
+  }
+  assert.ok(retried > 0, '應至少有一次重抽');
+  console.log('    60 個種子中 ' + retried + ' 個經過重抽');
+});
 check('pickPair 沒有任務站時回傳 null', () => {
   assert.equal(E.pickPair(net, { missionNodeSet: new Set(), storyNodeSet }, E.makeRng(1)), null);
 });
@@ -601,6 +643,16 @@ function sampleBook(g) {
   const nd = net.nodes[g.cur];
   return { v: 1, entries: [{ node: nd.id, name: nd.name, lat: nd.lat, lng: nd.lng, game: g.id, kind: 'pass', t: T0 }], games: [{ id: 'old', outcome: 'arrived', start: 'a', end: 'b', stamps: 3, missions: 1, t: T0 }] };
 }
+function corruptBooks(b) {
+  const c = (f) => { const x = JSON.parse(JSON.stringify(b)); f(x); return x; };
+  return {
+    '戳章冊同一旅程重複節點': c((x) => { x.entries.push({ ...x.entries[0], kind: 'end' }); }),
+    '戳章冊 games id 重複': c((x) => { x.games.push({ ...x.games[0] }); }),
+    '戳章冊 games stamps=1e308': c((x) => { x.games[0].stamps = 1e308; }),
+    '戳章冊 games missions 超過上限': c((x) => { x.games[0].missions = E.MAX_COUNT + 1; }),
+    '戳章冊 entries t 超出範圍': c((x) => { x.entries[0].t = 1e300; }),
+  };
+}
 const BIG = 'x'.repeat(E.MAX_SAVE_CHARS + 10);
 function corruptGames(g) {
   const c = (f) => { const x = JSON.parse(JSON.stringify(g)); f(x); return x; };
@@ -635,6 +687,20 @@ function corruptGames(g) {
     'lastSeen Infinity（存成 null）': c((x) => { x.lastSeen = null; }),
     'buskRemMs 超過一小時': c((x) => { x.buskRemMs = x.hourMs * 2; }),
     'over 是字串': c((x) => { x.over = 'no'; }),
+    'money=1e308': c((x) => { x.money = 1e308; }),
+    'money 超過上限 1e9': c((x) => { x.money = E.MAX_MONEY + 1; }),
+    'earnedBusk=1e308': c((x) => { x.earnedBusk = 1e308; }),
+    'spent 超過上限': c((x) => { x.spent = E.MAX_MONEY * 2; }),
+    'rollCount 超過上限 1e7': c((x) => { x.rollCount = E.MAX_COUNT + 1; }),
+    'rev 超過上限': c((x) => { x.rev = 1e15; }),
+    'legs 車資 1e308': c((x) => { x.legs[0].fare = 1e308; }),
+    'missionLog 報酬 1e308': c((x) => { x.missionLog[0].reward = 1e308; }),
+    'lastSeen 超出 Date 範圍': c((x) => { x.lastSeen = 1e300; }),
+    'stamps 重複節點': c((x) => { x.stamps.push({ node: x.stamps[0].node, t: T0, kind: 'pass' }); }),
+    'banks 含 __proto__ 鍵': c((x) => { x.banks = JSON.parse('{"__proto__":"done"}'); }),
+    'banks 含 constructor 鍵': c((x) => { x.banks = { constructor: 'done' }; }),
+    'wrong 含 prototype 鍵': c((x) => { x.wrong = { prototype: { node: x.cur, left: false } }; }),
+    'wrong 含 __proto__ 鍵': c((x) => { x.wrong = JSON.parse('{"__proto__":{"node":' + x.cur + ',"left":false}}'); }),
     '陣列本身': [],
     '數字': 42,
     '字串': 'hello',
@@ -652,6 +718,22 @@ check('validateGame：正常對局通過；各種合法 JSON 的損毀存檔都�
     assert.equal(r.ok, false, label + ' 應該不合格');
     assert.ok(r.errors.length > 0);
   });
+  // __proto__ 鍵經 JSON 存檔往返後仍是自有鍵，驗證必須擋下（不靠物件字面值的原型行為）
+  const proto = JSON.parse(JSON.stringify({ ...g, banks: {} }).replace('"banks":{}', '"banks":{"__proto__":"done"}'));
+  assert.ok(Object.keys(proto.banks).includes('__proto__'));
+  assert.equal(E.validateGame(net, proto).ok, false, 'banks 含 __proto__（JSON 原文）應該不合格');
+});
+check('數值上限：旅費在上限時再結算、答對任務都封頂且不產生 Infinity，存檔仍合格', () => {
+  const g = sampleGame();
+  g.money = E.MAX_MONEY; g.earnedBusk = E.MAX_MONEY - 1;
+  assert.ok(E.validateGame(net, JSON.parse(JSON.stringify(g))).ok, '上限值本身合格');
+  E.tickGame(g, g.lastSeen + 12 * g.hourMs, { mode: 'offline' });
+  assert.equal(g.money, E.MAX_MONEY);
+  assert.equal(g.earnedBusk, E.MAX_MONEY);
+  // 上限 + 任何單次合法增減都遠小於 Number.MAX_VALUE
+  assert.ok(Number.isFinite(E.MAX_MONEY + 12 * 200 * 100000) && Number.isFinite(E.MAX_MONEY * 2));
+  const r = E.validateGame(net, JSON.parse(JSON.stringify(g)));
+  assert.ok(r.ok, r.errors.join('；'));
 });
 check('validateBook：正常通過；entries:[null]、錯型別、缺欄位、巨大字串都失敗', () => {
   const g = sampleGame();
@@ -670,8 +752,12 @@ check('validateBook：正常通過；entries:[null]、錯型別、缺欄位、�
     'node 是數字': c((x) => { x.entries[0].node = 12; }),
     'v 錯': c((x) => { x.v = 0; }),
     '陣列本身': [],
+    ...corruptBooks(b),
   };
   Object.entries(bads).forEach(([label, bad]) => assert.equal(E.validateBook(net, bad).ok, false, label));
+  // 同一站出現在不同旅程是正常的
+  const two = c((x) => { x.entries.push({ ...x.entries[0], game: 'other' }); });
+  assert.ok(E.validateBook(net, two).ok, '不同旅程同一站應該合格');
 });
 check('loadStored：損毀時備份到 -corrupt-<時間>（最多一份）並回到預設；模擬頁面載入流程不丟例外', () => {
   const g = sampleGame();
@@ -709,6 +795,18 @@ check('loadStored：損毀時備份到 -corrupt-<時間>（最多一份）並回
     assert.ok(!(KEY in d), label + ' 原鍵已移除');
     assert.equal(out.rb.status, 'corrupt');
     assert.ok(Object.keys(d).some((k) => k.startsWith(BKEY + '-corrupt-')));
+    backups++;
+  });
+  // 戳章冊損毀（重複節點、數值過大）但對局正常：對局照常載入，戳章冊回到空冊並備份
+  Object.entries(corruptBooks(sampleBook(g))).forEach(([label, bad], i) => {
+    const st = fakeStorage({ [KEY]: JSON.stringify(g), [BKEY]: JSON.stringify(bad) });
+    let out;
+    assert.doesNotThrow(() => { out = pageLoad(st, T0 + 500 + i); }, label);
+    assert.equal(out.r.status, 'ok', label);
+    assert.ok(out.game, label);
+    assert.equal(out.rb.status, 'corrupt', label);
+    assert.equal(out.rb.value, null, label);
+    assert.ok(Object.keys(st.dump()).some((k) => k.startsWith(BKEY + '-corrupt-')), label + ' 已備份');
     backups++;
   });
   // 正常存檔照常載入，不產生備份
