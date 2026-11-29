@@ -226,7 +226,7 @@
     <div class="pace-banner" id="pace-banner" hidden></div>
   </div>
 
-  <div id="map-wrap">
+  <div id="map-wrap" tabindex="-1" aria-label="地圖：目前旅程位置">
     <div class="pace-banner" id="pace-banner-map" hidden></div>
     <div id="map" role="region" aria-label="旅程地圖：起點、終點、目前站、已走路線與候選站"></div>
     <div class="map-fallback" id="map-fallback" hidden>地圖元件載入失敗，仍可用下方面板繼續遊玩。</div>
@@ -412,10 +412,25 @@
     function linesAt(i) { return E.linesAtNode(net, i); }
     function now() { return Date.now(); }
     function reducedMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
-    // 捲回頁面頂端（地圖正下方的狀態面板）；減少動態時用 instant
+    // 捲回頁面頂端；減少動態時直接用標準 auto。
     function scrollTopOfPage() {
-      try { window.scrollTo({ top: 0, left: 0, behavior: reducedMotion() ? 'instant' : 'smooth' }); }
+      try { window.scrollTo({ top: 0, left: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }); }
       catch (e) { window.scrollTo(0, 0); }
+    }
+    function focusMap(candidateCount, highlighted) {
+      var target = $('map-wrap');
+      var label = highlighted == null ? '地圖：已顯示候選 ' + candidateCount + ' 站' : '地圖：已高亮候選 ' + (highlighted + 1);
+      target.setAttribute('aria-label', label);
+      target.onkeydown = function (ev) {
+        if (ev.key !== 'Tab' || ev.shiftKey) return;
+        var first = document.querySelector('.cand');
+        if (!first) return;
+        ev.preventDefault();
+        target.onkeydown = null;
+        first.focus();
+      };
+      try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+      scrollTopOfPage();
     }
 
     // ---- 本機儲存 ----
@@ -855,9 +870,7 @@
       mapFocus = k;
       renderRoll(now());
       drawMap(false);
-      var b = document.querySelector('.cand-map[data-k="' + k + '"]');
-      if (b) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
-      scrollTopOfPage();
+      focusMap(game.candidates.length, k);
       if (map) {
         map.setView(ll(c.node), Math.max(map.getZoom(), 10), { animate: !reducedMotion() });
         var m = candMarkers[k];
@@ -876,10 +889,8 @@
       else { rollMsg = r.reason === 'broke' || r.reason === 'noroute' ? r : null; }
       render();
       drawMap(true);
-      var first = document.querySelector('.cand');
-      if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
-      // 擲骰完成：捲回頂端，讓地圖上的候選編號和下方卡片一起看得到
-      if (r.ok) scrollTopOfPage();
+      // 擲骰完成：焦點與捲動一起回到可見地圖；按一次 Tab 會進入候選卡操作。
+      if (r.ok) focusMap(r.candidates.length, null);
     }
     function go() {
       if (selected == null) return;

@@ -307,19 +307,22 @@ function economyReport() {
       byStep.push(Object.assign({ step }, balanceStats(samples, samples.length)));
     }
     const byHour = [];
-    for (let hour = 0; hour <= 25; hour++) {
+    for (let hour = 0; hour <= 24; hour++) {
       const samples = [];
-      let contributionGames = 0;
       rows.forEach((r) => {
-        const inBin = r.econ.balanceSamples.filter((x) => hour === 25 ? x.hours > 24 : hour === 0 ? x.hours === 0 : x.hours > hour - 1 && x.hours <= hour);
-        if (inBin.length) contributionGames++;
-        samples.push(...inBin);
+        // 固定時點橫切：仍在進行的每局，只取此小時格末以前最後一筆已知餘額。
+        // 局結束後不向後補值；超過 24 小時的部分截斷。
+        if (r.hours < hour) return;
+        const known = r.econ.balanceSamples.filter((x) => x.hours <= hour).pop();
+        if (known) samples.push(known);
       });
-      byHour.push(Object.assign({ hour: hour === 25 ? '24+' : hour, samples: samples.length }, balanceStats(samples, contributionGames)));
+      byHour.push(Object.assign({ hour, samples: samples.length }, balanceStats(samples, samples.length)));
     }
     return { stepCoverageThreshold: 0.8, stepMax: maxStep, byStep, byElapsedHour: byHour };
   }
-  const balanceCurve = {};
+  const balanceCurve = {
+    definition: '步數曲線：每局每步只貢獻該步完成後的一筆餘額。小時曲線：0..24 小時各格末，每局只貢獻該時點以前最後一筆已知餘額；局結束後不再貢獻，超過 24 小時截斷。',
+  };
   kinds.forEach((k) => { balanceCurve[k.key] = makeBalanceCurve(pooled[k.key]); });
   const diff = {};
   Object.keys(PLAYERS).forEach((b) => {
@@ -387,11 +390,12 @@ function economyReport() {
     const a = bySeed[s]['online+任務'], b = bySeed[s]['online−任務'];
     console.log('  seed ' + s + '：表演 ' + a.perGame.buskIncome.mean + '/' + b.perGame.buskIncome.mean + '、任務 ' + a.perGame.missionIncome.mean + '、車資 ' + a.perGame.fareSpent.mean + '/' + b.perGame.fareSpent.mean + '、剩餘中位 ' + a.perGame.finalMoney.median + '/' + b.perGame.finalMoney.median + '、被迫等旅費步 ' + a.broke.stepsDelayedByMoney + '/' + b.broke.stepsDelayedByMoney + '、限縮擲骰 ' + (a.rolls.fareLimitedShare * 100).toFixed(1) + '%/' + (b.rolls.fareLimitedShare * 100).toFixed(1) + '%');
   });
-  console.log('平均餘額曲線（+任務；步數前 10 步／小時每 3 小時；格式：格=平均[中位,P10,P90](局數)）：');
+  console.log('平均餘額曲線（+任務；步數前 10 步／小時格末每 3 小時，僅 0..24h；格式：格=平均[中位,P10,P90](局數)，空格為「—」）：');
+  const curveValue = (x) => x.mean == null ? '—' : x.mean + '[' + x.median + ',' + x.p10 + ',' + x.p90 + '](' + x.contributionGames + ')';
   ['online+任務', 'every3h+任務', 'daily+任務', 'random+任務'].forEach((key) => {
     const c = balanceCurve[key];
-    const steps = c.byStep.slice(0, 10).map((x) => x.step + '=' + x.mean + '[' + x.median + ',' + x.p10 + ',' + x.p90 + '](' + x.contributionGames + ')').join(' ');
-    const hours = c.byElapsedHour.filter((x) => x.hour === '24+' || Number(x.hour) % 3 === 0).map((x) => x.hour + 'h=' + x.mean + '[' + x.median + ',' + x.p10 + ',' + x.p90 + '](' + x.contributionGames + ')').join(' ');
+    const steps = c.byStep.slice(0, 10).map((x) => x.step + '=' + curveValue(x)).join(' ');
+    const hours = c.byElapsedHour.filter((x) => Number(x.hour) % 3 === 0).map((x) => x.hour + 'h=' + curveValue(x)).join(' ');
     console.log('  ' + key + ' 步 ' + steps);
     console.log('  ' + key + ' 時 ' + hours);
   });

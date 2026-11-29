@@ -523,7 +523,7 @@
     kind = kind || 'clock';
     if (test) {
       if (ms < 60000) {
-        if (kind === 'live') return Math.ceil(ms / 1000) + ' 秒';
+        if (kind === 'live') return ms > 0 ? Math.ceil(ms / LIVE_STEP_MS) * 15 + ' 秒' : '即將可以';
         return (Math.ceil(ms / 100) / 10).toFixed(1) + ' 秒';
       }
       return formatClock(kind === 'live' ? Math.ceil(ms / LIVE_STEP_MS) * LIVE_STEP_MS : ms);

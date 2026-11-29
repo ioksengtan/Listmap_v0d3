@@ -85,6 +85,17 @@ async function reallyClickable(pg, sel) {
     return { ok: !!hit && (hit === b || b.contains(hit)) && !inert && !b.disabled && open.length === 0, hit: hit ? (hit.id || hit.tagName) : null, inert, open, disabled: b.disabled, text: b.textContent.trim() };
   }, sel);
 }
+async function focusVisibleThenTab(pg) {
+  const read = () => pg.evaluate(() => {
+    const e = document.activeElement, r = e && e.getBoundingClientRect();
+    return { tag: e ? e.tagName : '', id: e ? e.id : '', cls: e ? e.className : '', label: e ? e.getAttribute('aria-label') : '',
+      visible: !!r && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth };
+  });
+  const active = await read();
+  await pg.keyboard.press('Tab');
+  const afterTab = await read();
+  return { active, afterTab, ok: active.visible && afterTab.visible && /(^| )cand( |$)/.test(String(afterTab.cls)) };
+}
 function check(name, ok, extra) { results.push({ name, ok: !!ok, extra: extra || '' }); console.log((ok ? '✓ ' : '✗ ') + name + (extra ? ' — ' + extra : '')); }
 
 // 剛在頁面上點了正解之後：旅費（扣掉同時間的街頭表演收入）剛好多了該題 reward、畫面寫「答對」、解說、出處連結與查核日；
@@ -204,7 +215,7 @@ async function checkCorrect(pg, before, q, label) {
     const rollBtn = page.locator('#btn-roll');
     if (await rollBtn.count() && await rollBtn.isEnabled()) {
       if (!rollScrollChecked && steps >= 1) {
-        // 擲骰完成要自動捲回頂端；減少動態時用 instant，點完立刻就在頂端
+        // 擲骰完成要自動捲回頂端；減少動態時用 auto，點完立刻就在頂端
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
         await page.waitForTimeout(100);
@@ -213,7 +224,9 @@ async function checkCorrect(pg, before, q, label) {
         const yAfter = await page.evaluate(() => window.scrollY);
         const nc = await page.locator('.cand').count();
         if (nc > 0) {
-          check('擲骰完成後自動捲回頂端（prefers-reduced-motion: reduce → instant，點完同一輪就到 0）', yBefore > 200 && yAfter === 0, 'scrollY ' + yBefore + ' → ' + yAfter);
+          check('擲骰完成後自動捲回頂端（prefers-reduced-motion: reduce → auto，點完同一輪就到 0）', yBefore > 200 && yAfter === 0, 'scrollY ' + yBefore + ' → ' + yAfter);
+          const focus = await focusVisibleThenTab(page);
+          check('擲骰後焦點在頂端可視區，Tab 一次後仍在合理可視位置、沒有頁面錯誤', focus.ok && errors.length === 0, JSON.stringify(focus) + ' errors=' + errors.join('|'));
           rollScrollChecked = true;
         }
         await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -272,6 +285,8 @@ async function checkCorrect(pg, before, q, label) {
       }, k);
       check('「在地圖上看」：捲回頁面頂端、卡片選取、地圖定位到該候選並高亮',
         y0 > 200 && r.y <= 1 && r.pressed === 'true' && r.onMap && r.marker && r.inside && r.bg === 'rgb(168, 53, 42)' && Math.abs(r.dx) <= 40 && Math.abs(r.dy) <= 40, JSON.stringify(Object.assign({ y0 }, r)));
+      const focus = await focusVisibleThenTab(page);
+      check('「在地圖上看」後焦點在頂端可視區，Tab 一次後仍在合理可視位置、沒有頁面錯誤', focus.ok && errors.length === 0, JSON.stringify(focus) + ' errors=' + errors.join('|'));
       await page.screenshot({ path: path.join(OUT, '07-show-on-map.png') });
       const clear = await bottomClearance(page);
       check('對局中捲到最底：最後一個元素的下緣高於底部固定列上緣', clear.ok, JSON.stringify(clear));
@@ -335,7 +350,7 @@ async function checkCorrect(pg, before, q, label) {
         const s1 = await page.evaluate(timerSnapshot);
         check('pace=3600 面板倒數、說明文字、街頭表演都用小數秒，畫面與讀屏不出現「分鐘」',
           /^\d\.\d 秒$/.test(s.hud) && /^\d\.\d 秒$/.test(s.busk) && /^\d\.\d 秒$/.test(s.cdText) && !/分鐘/.test(s.panels + s1.panels + s1.live) &&
-          /可擲骰 1 秒 後/.test(s1.live) && s1.disabled === true && /^冷卻中（0\.\d 秒）$/.test(s1.label) && s1.cdText === s1.hud,
+          /可擲骰 15 秒 後/.test(s1.live) && s1.disabled === true && /^冷卻中（0\.\d 秒）$/.test(s1.label) && s1.cdText === s1.hud,
           [s.hud, s.busk, s.cdText, s1.label, s1.hud, s1.live].join(' ｜ '));
         check('pace=3600 明寫「測試加速 ×3600：1 小時冷卻＝實際 1 秒」', s.paceNote.includes('測試加速 ×3600：1 小時冷卻＝實際 1 秒') && s.roll.includes('測試加速 ×3600：1 小時冷卻＝實際 1 秒'), s.paceNote);
         const back = await page.waitForFunction(() => { const b = document.getElementById('btn-roll'); return b && !b.disabled && b.textContent === '擲骰（出三個候選）'; }, null, { timeout: 3000 }).then(() => true, () => false);

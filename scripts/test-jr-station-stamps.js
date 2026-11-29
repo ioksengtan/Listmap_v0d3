@@ -475,13 +475,24 @@ check('測試加速 pace=3600：冷卻縮成實際 1 秒，期間 canRoll 為 fa
   assert.ok(E.canRoll(game, T0 + 1000));
   assert.equal(E.formatWait(E.cooldownLeft(game, T0 + 100), 3600, 'clock'), '0.9 秒');
   assert.equal(E.formatWait(E.cooldownLeft(game, T0 + 100), 3600, 'text'), '0.9 秒');
-  assert.equal(E.formatWait(E.cooldownLeft(game, T0 + 100), 3600, 'live'), '1 秒');
+  assert.equal(E.formatWait(E.cooldownLeft(game, T0 + 100), 3600, 'live'), '15 秒');
   assert.equal(E.paceNote(3600), '測試加速 ×3600：1 小時冷卻＝實際 1 秒');
   assert.equal(E.paceNote(60), '測試加速 ×60：1 小時冷卻＝實際 60 秒');
   assert.equal(E.paceNote(7200), '測試加速 ×7200：1 小時冷卻＝實際 0.5 秒');
   assert.equal(E.paceNote(1), '');
   assert.equal(E.formatGameHours(12, 1), '12 小時');
   assert.equal(E.formatGameHours(12, 3600), '12 遊戲小時（測試加速：實際 12 秒）');
+});
+check('aria-live 連續 60 秒最多更新 5 次（pace=1 與 pace=3600）', () => {
+  [1, 3600].forEach((pace) => {
+    let previous = null, changes = 0;
+    for (let elapsed = 0; elapsed <= 60000; elapsed += 250) {
+      const value = E.formatWait(60000 - elapsed, pace, 'live');
+      if (previous !== null && value !== previous) changes++;
+      previous = value;
+    }
+    assert.ok(changes <= 5, 'pace=' + pace + ' 實際更新 ' + changes + ' 次');
+  });
 });
 check('倒數單位一致：正式 mm:ss（≥1 小時 h:mm:ss），「約 N 分鐘」只在 ≥90 秒；測試加速只用實際秒數', () => {
   assert.equal(E.formatWait(1000, 1, 'clock'), '00:01');
@@ -511,7 +522,7 @@ check('倒數單位一致：正式 mm:ss（≥1 小時 h:mm:ss），「約 N 分
       ['clock', 'text', 'live'].forEach((k) => {
         const s = E.formatWait(ms, 3600, k);
         assert.ok(!/分鐘|小時/.test(s), k + ' ' + ms + ' → ' + s);
-        if (ms < 60000) assert.match(s, k === 'live' ? /^\d+ 秒$/ : /^\d+\.\d 秒$/);
+        if (ms < 60000) assert.match(s, k === 'live' ? /^(\d+ 秒|即將可以)$/ : /^\d+\.\d 秒$/);
       });
     }
   }
@@ -1267,7 +1278,8 @@ check('頁面：怎麼玩有取捨說明；候選卡有「在地圖上看」與�
   assert.ok(html.includes('class="cand-map"') && html.includes('在地圖上看'));
   assert.ok(html.includes('E.detourReasons(net, game, cands, k, bookIds)'));
   assert.ok(/body\.playing main \{[^}]*padding-bottom: calc\(var\(--bar-h\) \+ env\(safe-area-inset-bottom/.test(html), '底部留白要含 env(safe-area-inset-bottom)');
-  assert.ok(html.includes("behavior: reducedMotion() ? 'instant' : 'smooth'"), '捲動尊重減少動態');
+  assert.ok(html.includes("behavior: reducedMotion() ? 'auto' : 'smooth'"), '捲動尊重減少動態且使用標準 auto');
+  assert.ok(html.includes('id="map-wrap" tabindex="-1"') && html.includes('function focusMap('), '地圖可承接程式化焦點');
   assert.ok(html.includes('id="btn-again-bar"') && html.includes("game.over ? '看結算' : '結束旅程'"));
 });
 check('實驗目錄有卡片', () => {
