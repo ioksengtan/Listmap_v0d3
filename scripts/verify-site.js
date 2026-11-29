@@ -46,7 +46,8 @@ function listSite() {
 
 function isAllowedReadme(rel) {
   if (rel.startsWith('images/') && rel.endsWith('/README.md')) return true;
-  if (rel === 'data/boundaries/README.md' || rel === 'data/areas/README.md' || rel === 'exp/route-game-data/README.md') return true;
+  if (rel === 'data/boundaries/README.md' || rel === 'data/areas/README.md' || rel === 'exp/route-game-data/README.md' ||
+    rel === 'exp/timeline-map-data/README.md') return true;
   return false;
 }
 
