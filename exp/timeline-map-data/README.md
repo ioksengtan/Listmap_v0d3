@@ -21,7 +21,7 @@
 | district | 1977-10-18 20 m road designated, 1978 conservation dispute, 1995-07-03 width 7.8–8 m, 1999-06-29 approved, 2000-02 published | https://dtdo.gov.taipei/cp.aspx?n=F2ECB03E9CDBE130 |
 | pictorial | restoration covering nearly 300 buildings, done in batches; which building types are more common in the northern vs. southern and middle sections (paraphrased, not quoted) | https://www.travel.taipei/zh-tw/pictorial/article/18490 |
 | plan | effective 2000-02-01 00:00 (stated in the public notice on the first page of the plan document) | https://webgis.udd.gov.taipei/book/P089002.pdf |
-| wharf | present-day location: outside Water Gate No. 5 at the end of Minsheng West Road (臺北市政府工務局水利工程處, 延平河濱公園 page) | https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&s=092AD6C9EF3ABCB0&sms=3A0FD6D3764BFBA7 |
+| wharf | present-day location: outside Water Gate No. 5 at the end of Minsheng West Road (臺北市政府工務局水利工程處〈河濱公園沿革和29個河濱公園介紹〉延平河濱公園篇) | https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&s=092AD6C9EF3ABCB0&sms=3A0FD6D3764BFBA7 |
 
 Not used, on purpose:
 

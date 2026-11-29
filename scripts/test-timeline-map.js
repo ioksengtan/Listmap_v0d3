@@ -91,7 +91,7 @@ function staticChecks() {
         'effective date is described as stated in the first-page notice');
     // Wharf location: the riverside park page of the full-named agency, not the old snack-area page.
     [html, json, readme].forEach(t => assert(!t.includes('381E79DC033A0624'), 'old hydraulic office page is not used'));
-    assert(html.includes('臺北市政府工務局水利工程處的延平河濱公園介紹頁') && !html.includes('臺北市水利工程處'), 'wharf agency uses the full name');
+    assert(html.includes('（臺北市政府工務局水利工程處〈河濱公園沿革和29個河濱公園介紹〉延平河濱公園篇這樣寫）') && !html.includes('延平河濱公園介紹頁') && !html.includes('臺北市水利工程處'), 'wharf agency uses the full name');
     assert.equal(data.sources.wharf.url, 'https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&s=092AD6C9EF3ABCB0&sms=3A0FD6D3764BFBA7', 'points.json wharf source');
     // Early sections warn that the base map is today's map.
     ['1859', '1908'].forEach(y => {
