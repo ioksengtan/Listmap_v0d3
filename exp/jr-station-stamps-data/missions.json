@@ -1,0 +1,1149 @@
+{
+ "meta": {
+  "title": "背包客車站旅程（實驗）任務題庫",
+  "note": "題目為 Listmap 自己的句子；每題附出處與查閱日。nodes 為 network.json 的群組代碼。",
+  "network_version": "N02-25"
+ },
+ "missions": [
+  {
+   "id": "m001",
+   "bank": "bank-tokyo-tower",
+   "region": "關東",
+   "stations": [
+    "浜松町"
+   ],
+   "nodes": [
+    "003949"
+   ],
+   "prompt": "東京鐵塔的高度是多少公尺？",
+   "options": [
+    "634 公尺",
+    "295.8 公尺",
+    "332.6 公尺"
+   ],
+   "answer": 2,
+   "explain": "Wikidata 記載東京鐵塔高度為 332.6 公尺。",
+   "source_label": "Wikidata：Tokyo Tower",
+   "source_url": "https://www.wikidata.org/wiki/Q183536",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q183536",
+    "property": "P2048",
+    "value": "332.6 metre"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m002",
+   "bank": "bank-tokyo-tower",
+   "region": "關東",
+   "stations": [
+    "浜松町"
+   ],
+   "nodes": [
+    "003949"
+   ],
+   "prompt": "東京鐵塔在哪一年正式開放？",
+   "options": [
+    "1958 年",
+    "1964 年",
+    "1952 年"
+   ],
+   "answer": 0,
+   "explain": "Wikidata 記載東京鐵塔的正式開放日為 1958 年 12 月 23 日。",
+   "source_label": "Wikidata：Tokyo Tower",
+   "source_url": "https://www.wikidata.org/wiki/Q183536",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q183536",
+    "property": "P1619",
+    "value": "1958-12-23"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m003",
+   "bank": "bank-tokyo-skytree",
+   "region": "關東",
+   "stations": [
+    "錦糸町"
+   ],
+   "nodes": [
+    "003639"
+   ],
+   "prompt": "東京晴空塔的高度是多少公尺？",
+   "options": [
+    "634 公尺",
+    "295.8 公尺",
+    "333 公尺"
+   ],
+   "answer": 0,
+   "explain": "Wikidata 記載東京晴空塔高度為 634 公尺。",
+   "source_label": "Wikidata：Tokyo Skytree",
+   "source_url": "https://www.wikidata.org/wiki/Q57965",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q57965",
+    "property": "P2048",
+    "value": "634 metre"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m004",
+   "bank": "bank-tokyo-skytree",
+   "region": "關東",
+   "stations": [
+    "錦糸町"
+   ],
+   "nodes": [
+    "003639"
+   ],
+   "prompt": "東京晴空塔在哪一天正式開業？",
+   "options": [
+    "2012 年 2 月 29 日",
+    "2012 年 5 月 22 日",
+    "2011 年 3 月 31 日"
+   ],
+   "answer": 1,
+   "explain": "Wikidata 記載東京晴空塔於 2012 年 5 月 22 日正式開業。",
+   "source_label": "Wikidata：Tokyo Skytree",
+   "source_url": "https://www.wikidata.org/wiki/Q57965",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q57965",
+    "property": "P1619",
+    "value": "2012-05-22"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 2,
+   "reward": 500
+  },
+  {
+   "id": "m005",
+   "bank": "bank-meiji-jingu",
+   "region": "關東",
+   "stations": [
+    "原宿"
+   ],
+   "nodes": [
+    "003828"
+   ],
+   "prompt": "明治神宮創建於哪一年？",
+   "options": [
+    "1914 年",
+    "1920 年",
+    "1873 年"
+   ],
+   "answer": 1,
+   "explain": "Wikidata 記載明治神宮創建於 1920 年。",
+   "source_label": "Wikidata：Meiji Jingū",
+   "source_url": "https://www.wikidata.org/wiki/Q287165",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q287165",
+    "property": "P571",
+    "value": "1920-11-01"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m006",
+   "bank": "bank-meiji-jingu",
+   "region": "關東",
+   "stations": [
+    "原宿"
+   ],
+   "nodes": [
+    "003828"
+   ],
+   "prompt": "明治神宮的創建日期是哪一天？",
+   "options": [
+    "11 月 1 日",
+    "12 月 20 日",
+    "10 月 19 日"
+   ],
+   "answer": 0,
+   "explain": "Wikidata 的創建日期是 1920 年 11 月 1 日。",
+   "source_label": "Wikidata：Meiji Jingū",
+   "source_url": "https://www.wikidata.org/wiki/Q287165",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q287165",
+    "property": "P571",
+    "value": "1920-11-01"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 2,
+   "reward": 500
+  },
+  {
+   "id": "m007",
+   "bank": "bank-tokyo-station",
+   "region": "關東",
+   "stations": [
+    "東京"
+   ],
+   "nodes": [
+    "003766"
+   ],
+   "prompt": "東京車站於哪一年啟用？",
+   "options": [
+    "1920 年",
+    "1914 年",
+    "1909 年"
+   ],
+   "answer": 1,
+   "explain": "Wikidata 記載東京車站於 1914 年啟用。",
+   "source_label": "Wikidata：Tokyo Station",
+   "source_url": "https://www.wikidata.org/wiki/Q283196",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q283196",
+    "property": "P1619",
+    "value": "1914-12-20"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m008",
+   "bank": "bank-tokyo-station",
+   "region": "關東",
+   "stations": [
+    "東京"
+   ],
+   "nodes": [
+    "003766"
+   ],
+   "prompt": "東京車站的啟用日期是哪一天？",
+   "options": [
+    "10 月 1 日",
+    "7 月 20 日",
+    "12 月 20 日"
+   ],
+   "answer": 2,
+   "explain": "Wikidata 記載其啟用日期為 1914 年 12 月 20 日。",
+   "source_label": "Wikidata：Tokyo Station",
+   "source_url": "https://www.wikidata.org/wiki/Q283196",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q283196",
+    "property": "P1619",
+    "value": "1914-12-20"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 2,
+   "reward": 500
+  },
+  {
+   "id": "m009",
+   "bank": "bank-yokohama-landmark",
+   "region": "關東",
+   "stations": [
+    "横浜"
+   ],
+   "nodes": [
+    "004633"
+   ],
+   "prompt": "橫濱地標塔的高度是多少公尺？",
+   "options": [
+    "234 公尺",
+    "295.8 公尺",
+    "333 公尺"
+   ],
+   "answer": 1,
+   "explain": "Wikidata 記載橫濱地標塔高度為 295.8 公尺。",
+   "source_label": "Wikidata：Yokohama Landmark Tower",
+   "source_url": "https://www.wikidata.org/wiki/Q587108",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q587108",
+    "property": "P2048",
+    "value": "295.8 metre"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 2,
+   "reward": 500
+  },
+  {
+   "id": "m010",
+   "bank": "bank-yokohama-landmark",
+   "region": "關東",
+   "stations": [
+    "横浜"
+   ],
+   "nodes": [
+    "004633"
+   ],
+   "prompt": "橫濱地標塔於哪一年創建？",
+   "options": [
+    "1993 年",
+    "1997 年",
+    "1989 年"
+   ],
+   "answer": 0,
+   "explain": "Wikidata 將橫濱地標塔的創建時間記為 1993 年。",
+   "source_label": "Wikidata：Yokohama Landmark Tower",
+   "source_url": "https://www.wikidata.org/wiki/Q587108",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q587108",
+    "property": "P571",
+    "value": "1993-07-14"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m011",
+   "bank": "bank-ueno-park",
+   "region": "關東",
+   "stations": [
+    "上野"
+   ],
+   "nodes": [
+    "003505"
+   ],
+   "prompt": "上野恩賜公園創建於哪一年？",
+   "options": [
+    "1882 年",
+    "1873 年",
+    "1955 年"
+   ],
+   "answer": 1,
+   "explain": "Wikidata 記載上野恩賜公園創建於 1873 年。",
+   "source_label": "Wikidata：Ueno Imperial Grant Park",
+   "source_url": "https://www.wikidata.org/wiki/Q746216",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q746216",
+    "property": "P571",
+    "value": "1873-10-19"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m012",
+   "bank": "bank-ueno-park",
+   "region": "關東",
+   "stations": [
+    "上野"
+   ],
+   "nodes": [
+    "003505"
+   ],
+   "prompt": "上野恩賜公園的創建日期是哪一天？",
+   "options": [
+    "10 月 19 日",
+    "3 月 20 日",
+    "11 月 1 日"
+   ],
+   "answer": 0,
+   "explain": "Wikidata 的創建日期是 1873 年 10 月 19 日。",
+   "source_label": "Wikidata：Ueno Imperial Grant Park",
+   "source_url": "https://www.wikidata.org/wiki/Q746216",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q746216",
+    "property": "P571",
+    "value": "1873-10-19"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 2,
+   "reward": 500
+  },
+  {
+   "id": "m013",
+   "bank": "bank-kyoto-fushimi",
+   "region": "關西",
+   "stations": [
+    "稲荷"
+   ],
+   "nodes": [
+    "006145"
+   ],
+   "prompt": "伏見稻荷大社創建於哪一年？",
+   "options": [
+    "768 年",
+    "711 年",
+    "1601 年"
+   ],
+   "answer": 1,
+   "explain": "Wikidata 記載伏見稻荷大社創建於 711 年。",
+   "source_label": "Wikidata：Fushimi Inari-taisha",
+   "source_url": "https://www.wikidata.org/wiki/Q714828",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q714828",
+    "property": "P571",
+    "value": "711"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m014",
+   "bank": "bank-kyoto-fushimi",
+   "region": "關西",
+   "stations": [
+    "稲荷"
+   ],
+   "nodes": [
+    "006145"
+   ],
+   "prompt": "伏見稻荷大社的創建年份屬於哪個世紀？",
+   "options": [
+    "第 17 世紀",
+    "第 8 世紀",
+    "第 7 世紀"
+   ],
+   "answer": 1,
+   "explain": "711 年位於第 8 世紀。",
+   "source_label": "Wikidata：Fushimi Inari-taisha",
+   "source_url": "https://www.wikidata.org/wiki/Q714828",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q714828",
+    "property": "P571",
+    "value": "711"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 2,
+   "reward": 500
+  },
+  {
+   "id": "m015",
+   "bank": "bank-osaka-castle-park",
+   "region": "關西",
+   "stations": [
+    "大阪城公園"
+   ],
+   "nodes": [
+    "007164"
+   ],
+   "prompt": "大阪城公園創建於哪一年？",
+   "options": [
+    "1955 年",
+    "1983 年",
+    "1931 年"
+   ],
+   "answer": 2,
+   "explain": "Wikidata 記載大阪城公園創建於 1931 年。",
+   "source_label": "Wikidata：Osaka Castle Park",
+   "source_url": "https://www.wikidata.org/wiki/Q150118",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q150118",
+    "property": "P571",
+    "value": "1931-11-06"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m016",
+   "bank": "bank-osaka-castle-park",
+   "region": "關西",
+   "stations": [
+    "大阪城公園"
+   ],
+   "nodes": [
+    "007164"
+   ],
+   "prompt": "大阪城公園在哪一天正式開放？",
+   "options": [
+    "11 月 6 日",
+    "10 月 1 日",
+    "11 月 7 日"
+   ],
+   "answer": 2,
+   "explain": "Wikidata 記載正式開放日期為 1931 年 11 月 7 日。",
+   "source_label": "Wikidata：Osaka Castle Park",
+   "source_url": "https://www.wikidata.org/wiki/Q150118",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q150118",
+    "property": "P1619",
+    "value": "1931-11-07"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 2,
+   "reward": 500
+  },
+  {
+   "id": "m017",
+   "bank": "bank-kyoto-nijo",
+   "region": "關西",
+   "stations": [
+    "二条"
+   ],
+   "nodes": [
+    "005949"
+   ],
+   "prompt": "二條城創建於哪一年？",
+   "options": [
+    "1601 年",
+    "1602 年",
+    "1585 年"
+   ],
+   "answer": 0,
+   "explain": "Wikidata 記載二條城創建於 1601 年。",
+   "source_label": "Wikidata：Nijō Castle",
+   "source_url": "https://www.wikidata.org/wiki/Q1013399",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q1013399",
+    "property": "P571",
+    "value": "1601"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m018",
+   "bank": "bank-kyoto-nijo",
+   "region": "關西",
+   "stations": [
+    "二条"
+   ],
+   "nodes": [
+    "005949"
+   ],
+   "prompt": "二條城的創建年份屬於哪個世紀？",
+   "options": [
+    "第 15 世紀",
+    "第 16 世紀",
+    "第 17 世紀"
+   ],
+   "answer": 2,
+   "explain": "1601 年位於第 17 世紀。",
+   "source_label": "Wikidata：Nijō Castle",
+   "source_url": "https://www.wikidata.org/wiki/Q1013399",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q1013399",
+    "property": "P571",
+    "value": "1601"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 2,
+   "reward": 500
+  },
+  {
+   "id": "m019",
+   "bank": "bank-osaka-jo-hall",
+   "region": "關西",
+   "stations": [
+    "大阪城公園"
+   ],
+   "nodes": [
+    "007164"
+   ],
+   "prompt": "大阪城展演廳創建於哪一年？",
+   "options": [
+    "1983 年",
+    "1982 年",
+    "1989 年"
+   ],
+   "answer": 0,
+   "explain": "Wikidata 記載大阪城展演廳創建於 1983 年。",
+   "source_label": "Wikidata：Osaka-jō Hall",
+   "source_url": "https://www.wikidata.org/wiki/Q1092700",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q1092700",
+    "property": "P571",
+    "value": "1983-09-30"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m020",
+   "bank": "bank-osaka-jo-hall",
+   "region": "關西",
+   "stations": [
+    "大阪城公園"
+   ],
+   "nodes": [
+    "007164"
+   ],
+   "prompt": "大阪城展演廳最多可容納多少人？",
+   "options": [
+    "9,000 人",
+    "17,000 人",
+    "13,456 人"
+   ],
+   "answer": 2,
+   "explain": "Wikidata 記載其最大容量為 13,456 人。",
+   "source_label": "Wikidata：Osaka-jō Hall",
+   "source_url": "https://www.wikidata.org/wiki/Q1092700",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q1092700",
+    "property": "P1083",
+    "value": "13456"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 3,
+   "reward": 600
+  },
+  {
+   "id": "m023",
+   "bank": "bank-beppu-tower",
+   "region": "九州",
+   "stations": [
+    "別府"
+   ],
+   "nodes": [
+    "009428"
+   ],
+   "prompt": "別府塔的高度是多少公尺？",
+   "options": [
+    "100 公尺",
+    "90 公尺",
+    "108 公尺"
+   ],
+   "answer": 1,
+   "explain": "Wikidata 記載別府塔高度為 90 公尺。",
+   "source_label": "Wikidata：Beppu Tower",
+   "source_url": "https://www.wikidata.org/wiki/Q818646",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q818646",
+    "property": "P2048",
+    "value": "90 metre"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m024",
+   "bank": "bank-beppu-tower",
+   "region": "九州",
+   "stations": [
+    "別府"
+   ],
+   "nodes": [
+    "009428"
+   ],
+   "prompt": "別府塔於哪一年創建？",
+   "options": [
+    "1957 年",
+    "1955 年",
+    "1964 年"
+   ],
+   "answer": 0,
+   "explain": "Wikidata 記載別府塔創建於 1957 年。",
+   "source_label": "Wikidata：Beppu Tower",
+   "source_url": "https://www.wikidata.org/wiki/Q818646",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q818646",
+    "property": "P571",
+    "value": "1957"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m025",
+   "bank": "bank-nagasaki-peace-park",
+   "region": "九州",
+   "stations": [
+    "浦上"
+   ],
+   "nodes": [
+    "009813"
+   ],
+   "prompt": "長崎和平公園創建於哪一年？",
+   "options": [
+    "1950 年",
+    "1949 年",
+    "1955 年"
+   ],
+   "answer": 0,
+   "explain": "Wikidata 記載長崎和平公園創建於 1950 年。",
+   "source_label": "Wikidata：Nagasaki Peace Park",
+   "source_url": "https://www.wikidata.org/wiki/Q93490",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q93490",
+    "property": "P571",
+    "value": "1950-08-01"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m026",
+   "bank": "bank-nagasaki-peace-park",
+   "region": "九州",
+   "stations": [
+    "浦上"
+   ],
+   "nodes": [
+    "009813"
+   ],
+   "prompt": "長崎和平公園在哪一年正式開放？",
+   "options": [
+    "1950 年",
+    "1955 年",
+    "2002 年"
+   ],
+   "answer": 1,
+   "explain": "Wikidata 記載長崎和平公園於 1955 年正式開放。",
+   "source_label": "Wikidata：Nagasaki Peace Park",
+   "source_url": "https://www.wikidata.org/wiki/Q93490",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q93490",
+    "property": "P1619",
+    "value": "1955-04-01"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 2,
+   "reward": 500
+  },
+  {
+   "id": "m027",
+   "bank": "bank-kokura-castle",
+   "region": "九州",
+   "stations": [
+    "西小倉"
+   ],
+   "nodes": [
+    "008679"
+   ],
+   "prompt": "小倉城創建於哪一年？",
+   "options": [
+    "1588 年",
+    "1602 年",
+    "1601 年"
+   ],
+   "answer": 1,
+   "explain": "Wikidata 記載小倉城創建於 1602 年。",
+   "source_label": "Wikidata：Kokura Castle",
+   "source_url": "https://www.wikidata.org/wiki/Q581644",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q581644",
+    "property": "P571",
+    "value": "1602"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m028",
+   "bank": "bank-kokura-castle",
+   "region": "九州",
+   "stations": [
+    "西小倉"
+   ],
+   "nodes": [
+    "008679"
+   ],
+   "prompt": "小倉城的創建年份屬於哪個世紀？",
+   "options": [
+    "第 17 世紀",
+    "第 18 世紀",
+    "第 16 世紀"
+   ],
+   "answer": 0,
+   "explain": "1602 年位於第 17 世紀。",
+   "source_label": "Wikidata：Kokura Castle",
+   "source_url": "https://www.wikidata.org/wiki/Q581644",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q581644",
+    "property": "P571",
+    "value": "1602"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 2,
+   "reward": 500
+  },
+  {
+   "id": "m029",
+   "bank": "bank-kagoshima-aquarium",
+   "region": "九州",
+   "stations": [
+    "鹿児島"
+   ],
+   "nodes": [
+    "010031"
+   ],
+   "prompt": "鹿兒島市水族館於哪一年創建？",
+   "options": [
+    "1993 年",
+    "1997 年",
+    "1989 年"
+   ],
+   "answer": 1,
+   "explain": "Wikidata 記載鹿兒島市水族館創建於 1997 年。",
+   "source_label": "Wikidata：Kagoshima City Aquarium",
+   "source_url": "https://www.wikidata.org/wiki/Q11259022",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q11259022",
+    "property": "P571",
+    "value": "1997-05-30"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m030",
+   "bank": "bank-kagoshima-aquarium",
+   "region": "九州",
+   "stations": [
+    "鹿児島"
+   ],
+   "nodes": [
+    "010031"
+   ],
+   "prompt": "鹿兒島市水族館的創建日期是哪一天？",
+   "options": [
+    "5 月 30 日",
+    "8 月 1 日",
+    "7 月 14 日"
+   ],
+   "answer": 0,
+   "explain": "Wikidata 的創建日期是 1997 年 5 月 30 日。",
+   "source_label": "Wikidata：Kagoshima City Aquarium",
+   "source_url": "https://www.wikidata.org/wiki/Q11259022",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q11259022",
+    "property": "P571",
+    "value": "1997-05-30"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 2,
+   "reward": 500
+  },
+  {
+   "id": "m031",
+   "bank": "bank-kumamoto-johsaien",
+   "region": "九州",
+   "stations": [
+    "熊本"
+   ],
+   "nodes": [
+    "009785"
+   ],
+   "prompt": "櫻之馬場城彩苑於哪一年開放？",
+   "options": [
+    "2011 年",
+    "2002 年",
+    "2016 年"
+   ],
+   "answer": 0,
+   "explain": "Wikidata 記載櫻之馬場城彩苑於 2011 年開放。",
+   "source_label": "Wikidata：Sakuranobaba Johsaien",
+   "source_url": "https://www.wikidata.org/wiki/Q21994631",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q21994631",
+    "property": "P1619",
+    "value": "2011-03-05"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m032",
+   "bank": "bank-kumamoto-johsaien",
+   "region": "九州",
+   "stations": [
+    "熊本"
+   ],
+   "nodes": [
+    "009785"
+   ],
+   "prompt": "櫻之馬場城彩苑的開放日期是哪一天？",
+   "options": [
+    "3 月 5 日",
+    "4 月 1 日",
+    "5 月 30 日"
+   ],
+   "answer": 0,
+   "explain": "Wikidata 記載其開放日期為 2011 年 3 月 5 日。",
+   "source_label": "Wikidata：Sakuranobaba Johsaien",
+   "source_url": "https://www.wikidata.org/wiki/Q21994631",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q21994631",
+    "property": "P1619",
+    "value": "2011-03-05"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 2,
+   "reward": 500
+  },
+  {
+   "id": "m033",
+   "bank": "bank-sapporo-clock",
+   "region": "北海道",
+   "stations": [
+    "札幌"
+   ],
+   "nodes": [
+    "000227"
+   ],
+   "prompt": "札幌市時計台創建於哪一年？",
+   "options": [
+    "1873 年",
+    "1878 年",
+    "1882 年"
+   ],
+   "answer": 1,
+   "explain": "Wikidata 記載札幌市時計台創建於 1878 年。",
+   "source_label": "Wikidata：Sapporo Clock Tower",
+   "source_url": "https://www.wikidata.org/wiki/Q1140619",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q1140619",
+    "property": "P571",
+    "value": "1878-10-16"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m034",
+   "bank": "bank-sapporo-clock",
+   "region": "北海道",
+   "stations": [
+    "札幌"
+   ],
+   "nodes": [
+    "000227"
+   ],
+   "prompt": "札幌市時計台的創建日期是哪一天？",
+   "options": [
+    "10 月 16 日",
+    "11 月 1 日",
+    "10 月 19 日"
+   ],
+   "answer": 0,
+   "explain": "Wikidata 的創建日期是 1878 年 10 月 16 日。",
+   "source_label": "Wikidata：Sapporo Clock Tower",
+   "source_url": "https://www.wikidata.org/wiki/Q1140619",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q1140619",
+    "property": "P571",
+    "value": "1878-10-16"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 2,
+   "reward": 500
+  },
+  {
+   "id": "m035",
+   "bank": "bank-sapporo-tv",
+   "region": "北海道",
+   "stations": [
+    "札幌"
+   ],
+   "nodes": [
+    "000227"
+   ],
+   "prompt": "札幌電視塔在哪一年正式開放？",
+   "options": [
+    "1957 年",
+    "1955 年",
+    "1964 年"
+   ],
+   "answer": 0,
+   "explain": "Wikidata 記載札幌電視塔的正式開放日為 1957 年 8 月 24 日。",
+   "source_label": "Wikidata：Sapporo TV Tower",
+   "source_url": "https://www.wikidata.org/wiki/Q1063319",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q1063319",
+    "property": "P1619",
+    "value": "1957-08-24"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m036",
+   "bank": "bank-sapporo-tv",
+   "region": "北海道",
+   "stations": [
+    "札幌"
+   ],
+   "nodes": [
+    "000227"
+   ],
+   "prompt": "札幌電視塔的高度約為多少公尺？",
+   "options": [
+    "131 公尺",
+    "90 公尺",
+    "147.2 公尺"
+   ],
+   "answer": 2,
+   "explain": "Wikidata 記載札幌電視塔高度為 147.2 公尺。",
+   "source_label": "Wikidata：Sapporo TV Tower",
+   "source_url": "https://www.wikidata.org/wiki/Q1063319",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q1063319",
+    "property": "P2048",
+    "value": "147.2 metre"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 2,
+   "reward": 500
+  },
+  {
+   "id": "m037",
+   "bank": "bank-sendai-mediatheque",
+   "region": "東北",
+   "stations": [
+    "仙台"
+   ],
+   "nodes": [
+    "001177"
+   ],
+   "prompt": "仙台媒體中心創建於哪一年？",
+   "options": [
+    "1997 年",
+    "2003 年",
+    "2001 年"
+   ],
+   "answer": 2,
+   "explain": "Wikidata 記載仙台媒體中心創建於 2001 年。",
+   "source_label": "Wikidata：Sendai Mediatheque",
+   "source_url": "https://www.wikidata.org/wiki/Q988508",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q988508",
+    "property": "P571",
+    "value": "2001"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m038",
+   "bank": "bank-sendai-mediatheque",
+   "region": "東北",
+   "stations": [
+    "仙台"
+   ],
+   "nodes": [
+    "001177"
+   ],
+   "prompt": "仙台媒體中心在幾月幾日開放？",
+   "options": [
+    "3 月 11 日",
+    "1 月 26 日",
+    "9 月 1 日"
+   ],
+   "answer": 1,
+   "explain": "Wikidata 記載仙台媒體中心的開放日為 2001 年 1 月 26 日。",
+   "source_label": "Wikidata：Sendai Mediatheque",
+   "source_url": "https://www.wikidata.org/wiki/Q988508",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q988508",
+    "property": "P1619",
+    "value": "2001-01-26"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 2,
+   "reward": 500
+  },
+  {
+   "id": "m039",
+   "bank": "bank-hiroshima-museum",
+   "region": "中國",
+   "stations": [
+    "広島"
+   ],
+   "nodes": [
+    "008029"
+   ],
+   "prompt": "廣島和平紀念資料館創建於哪一年？",
+   "options": [
+    "1950 年",
+    "1955 年",
+    "1947 年"
+   ],
+   "answer": 1,
+   "explain": "Wikidata 記載廣島和平紀念資料館創建於 1955 年。",
+   "source_label": "Wikidata：Hiroshima Peace Memorial Museum",
+   "source_url": "https://www.wikidata.org/wiki/Q1200076",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q1200076",
+    "property": "P571",
+    "value": "1955"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 1,
+   "reward": 400
+  },
+  {
+   "id": "m040",
+   "bank": "bank-hiroshima-museum",
+   "region": "中國",
+   "stations": [
+    "広島"
+   ],
+   "nodes": [
+    "008029"
+   ],
+   "prompt": "廣島和平紀念資料館在哪一天正式開放？",
+   "options": [
+    "8 月 1 日",
+    "8 月 6 日",
+    "8 月 24 日"
+   ],
+   "answer": 2,
+   "explain": "Wikidata 記載正式開放日期為 1955 年 8 月 24 日。",
+   "source_label": "Wikidata：Hiroshima Peace Memorial Museum",
+   "source_url": "https://www.wikidata.org/wiki/Q1200076",
+   "source_quote": "",
+   "wikidata": {
+    "qid": "Q1200076",
+    "property": "P1619",
+    "value": "1955-08-24"
+   },
+   "source_checked": "2026-11-29",
+   "difficulty": 2,
+   "reward": 500
+  }
+ ]
+}

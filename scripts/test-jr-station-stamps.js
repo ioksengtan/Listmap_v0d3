@@ -1,0 +1,534 @@
+#!/usr/bin/env node
+'use strict';
+
+// 背包客車站旅程（實驗）：資料不變量、引擎規則與禁用字樣檢查。
+// 可用 --missions <路徑>（或環境變數 STAMPS_MISSIONS）指定另一份 missions.json（例如尚未放進儲存庫的草稿建置結果）。
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const zlib = require('node:zlib');
+
+const ROOT = path.resolve(__dirname, '..');
+const DATA_DIR = path.join(ROOT, 'exp/jr-station-stamps-data');
+const E = require(path.join(DATA_DIR, 'engine.js'));
+
+let passed = 0;
+function check(name, fn) {
+  fn();
+  passed++;
+  console.log('  ✓ ' + name);
+}
+
+const networkPath = path.join(DATA_DIR, 'network.json');
+const raw = fs.readFileSync(networkPath, 'utf8');
+const json = JSON.parse(raw);
+const net = E.buildNet(json);
+
+// 公開地標（只取可見度為 public 的故事、座標在日本附近者）
+const staticData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/static.json'), 'utf8'));
+const publicStories = new Set(staticData.stories.filter((s) => s.visibility === 'public').map((s) => String(s.story_id)));
+const points = staticData.landmarks
+  .filter((l) => publicStories.has(String(l.story_id)))
+  .map((l) => ({ lat: Number(l.lat), lng: Number(l.lng), story_id: l.story_id }))
+  .filter((p) => p.lat > 24 && p.lat < 46 && p.lng > 122 && p.lng < 146);
+const storyNodeSet = E.storyNodesFromPoints(net, points, E.STORY_KM);
+
+const argIdx = process.argv.indexOf('--missions');
+const altMissions = argIdx > 0 ? path.resolve(process.argv[argIdx + 1]) : process.env.STAMPS_MISSIONS;
+const missionsPath = altMissions || path.join(DATA_DIR, 'missions.json');
+assert.ok(fs.existsSync(missionsPath), '找不到任務檔 ' + missionsPath);
+const missionsJson = JSON.parse(fs.readFileSync(missionsPath, 'utf8'));
+const missionIndex = E.buildMissionIndex(net, missionsJson);
+const missionNodeSet = missionIndex.nodeSet;
+
+console.log('背包客車站旅程：資料');
+check('節點數約 4,300、無重複 id、依 id 排序', () => {
+  assert.ok(json.nodes.length >= 4200 && json.nodes.length <= 4450, '節點數 ' + json.nodes.length);
+  const ids = json.nodes.map((n) => n[0]);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(ids, [...ids].sort());
+  json.nodes.forEach((n) => {
+    assert.equal(n.length, 4);
+    assert.ok(typeof n[1] === 'string' && n[1].length > 0);
+    assert.ok(n[2] > 24 && n[2] < 46 && n[3] > 122 && n[3] < 146, '座標 ' + n);
+  });
+});
+check('邊兩端有效、無自環與重複邊、公里為正、線名索引與旗標有效', () => {
+  const seen = new Set();
+  json.edges.forEach((e) => {
+    assert.equal(e.length, 5);
+    assert.ok(Number.isInteger(e[0]) && e[0] >= 0 && e[0] < json.nodes.length);
+    assert.ok(Number.isInteger(e[1]) && e[1] >= 0 && e[1] < json.nodes.length);
+    assert.notEqual(e[0], e[1]);
+    const k = Math.min(e[0], e[1]) + '|' + Math.max(e[0], e[1]);
+    assert.ok(!seen.has(k), '重複邊 ' + k);
+    seen.add(k);
+    assert.ok(e[2] > 0);
+    assert.ok(Number.isInteger(e[3]) && e[3] >= 0 && e[3] < json.lines.length);
+    assert.ok(e[4] === 0 || e[4] === 1);
+  });
+});
+check('network.json 未壓縮 ≤ 400 KB', () => {
+  const bytes = Buffer.byteLength(raw);
+  console.log('    大小 ' + bytes + ' 位元組（gzip ' + zlib.gzipSync(raw).length + '）');
+  assert.ok(bytes <= 400 * 1024);
+});
+check('meta 有來源、授權、版本與加工說明', () => {
+  const m = json.meta;
+  assert.equal(m.source_url, 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html');
+  assert.equal(m.license, 'CC BY 4.0');
+  assert.equal(m.license_url, 'https://creativecommons.org/licenses/by/4.0/');
+  assert.equal(m.version, 'N02-25');
+  assert.equal(m.data_date, '2025-12-31');
+  assert.equal(m.retrieved, '2026-11-29');
+  assert.ok(m.processing && m.disclaimer);
+});
+check('最大連通分量涵蓋率', () => {
+  const cov = net.mainNodes.length / net.nodes.length;
+  console.log('    最大分量 ' + net.mainNodes.length + ' / ' + net.nodes.length + '（' + (cov * 100).toFixed(2) + '%），連接段 ' + json.edges.filter((e) => e[4] === 1).length + ' 條，故事站 ' + storyNodeSet.size + '，任務站 ' + missionNodeSet.size);
+  assert.ok(cov >= 0.95);
+});
+
+console.log('引擎：車資與路徑');
+check('fare = round(30 + 4 × km)', () => {
+  assert.equal(E.fare(0), 30);
+  assert.equal(E.fare(42.5), 200);
+  assert.equal(E.fare(200), 830);
+  assert.equal(E.fare(12.34), Math.round(30 + 4 * 12.34));
+});
+check('hourMs 依 pace 縮短並夾在 1..100000', () => {
+  assert.equal(E.hourMs(1), 3600000);
+  assert.equal(E.hourMs(60), 60000);
+  assert.equal(E.hourMs(0), 3600000);
+  assert.equal(E.hourMs(1e9), 36);
+});
+check('Dijkstra 與暴力解（Bellman-Ford）相同（抽樣 4 個起點）', () => {
+  const rng = E.makeRng(7);
+  for (let t = 0; t < 4; t++) {
+    const src = net.mainNodes[Math.floor(rng() * net.mainNodes.length)];
+    const d = new Float64Array(net.nodes.length).fill(Infinity);
+    d[src] = 0;
+    for (let changed = true; changed; ) {
+      changed = false;
+      for (const e of json.edges) {
+        if (d[e[0]] + e[2] < d[e[1]] - 1e-9) { d[e[1]] = d[e[0]] + e[2]; changed = true; }
+        if (d[e[1]] + e[2] < d[e[0]] - 1e-9) { d[e[0]] = d[e[1]] + e[2]; changed = true; }
+      }
+    }
+    const r = net.dijkstra(src);
+    for (let i = 0; i < d.length; i++) assert.ok(Math.abs(d[i] - r.dist[i]) < 1e-6 || (d[i] === Infinity && r.dist[i] === Infinity));
+    const lim = net.dijkstra(src, 200);
+    for (let i = 0; i < d.length; i++) {
+      if (d[i] <= 200) assert.ok(Math.abs(lim.dist[i] - d[i]) < 1e-6);
+      else assert.equal(lim.dist[i], Infinity);
+    }
+    // 路徑相連且公里吻合
+    const dst = net.mainNodes[Math.floor(rng() * net.mainNodes.length)];
+    const p = net.path(src, dst);
+    assert.equal(p[0], src);
+    assert.equal(p[p.length - 1], dst);
+    assert.ok(Math.abs(E.pathKm(net, p) - d[dst]) < 1e-6);
+  }
+});
+
+console.log('引擎：配對起終點');
+function assertPath(p) {
+  for (let i = 1; i < p.length; i++) assert.ok(net.adj[p[i - 1]].some((a) => a[0] === p[i]), '路徑不相連');
+}
+check('pickPair 100 個種子：120–400 公里、≤8 步、經過有任務的站', () => {
+  let story = 0;
+  const steps = [];
+  for (let seed = 1; seed <= 100; seed++) {
+    const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(seed));
+    assert.ok(pair, '種子 ' + seed + ' 配不到');
+    assert.ok(net.inMain(pair.start) && net.inMain(pair.end));
+    assert.notEqual(pair.start, pair.end);
+    const d = net.dijkstra(pair.start).dist[pair.end];
+    assert.ok(d >= 120 && d <= 400, '距離 ' + d);
+    assert.equal(pair.pathNodes[0], pair.start);
+    assert.equal(pair.pathNodes[pair.pathNodes.length - 1], pair.end);
+    assertPath(pair.pathNodes);
+    const s = E.stepsAlong(net, pair.pathNodes, 200);
+    assert.ok(s <= 8, '步數 ' + s);
+    assert.ok(pair.pathNodes.some((i) => missionNodeSet.has(i)), '未經過任務站');
+    if (pair.storyPromise) {
+      assert.ok(pair.pathNodes.some((i) => storyNodeSet.has(i)));
+      story++;
+    }
+    steps.push(s);
+  }
+  console.log('    承諾故事卡 ' + story + '/100；驗證步數 ' + Math.min(...steps) + '–' + Math.max(...steps));
+});
+check('pickPair 沒有任務站時回傳 null', () => {
+  assert.equal(E.pickPair(net, { missionNodeSet: new Set(), storyNodeSet }, E.makeRng(1)), null);
+});
+
+console.log('引擎：擲骰');
+// 獨立於引擎重算「保留任務候選位」應放的站：負擔得起、題庫未結束、離終點 ≤ 現在 + 30 公里，取離終點最近者
+function expectedMissionSlot(game, afford, dEnd) {
+  const here = dEnd[game.cur];
+  let best = null;
+  for (const v of afford) {
+    if (!(dEnd[v] <= here + 30)) continue;
+    const open = (missionIndex.byNode.get(v) || []).some((m) => !game.banks[m.bank]);
+    if (!open) continue;
+    if (best === null || dEnd[v] < dEnd[best] || (dEnd[v] === dEnd[best] && v < best)) best = v;
+  }
+  return best;
+}
+const T0 = Date.UTC(2026, 10, 29, 2, 0, 0);
+check('擲骰 200 個種子：候選有效、必含終點或更近站、重複呼叫不重擲', () => {
+  let withCloser = 0;
+  let withEnd = 0;
+  let withMission = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const rng = E.makeRng(1000 + seed);
+    const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, rng);
+    const game = E.newGame(net, pair, T0, {});
+    // 隨機走幾步、隨機旅費，製造各種狀態
+    const walk = Math.floor(rng() * 3);
+    let now = T0;
+    for (let k = 0; k < walk; k++) {
+      game.money = 5000;
+      const r = E.roll(net, game, { missionNodeSet, storyNodeSet, missionIndex, now }, rng);
+      if (!r.ok) break;
+      E.choose(net, game, Math.floor(rng() * r.candidates.length), now);
+      if (game.over) break;
+      now += game.hourMs;
+    }
+    if (game.over) continue;
+    game.money = 60 + Math.floor(rng() * 900);
+    const tc = net.dijkstra(game.cur, 200);
+    const dEnd = net.dijkstra(game.end).dist;
+    const afford = [];
+    for (let i = 0; i < tc.dist.length; i++) if (i !== game.cur && tc.dist[i] <= 200 && E.fare(tc.dist[i]) <= game.money) afford.push(i);
+    const r = E.roll(net, game, { missionNodeSet, storyNodeSet, missionIndex, now }, rng);
+    if (!afford.length) {
+      assert.equal(r.ok, false);
+      continue;
+    }
+    assert.ok(r.ok);
+    const c = r.candidates;
+    assert.equal(c.length, Math.min(3, afford.length));
+    assert.equal(new Set(c.map((x) => x.node)).size, c.length);
+    c.forEach((x) => {
+      assert.ok(afford.includes(x.node));
+      assert.ok(x.fare <= game.money && x.km <= 200);
+      assertPath(x.path);
+    });
+    if (afford.includes(game.end)) {
+      assert.ok(c.some((x) => x.node === game.end), '終點負擔得起卻不在候選');
+      withEnd++;
+    } else if (afford.some((i) => dEnd[i] < dEnd[game.cur])) {
+      assert.ok(c.some((x) => dEnd[x.node] < dEnd[game.cur]), '種子 ' + seed + ' 沒有更近站');
+      withCloser++;
+    }
+    const slot = expectedMissionSlot(game, afford, dEnd);
+    if (slot != null) {
+      assert.ok(c.some((x) => x.node === slot), '種子 ' + seed + ' 沒有保留任務候選位');
+      withMission++;
+    }
+    const again = E.roll(net, game, { missionNodeSet, storyNodeSet, missionIndex, now }, E.makeRng(99));
+    assert.deepEqual(again.candidates, c);
+    assert.equal(again.repeated, true);
+    // 存進本機儲存再讀回也一樣
+    const restored = JSON.parse(JSON.stringify(game));
+    assert.deepEqual(E.roll(net, restored, { now }, E.makeRng(5)).candidates, JSON.parse(JSON.stringify(c)));
+  }
+  console.log('    含終點 ' + withEnd + '、含更近站 ' + withCloser + '、含保留任務位 ' + withMission);
+});
+check('保留任務候選位：有符合條件的任務站時，100 個種子都包含它；題庫結束後不再保留', () => {
+  // 造幾個情境：目前站在任務站 m 的 30–150 公里內，終點選在讓 m 比目前站更近（或至多多 30 公里）的位置
+  const scenarios = [];
+  const rngS = E.makeRng(4242);
+  const mNodes = [...missionNodeSet].filter((i) => net.inMain(i));
+  for (let t = 0; t < 400 && scenarios.length < 8; t++) {
+    const m = mNodes[Math.floor(rngS() * mNodes.length)];
+    const dm = net.dijkstra(m).dist;
+    const near = net.mainNodes.filter((i) => dm[i] >= 30 && dm[i] <= 150 && !missionNodeSet.has(i));
+    if (!near.length) continue;
+    const cur = near[Math.floor(rngS() * near.length)];
+    const far = net.mainNodes.filter((i) => dm[i] >= 220 && dm[i] <= 400);
+    if (!far.length) continue;
+    const end = far[Math.floor(rngS() * far.length)];
+    const pair = { start: cur, end, distKm: 0, storyPromise: false };
+    const game = E.newGame(net, pair, T0, { money: 900 });
+    const tc = net.dijkstra(cur, 200);
+    const dEnd = net.dijkstra(end).dist;
+    const afford = [];
+    for (let i = 0; i < tc.dist.length; i++) if (i !== cur && tc.dist[i] <= 200 && E.fare(tc.dist[i]) <= game.money) afford.push(i);
+    const slot = expectedMissionSlot(game, afford, dEnd);
+    if (slot == null || slot === end) continue;
+    scenarios.push({ game, slot, afford, dEnd });
+  }
+  assert.ok(scenarios.length >= 5, '情境不足 ' + scenarios.length);
+  let distinctFromCloser = 0;
+  scenarios.forEach(({ game, slot, afford, dEnd }) => {
+    let otherSeen = false;
+    for (let seed = 1; seed <= 100; seed++) {
+      const g = JSON.parse(JSON.stringify(game));
+      const r = E.roll(net, g, { missionNodeSet, storyNodeSet, missionIndex, now: T0 }, E.makeRng(seed));
+      assert.ok(r.ok);
+      assert.ok(r.candidates.some((x) => x.node === slot), '種子 ' + seed + ' 沒有任務站 ' + net.nodes[slot].name);
+      const slotCand = r.candidates.find((x) => x.node === slot);
+      assert.equal(slotCand.mission, true);
+      if (r.candidates.some((x) => x.node !== slot && dEnd[x.node] < dEnd[g.cur])) otherSeen = true;
+    }
+    if (otherSeen) distinctFromCloser++;
+    // 把該站所有題庫標為已結束：不再保留它
+    const g2 = JSON.parse(JSON.stringify(game));
+    (missionIndex.byNode.get(slot) || []).forEach((m) => { g2.banks[m.bank] = 'done'; });
+    const slot2 = expectedMissionSlot(g2, afford, dEnd);
+    assert.notEqual(slot2, slot);
+    for (let seed = 1; seed <= 20; seed++) {
+      const g3 = JSON.parse(JSON.stringify(g2));
+      const r = E.roll(net, g3, { missionNodeSet, storyNodeSet, missionIndex, now: T0 }, E.makeRng(seed));
+      if (slot2 != null) assert.ok(r.candidates.some((x) => x.node === slot2));
+      const c = r.candidates.find((x) => x.node === slot);
+      if (c) assert.equal(c.mission, false, '題庫結束的站不應標成有任務');
+    }
+  });
+  console.log('    情境 ' + scenarios.length + ' 個（更近站另有一席者 ' + distinctFromCloser + '）');
+});
+check('負擔不起：回傳 broke 與最便宜車資；冷卻中不能擲骰；第一次可立刻擲骰', () => {
+  const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(3));
+  const game = E.newGame(net, pair, T0, {});
+  assert.equal(game.money, 400);
+  assert.ok(E.canRoll(game, T0));
+  game.money = 0;
+  const r = E.roll(net, game, { now: T0 }, E.makeRng(1));
+  assert.equal(r.ok, false);
+  assert.equal(r.reason, 'broke');
+  assert.ok(r.cheapestFare > 30);
+  assert.equal(game.candidates, null);
+  game.money = 400;
+  const r2 = E.roll(net, game, { now: T0 }, E.makeRng(1));
+  assert.ok(r2.ok);
+  E.choose(net, game, 0, T0);
+  assert.equal(game.money, 400 - r2.candidates[0].fare);
+  assert.equal(E.canRoll(game, T0 + game.hourMs - 1), false);
+  assert.equal(E.roll(net, game, { now: T0 + 10 }, E.makeRng(1)).reason, 'cooldown');
+  assert.ok(E.canRoll(game, T0 + game.hourMs));
+  assert.equal(game.stamps.length, 2);
+  assert.equal(game.candidates, null);
+});
+check('走到終點即勝利、剩餘公里 0；提早結束保留戳章', () => {
+  const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(11));
+  const game = E.newGame(net, pair, T0, {});
+  let now = T0;
+  for (let k = 0; k < 60 && !game.over; k++) {
+    game.money = 100000;
+    const r = E.roll(net, game, { now }, E.makeRng(k));
+    const dEnd = net.distFrom(game.end).dist;
+    let best = 0;
+    r.candidates.forEach((c, i) => { if (dEnd[c.node] < dEnd[r.candidates[best].node]) best = i; });
+    E.choose(net, game, best, now);
+    now += game.hourMs;
+  }
+  const s = E.summary(game, net);
+  assert.equal(s.won, true);
+  assert.equal(s.remainingKm, 0);
+  assert.equal(s.label, '遊戲路過');
+  assert.equal(game.stamps[game.stamps.length - 1].kind, 'end');
+  const g2 = E.newGame(net, pair, T0, {});
+  E.roll(net, g2, { now: T0 }, E.makeRng(1));
+  E.choose(net, g2, 0, T0);
+  E.endGame(g2, T0 + 5);
+  const s2 = E.summary(g2, net);
+  assert.equal(s2.won, false);
+  assert.equal(s2.outcome, 'ended');
+  assert.equal(s2.stampCount, 2);
+  assert.ok(s2.remainingKm > 0);
+  assert.equal(E.roll(net, g2, { now: T0 + 1e9 }, E.makeRng(1)).reason, 'over');
+});
+
+console.log('引擎：時間');
+check('街頭表演：餘數保留、離線補發最多 12 小時、時鐘倒退不補發', () => {
+  const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(5));
+  const g = E.newGame(net, pair, T0, { pace: 1 });
+  const H = g.hourMs;
+  assert.equal(E.tickGame(g, T0 + 0.6 * H).earned, 0);
+  assert.equal(E.tickGame(g, T0 + 1.2 * H).earned, 200); // 0.6 + 0.6
+  assert.ok(Math.abs(g.buskRemMs - 0.2 * H) < 1);
+  // 離線一週：只補 12 小時
+  const r = E.tickGame(g, T0 + 1.2 * H + 7 * 24 * H);
+  assert.equal(r.earned, 12 * 200);
+  assert.equal(g.money, 400 + 13 * 200);
+  // 時鐘倒退：不補發、基準改成現在、冷卻最多剩 1 小時
+  g.cooldownUntil = g.lastSeen + 10 * H;
+  const back = g.lastSeen - 24 * H;
+  const rb = E.tickGame(g, back);
+  assert.equal(rb.clockBack, true);
+  assert.equal(rb.earned, 0);
+  assert.equal(g.lastSeen, back);
+  assert.equal(g.cooldownUntil, back + H);
+  assert.equal(E.tickGame(g, back + H).earned, 200);
+});
+check('pace 只縮短 HOUR', () => {
+  const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(5));
+  const g = E.newGame(net, pair, T0, { pace: 3600 });
+  assert.equal(g.hourMs, 1000);
+  assert.equal(E.tickGame(g, T0 + 3500).earned, 600);
+  assert.equal(E.tickGame(g, T0 + 3500 + 100 * 1000).earned, 12 * 200);
+});
+
+console.log('引擎：任務');
+check('答對得獎勵、答錯不扣錢且題庫本局關閉、同題庫只領一次、同站只抽一題', () => {
+  const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(9));
+  const a = pair.start;
+  const fake = {
+    missions: [
+      { id: 'q1', bank: 'b1', nodes: [net.nodes[a].id], options: ['甲', '乙', '丙'], answer: 1, reward: 500, explain: '說明' },
+      { id: 'q2', bank: 'b1', nodes: [net.nodes[a].id], options: ['甲', '乙', '丙'], answer: 0, reward: 500, explain: '說明' },
+      { id: 'q3', bank: 'b2', nodes: [net.nodes[a].id], options: ['甲', '乙', '丙'], answer: 2, reward: 600, explain: '說明' },
+    ],
+  };
+  const idx = E.buildMissionIndex(net, fake);
+  const g = E.newGame(net, pair, T0, {});
+  const m1 = E.missionFor(g, idx, E.makeRng(1));
+  assert.ok(m1 && m1.mission);
+  assert.deepEqual(E.missionFor(g, idx, E.makeRng(2)).mission, m1.mission, '同一次停留重複呼叫要回同一題');
+  const res = E.answerMission(g, idx, m1.mission.answer, T0);
+  assert.equal(res.correct, true);
+  assert.equal(g.money, 400 + m1.mission.reward);
+  assert.equal(E.answerMission(g, idx, m1.mission.answer, T0).ok, false, '同一題不能再答');
+  assert.equal(E.missionFor(g, idx, E.makeRng(3)).answered, true, '同站只抽一題');
+  // 模擬回到同站的另一次停留：已領的題庫不再出
+  g.missionDraw = null;
+  g.legs.push({});
+  const m2 = E.missionFor(g, idx, E.makeRng(4));
+  if (m2) assert.notEqual(m2.mission.bank, m1.mission.bank);
+  // 答錯
+  const g2 = E.newGame(net, pair, T0, {});
+  const w = E.missionFor(g2, idx, E.makeRng(1));
+  const wrong = (w.mission.answer + 1) % w.mission.options.length;
+  const rw = E.answerMission(g2, idx, wrong, T0);
+  assert.equal(rw.correct, false);
+  assert.equal(rw.reward, 0);
+  assert.equal(g2.money, 400);
+  assert.equal(g2.banks[w.mission.bank], 'failed');
+  g2.missionDraw = null;
+  g2.legs.push({});
+  for (let s = 0; s < 20; s++) {
+    g2.missionDraw = null;
+    const again = E.missionFor(g2, idx, E.makeRng(s));
+    if (again) assert.notEqual(again.mission.bank, w.mission.bank, '答錯的題庫本局不再出');
+  }
+});
+
+console.log('戳章');
+check('主題：漢字規則優先，沒命中時依站名雜湊穩定分配；顏色依地區', () => {
+  const at = (name) => E.stampSpec({ id: 'x', name, lat: 35.68, lng: 139.76 });
+  assert.equal(at('富士山').motif, '山');
+  assert.equal(at('小浜').motif, '海');
+  assert.equal(at('森').motif, '森');
+  assert.equal(at('立川').motif, '川');
+  assert.equal(at('板橋').motif, '橋');
+  const s = at('東京');
+  assert.ok(E.MOTIFS.includes(s.motif));
+  assert.deepEqual(at('東京'), s);
+  assert.equal(s.region, 'kanto');
+  assert.equal(s.label, 'Listmap 原創');
+  assert.equal(E.regionOf(43.07, 141.35), 'hokkaido');
+  assert.equal(E.regionOf(33.59, 130.42), 'kyushu');
+  assert.equal(E.regionOf(34.35, 134.05), 'shikoku');
+  assert.equal(E.regionOf(34.70, 135.50), 'kinki');
+  assert.equal(E.regionOf(34.40, 132.48), 'chugoku');
+  assert.equal(E.regionOf(35.17, 136.88), 'chubu');
+  assert.equal(E.regionOf(38.26, 140.88), 'tohoku');
+  const counts = {};
+  net.nodes.forEach((n) => { const m = E.stampSpec(n).motif; counts[m] = (counts[m] || 0) + 1; });
+  console.log('    主題分布 ' + JSON.stringify(counts));
+  assert.equal(Object.keys(counts).length, 6);
+});
+
+console.log('禁用字樣與任務檔');
+check('引擎、頁面、資料、README 不出現那兩個拉丁字母', () => {
+  const banned = new RegExp('\\b' + String.fromCharCode(74, 82) + '\\b');
+  const files = ['exp/jr-station-stamps-data/engine.js', 'exp/jr-station-stamps-data/network.json', 'exp/jr-station-stamps-data/README.md', 'exp/jr-station-stamps-data/missions.json', 'exp/jr-station-stamps.html'];
+  files.forEach((rel) => {
+    const abs = path.join(ROOT, rel);
+    assert.ok(fs.existsSync(abs), '缺檔案 ' + rel);
+    const lines = fs.readFileSync(abs, 'utf8').split('\n');
+    lines.forEach((line, i) => assert.ok(!banned.test(line), rel + ':' + (i + 1) + ' 出現禁用字樣'));
+  });
+  if (altMissions) assert.ok(!banned.test(fs.readFileSync(altMissions, 'utf8')), '指定的任務檔出現禁用字樣');
+});
+check('missions.json 格式（' + path.relative(ROOT, missionsPath) + '）', () => {
+  const list = Array.isArray(missionsJson) ? missionsJson : missionsJson.missions;
+  assert.ok(list.length >= 30, '題數 ' + list.length);
+  assert.ok(new Set(list.map((m) => m.region)).size >= 3, '地區不足三個');
+  const ids = new Set();
+  list.forEach((m) => {
+    assert.ok(m.id && !ids.has(m.id), '題目識別碼 ' + m.id);
+    ids.add(m.id);
+    assert.ok(typeof m.bank === 'string' && m.bank, m.id + ' 題庫');
+    assert.ok(typeof m.prompt === 'string' && m.prompt.length > 0, m.id + ' 題幹');
+    assert.ok(Array.isArray(m.options) && m.options.length >= 3 && m.options.length <= 4, m.id + ' 選項');
+    assert.ok(Number.isInteger(m.answer) && m.answer >= 0 && m.answer < m.options.length, m.id + ' 正解');
+    assert.ok(/^https:\/\/[^\s/]+\.[^\s/]+\/\S*$/.test(m.source_url), m.id + ' 出處');
+    assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(m.source_checked), m.id + ' 查閱日');
+    assert.ok(Number.isFinite(m.reward) && m.reward > 0, m.id + ' 獎勵');
+    assert.ok(Array.isArray(m.nodes) && m.nodes.length > 0, m.id + ' 沒有可解析的站');
+    m.nodes.forEach((id) => assert.ok(net.idIndex.has(id), m.id + ' 站 ' + id));
+    const qid = m.wikidata && typeof m.wikidata.qid === 'string' ? m.wikidata.qid.trim() : '';
+    const quote = typeof m.source_quote === 'string' ? m.source_quote.trim() : '';
+    assert.ok(qid || quote, m.id + ' 需要 wikidata.qid 或 source_quote（二擇一）');
+    if (qid) assert.ok(/^Q\d+$/.test(qid), m.id + ' qid 格式');
+    assert.ok(typeof m.explain === 'string' && m.explain.length > 0, m.id + ' 解說');
+  });
+  console.log('    ' + list.length + ' 題、' + new Set(list.map((m) => m.bank)).size + ' 個題庫、地區 ' + [...new Set(list.map((m) => m.region))].join('、') + '、任務站 ' + missionIndex.nodeSet.size);
+});
+
+console.log('頁面靜態檢查');
+const html = fs.readFileSync(path.join(ROOT, 'exp/jr-station-stamps.html'), 'utf8');
+const pageText = html
+  .replace(/<script[\s\S]*?<\/script>/g, '')
+  .replace(/<style[\s\S]*?<\/style>/g, '')
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/<[^>]+>/g, '')
+  .replace(/\s+/g, ' ');
+check('頁面：語言、標題、viewport、Leaflet 1.7.1 含 integrity、載入引擎與資料、無外部字型與追蹤', () => {
+  assert.ok(/<html lang="zh-Hant-TW">/.test(html));
+  assert.ok(/<title>[^<]+<\/title>/.test(html));
+  assert.ok(/<meta name="viewport"/.test(html));
+  assert.ok(/unpkg\.com\/leaflet@1\.7\.1\/dist\/leaflet\.js"\s+integrity="sha512-/.test(html));
+  assert.ok(/unpkg\.com\/leaflet@1\.7\.1\/dist\/leaflet\.css"\s+integrity="sha512-/.test(html));
+  assert.ok(html.includes('src="jr-station-stamps-data/engine.js"'));
+  assert.ok(html.includes('window.StampTripEngine'));
+  ['jr-station-stamps-data/network.json', 'jr-station-stamps-data/missions.json', '../data/static.json'].forEach((u) => assert.ok(html.includes("'" + u + "'"), u));
+  ['listmap-jr-stamps-game-v1', 'listmap-jr-stamps-book-v1', 'listmap-jr-stamps-test-game-v1', 'listmap-jr-stamps-test-book-v1'].forEach((k) => assert.ok(html.includes("'" + k + "'"), k));
+  assert.ok(!/fonts\.googleapis|googletagmanager|google-analytics|gtag\(/.test(html), '外部字型或追蹤');
+  const ext = [...html.matchAll(/<(?:script|link)[^>]+(?:src|href)="(https?:[^"]+)"/g)].map((m) => m[1]);
+  ext.forEach((u) => assert.ok(u.startsWith('https://unpkg.com/leaflet@1.7.1/'), '外部資源 ' + u));
+});
+check('頁尾：圖磚署名、界線聲明、CC BY 4.0 資料署名（含連結）、不使用 OpenStreetMap 資料庫', () => {
+  const lines = [
+    '地圖上的國界或行政界線不代表 Listmap 的立場。',
+    '本遊戲車站與路線資料係由 Listmap 依「国土数値情報（鉄道データ）」（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html ）篩選日本旅客鐵道各社資料並加工製作。原資料依創用 CC 姓名標示 4.0 國際（https://creativecommons.org/licenses/by/4.0/ ）提供，已加工；本遊戲不是政府或各鐵路公司製作，沒有授權或背書關係，不作導航。擷取日 2026-11-29。',
+    '車站與路線資料不使用 OpenStreetMap 資料庫；戳章為 Listmap 原創圖案。',
+    '旅費是遊戲點數，不是日圓也不是新台幣；車資是 Listmap 自訂公式，不是真實票價',
+    '這是遊戲裡的原創圖案，不是實際車站的紀念戳章',
+  ];
+  lines.forEach((l) => assert.ok(pageText.includes(l), '缺字串：' + l.slice(0, 30)));
+  assert.ok(/<a href="https:\/\/www\.openstreetmap\.org\/copyright"[^>]*>OpenStreetMap<\/a> 貢獻者/.test(html), '圖磚署名');
+  assert.ok(/<a href="https:\/\/leafletjs\.com\/"[^>]*>Leaflet<\/a>/.test(html), 'Leaflet 署名');
+  assert.ok(html.includes('<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html"'), '來源連結');
+  assert.ok(html.includes('<a href="https://creativecommons.org/licenses/by/4.0/"'), '授權連結');
+  assert.ok(html.includes('OpenStreetMap</a> 貢獻者\','), '地圖內圖磚署名');
+});
+check('頁面：測試加速橫幅、對話框可關閉、aria-live、尊重減少動態、沒有改寫用掛鉤', () => {
+  assert.ok(html.includes('不是正式規則'));
+  assert.ok(html.includes('prefers-reduced-motion'));
+  assert.equal((html.match(/<dialog /g) || []).length, 3);
+  assert.ok((html.match(/data-close="(book-dialog|end-dialog|end-confirm)"/g) || []).length >= 3);
+  assert.ok(html.includes('aria-live="polite"'));
+  assert.ok(!/setStamp|setMoney|addMoney/.test(html), '不得有改寫旅費或戳章冊的掛鉤');
+});
+check('實驗目錄有卡片', () => {
+  const idx = fs.readFileSync(path.join(ROOT, 'exp/index.html'), 'utf8');
+  assert.ok(/<li>\s*<a class="card" href="jr-station-stamps\.html">\s*<strong>背包客車站旅程<\/strong>\s*<span>[^<]+<\/span>\s*<\/a>\s*<\/li>/.test(idx));
+});
+
+console.log('背包客車站旅程：' + passed + ' 項通過');

@@ -10,8 +10,10 @@
     "verify:site": "node scripts/verify-site.js",
     "build:area-energy": "node scripts/build-area-energy.js",
     "test:area-energy": "node scripts/test-area-energy.js",
+    "build:jr-station-data": "node scripts/build-jr-station-data.js",
+    "test:jr-station-stamps": "node scripts/test-jr-station-stamps.js",
     "check:ids": "node scripts/check-unique-ids.js",
-    "test": "node scripts/check-unique-ids.js && node scripts/test-static-data.js && node scripts/test-area-energy.js && node scripts/test-public-data.js && node scripts/test-no-real-name.js && node scripts/test-contributor.js && node scripts/test-scrolly-map.js && node scripts/test-landmark-popup.js && node scripts/test-route-game.js"
+    "test": "node scripts/check-unique-ids.js && node scripts/test-static-data.js && node scripts/test-area-energy.js && node scripts/test-public-data.js && node scripts/test-no-real-name.js && node scripts/test-contributor.js && node scripts/test-scrolly-map.js && node scripts/test-landmark-popup.js && node scripts/test-route-game.js && node scripts/test-jr-station-stamps.js"
   },
   "author": "",
   "license": "ISC",
