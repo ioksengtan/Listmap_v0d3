@@ -138,7 +138,8 @@ async function main() {
                 });
                 assert.deepEqual(check.bad, [], 'every place card is reachable by its transport mode and distance limit');
                 assert(!check.guaranteeMissed, 'story guarantee card drawn after 4 legs');
-                assert(check.n >= 1 && check.n <= 3, 'one to three cards on the table');
+                // A short table only comes from a draw running out of options, never from leftovers after a pick.
+                assert(check.n >= 1 && check.n <= 3, 'one to three cards from a fresh draw');
                 if (g === 0 && turn < 3) await noSideScroll('play');
                 // Strategy: the place card closest to the goal; otherwise a transport card; otherwise a resource.
                 const pick = await page.evaluate(() => {
@@ -160,9 +161,19 @@ async function main() {
                 assert(pick >= 0, 'there is always a card that can be played');
                 const before = await page.evaluate(() => window.routeGame.state().stepsUsed);
                 const type = await page.evaluate(i => window.routeGame.state().cards[i].type, pick);
+                const handBefore = await page.evaluate(() => window.routeGame.state().hand.length);
                 await page.locator('#cards .card').nth(pick).click();
                 const after = await page.evaluate(() => window.routeGame.state().stepsUsed);
                 assert.equal(after - before, type === 'place' ? 1 : 0, 'only a place card costs a step (' + type + ')');
+                if (type === 'res') {
+                    const rs = await page.evaluate(() => {
+                        const s = window.routeGame.state();
+                        return { phase: s.phase, kind: s.lastDrawKind, hand: s.hand.length };
+                    });
+                    assert.equal(rs.hand, handBefore + 1, 'resource card goes into the hand');
+                    assert.equal(rs.phase, 'choosing', 'after a resource pick a new set of cards is on the table');
+                    assert.equal(rs.kind, 'resource', 'a resource pick discards the other cards and draws a fresh set');
+                }
             }
             await closeDialog();
             const end = await page.evaluate(() => {

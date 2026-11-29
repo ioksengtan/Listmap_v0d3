@@ -280,7 +280,7 @@
       <div class="panel">
         <h2>怎麼玩</h2>
         <ul>
-          <li>基本有 10 步。只有選「地點牌」走到新端點才扣 1 步，並在地圖上畫線、蓋一枚戳章。</li>
+          <li>基本有 10 步。每選一張「地點牌」就扣 1 步，並在地圖上畫線；第一次抵達的端點才會蓋一枚戳章。</li>
           <li>「交通方法牌」立刻換成空運、海運、鐵路或公路，不移動、不扣步，並馬上補滿三張牌繼續選。每回合最多換一次。</li>
           <li>每段距離有上限：空運只在機場之間，4,000 公里；海運只在港口之間，2,500 公里；鐵路任意兩端點，800 公里；公路任意兩端點，400 公里。</li>
           <li>「資源牌」最多拿 2 張：多 1 步（本局變成 11 步）、額外重抽、本段加長（要在抵達之後、下一輪抽牌之前啟用）。</li>
@@ -683,7 +683,7 @@
     // 抽牌時的距離加長：只看「當時」的交通方法。
     function extraFor(mode) { return game.extendArmed ? MODES[mode].extend : 0; }
 
-    // 依目前狀態抽三張牌。kind: 'normal' | 'refill' | 'reroll'
+    // 依目前狀態抽三張牌。kind: 'normal' | 'refill' | 'reroll' | 'resource'
     function drawCards(kind) {
       var cur = game.cur, mode = game.mode;
       var allowModeCards = !game.modeChangedThisTurn;
@@ -882,9 +882,11 @@
       if (card.type === 'res') {
         if (game.hand.length >= 2) return;
         game.hand.push(card.res);
-        game.cards.splice(index, 1);
-        setLog('收下「' + RESOURCES[card.res].label + '」。其餘的牌留著，繼續選。');
+        // 這一回合已三選一：其餘的牌丟掉；不扣步，隨即重新抽三張。
+        drawCards('resource');
+        setLog('收下「' + RESOURCES[card.res].label + '」，其餘的牌丟掉，重新抽三張。');
         render();
+        flushPendingStory();
         return;
       }
       if (card.type === 'mode') {
