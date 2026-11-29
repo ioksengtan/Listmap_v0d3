@@ -485,17 +485,20 @@ check('測試加速 pace=3600：冷卻縮成實際 1 秒，期間 canRoll 為 fa
   assert.equal(E.formatGameHours(12, 3600), '12 遊戲小時（測試加速：實際 12 秒）');
 });
 check('頁面組合 aria-live 連續 60 秒最多更新 5 次，最後 15 秒語意正確（pace=1 與 pace=3600）', () => {
+  const liveWait = (ms, action, waitFirst, pace) => ms >= 0 && ms <= 15000
+    ? (waitFirst ? '15 秒內' + action : action + ' 15 秒內')
+    : action + ' ' + E.formatWait(ms, pace, 'live') + ' 後';
   [1, 3600].forEach((pace) => {
     let previous = null, changes = 0;
     for (let elapsed = 0; elapsed <= 60000; elapsed += 250) {
       const busk = Math.max(0, 60000 - elapsed);
       const roll = Math.max(0, 45000 - elapsed);
-      const value = '下一筆街頭表演 ' + E.formatWait(busk, pace, 'live') + ' 後；' +
-        (roll > 0 ? '可擲骰 ' + E.formatWait(roll, pace, 'live') + ' 後' : '現在可以擲骰');
+      const value = liveWait(busk, '下一筆街頭表演', false, pace) + '；' +
+        (roll > 0 ? liveWait(roll, '可擲骰', true, pace) : '現在可以擲骰');
       if (previous !== null && value !== previous) changes++;
       previous = value;
       if (busk > 0 && busk <= 15000) assert.ok(value.includes('下一筆街頭表演 15 秒內'));
-      if (roll > 0 && roll <= 15000) assert.ok(value.includes('可擲骰 15 秒內'));
+      if (roll > 0 && roll <= 15000) assert.ok(value.includes('15 秒內可擲骰'));
     }
     assert.ok(changes <= 5, 'pace=' + pace + ' 實際更新 ' + changes + ' 次');
   });

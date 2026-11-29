@@ -657,6 +657,10 @@
     function live(msg) {
       if (msg && msg !== lastLive) { lastLive = msg; $('timer-live').textContent = msg; }
     }
+    function liveWait(ms, action, waitFirst) {
+      if (ms >= 0 && ms <= 15000) return waitFirst ? '15 秒內' + action : action + ' 15 秒內';
+      return action + ' ' + fmtLive(ms) + ' 後';
+    }
 
     // ---- 主要畫面 ----
     function render() {
@@ -696,7 +700,7 @@
       if ($('roll-cd-text')) $('roll-cd-text').textContent = fmtText(cd);
       if ($('broke-wait')) $('broke-wait').textContent = fmtText(brokeWaitMs(t));
       // 讀屏只在粗略值（formatWait 'live'）改變時朗讀，單位規則與畫面相同
-      live('下一筆街頭表演 ' + fmtLive(busk) + ' 後；' + (cd > 0 ? '可擲骰 ' + fmtLive(cd) + ' 後' : '現在可以擲骰'));
+      live(liveWait(busk, '下一筆街頭表演', false) + '；' + (cd > 0 ? liveWait(cd, '可擲骰', true) : '現在可以擲骰'));
     }
     var ROLL_LABEL = '擲骰（出三個候選）';
     function buskLeft(t) { return Math.max(0, game.hourMs - game.buskRemMs - (t - game.lastSeen)); }
