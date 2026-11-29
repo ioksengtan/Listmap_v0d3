@@ -16,12 +16,12 @@
 
 | key | used for | url |
 |---|---|---|
-| temple | 1821 / 1853 background, 1856 work started, 1859 completed at the present site; layout kept as first built | http://www.tpecitygod.org/culture-and-history-01.html |
+| temple | 1821 / 1853 background, 1856 work started, 1859 completed at the present site; not enlarged after completion (paraphrased) | http://www.tpecitygod.org/culture-and-history-01.html |
 | market | 1908 founded, 1982 original market demolished, 1985 rebuilt complex opened | https://www.tcma.gov.taipei/News_Content.aspx?n=1A4C7120ABFD0F9F&s=C58B40D5621B5A00&sms=26C5BF03E7963F4E |
 | district | 1977-10-18 20 m road designated, 1978 conservation dispute, 1995-07-03 width 7.8–8 m, 1999-06-29 approved, 2000-02 published | https://dtdo.gov.taipei/cp.aspx?n=F2ECB03E9CDBE130 |
-| pictorial | nearly 300 shophouses gradually restored since 2000; building styles by section | https://www.travel.taipei/zh-tw/pictorial/article/18490 |
-| plan | effective 2000-02-01 00:00 (cover page of the plan document) | https://webgis.udd.gov.taipei/book/P089002.pdf |
-| wharf | present-day location: outside Water Gate No. 5 at the end of Minsheng West Road | https://heo.gov.taipei/cp.aspx?n=381E79DC033A0624 |
+| pictorial | restoration covering nearly 300 buildings, done in batches; which building types are more common in the northern vs. southern and middle sections (paraphrased, not quoted) | https://www.travel.taipei/zh-tw/pictorial/article/18490 |
+| plan | effective 2000-02-01 00:00 (stated in the public notice on the first page of the plan document) | https://webgis.udd.gov.taipei/book/P089002.pdf |
+| wharf | present-day location: outside Water Gate No. 5 at the end of Minsheng West Road (臺北市政府工務局水利工程處, 延平河濱公園 page) | https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&s=092AD6C9EF3ABCB0&sms=3A0FD6D3764BFBA7 |
 
 Not used, on purpose:
 

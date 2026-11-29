@@ -22,7 +22,7 @@ const SOURCE_LINKS = [
     'https://dtdo.gov.taipei/cp.aspx?n=F2ECB03E9CDBE130',
     'https://www.travel.taipei/zh-tw/pictorial/article/18490',
     'https://webgis.udd.gov.taipei/book/P089002.pdf',
-    'https://heo.gov.taipei/cp.aspx?n=381E79DC033A0624',
+    'https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&amp;s=092AD6C9EF3ABCB0&amp;sms=3A0FD6D3764BFBA7',
     'https://www.openstreetmap.org/copyright',
     'https://operations.osmfoundation.org/policies/tiles/',
     'https://leafletjs.com/',
@@ -75,9 +75,30 @@ function staticChecks() {
     });
     assert(!/(碼頭|迪化街)[^。]{0,12}(創建|創立|建於|興建於)[^。]{0,6}\d{3,4}/.test(html), 'no founding year for the wharf or the street');
     assert(!html.includes('1985 年新建築出現'), 'does not say the new building "appeared" as if the old one came back');
-    assert(html.includes('落成後一直保持初建時的格局，並未隨香火興盛而擴建') && html.includes('廟方沿革頁寫'),
-        'temple layout sentence is attributed to the temple');
-    assert(html.includes('近 300 棟街屋逐步獲得修復'), 'restoration sentence follows the source wording');
+    // Temple sentence: attributed to the temple, paraphrased (not the temple's own wording).
+    assert(html.includes('據廟方沿革頁') && html.includes('當初的格局沿用到現在'), 'temple layout sentence is attributed and paraphrased');
+    assert(!html.includes('保持初建時的格局') && !/並未隨著?香火興盛而擴建/.test(html), 'temple sentence does not echo the source wording');
+    // Pictorial sentence: own wording, facts kept, source still credited and linked.
+    const step2000 = html.match(/<div class="story-step" data-step-year="2000"[\s\S]*?<\/figure>/)[0];
+    assert(step2000.includes('臺北旅遊網《台北畫刊》107 年 10 月') && step2000.includes('近 300 棟'), '2000: pictorial credited, nearly 300 kept');
+    ['閩南式', '仿洋樓式', '洋樓式', '巴洛克式', '近代建築', '北段', '南段', '中段']
+        .forEach(w => assert(step2000.includes(w), '2000: keeps ' + w));
+    assert(html.includes('href="https://www.travel.taipei/zh-tw/pictorial/article/18490"'), 'pictorial source is linked');
+    assert(!/近\s*300\s*棟街屋逐步獲得修復/.test(html), 'no close paraphrase of the pictorial restoration sentence');
+    assert(!/北街多[^。]*南街和中街/.test(html), 'no close paraphrase of the pictorial north/south sentence');
+    assert(!/自\s*2000\s*年實施/.test(html), 'pictorial sentence does not restate the plan launch wording');
+    assert(html.includes('該檔第一頁的公告文載明自 2000 年 2 月 1 日零時起生效') && !html.includes('說明書首頁'),
+        'effective date is described as stated in the first-page notice');
+    // Wharf location: the riverside park page of the full-named agency, not the old snack-area page.
+    [html, json, readme].forEach(t => assert(!t.includes('381E79DC033A0624'), 'old hydraulic office page is not used'));
+    assert(html.includes('臺北市政府工務局水利工程處的延平河濱公園介紹頁') && !html.includes('臺北市水利工程處'), 'wharf agency uses the full name');
+    assert.equal(data.sources.wharf.url, 'https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&s=092AD6C9EF3ABCB0&sms=3A0FD6D3764BFBA7', 'points.json wharf source');
+    // Early sections warn that the base map is today's map.
+    ['1859', '1908'].forEach(y => {
+        const step = html.match(new RegExp('<div class="story-step" data-step-year="' + y + '"[\\s\\S]*?(?=<div class="story-step")'))[0];
+        assert(step.includes('底圖是今天的地圖') || step.includes('底圖仍是今天的地圖'), y + ': base-map caveat');
+    });
+    assert(!html.includes('cover page') && !readme.includes('cover page'), 'no cover-page wording');
     assert(html.includes('1995') && html.includes('1999'), '2000 section keeps the 1995 and 1999 steps');
 
     // story-step markup reuses story-page attributes and adds data-step-year.
