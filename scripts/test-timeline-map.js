@@ -1,5 +1,6 @@
 // Timeline story experiment (exp/timeline-map.html): static checks on sources, years and attributions,
-// plus Chromium at phone width for scroll/timeline sync and point visibility by year.
+// plus Chromium at phone width for scroll/timeline sync, point and range visibility by year,
+// the fixed-view switch and the root favicon.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -12,8 +13,13 @@ const root = path.join(repo, '_site');
 const viewport = { width: 390, height: 844 };
 const mime = {
     '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-    '.json': 'application/json', '.md': 'text/markdown; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg'
+    '.json': 'application/json', '.md': 'text/markdown; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg',
+    '.ico': 'image/x-icon'
 };
+const FIXED_KEY = 'listmap-exp-timeline-map-fixed-view';
+const DIHUA_WAYS = [1274537823, 1274537831, 1274538025, 60730645, 201280865];
+const STREET_GRADE_URL = 'https://www-ws.gov.taipei/Download.ashx?icon=..pdf&n=6ZmE6KGoNy3kv67oqILoh7rljJfluILmiL%2FlsYvooZfot6%2FnrYnntJroqr%2FmlbTnjofooagucGRm&u=LzAwMS9VcGxvYWQvMzM2L3JlbGZpbGUvMTYwMTYvMTAzMzU0L2NlNmY3ZjNlLWU5NGYtNDg0NC05MTA2LTAwN2UyY2I1MjJhNC5wZGY%3D';
+const TEMPLE_SNAPSHOT = 'https://web.archive.org/web/20210924221810/http://www.tpecitygod.org/culture-and-history-01.html';
 const read = rel => fs.readFileSync(path.join(repo, rel), 'utf8');
 
 const SOURCE_LINKS = [
@@ -25,6 +31,9 @@ const SOURCE_LINKS = [
     'https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&amp;s=092AD6C9EF3ABCB0&amp;sms=3A0FD6D3764BFBA7',
     'https://www.openstreetmap.org/copyright',
     'https://operations.osmfoundation.org/policies/tiles/',
+    'https://opendatacommons.org/licenses/odbl/1-0/',
+    'https://web.archive.org/web/20210924221810/http://www.tpecitygod.org/culture-and-history-01.html',
+    STREET_GRADE_URL.replace(/&/g, '&amp;'),
     'https://leafletjs.com/',
     'https://creativecommons.org/licenses/by/4.0/',
     'https://creativecommons.org/licenses/by/2.0/',
@@ -145,7 +154,63 @@ function staticChecks() {
         .replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ');
     ['OSM', 'MVP', ' km'].forEach(a => assert(!visible.includes(a), 'visible text avoids abbreviation ' + a));
 
+    // v2 small fixes: temple snapshot, pictorial author, favicon.
+    assert(html.includes('台北霞海城隍廟廟方沿革頁（原網址目前回應 500；網際網路檔案館 2021-09-24 快照）'), 'footer says the temple page is a snapshot');
+    assert(!html.includes('https://www.tpecitygod.org'), 'temple original address stays http (https has a self-signed certificate)');
+    assert(html.includes('咸豐九年（1859）在今址落成'), 'the 1859 fact is unchanged');
+    assert.equal(data.sources.temple.url, 'http://www.tpecitygod.org/culture-and-history-01.html', 'points.json temple original address');
+    assert.equal(data.sources.temple.archived_url, TEMPLE_SNAPSHOT, 'points.json temple snapshot');
+    assert(readme.includes(TEMPLE_SNAPSHOT) && readme.includes('http://www.tpecitygod.org/culture-and-history-01.html'), 'README gives both temple addresses');
+    assert(html.includes('臺北旅遊網《台北畫刊》107 年 10 月陳宛妤 <a href="https://www.travel.taipei/zh-tw/pictorial/article/18490"'), 'footer names the pictorial author');
+    assert(data.sources.pictorial.title.includes('陳宛妤') && readme.includes('陳宛妤'), 'data notes name the pictorial author');
+    assert(html.includes('<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">'), 'page has an icon link');
+    const ico = fs.readFileSync(path.join(repo, 'favicon.ico'));
+    assert.deepEqual([...ico.subarray(0, 4)], [0, 0, 1, 0], 'favicon.ico is an ICO file');
+
+    // Range data: one line, Dihua Street Section 1 from Nanjing West Road to Minquan West Road, OpenStreetMap ways.
+    assert(Array.isArray(data.ranges) && data.ranges.length === 1, 'one range this round');
+    const dihua = data.ranges[0];
+    assert.equal(dihua.id, 'dihua-section-1');
+    assert.equal(dihua.geometry.type, 'LineString', 'the range is a line, not a drawn polygon');
+    assert.equal(dihua.from_official, '南京西路', 'south end is Nanjing West Road');
+    assert.equal(dihua.to_official, '民權西路', 'north end is Minquan West Road, not the pedestrian zone end');
+    assert.deepEqual(dihua.osm_way_ids, DIHUA_WAYS, 'the five checked OpenStreetMap ways, south to north');
+    assert.equal(dihua.geometry_source, 'osm');
+    assert(dihua.retrieved_at.startsWith('2026-11-29'), 'geometry retrieval date');
+    assert(/centerline/.test(dihua.processing) && /not a 20 m corridor/.test(dihua.processing) && /special district/.test(dihua.processing),
+        'processing says centerline, not road width or district boundary');
+    assert.equal(dihua.founded, null, 'no founding year for the street range');
+    const coords = dihua.geometry.coordinates;
+    assert.equal(coords.length, 34, 'joined line keeps the 34 OpenStreetMap vertices');
+    coords.forEach(([lng, lat]) => {
+        assert(lat >= 25.05376 && lat <= 25.063392 && lng >= 121.509233 && lng <= 121.510258, 'vertex inside the checked extent');
+        [lng, lat].forEach(v => assert(String(v).split('.')[1].length <= 6, 'at most 6 decimals'));
+    });
+    assert(coords[0][1] < coords[coords.length - 1][1], 'line runs south to north');
+    assert.deepEqual(dihua.states.map(st => [st.from, st.to == null ? null : st.to, st.status]),
+        [[1977, 2000, 'planned'], [2000, null, 'preserved']], 'shown from 1977 to the present, relabelled in 2000');
+    assert(dihua.states[0].label.includes('不是街道創建年'), '1977 label says it is not the founding year');
+    assert.equal(dihua.states[1].label, '保存後的路段', '2000 label');
+    dihua.states.forEach(st => assert(data.sources[st.source] && html.includes(data.sources[st.source].url.replace(/&/g, '&amp;')), 'range state source linked'));
+    assert.equal(data.sources.street_grade.url, STREET_GRADE_URL, 'street-grade table source');
+    // Credits: tiles and road data are credited separately; road data names ODbL, way ids and the date.
+    assert(html.includes('路段幾何（和上面的圖磚分開署名）'), 'road-data credit is its own footer line');
+    assert(html.includes('開放資料庫授權（Open Database License，ODbL）1.0'), 'footer names ODbL 1.0');
+    assert(html.includes('臺北市房屋街路等級調整率表'), 'footer names the street-grade table');
+    [html, readme].forEach(t => {
+        assert(DIHUA_WAYS.every(id => t.includes(String(id))), 'way ids listed');
+        assert(t.includes('2026-11-29'), 'retrieval date listed');
+        assert(t.includes('https://opendatacommons.org/licenses/odbl/1-0/'), 'ODbL link');
+    });
+    assert(readme.includes(STREET_GRADE_URL), 'README gives the street-grade table address');
+    assert(!html.includes('南京西路至民生西路') && !html.includes('南京西路到民生西路'), 'page does not use the pedestrian zone as the section');
+    assert(/pedestrian zone[\s\S]*not\*\* used as the north end/.test(readme), 'README separates the pedestrian zone');
+    assert(!/(矩形|多邊形|國界)[^。]{0,8}(畫上|畫出)/.test(html), 'no drawn rectangle, polygon or border');
+    // Fixed-view switch markup.
+    assert(html.includes('id="fixed-view"') && html.includes('固定視角') && html.includes("'" + FIXED_KEY + "'"), 'fixed-view switch and storage key');
+
     const build = read('scripts/build-site.js');
+    assert(/const ROOT_META = \[[^\]]*'favicon\.ico'/.test(build), 'build-site copies favicon.ico');
     ['exp/timeline-map.html', 'exp/timeline-map-data/points.json', 'exp/timeline-map-data/README.md']
         .forEach(f => assert(build.includes("'" + f + "'"), 'build-site allowlist has ' + f));
 
@@ -200,7 +265,12 @@ async function main() {
             visible: window.timelineMap.visible(),
             listed: Array.from(document.querySelectorAll('#tl-points li[data-point]'))
                 .map(li => ({ id: li.getAttribute('data-point'), status: li.getAttribute('data-status'), text: li.textContent })),
-            markers: document.querySelectorAll('#map .leaflet-interactive').length
+            markers: document.querySelectorAll('#map .leaflet-interactive.tl-point').length,
+            ranges: window.timelineMap.ranges(),
+            listedRanges: Array.from(document.querySelectorAll('#tl-points li[data-range]'))
+                .map(li => ({ id: li.getAttribute('data-range'), status: li.getAttribute('data-status'), text: li.textContent })),
+            rangePaths: document.querySelectorAll('#map path.tl-range').length,
+            view: window.timelineMap.center()
         }));
         const ids = s => s.visible.map(v => v.id).sort();
 
@@ -215,6 +285,21 @@ async function main() {
         assert.equal(s.year, 'start', 'opens on the introduction');
         assert.deepEqual(ids(s), [], 'introduction shows no points: nothing is treated as always there');
         assert.equal(s.markers, 0, 'no markers on the map at the start');
+        assert.deepEqual(s.ranges, [], 'no range at the start');
+        assert.equal(s.rangePaths, 0, 'no range drawn at the start');
+
+        // Fixed-view switch: there, easy to tap at 390px, off by default, not over the map credit.
+        const fixedBtn = page.locator('#fixed-view');
+        assert(await fixedBtn.isVisible(), 'fixed-view switch is visible');
+        assert((await fixedBtn.innerText()).includes('固定視角'), 'switch is labelled 固定視角');
+        assert.equal(await fixedBtn.getAttribute('aria-pressed'), 'false', 'fixed view is off by default');
+        assert.equal(await page.evaluate(k => localStorage.getItem(k), FIXED_KEY), null, 'nothing stored before the first tap');
+        const btnBox = await fixedBtn.boundingBox();
+        assert(btnBox.height >= 44, 'switch is at least 44px tall: ' + btnBox.height);
+        assert(btnBox.x >= 0 && btnBox.x + btnBox.width <= viewport.width, 'switch fits inside 390px');
+        const attrBox = await page.locator('.leaflet-control-attribution').boundingBox();
+        assert(btnBox.y >= attrBox.y + attrBox.height || btnBox.y + btnBox.height <= attrBox.y ||
+            btnBox.x >= attrBox.x + attrBox.width || btnBox.x + btnBox.width <= attrBox.x, 'switch does not cover the map credit');
 
         const steps = await page.evaluate(() => window.timelineMap.steps());
         const at = y => steps.indexOf(y);
@@ -229,6 +314,8 @@ async function main() {
         assert.deepEqual(ids(s), ['207701'], '1859: only the temple');
         assert(!s.visible.some(v => v.landmark === '207700'), '1859: no market');
         assert.equal(s.markers, 1, '1859: one marker drawn');
+        assert.deepEqual(s.ranges, [], '1859: no range');
+        assert.equal(s.rangePaths, 0, '1859: no range drawn');
         const stepTop = await page.evaluate(i => {
             const st = document.querySelectorAll('.story-step')[i].getBoundingClientRect().top;
             return { st, stage: document.getElementById('stage').getBoundingClientRect().bottom };
@@ -252,10 +339,17 @@ async function main() {
         assert.equal(s.year, '1908', 'scrolling to the 1908 section moves the timeline');
         assert.equal(s.range, String(at('1908')), 'range thumb follows the scrolled section');
         assert.deepEqual(ids(s), ['207700-1908', '207701'], '1908: temple and original market');
+        assert.deepEqual(s.ranges, [], '1908: no range');
+        assert.equal(s.rangePaths, 0, '1908: no range drawn');
 
         s = await scrollToSection('1977');
         assert.deepEqual(ids(s), ['207700-1908', '207701', '207702'], '1977: street pin added as a scene');
         assert(!ids(s).includes('207703'), '1977: no wharf');
+        assert.deepEqual(s.ranges.map(r => [r.id, r.status]), [['dihua-section-1', 'planned']], '1977: street section appears, in the widening plan');
+        assert.equal(s.rangePaths, 1, '1977: street section drawn');
+        assert(s.listedRanges[0].text.includes('迪化街一段路段') && s.listedRanges[0].text.includes('拓寬計畫中'), '1977: list names the section');
+        const style1977 = await page.evaluate(() => window.timelineMap.rangeStyle('dihua-section-1'));
+        assert.equal(style1977.dashArray, null, '1977: the section is solid, not dashed');
 
         s = await scrollToSection('1982');
         assert.equal(s.year, '1982');
@@ -271,12 +365,20 @@ async function main() {
 
         s = await scrollToSection('2000');
         assert(!ids(s).includes('207703'), '2000: still no wharf');
+        assert.deepEqual(s.ranges.map(r => [r.id, r.status, r.label]), [['dihua-section-1', 'preserved', '保存後的路段']], '2000: relabelled as preserved');
+        assert(s.listedRanges[0].text.includes('保存後') && !/已拆除|改建中/.test(s.listedRanges[0].text), '2000: list says preserved, not demolished');
+        const style2000 = await page.evaluate(() => window.timelineMap.rangeStyle('dihua-section-1'));
+        assert(style2000.onMap && style2000.dashArray === null, '2000: section still drawn, solid');
+        assert.notEqual(style2000.color, style1977.color, '2000: line colour changes with the label');
 
         // Every non-present section hides the wharf.
         for (let i = 0; i < steps.length - 1; i++) {
             await page.evaluate(n => window.timelineMap.goTo(n), i);
             const v = await page.evaluate(() => window.timelineMap.visible().map(p => p.id));
             assert(!v.includes('207703'), steps[i] + ': wharf hidden before the present');
+            const r = await page.evaluate(() => window.timelineMap.ranges().map(x => x.id));
+            const shouldShow = Number(steps[i]) >= 1977;
+            assert.deepEqual(r, shouldShow ? ['dihua-section-1'] : [], steps[i] + ': street section ' + (shouldShow ? 'shown' : 'hidden'));
             await noSideScroll(steps[i]);
         }
 
@@ -287,6 +389,9 @@ async function main() {
         assert.equal(s.year, 'present', 'present tick goes to the present');
         assert.deepEqual(ids(s), ['207700-1985', '207701', '207702', '207703'], 'present: all four places, wharf included');
         assert.equal(s.markers, 4, 'present: four markers drawn');
+        assert.deepEqual(s.ranges.map(r => [r.id, r.status]), [['dihua-section-1', 'preserved']], 'present: street section still there');
+        assert.equal(s.rangePaths, 1, 'present: street section drawn');
+        assert.equal((await page.evaluate(() => window.timelineMap.rangeStyle('dihua-section-1'))).dashArray, null, 'present: not dashed');
         await noSideScroll('present');
 
         // Scroll to the bottom: the last section stays active, images load, nothing breaks.
@@ -309,6 +414,83 @@ async function main() {
         assert.equal(s.year, 'start', 'top of the page is the introduction');
         assert.deepEqual(ids(s), [], 'introduction again shows no points');
 
+        // Fixed view off (default): sections still fly to their landmark.
+        const near = (a, b) => Math.abs(a.lat - b.lat) < 1e-7 && Math.abs(a.lng - b.lng) < 1e-7 && a.zoom === b.zoom;
+        await page.evaluate(n => window.timelineMap.goTo(n), at('1859'));
+        await page.waitForTimeout(400);
+        const off1859 = (await state()).view;
+        await page.evaluate(n => window.timelineMap.goTo(n), at('present'));
+        await page.waitForTimeout(400);
+        const offPresent = (await state()).view;
+        assert(!near(off1859, offPresent), 'fixed view off: the map moves between 1859 and the present');
+        assert.equal(off1859.zoom, 17, 'fixed view off: 1859 zooms to the temple');
+
+        // Turn fixed view on: one frame around every point and range, kept while sections change.
+        await fixedBtn.click();
+        await page.waitForTimeout(300);
+        assert.equal(await fixedBtn.getAttribute('aria-pressed'), 'true', 'switch shows on');
+        assert.equal(await page.evaluate(k => localStorage.getItem(k), FIXED_KEY), '1', 'choice stored as 1');
+        const frameOk = () => page.evaluate(() => {
+            const f = window.timelineMap.frame(), b = window.timelineMap.fullBounds();
+            return f.south <= b.south && f.north >= b.north && f.west <= b.west && f.east >= b.east;
+        });
+        assert(await frameOk(), 'fixed view frames all landmarks and the whole street section');
+        const fixedView = (await state()).view;
+        const seen = {};
+        for (const y of ['1859', '1977', '1982', '2000', 'present', 'start']) {
+            await page.evaluate(n => window.timelineMap.goTo(n), at(y));
+            await page.waitForTimeout(300);
+            const st = await state();
+            assert(near(st.view, fixedView), 'fixed view: ' + y + ' keeps the same centre and zoom');
+            seen[y] = { points: ids(st), ranges: st.ranges.map(r => r.id) };
+            await noSideScroll('fixed ' + y);
+        }
+        assert.deepEqual(seen['1859'], { points: ['207701'], ranges: [] }, 'fixed view 1859: only the temple');
+        assert.deepEqual(seen.present.ranges, ['dihua-section-1'], 'fixed view present: section shown');
+        assert.equal(seen.present.points.length, 4, 'fixed view present: four points');
+        // Scrolling and the timeline thumb also leave the frame alone.
+        s = await scrollToSection('1908');
+        assert(near(s.view, fixedView) && s.year === '1908', 'fixed view: scrolling to 1908 does not move the map');
+        await page.focus('#tl-range');
+        await page.keyboard.press('ArrowRight');
+        await page.waitForTimeout(500);
+        s = await state();
+        assert(s.year === '1977' && near(s.view, fixedView), 'fixed view: dragging the timeline does not move the map');
+
+        // Reload: the choice is remembered and the frame is set again on load.
+        await page.reload({ waitUntil: 'load' });
+        await page.waitForSelector('body[data-ready="true"]', { timeout: 30000 });
+        assert.equal(await fixedBtn.getAttribute('aria-pressed'), 'true', 'fixed view remembered after reload');
+        assert(await frameOk(), 'after reload the frame again holds every point and range');
+        await noSideScroll('fixed after reload');
+
+        // Turn it off: back to flying between sections.
+        await fixedBtn.click();
+        await page.waitForTimeout(300);
+        assert.equal(await fixedBtn.getAttribute('aria-pressed'), 'false', 'switch shows off');
+        assert.equal(await page.evaluate(k => localStorage.getItem(k), FIXED_KEY), '0', 'choice stored as 0');
+        await page.evaluate(n => window.timelineMap.goTo(n), at('1859'));
+        await page.waitForTimeout(400);
+        const back1859 = (await state()).view;
+        // Same place within a few pixels (Leaflet rounds the pixel origin, so not bit-for-bit).
+        assert(back1859.zoom === 17 && Math.abs(back1859.lat - off1859.lat) < 1e-4 && Math.abs(back1859.lng - off1859.lng) < 1e-4,
+            'fixed view off again: 1859 flies to the temple as before ' + JSON.stringify([back1859, off1859]));
+        assert(!near(back1859, fixedView), 'fixed view off again: the map left the fixed frame');
+
+        // A fresh visit with the key cleared starts with fixed view off.
+        await page.evaluate(k => localStorage.removeItem(k), FIXED_KEY);
+        await page.reload({ waitUntil: 'load' });
+        await page.waitForSelector('body[data-ready="true"]', { timeout: 30000 });
+        assert.equal(await fixedBtn.getAttribute('aria-pressed'), 'false', 'cleared storage: fixed view off');
+        assert.equal(await page.evaluate(() => window.timelineMap.fixedView()), false);
+
+        // Root favicon and the page icon link both load.
+        const icoRes = await page.request.get(base + '/favicon.ico');
+        assert.equal(icoRes.status(), 200, '/favicon.ico is published');
+        const iconHref = await page.getAttribute('link[rel="icon"]', 'href');
+        const iconRes = await page.request.get(new URL(iconHref, base + '/exp/timeline-map.html').href);
+        assert.equal(iconRes.status(), 200, 'page icon link loads: ' + iconHref);
+
         // Directory page at phone width.
         await page.goto(base + '/exp/index.html', { waitUntil: 'load' });
         await noSideScroll('exp index');
@@ -316,7 +498,7 @@ async function main() {
 
         assert.deepEqual(badImages, [], 'no broken images');
         assert.deepEqual(errors.map(String), [], 'no page errors');
-        console.log('test-timeline-map ok: 8 sections, tile requests intercepted: ' + tileRequests);
+        console.log('test-timeline-map ok: 8 sections, 1 range, fixed view, tile requests intercepted: ' + tileRequests);
     } finally {
         await browser.close();
         server.close();
