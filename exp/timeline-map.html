@@ -10,7 +10,9 @@
     Sections reuse the story-page markup: <div class="story-step"> with data-step-landmark,
     data-step-zoom and data-step-view, plus an experimental data-step-year (narrative year:
     "start", a year, or "present").
-    Point existence and status live separately in timeline-map-data/points.json.
+    Point and range (line / polygon) existence and status live separately in timeline-map-data/points.json.
+    "Fixed view" (off by default, remembered in localStorage) fits every point and range once and then
+    stops the map from flying between sections; only what is shown changes.
     Scrolling a section moves the timeline; dragging the timeline scrolls to the section.
     Landmarks and images are reused from story 100154; stories/100154.html and js/blog.js are not changed.
   -->
@@ -31,6 +33,8 @@
       --present: #8a3b12;
       --rebuilding: #7d7468;
       --reopened: #2a7a72;
+      --planned: #c26a1b;
+      --preserved: #5b4a8b;
     }
     * { box-sizing: border-box; }
     /* Only html clips sideways: overflow on body would make it a scroll container and break the sticky map. */
@@ -90,12 +94,38 @@
     .timeline { padding: 8px 14px 8px; }
     .tl-head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
     #tl-year { font-size: 1.25rem; font-weight: 700; font-family: "Iwanami", "Noto Serif TC", Georgia, serif; }
-    .tl-hint { font-size: 12px; color: var(--muted); }
+    .tl-hint { font-size: 12px; color: var(--muted); flex: 1; min-width: 0; }
+    .fixed-toggle {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--accent);
+      border-radius: 22px;
+      background: var(--card);
+      color: var(--accent);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .fixed-toggle::before {
+      content: "";
+      width: 10px; height: 10px; border-radius: 50%;
+      border: 2px solid currentColor;
+      flex: none;
+    }
+    .fixed-toggle[aria-pressed="true"] { background: var(--accent); color: #fff8ee; }
+    .fixed-toggle[aria-pressed="true"]::before { background: currentColor; }
+    .fixed-toggle:focus-visible { outline: 3px solid #e0a46b; outline-offset: 2px; }
     #tl-range {
       width: 100%;
       margin: 6px 0 0;
@@ -142,6 +172,8 @@
     #tl-points li[data-status="rebuilding"]::before { background: transparent; border: 2px dashed var(--rebuilding); }
     #tl-points li[data-status="reopened"]::before { background: var(--reopened); }
     #tl-points li.empty::before { display: none; }
+    #tl-points li[data-range]::before { width: 16px; height: 4px; border-radius: 2px; background: var(--planned); }
+    #tl-points li[data-range][data-status="preserved"]::before { background: var(--preserved); }
 
     .story {
       max-width: 720px;
@@ -220,10 +252,11 @@
         <div class="tl-head">
           <span id="tl-year" aria-live="polite">開始</span>
           <span class="tl-hint">拖動時間軸，或往下捲段落</span>
+          <button type="button" class="fixed-toggle sans" id="fixed-view" aria-pressed="false" title="開啟後地圖不再跟著跳，只改地標與範圍的顯示">固定視角：<span id="fixed-view-state">關</span></button>
         </div>
         <input type="range" id="tl-range" min="0" max="7" step="1" value="0" aria-label="時間軸">
         <div class="tl-ticks" id="tl-ticks"></div>
-        <ul id="tl-points" aria-label="這一年地圖上的地點"></ul>
+        <ul id="tl-points" aria-label="這一年地圖上的地點與路段"></ul>
       </div>
     </div>
 
@@ -234,6 +267,7 @@
         <p>這一頁用的是 Listmap 已上線故事裡大稻埕的四個地方：霞海城隍廟、永樂市場、迪化街一段和大稻埕碼頭。正式故事照空間順序排成一個下午的走法；這裡改照年代順序，看它們什麼時候出現、哪一個拆除又改建、哪一段街差點被拓寬。</p>
         <p>往下捲，或拖上方的時間軸，地圖只顯示那一年已經存在、還沒消失的點。時間軸的刻度只放查得到來源的年份，間距不按年數比例。</p>
         <p class="note">查不到年代的地方不寫年，也不會出現在早年的地圖上。所以現在地圖上還沒有任何點。</p>
+        <p class="note">時間軸旁的「固定視角」預設關閉。打開後，地圖一次框住本頁所有地點和路段，之後捲動或拖時間軸都不再跟著跳，只改地點與路段的顯示；再按一次就關閉。這個選擇只記在這台裝置的瀏覽器裡。</p>
       </div>
 
       <div class="story-step" data-step-year="1859" data-step-landmark="207701" data-step-zoom="17">
@@ -262,6 +296,7 @@
         <h2>迪化街被核定要拓寬成 20 公尺</h2>
         <p>臺北市大同區公所寫，迪化街清領時期分為南街、中街，日治時期稱為永樂町。民國 66 年（1977）10 月 18 日，市府核定把迪化街一段劃設為 20 公尺道路；民國 67 年（1978）即將拓寬時，引發歷史街區保存的爭議。</p>
         <p class="note">地圖從這一段起放上迪化街的釘點，當作故事場景。1977 年是規劃事件的年份，不是這條街的創建年；我們查不到可核對的創建年，所以不寫。</p>
+        <p class="note">從這一段起，地圖也畫出迪化街一段的路段，標「拓寬計畫中的路段」：一條從南京西路到民權西路的實線。線畫的是今天這段路的道路中心線，不是 20 公尺的路寬，也不是大稻埕歷史風貌特定專用區的範圍。</p>
         <p class="note">底圖仍是今天的地圖：圖上的現代路名和設施，不代表 1977 年的樣子。</p>
       </div>
 
@@ -286,6 +321,7 @@
         <span class="step-year">2000 年</span>
         <h2>計畫道路改窄，老街屋逐步修復</h2>
         <p>大同區公所寫，民國 84 年（1995）7 月 3 日，市都委會決議把計畫道路寬度改為 7.8 至 8 公尺；民國 88 年（1999）6 月 29 日，內政部都委會通過；民國 89 年（2000）2 月，市府都市發展局正式公布「大稻埕歷史風貌特定專用區」的都市計畫說明書。該檔第一頁的公告文載明自 2000 年 2 月 1 日零時起生效。</p>
+        <p class="note">地圖上的路段從這一年起改標「保存後的路段」，線改成另一個顏色。路一直都在，所以線不會消失，也不畫成虛線；虛線只留給已拆除的建物。</p>
         <p>臺北旅遊網《台北畫刊》107 年 10 月陳宛妤一文提到，已有近 300 棟街屋經過修復，工程是陸續進行的。這篇文章也按位置歸納外觀：閩南式與仿洋樓式較集中在北段；洋樓式、巴洛克式和近代建築較常見於南段與中段。</p>
         <figure>
           <img src="../images/stories/100154/cover-207702-dihua-baroque-commons-supanut.jpg" alt="迪化街上並排的兩棟老店屋，立面有繁複的巴洛克雕飾、拱形窗與山牆，一樓是店面" width="1600" height="1067" loading="lazy">
@@ -297,7 +333,7 @@
         <span class="step-year">現在</span>
         <h2>四個地方都在地圖上</h2>
         <p>今天，廟、改建後的市場大樓和迪化街的老街屋，都在走路幾分鐘就到的範圍。大稻埕碼頭在民生西路底、五號水門外（臺北市政府工務局水利工程處〈河濱公園沿革和29個河濱公園介紹〉延平河濱公園篇這樣寫），現在是河邊散步的地方。</p>
-        <p class="note">我們查不到能對應這個碼頭釘點的創立年，所以碼頭只在「現在」這一段出現，早年的地圖上不放。</p>
+        <p class="note">我們查不到能對應這個碼頭釘點的創立年，所以碼頭只在「現在」這一段出現，早年的地圖上不放。迪化街一段的路段也還在地圖上，標「保存後的路段」。</p>
         <p>想照空間順序一個下午走完，請看正式故事<a href="../stories/100154.html">《台北大稻埕半日：永樂市場看布，走迪化街到碼頭看河》</a>。</p>
         <figure>
           <img src="../images/stories/100154/207702-dihua-sec1-arcade-commons-awaji.jpg" alt="迪化街一段的騎樓與紅磚老屋，街邊停著車，遠處是高樓，天空有雲" width="1600" height="1200" loading="lazy">
@@ -320,6 +356,7 @@
       <li>2000 年 2 月 1 日零時起生效（該檔第一頁公告文）：臺北市政府都市發展局都市計畫說明書 <a href="https://webgis.udd.gov.taipei/book/P089002.pdf" target="_blank" rel="noopener">https://webgis.udd.gov.taipei/book/P089002.pdf</a></li>
       <li>已有近 300 棟街屋經過修復、工程是陸續進行的，以及各段常見的建築類型（閩南式、仿洋樓式、洋樓式、巴洛克式、近代建築）：臺北旅遊網《台北畫刊》107 年 10 月陳宛妤 <a href="https://www.travel.taipei/zh-tw/pictorial/article/18490" target="_blank" rel="noopener">https://www.travel.taipei/zh-tw/pictorial/article/18490</a></li>
       <li>大稻埕碼頭現況位置（五號水門外）：臺北市政府工務局水利工程處〈河濱公園沿革和29個河濱公園介紹〉延平河濱公園篇 <a href="https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&amp;s=092AD6C9EF3ABCB0&amp;sms=3A0FD6D3764BFBA7" target="_blank" rel="noopener">https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&amp;s=092AD6C9EF3ABCB0&amp;sms=3A0FD6D3764BFBA7</a></li>
+      <li>迪化街一段路段的起迄（南京西路至民權西路）：臺北市政府《臺北市房屋街路等級調整率表》附表 7，把迪化街一段依序分成南京西路—民生西路、民生西路—涼州街、涼州街—民權西路三節，二段自民權西路起 <a href="https://www-ws.gov.taipei/Download.ashx?icon=..pdf&amp;n=6ZmE6KGoNy3kv67oqILoh7rljJfluILmiL%2FlsYvooZfot6%2FnrYnntJroqr%2FmlbTnjofooagucGRm&amp;u=LzAwMS9VcGxvYWQvMzM2L3JlbGZpbGUvMTYwMTYvMTAzMzU0L2NlNmY3ZjNlLWU5NGYtNDg0NC05MTA2LTAwN2UyY2I1MjJhNC5wZGY%3D" target="_blank" rel="noopener">https://www-ws.gov.taipei/Download.ashx?icon=..pdf&amp;n=6ZmE6KGoNy3kv67oqILoh7rljJfluILmiL%2FlsYvooZfot6%2FnrYnntJroqr%2FmlbTnjofooagucGRm&amp;u=LzAwMS9VcGxvYWQvMzM2L3JlbGZpbGUvMTYwMTYvMTAzMzU0L2NlNmY3ZjNlLWU5NGYtNDg0NC05MTA2LTAwN2UyY2I1MjJhNC5wZGY%3D</a></li>
       <li>迪化街與大稻埕碼頭沒有寫創建年：本次查不到可核對的年份，不推算。</li>
       <li>地點與座標沿用 Listmap 已上線故事<a href="../stories/100154.html">《台北大稻埕半日》</a>，但年代以上列來源為準。各點的存在年份與狀態見<a href="timeline-map-data/README.md">資料說明</a>。</li>
     </ul>
@@ -328,6 +365,7 @@
     <ul>
       <li>地圖圖磚：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>。使用規範：<a href="https://operations.osmfoundation.org/policies/tiles/" target="_blank" rel="noopener">https://operations.osmfoundation.org/policies/tiles/</a></li>
       <li>地圖圖磚來自 OpenStreetMap，圖上的界線不代表 Listmap 的立場。本實驗不畫國界或疆域。</li>
+      <li>路段幾何（和上面的圖磚分開署名）：迪化街一段的道路中心線取自 OpenStreetMap 路網資料，© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>，授權為開放資料庫授權（Open Database License，ODbL）1.0 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">https://opendatacommons.org/licenses/odbl/1-0/</a>。使用的 OpenStreetMap 路段編號（way id，由南至北）：1274537823、1274537831、1274538025、60730645、201280865，擷取日 2026-11-29。五條按共用端點接成一條線，沒有補點、沒有加寬；畫的是道路中心線，不是路寬，也不是大稻埕歷史風貌特定專用區的範圍。整理方式見<a href="timeline-map-data/README.md">資料說明</a>。</li>
       <li>互動地圖：<a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>（BSD 2-Clause），版本 1.7.1。</li>
     </ul>
 
@@ -344,7 +382,11 @@
   (function () {
     'use strict';
     var TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-    var COLORS = { present: '#8a3b12', rebuilding: '#7d7468', reopened: '#2a7a72', demolished: '#7d7468', unknown: '#7d7468' };
+    var COLORS = { present: '#8a3b12', rebuilding: '#7d7468', reopened: '#2a7a72', demolished: '#7d7468', unknown: '#7d7468',
+      planned: '#c26a1b', preserved: '#5b4a8b' };
+    // Dashed means the thing is gone; everything else (including the preserved street) is solid.
+    var DASHED = { rebuilding: true, demolished: true };
+    var FIXED_KEY = 'listmap-exp-timeline-map-fixed-view';
 
     var steps = Array.prototype.slice.call(document.querySelectorAll('.story-step'));
     var range = document.getElementById('tl-range');
@@ -353,9 +395,13 @@
     var listEl = document.getElementById('tl-points');
     var stage = document.getElementById('stage');
     var stacked = window.matchMedia('(max-width: 959px)');
+    var fixedBtn = document.getElementById('fixed-view');
+    var fixedStateEl = document.getElementById('fixed-view-state');
 
     var data = null;
     var markers = {};
+    var rangeLayers = {};
+    var fixedView = readFixed();
     var active = -1;
     var lockUntil = 0;
 
@@ -378,6 +424,21 @@
         if (year >= from && (to === null || year < to)) return s;
       }
       return null;
+    }
+    function readFixed() {
+      try { return window.localStorage.getItem(FIXED_KEY) === '1'; } catch (e) { return false; }
+    }
+    function saveFixed(on) {
+      try { window.localStorage.setItem(FIXED_KEY, on ? '1' : '0'); } catch (e) { /* private mode: just not remembered */ }
+    }
+    function rangesAt(year) {
+      if (!data || !data.ranges) return [];
+      var out = [];
+      data.ranges.forEach(function (r) {
+        var s = stateAt(r, year);
+        if (s) out.push({ id: r.id, name: r.name, status: s.status, label: s.label });
+      });
+      return out;
     }
     function visibleAt(year) {
       if (!data) return [];
@@ -407,10 +468,34 @@
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
     map.setView([25.0560, 121.5100], 16);
+    // Ranges sit under the point markers.
+    map.createPane('ranges').style.zIndex = 390;
 
     function allBounds() {
       var pts = Object.keys(data.landmarks).map(function (k) { return [data.landmarks[k].lat, data.landmarks[k].lng]; });
       return L.latLngBounds(pts);
+    }
+    // GeoJSON [lng, lat] positions of a LineString / MultiLineString / Polygon / MultiPolygon, as Leaflet latlngs.
+    function toLatLngs(coords, depth) {
+      if (depth === 0) return [coords[1], coords[0]];
+      return coords.map(function (c) { return toLatLngs(c, depth - 1); });
+    }
+    var GEOMETRY_DEPTH = { LineString: 1, MultiLineString: 2, Polygon: 2, MultiPolygon: 3 };
+    function rangeLayer(g) {
+      var depth = GEOMETRY_DEPTH[g.type];
+      if (!depth) return null;
+      var opts = { pane: 'ranges', className: 'tl-range', weight: 6, opacity: 0.9, fillOpacity: 0.15 };
+      var latlngs = toLatLngs(g.coordinates, depth);
+      return /Polygon$/.test(g.type) ? L.polygon(latlngs, opts) : L.polyline(latlngs, opts);
+    }
+    // Every point and every range, whatever the year: the frame for the fixed view.
+    function fullBounds() {
+      var b = allBounds();
+      Object.keys(rangeLayers).forEach(function (id) { b.extend(rangeLayers[id].getBounds()); });
+      return b;
+    }
+    function fitAll() {
+      map.fitBounds(fullBounds(), { padding: [16, 16], maxZoom: 17, animate: false });
     }
 
     function render(index) {
@@ -442,8 +527,26 @@
         if (isFocus) m.openTooltip(); else m.closeTooltip();
       });
 
+      var visRanges = rangesAt(year);
+      var visRangeIds = {};
+      visRanges.forEach(function (r) { visRangeIds[r.id] = r; });
+      Object.keys(rangeLayers).forEach(function (id) {
+        var layer = rangeLayers[id];
+        var r = visRangeIds[id];
+        if (!r) {
+          if (map.hasLayer(layer)) map.removeLayer(layer);
+          return;
+        }
+        var c = COLORS[r.status] || COLORS.present;
+        layer.setStyle({ color: c, fillColor: c, dashArray: DASHED[r.status] ? '8 6' : null });
+        layer.setTooltipContent(r.name + '：' + r.label);
+        if (!map.hasLayer(layer)) layer.addTo(map);
+        var path = layer.getElement && layer.getElement();
+        if (path) path.setAttribute('data-range', id);
+      });
+
       listEl.innerHTML = '';
-      if (!vis.length) {
+      if (!vis.length && !visRanges.length) {
         var li = document.createElement('li');
         li.className = 'empty';
         li.textContent = '這時地圖上還沒有點';
@@ -456,12 +559,23 @@
         li.textContent = v.name + '（' + (data.statuses[v.status] || v.status) + '）';
         listEl.appendChild(li);
       });
+      visRanges.forEach(function (r) {
+        var li = document.createElement('li');
+        li.setAttribute('data-range', r.id);
+        li.setAttribute('data-status', r.status);
+        li.title = r.label;
+        li.textContent = r.name + '（' + (data.statuses[r.status] || r.status) + '）';
+        listEl.appendChild(li);
+      });
 
-      if (step.getAttribute('data-step-view') === 'all') {
+      if (fixedView) {
+        // Fixed view: the frame was set once by fitAll(); sections only change what is shown.
+      } else if (step.getAttribute('data-step-view') === 'all') {
         var b = vis.length ? L.latLngBounds(vis.map(function (v) {
           var l = data.landmarks[v.landmark]; return [l.lat, l.lng];
-        })) : allBounds();
-        map.fitBounds(b.pad(0.35), { maxZoom: 17 });
+        })).pad(0.35) : allBounds().pad(0.35);
+        visRanges.forEach(function (r) { b.extend(rangeLayers[r.id].getBounds()); });
+        map.fitBounds(b, { maxZoom: 17 });
       } else if (focus && data.landmarks[focus]) {
         var l = data.landmarks[focus];
         map.setView([l.lat, l.lng], Number(step.getAttribute('data-step-zoom')) || 17);
@@ -523,17 +637,37 @@
     }, { passive: true });
     range.addEventListener('input', function () { goTo(Number(range.value), true); });
 
+    function applyFixed(on) {
+      fixedView = on;
+      fixedBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      fixedStateEl.textContent = on ? '開' : '關';
+      document.body.setAttribute('data-fixed-view', on ? 'true' : 'false');
+      if (!data) return;
+      if (on) fitAll();
+      else if (active >= 0) render(active);
+    }
+    fixedBtn.addEventListener('click', function () {
+      applyFixed(!fixedView);
+      saveFixed(fixedView);
+    });
+    applyFixed(fixedView);
+
     fetch('timeline-map-data/points.json')
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (json) {
         data = json;
         data.points.forEach(function (p) {
           var l = data.landmarks[p.landmark];
-          markers[p.id] = L.circleMarker([l.lat, l.lng], { radius: 8 }).bindTooltip(p.name, { direction: 'top', offset: [0, -8] });
+          markers[p.id] = L.circleMarker([l.lat, l.lng], { radius: 8, className: 'tl-point' }).bindTooltip(p.name, { direction: 'top', offset: [0, -8] });
+        });
+        (data.ranges || []).forEach(function (r) {
+          var layer = rangeLayer(r.geometry);
+          if (layer) rangeLayers[r.id] = layer.bindTooltip(r.name, { sticky: true });
         });
         var start = active < 0 ? 0 : active;
         active = -1;
         setActive(start);
+        if (fixedView) fitAll();
         document.body.setAttribute('data-ready', 'true');
       })
       .catch(function (err) {
@@ -548,7 +682,15 @@
       active: function () { return active; },
       visible: function () { return active < 0 ? [] : visibleAt(yearValue(steps[active].getAttribute('data-step-year'))); },
       goTo: function (i) { goTo(i, true); },
-      center: function () { var c = map.getCenter(); return { lat: c.lat, lng: c.lng, zoom: map.getZoom() }; }
+      center: function () { var c = map.getCenter(); return { lat: c.lat, lng: c.lng, zoom: map.getZoom() }; },
+      ranges: function () { return active < 0 ? [] : rangesAt(yearValue(steps[active].getAttribute('data-step-year'))); },
+      rangeStyle: function (id) {
+        var l = rangeLayers[id];
+        return l ? { onMap: map.hasLayer(l), color: l.options.color, dashArray: l.options.dashArray || null, type: data.ranges.filter(function (r) { return r.id === id; })[0].geometry.type } : null;
+      },
+      fixedView: function () { return fixedView; },
+      frame: function () { var b = map.getBounds(); return { south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() }; },
+      fullBounds: function () { var b = fullBounds(); return { south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() }; }
     };
   })();
   </script>

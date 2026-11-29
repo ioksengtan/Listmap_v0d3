@@ -6,7 +6,9 @@
     "demolished": "已拆除",
     "rebuilding": "已拆除，改建中",
     "reopened": "新大樓開業",
-    "unknown": "年代未知"
+    "unknown": "年代未知",
+    "planned": "拓寬計畫中",
+    "preserved": "保存後"
   },
   "sources": {
     "temple": {
@@ -22,6 +24,8 @@
     "district": { "title": "臺北市大同區公所：迪化街", "url": "https://dtdo.gov.taipei/cp.aspx?n=F2ECB03E9CDBE130" },
     "pictorial": { "title": "臺北旅遊網《台北畫刊》107 年 10 月陳宛妤", "url": "https://www.travel.taipei/zh-tw/pictorial/article/18490" },
     "plan": { "title": "臺北市政府都市發展局：大稻埕歷史風貌特定專用區都市計畫說明書", "url": "https://webgis.udd.gov.taipei/book/P089002.pdf" },
+    "street_grade": { "title": "臺北市政府《臺北市房屋街路等級調整率表》附表 7", "url": "https://www-ws.gov.taipei/Download.ashx?icon=..pdf&n=6ZmE6KGoNy3kv67oqILoh7rljJfluILmiL%2FlsYvooZfot6%2FnrYnntJroqr%2FmlbTnjofooagucGRm&u=LzAwMS9VcGxvYWQvMzM2L3JlbGZpbGUvMTYwMTYvMTAzMzU0L2NlNmY3ZjNlLWU5NGYtNDg0NC05MTA2LTAwN2UyY2I1MjJhNC5wZGY%3D" },
+    "osm": { "title": "OpenStreetMap 路網資料（© OpenStreetMap contributors，ODbL 1.0）", "url": "https://www.openstreetmap.org/copyright", "license": "Open Database License (ODbL) 1.0", "license_url": "https://opendatacommons.org/licenses/odbl/1-0/" },
     "wharf": { "title": "臺北市政府工務局水利工程處〈河濱公園沿革和29個河濱公園介紹〉延平河濱公園篇", "url": "https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&s=092AD6C9EF3ABCB0&sms=3A0FD6D3764BFBA7" }
   },
   "landmarks": {
@@ -30,6 +34,65 @@
     "207702": { "name": "迪化街一段", "lat": 25.0568709, "lng": 121.5112494 },
     "207703": { "name": "大稻埕碼頭", "lat": 25.056729, "lng": 121.5079287 }
   },
+  "ranges": [
+    {
+      "id": "dihua-section-1",
+      "name": "迪化街一段路段",
+      "from_official": "南京西路",
+      "to_official": "民權西路",
+      "extent_source": "street_grade",
+      "founded": null,
+      "founded_note": "1977 是拓寬計畫的規劃事件年，不是街道創建年；創建年查不到，不寫。",
+      "states": [
+        { "from": 1977, "to": 2000, "status": "planned", "label": "拓寬計畫中的路段（1977 年劃設；不是街道創建年）", "source": "district" },
+        { "from": 2000, "status": "preserved", "label": "保存後的路段", "source": "district" }
+      ],
+      "geometry_source": "osm",
+      "osm_way_ids": [1274537823, 1274537831, 1274538025, 60730645, 201280865],
+      "osm_way_versions": {"1274537823": 2, "1274537831": 3, "1274538025": 3, "60730645": 29, "201280865": 14},
+      "retrieved_at": "2026-11-29T18:14:00+08:00",
+      "processing": "Five OpenStreetMap ways tagged name=迪化街一段, fetched from https://api.openstreetmap.org/api/0.6/way/{id}/full, ordered south (Nanjing West Road) to north (Minquan West Road) and joined at their shared end nodes into one LineString (the shared node is kept once). No vertices added, removed or moved and nothing clipped; coordinates rounded to 6 decimal places. This is the road centerline: not the road width, not a 20 m corridor and not the boundary of the special district.",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [121.510257, 25.053766],
+          [121.510194, 25.053846],
+          [121.510172, 25.053947],
+          [121.510149, 25.054163],
+          [121.510133, 25.054389],
+          [121.510105, 25.054582],
+          [121.510077, 25.055034],
+          [121.510028, 25.055471],
+          [121.509997, 25.055647],
+          [121.509847, 25.056833],
+          [121.509838, 25.056905],
+          [121.50983, 25.056972],
+          [121.509812, 25.057118],
+          [121.509692, 25.058208],
+          [121.50965, 25.058265],
+          [121.509649, 25.058267],
+          [121.509532, 25.058978],
+          [121.509432, 25.059542],
+          [121.509323, 25.060483],
+          [121.509318, 25.060526],
+          [121.509314, 25.060608],
+          [121.509296, 25.061],
+          [121.509243, 25.06167],
+          [121.509242, 25.0617],
+          [121.509233, 25.062071],
+          [121.509236, 25.062275],
+          [121.509246, 25.062372],
+          [121.509258, 25.062468],
+          [121.509286, 25.063053],
+          [121.5093, 25.063093],
+          [121.509313, 25.063131],
+          [121.509344, 25.063256],
+          [121.509368, 25.063348],
+          [121.509378, 25.063392]
+        ]
+      }
+    }
+  ],
   "points": [
     {
       "id": "207701",
