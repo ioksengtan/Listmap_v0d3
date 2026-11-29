@@ -23,7 +23,7 @@
    ],
    "answer": 2,
    "explain": "維基資料記載東京鐵塔高度為 332.6 公尺。",
-   "source_label": "維基資料：Tokyo Tower",
+   "source_label": "維基資料：東京鐵塔",
    "source_url": "https://www.wikidata.org/wiki/Q183536",
    "source_quote": "",
    "wikidata": {
@@ -53,7 +53,7 @@
    ],
    "answer": 0,
    "explain": "維基資料記載東京鐵塔的正式開放日為 1958 年 12 月 23 日。",
-   "source_label": "維基資料：Tokyo Tower",
+   "source_label": "維基資料：東京鐵塔",
    "source_url": "https://www.wikidata.org/wiki/Q183536",
    "source_quote": "",
    "wikidata": {
@@ -83,7 +83,7 @@
    ],
    "answer": 0,
    "explain": "維基資料記載東京晴空塔高度為 634 公尺。",
-   "source_label": "維基資料：Tokyo Skytree",
+   "source_label": "維基資料：東京晴空塔",
    "source_url": "https://www.wikidata.org/wiki/Q57965",
    "source_quote": "",
    "wikidata": {
@@ -113,7 +113,7 @@
    ],
    "answer": 1,
    "explain": "維基資料記載東京晴空塔於 2012 年 5 月 22 日正式開業。",
-   "source_label": "維基資料：Tokyo Skytree",
+   "source_label": "維基資料：東京晴空塔",
    "source_url": "https://www.wikidata.org/wiki/Q57965",
    "source_quote": "",
    "wikidata": {
@@ -143,7 +143,7 @@
    ],
    "answer": 1,
    "explain": "維基資料記載明治神宮創建於 1920 年。",
-   "source_label": "維基資料：Meiji Jingū",
+   "source_label": "維基資料：明治神宮",
    "source_url": "https://www.wikidata.org/wiki/Q287165",
    "source_quote": "",
    "wikidata": {
@@ -173,7 +173,7 @@
    ],
    "answer": 0,
    "explain": "維基資料的創建日期是 1920 年 11 月 1 日。",
-   "source_label": "維基資料：Meiji Jingū",
+   "source_label": "維基資料：明治神宮",
    "source_url": "https://www.wikidata.org/wiki/Q287165",
    "source_quote": "",
    "wikidata": {
@@ -203,7 +203,7 @@
    ],
    "answer": 1,
    "explain": "維基資料記載東京車站於 1914 年啟用。",
-   "source_label": "維基資料：Tokyo Station",
+   "source_label": "維基資料：東京車站",
    "source_url": "https://www.wikidata.org/wiki/Q283196",
    "source_quote": "",
    "wikidata": {
@@ -233,7 +233,7 @@
    ],
    "answer": 2,
    "explain": "維基資料記載其啟用日期為 1914 年 12 月 20 日。",
-   "source_label": "維基資料：Tokyo Station",
+   "source_label": "維基資料：東京車站",
    "source_url": "https://www.wikidata.org/wiki/Q283196",
    "source_quote": "",
    "wikidata": {
@@ -263,7 +263,7 @@
    ],
    "answer": 1,
    "explain": "維基資料記載橫濱地標塔高度為 295.8 公尺。",
-   "source_label": "維基資料：Yokohama Landmark Tower",
+   "source_label": "維基資料：橫濱地標塔",
    "source_url": "https://www.wikidata.org/wiki/Q587108",
    "source_quote": "",
    "wikidata": {
@@ -293,7 +293,7 @@
    ],
    "answer": 0,
    "explain": "維基資料將橫濱地標塔的創建時間記為 1993 年。",
-   "source_label": "維基資料：Yokohama Landmark Tower",
+   "source_label": "維基資料：橫濱地標塔",
    "source_url": "https://www.wikidata.org/wiki/Q587108",
    "source_quote": "",
    "wikidata": {
@@ -323,7 +323,7 @@
    ],
    "answer": 1,
    "explain": "維基資料記載上野恩賜公園創建於 1873 年。",
-   "source_label": "維基資料：Ueno Imperial Grant Park",
+   "source_label": "維基資料：上野恩賜公園",
    "source_url": "https://www.wikidata.org/wiki/Q746216",
    "source_quote": "",
    "wikidata": {
@@ -353,7 +353,7 @@
    ],
    "answer": 1,
    "explain": "維基資料記載伏見稻荷大社創建於 711 年；這是神社所傳的年代，不是考證結論。",
-   "source_label": "維基資料：Fushimi Inari-taisha",
+   "source_label": "維基資料：伏見稻荷大社",
    "source_url": "https://www.wikidata.org/wiki/Q714828",
    "source_quote": "",
    "wikidata": {
@@ -383,7 +383,7 @@
    ],
    "answer": 1,
    "explain": "711 年位於第 8 世紀。",
-   "source_label": "維基資料：Fushimi Inari-taisha",
+   "source_label": "維基資料：伏見稻荷大社",
    "source_url": "https://www.wikidata.org/wiki/Q714828",
    "source_quote": "",
    "wikidata": {
@@ -413,7 +413,7 @@
    ],
    "answer": 2,
    "explain": "維基資料記載大阪城公園創建於 1931 年。",
-   "source_label": "維基資料：Osaka Castle Park",
+   "source_label": "維基資料：大阪城公園",
    "source_url": "https://www.wikidata.org/wiki/Q150118",
    "source_quote": "",
    "wikidata": {
@@ -443,7 +443,7 @@
    ],
    "answer": 2,
    "explain": "維基資料記載正式開放日期為 1931 年 11 月 7 日。",
-   "source_label": "維基資料：Osaka Castle Park",
+   "source_label": "維基資料：大阪城公園",
    "source_url": "https://www.wikidata.org/wiki/Q150118",
    "source_quote": "",
    "wikidata": {
@@ -473,7 +473,7 @@
    ],
    "answer": 0,
    "explain": "維基資料記載二條城創建於 1601 年。",
-   "source_label": "維基資料：Nijō Castle",
+   "source_label": "維基資料：二條城",
    "source_url": "https://www.wikidata.org/wiki/Q1013399",
    "source_quote": "",
    "wikidata": {
@@ -503,7 +503,7 @@
    ],
    "answer": 2,
    "explain": "1601 年位於第 17 世紀。",
-   "source_label": "維基資料：Nijō Castle",
+   "source_label": "維基資料：二條城",
    "source_url": "https://www.wikidata.org/wiki/Q1013399",
    "source_quote": "",
    "wikidata": {
@@ -533,7 +533,7 @@
    ],
    "answer": 0,
    "explain": "維基資料記載大阪城展演廳創建於 1983 年。",
-   "source_label": "維基資料：Osaka-jō Hall",
+   "source_label": "維基資料：大阪城展演廳（大阪城ホール）",
    "source_url": "https://www.wikidata.org/wiki/Q1092700",
    "source_quote": "",
    "wikidata": {
@@ -563,7 +563,7 @@
    ],
    "answer": 1,
    "explain": "維基資料記載別府塔高度為 90 公尺。",
-   "source_label": "維基資料：Beppu Tower",
+   "source_label": "維基資料：別府塔",
    "source_url": "https://www.wikidata.org/wiki/Q818646",
    "source_quote": "",
    "wikidata": {
@@ -593,7 +593,7 @@
    ],
    "answer": 0,
    "explain": "維基資料記載別府塔創建於 1957 年。",
-   "source_label": "維基資料：Beppu Tower",
+   "source_label": "維基資料：別府塔",
    "source_url": "https://www.wikidata.org/wiki/Q818646",
    "source_quote": "",
    "wikidata": {
@@ -623,7 +623,7 @@
    ],
    "answer": 0,
    "explain": "維基資料記載長崎和平公園創建於 1950 年。",
-   "source_label": "維基資料：Nagasaki Peace Park",
+   "source_label": "維基資料：長崎和平公園",
    "source_url": "https://www.wikidata.org/wiki/Q93490",
    "source_quote": "",
    "wikidata": {
@@ -653,7 +653,7 @@
    ],
    "answer": 1,
    "explain": "維基資料記載小倉城創建於 1602 年；這是細川忠興開始築城的年份，該地更早已有城，所以這裡只指現今所稱小倉城的築城年。",
-   "source_label": "維基資料：Kokura Castle",
+   "source_label": "維基資料：小倉城",
    "source_url": "https://www.wikidata.org/wiki/Q581644",
    "source_quote": "",
    "wikidata": {
@@ -683,7 +683,7 @@
    ],
    "answer": 0,
    "explain": "1602 年位於第 17 世紀。",
-   "source_label": "維基資料：Kokura Castle",
+   "source_label": "維基資料：小倉城",
    "source_url": "https://www.wikidata.org/wiki/Q581644",
    "source_quote": "",
    "wikidata": {
@@ -713,7 +713,7 @@
    ],
    "answer": 1,
    "explain": "維基資料記載鹿兒島市水族館創建於 1997 年。",
-   "source_label": "維基資料：Kagoshima City Aquarium",
+   "source_label": "維基資料：鹿兒島市水族館",
    "source_url": "https://www.wikidata.org/wiki/Q11259022",
    "source_quote": "",
    "wikidata": {
@@ -743,7 +743,7 @@
    ],
    "answer": 0,
    "explain": "維基資料的創建日期是 1997 年 5 月 30 日。",
-   "source_label": "維基資料：Kagoshima City Aquarium",
+   "source_label": "維基資料：鹿兒島市水族館",
    "source_url": "https://www.wikidata.org/wiki/Q11259022",
    "source_quote": "",
    "wikidata": {
@@ -773,7 +773,7 @@
    ],
    "answer": 0,
    "explain": "維基資料記載櫻之馬場城彩苑於 2011 年開放。",
-   "source_label": "維基資料：Sakuranobaba Johsaien",
+   "source_label": "維基資料：櫻之馬場城彩苑",
    "source_url": "https://www.wikidata.org/wiki/Q21994631",
    "source_quote": "",
    "wikidata": {
@@ -803,7 +803,7 @@
    ],
    "answer": 0,
    "explain": "維基資料記載其開放日期為 2011 年 3 月 5 日。",
-   "source_label": "維基資料：Sakuranobaba Johsaien",
+   "source_label": "維基資料：櫻之馬場城彩苑",
    "source_url": "https://www.wikidata.org/wiki/Q21994631",
    "source_quote": "",
    "wikidata": {
@@ -833,7 +833,7 @@
    ],
    "answer": 1,
    "explain": "維基資料記載札幌市時計台創建於 1878 年。",
-   "source_label": "維基資料：Sapporo Clock Tower",
+   "source_label": "維基資料：札幌市時計台",
    "source_url": "https://www.wikidata.org/wiki/Q1140619",
    "source_quote": "",
    "wikidata": {
@@ -863,7 +863,7 @@
    ],
    "answer": 0,
    "explain": "維基資料的創建日期是 1878 年 10 月 16 日。",
-   "source_label": "維基資料：Sapporo Clock Tower",
+   "source_label": "維基資料：札幌市時計台",
    "source_url": "https://www.wikidata.org/wiki/Q1140619",
    "source_quote": "",
    "wikidata": {
@@ -893,7 +893,7 @@
    ],
    "answer": 0,
    "explain": "維基資料記載札幌電視塔的正式開放日為 1957 年 8 月 24 日。",
-   "source_label": "維基資料：Sapporo TV Tower",
+   "source_label": "維基資料：札幌電視塔",
    "source_url": "https://www.wikidata.org/wiki/Q1063319",
    "source_quote": "",
    "wikidata": {
@@ -923,7 +923,7 @@
    ],
    "answer": 2,
    "explain": "維基資料記載札幌電視塔高度為 147.2 公尺。",
-   "source_label": "維基資料：Sapporo TV Tower",
+   "source_label": "維基資料：札幌電視塔",
    "source_url": "https://www.wikidata.org/wiki/Q1063319",
    "source_quote": "",
    "wikidata": {
@@ -953,7 +953,7 @@
    ],
    "answer": 2,
    "explain": "維基資料記載仙台媒體中心創建於 2001 年。",
-   "source_label": "維基資料：Sendai Mediatheque",
+   "source_label": "維基資料：仙台媒體中心",
    "source_url": "https://www.wikidata.org/wiki/Q988508",
    "source_quote": "",
    "wikidata": {
@@ -983,7 +983,7 @@
    ],
    "answer": 1,
    "explain": "維基資料記載仙台媒體中心的開放日為 2001 年 1 月 26 日。",
-   "source_label": "維基資料：Sendai Mediatheque",
+   "source_label": "維基資料：仙台媒體中心",
    "source_url": "https://www.wikidata.org/wiki/Q988508",
    "source_quote": "",
    "wikidata": {
@@ -1013,7 +1013,7 @@
    ],
    "answer": 1,
    "explain": "維基資料記載廣島和平紀念資料館創建於 1955 年。",
-   "source_label": "維基資料：Hiroshima Peace Memorial Museum",
+   "source_label": "維基資料：廣島和平紀念資料館",
    "source_url": "https://www.wikidata.org/wiki/Q1200076",
    "source_quote": "",
    "wikidata": {
@@ -1043,7 +1043,7 @@
    ],
    "answer": 2,
    "explain": "維基資料記載正式開放日期為 1955 年 8 月 24 日。",
-   "source_label": "維基資料：Hiroshima Peace Memorial Museum",
+   "source_label": "維基資料：廣島和平紀念資料館",
    "source_url": "https://www.wikidata.org/wiki/Q1200076",
    "source_quote": "",
    "wikidata": {
