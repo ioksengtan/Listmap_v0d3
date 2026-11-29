@@ -711,6 +711,60 @@
     return { ok: true, leg: leg, won: won };
   }
 
+  // ---------- 候選卡說明（離終點不會更近的站，為什麼值得選） ----------
+  /** 車站所屬路線名（不含銜接孤島用的其他鐵道連接段），依鄰接順序、不重複。 */
+  function linesAtNode(net, i) {
+    var seen = [];
+    net.adj[i].forEach(function (a) {
+      if (a[3] === 1) return;
+      var nm = net.lines[a[2]];
+      if (nm && seen.indexOf(nm) < 0) seen.push(nm);
+    });
+    return seen;
+  }
+  /** 沿路徑要換幾次路線（相鄰兩站取最短的那條邊；連接段也算一條路線）。 */
+  function pathLineChanges(net, p) {
+    var changes = 0, prev = null;
+    for (var k = 1; k < p.length; k++) {
+      var best = null, ad = net.adj[p[k - 1]];
+      for (var q = 0; q < ad.length; q++) if (ad[q][0] === p[k] && (best === null || ad[q][1] < best[1])) best = ad[q];
+      if (!best) continue;
+      var ln = best[3] === 1 ? 'link:' + best[2] : best[2];
+      if (prev !== null && ln !== prev) changes++;
+      prev = ln;
+    }
+    return changes;
+  }
+  var HUB_LINES = 3;
+  /**
+   * 候選 k 若「離終點不會更近」（不是終點、也不是更近的站），列出依實際資料成立的好處；
+   * 都不成立時給中性句。bookNodeIds：戳章冊裡已有戳章的車站 id（含本局）。
+   * 回傳 { codes: [...], reasons: [...], neutral: 字串或 null }；更近站或終點回傳 null。
+   */
+  function detourReasons(net, game, cands, k, bookNodeIds) {
+    var c = cands && cands[k];
+    if (!c || c.isEnd || c.closer) return null;
+    var codes = [], reasons = [];
+    var add = function (code, text) { codes.push(code); reasons.push(text); };
+    if (c.mission) add('mission', '有見聞任務，答對可多得旅費');
+    if (c.story) add('story', '附近有 Listmap 公開故事');
+    var others = cands.filter(function (x, j) { return j !== k; });
+    if (others.length && others.every(function (x) { return c.fare < x.fare; })) add('cheap', '這次候選裡車資最便宜');
+    var inBook = bookNodeIds && typeof bookNodeIds.has === 'function' && bookNodeIds.has(net.nodes[c.node].id);
+    if (!c.stamped && !inBook) add('new', '戳章冊裡還沒有這一站');
+    var ch = pathLineChanges(net, c.path || [game.cur, c.node]);
+    if (ch === 0 && others.some(function (x) { return pathLineChanges(net, x.path || [game.cur, x.node]) > 0; })) add('direct', '同一條路線直達，不用換線');
+    var nLines = linesAtNode(net, c.node).length;
+    if (nLines >= HUB_LINES) add('hub', '轉乘站，可接 ' + nLines + ' 條路線');
+    var neutral = null;
+    if (!codes.length) {
+      neutral = c.stamped
+        ? '繞路也算旅行：這站本局蓋過了，不會多一枚戳章，但這一小時照樣有街頭表演收入。'
+        : '繞路也算旅行：多蓋一枚戳章、多一小時街頭表演收入。';
+    }
+    return { codes: codes, reasons: reasons, neutral: neutral };
+  }
+
   // ---------- 任務 ----------
   function buildMissionIndex(net, json) {
     var list = Array.isArray(json) ? json : (json && json.missions) || [];
@@ -1142,6 +1196,10 @@
     formatGameHours: formatGameHours,
     roll: roll,
     choose: choose,
+    HUB_LINES: HUB_LINES,
+    linesAtNode: linesAtNode,
+    pathLineChanges: pathLineChanges,
+    detourReasons: detourReasons,
     missionFor: missionFor,
     missionStatus: missionStatus,
     bankOpenAt: bankOpenAt,

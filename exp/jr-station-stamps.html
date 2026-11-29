@@ -126,7 +126,8 @@
       background: #e7f0f4;
       border-bottom: 1px solid var(--line);
     }
-    body.playing main { padding-top: calc(var(--map-h) + 12px); padding-bottom: calc(var(--bar-h) + 24px); }
+    /* 底部留白：底部固定列實際高度（JS 量測後寫入 --bar-h）＋安全區＋一點呼吸空間，最後一段內容不被擋住 */
+    body.playing main { padding-top: calc(var(--map-h) + 12px); padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px) + 32px); }
     body.playing #top-banners { display: none; }
     #map { width: 100%; height: 100%; }
     #map-wrap .pace-banner { position: absolute; top: 0; left: 0; right: 0; z-index: 1001; font-size: 12px; padding: 3px 8px; }
@@ -147,7 +148,7 @@
       background: rgba(247, 241, 230, 0.97);
       border-top: 1px solid #cdbb9b;
     }
-    body.playing .bar button { flex: 1 1 0; max-width: 220px; }
+    body.playing .bar button { flex: 1 1 0; max-width: 220px; padding-left: 10px; padding-right: 10px; }
 
     .hud { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; }
     .hud div { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; }
@@ -156,12 +157,19 @@
     .cur-line { font-size: 13px; color: var(--muted); }
 
     .cands { display: grid; gap: 10px; margin: 10px 0 0; }
+    .cand-wrap { position: relative; }
+    .cand-map {
+      position: absolute; top: 6px; right: 6px; z-index: 1;
+      font-size: 13px; padding: 6px 10px; background: #fff; border-color: var(--rail); color: var(--rail);
+    }
+    .cand-wrap.on-map .cand-map { background: var(--rail); color: #fff; }
     .cand {
       display: block; width: 100%; text-align: left; border-radius: 14px; padding: 10px 12px;
       border: 2px solid var(--line); background: var(--card); font-weight: 400;
     }
     .cand[aria-pressed="true"] { border-color: var(--rail); box-shadow: 0 0 0 3px rgba(91, 58, 138, 0.25); background: #f6f1fb; }
-    .cand .top { display: flex; gap: 8px; align-items: baseline; }
+    .cand .top { display: flex; gap: 8px; align-items: baseline; padding-right: 112px; min-height: 34px; }
+    .cand .why { display: block; font-size: 13px; color: #3f392f; margin-top: 6px; padding: 4px 8px; border-left: 3px solid #b9a98c; background: #faf5ea; }
     .num {
       display: inline-flex; align-items: center; justify-content: center; flex: none;
       width: 26px; height: 26px; border-radius: 50%; background: var(--rail); color: #fff; font-weight: 800; font-size: 14px;
@@ -236,6 +244,7 @@
           <li>每局抽一組起點與終點；擲骰會在付得起的下一站裡出三個候選，選一站前往、蓋一枚原創戳章。</li>
           <li>每走一步要等 1 小時真實時間；街頭表演每滿 1 小時自動得到 200 旅費，關掉頁面也會累積（一次最多補 12 小時）。</li>
           <li>有見聞任務的車站可以接任務、答一題選擇題，答對多得旅費（同一題庫每局只領一次）；答錯不扣旅費，走到下一站後可以再試。走到終點就完成旅程。</li>
+          <li>取捨：選「比現在更近終點」的站最省時間；繞路的站可以換到見聞任務、附近故事或新的戳章，候選卡會寫出這一站實際有哪些好處。</li>
         </ol>
         <p class="note">旅費是遊戲點數，不是日圓也不是新台幣；車資是 Listmap 自訂公式，不是真實票價。</p>
         <p class="note">本遊戲的戳章是 Listmap 自己畫的原創圖案，蓋下的是「遊戲路過」，不是實際到訪。</p>
@@ -306,6 +315,7 @@
   <nav class="bar" aria-label="旅程操作">
     <button type="button" id="btn-book">戳章冊</button>
     <button type="button" id="btn-end">結束旅程</button>
+    <button type="button" id="btn-again-bar" hidden>再玩一次</button>
   </nav>
 
   <!-- ===== 戳章冊 ===== -->
@@ -374,6 +384,7 @@
     var pendingPair = null;   // 開始畫面預覽中的起終點
     var selected = null;      // 選取中的候選索引（只在畫面上，不存檔）
     var rollMsg = null;       // 擲骰失敗說明 { reason, cheapestFare }
+    var mapFocus = null;      // 按過「在地圖上看」的候選索引（只在畫面上）
     var justArrived = false;
     var missionOpen = false;
     var lastLive = '';
@@ -398,16 +409,14 @@
     }
     function isHttps(u) { return typeof u === 'string' && /^https:\/\/[^\s]+$/.test(u); }
     function nodeName(i) { return net.nodes[i].name; }
-    function linesAt(i) {
-      var seen = [];
-      net.adj[i].forEach(function (a) {
-        if (a[3] === 1) return;
-        var nm = net.lines[a[2]];
-        if (nm && seen.indexOf(nm) < 0) seen.push(nm);
-      });
-      return seen;
-    }
+    function linesAt(i) { return E.linesAtNode(net, i); }
     function now() { return Date.now(); }
+    function reducedMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    // 捲回頁面頂端（地圖正下方的狀態面板）；減少動態時用 instant
+    function scrollTopOfPage() {
+      try { window.scrollTo({ top: 0, left: 0, behavior: reducedMotion() ? 'instant' : 'smooth' }); }
+      catch (e) { window.scrollTo(0, 0); }
+    }
 
     // ---- 本機儲存 ----
     // 一律經引擎驗證；損毀的存檔備份到「鍵名-corrupt-<時間>」（最多一份）後回到預設，不讓頁面壞掉。
@@ -445,8 +454,8 @@
     }
     function adoptOther(g) {
       game = g;
-      selected = null; rollMsg = null; missionOpen = false;
-      var el = $('play').hidden ? $('cover-offline') : $('play-offline');
+      selected = null; mapFocus = null; rollMsg = null; missionOpen = false;
+      var el =$('play').hidden ? $('cover-offline') : $('play-offline');
       el.textContent = '另一個分頁更新了這趟旅程，已改用最新紀錄（請在同一個分頁裡玩，避免兩邊互相覆蓋）。';
       el.hidden = false;
       if ($('play').hidden) showCover(); else { render(); drawMap(true); }
@@ -476,7 +485,7 @@
     }
 
     // ---- 地圖 ----
-    var map = null, layer = null;
+    var map = null, layer = null, candMarkers = [];
     function initMap() {
       if (map) return;
       if (!window.L) { $('map-fallback').hidden = false; return; }
@@ -518,10 +527,13 @@
       pin(game.end, '終', '#9a2a1c', '終點：' + nodeName(game.end)).addTo(layer);
       L.circleMarker(ll(game.cur), { radius: 9, color: '#fff', weight: 3, fillColor: '#1f4fa0', fillOpacity: 1 })
         .bindTooltip('目前站：' + nodeName(game.cur)).addTo(layer);
+      candMarkers = [];
       cands.forEach(function (c, k) {
         var m = pin(c.node, String(k + 1), selected === k ? '#a8352a' : '#5b3a8a', '候選 ' + (k + 1) + '：' + nodeName(c.node));
         m.on('click', function () { selectCand(k); });
+        if (selected === k) m.setZIndexOffset(1000);
         m.addTo(layer);
+        candMarkers[k] = m;
         pts.push(ll(c.node));
       });
       pts.push(ll(game.cur), ll(game.end));
@@ -626,8 +638,11 @@
       $('cur-line').textContent = '起點 ' + nodeName(game.start) + ' → 終點 ' + nodeName(game.end) +
         (game.over ? (game.outcome === 'arrived' ? '｜已抵達終點' : '｜旅程已結束') : '｜離終點沿鐵路約 ' + game.distToEndKm + ' 公里');
       $('stamp-count').textContent = game.stamps.length + ' 枚';
-      $('btn-end').disabled = game.over;
-      $('btn-end').textContent = game.over ? '旅程已結束' : '結束旅程';
+      // 結束後底部列改成「看結算」＋「再玩一次」，關掉結算彈窗後仍可從這裡回去
+      $('btn-end').disabled = false;
+      $('btn-end').textContent = game.over ? '看結算' : '結束旅程';
+      $('btn-again-bar').hidden = !game.over;
+      measureBar();
       renderTimers(t);
       renderRoll(t);
       renderStation();
@@ -674,7 +689,8 @@
       }
       var cands = game.candidates;
       if (cands && cands.length) {
-        var h = '<p class="note">三個候選已擲出並存檔，重新整理也不會改變。點一張卡（或地圖上的編號）選取，再按「前往」。</p><div class="cands" role="group" aria-label="候選站">';
+        var h = '<p class="note">三個候選已擲出並存檔，重新整理也不會改變。點一張卡（或地圖上的編號）選取，再按「前往」；「在地圖上看」會捲回地圖並標出該站。</p><div class="cands" role="group" aria-label="候選站">';
+        var bookIds = new Set(loadBook().entries.map(function (e) { return e.node; }));
         cands.forEach(function (c, k) {
           var lines = linesAt(c.node).slice(0, 3).join('、') || '—';
           var tags = '';
@@ -684,12 +700,21 @@
           if (c.mission) tags += '<span class="tag mission">✎ 有見聞任務</span>';
           if (c.story) tags += '<span class="tag story">★ 附近有故事</span>';
           if (c.stamped) tags += '<span class="tag">本局已蓋過</span>';
-          h += '<button type="button" class="cand" data-k="' + k + '" aria-pressed="' + (selected === k) + '">' +
+          // 離終點不會更近的卡：依實際資料說明為什麼值得選（只列成立的條件；都不成立給中性句）
+          var why = '';
+          var dr = E.detourReasons(net, game, cands, k, bookIds);
+          if (dr) {
+            why = '<span class="why" data-codes="' + esc(dr.codes.join(' ')) + '">' +
+              (dr.reasons.length ? '值得考慮：' + esc(dr.reasons.join('；')) + '。' : esc(dr.neutral)) + '</span>';
+          }
+          h += '<div class="cand-wrap' + (mapFocus === k ? ' on-map' : '') + '" data-k="' + k + '">' +
+            '<button type="button" class="cand" data-k="' + k + '" aria-pressed="' + (selected === k) + '">' +
             '<span class="top"><span class="num" aria-hidden="true">' + (k + 1) + '</span><span class="nm">' + esc(nodeName(c.node)) + '</span>' +
             '<span class="sr-only">候選 ' + (k + 1) + '</span></span>' +
             '<span class="meta" style="display:block">所屬路線：' + esc(lines) + '</span>' +
             '<span class="meta" style="display:block">路徑約 ' + c.km + ' 公里 · 車資 ' + fmtNum(c.fare) + ' 旅費 · 到終點約 ' + c.toEndKm + ' 公里</span>' +
-            '<span class="tags">' + tags + '</span></button>';
+            '<span class="tags">' + tags + '</span>' + why + '</button>' +
+            '<button type="button" class="cand-map" data-k="' + k + '" aria-label="在地圖上看候選 ' + (k + 1) + '：' + esc(nodeName(c.node)) + '">在地圖上看</button></div>';
         });
         h += '</div>';
         var storyItems = [];
@@ -712,6 +737,9 @@
         body.innerHTML = h;
         Array.prototype.forEach.call(body.querySelectorAll('.cand'), function (b) {
           b.onclick = function () { selectCand(Number(b.getAttribute('data-k'))); };
+        });
+        Array.prototype.forEach.call(body.querySelectorAll('.cand-map'), function (b) {
+          b.onclick = function () { showOnMap(Number(b.getAttribute('data-k'))); };
         });
         if ($('btn-go')) $('btn-go').onclick = go;
         return;
@@ -813,10 +841,29 @@
     function selectCand(k) {
       if (!game || !game.candidates || !game.candidates[k]) return;
       selected = k;
+      if (mapFocus !== k) mapFocus = null;
       renderRoll(now());
       drawMap(false);
       var b = document.querySelector('.cand[data-k="' + k + '"]');
       if (b) b.focus();
+    }
+    // 「在地圖上看」：選取並高亮該候選、捲回頁面頂端、地圖定位到該站
+    function showOnMap(k) {
+      if (!game || !game.candidates || !game.candidates[k]) return;
+      var c = game.candidates[k];
+      selected = k;
+      mapFocus = k;
+      renderRoll(now());
+      drawMap(false);
+      var b = document.querySelector('.cand-map[data-k="' + k + '"]');
+      if (b) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
+      scrollTopOfPage();
+      if (map) {
+        map.setView(ll(c.node), Math.max(map.getZoom(), 10), { animate: !reducedMotion() });
+        var m = candMarkers[k];
+        if (m) m.bindTooltip('候選 ' + (k + 1) + '：' + nodeName(c.node), { direction: 'top', offset: [0, -14] }).openTooltip();
+      }
+      live('地圖已定位到候選 ' + (k + 1) + '：' + nodeName(c.node));
     }
     function ctx() { return { missionNodeSet: missionIndex.nodeSet, storyNodeSet: storyNodeSet, missionIndex: missionIndex, now: now() }; }
     function fg() { return { mode: document.visibilityState === 'hidden' ? 'hidden' : 'foreground' }; }
@@ -825,12 +872,14 @@
       var t = now();
       E.tickGame(game, t, fg());
       var r = E.roll(net, game, ctx(), rng);
-      if (r.ok) { rollMsg = null; selected = null; saveGame(); live('擲出 ' + r.candidates.length + ' 個候選'); }
+      if (r.ok) { rollMsg = null; selected = null; mapFocus = null; saveGame(); live('擲出 ' + r.candidates.length + ' 個候選'); }
       else { rollMsg = r.reason === 'broke' || r.reason === 'noroute' ? r : null; }
       render();
       drawMap(true);
       var first = document.querySelector('.cand');
-      if (first) first.focus();
+      if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
+      // 擲骰完成：捲回頂端，讓地圖上的候選編號和下方卡片一起看得到
+      if (r.ok) scrollTopOfPage();
     }
     function go() {
       if (selected == null) return;
@@ -840,6 +889,7 @@
       var r = E.choose(net, game, selected, t);
       if (!r.ok) { render(); return; }
       selected = null;
+      mapFocus = null;
       rollMsg = null;
       missionOpen = false;
       justArrived = true;
@@ -914,7 +964,7 @@
         '<button type="button" id="btn-copy">複製成績文字</button><button type="button" id="btn-book-end">戳章冊</button></div>' +
         '<p class="note" id="copy-msg" role="status"></p>';
       $('end-body').innerHTML = h;
-      $('btn-again').onclick = function () { $('end-dialog').close(); showCover(); proposePair(); };
+      $('btn-again').onclick = playAgain;
       $('btn-book-end').onclick = openBook;
       $('btn-copy').onclick = function () {
         var text = summaryText(s);
@@ -930,6 +980,23 @@
         else fallback();
       };
       if (!$('end-dialog').open) $('end-dialog').showModal();
+    }
+
+    function playAgain() {
+      ['book-dialog', 'end-dialog', 'end-confirm'].forEach(function (id) { if ($(id).open) $(id).close(); });
+      showCover();
+      window.scrollTo(0, 0);
+      proposePair();
+    }
+
+    // 底部固定列的實際高度寫進 --bar-h，讓內容底部留白跟著列高（按鈕換行、字放大時也不被擋）
+    function measureBar() {
+      var bar = document.querySelector('.bar');
+      if (!bar || !document.body.classList.contains('playing')) return;
+      var cs = getComputedStyle(bar);
+      // 扣掉安全區那段（留白另外以 env(safe-area-inset-bottom) 加回）
+      var h = bar.offsetHeight - (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.paddingTop) || 0);
+      if (h > 0) document.documentElement.style.setProperty('--bar-h', Math.ceil(h) + 'px');
     }
 
     // ---- 戳章冊 ----
@@ -1016,7 +1083,9 @@
       $('btn-last-result').onclick = openEnd;
       $('btn-book-cover').onclick = openBook;
       $('btn-book').onclick = openBook;
-      $('btn-end').onclick = askEnd;
+      $('btn-end').onclick = function () { if (game && game.over) openEnd(); else askEnd(); };
+      $('btn-again-bar').onclick = playAgain;
+      window.addEventListener('resize', measureBar);
       $('btn-end-yes').onclick = finishEarly;
       Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
         b.onclick = function () { $(b.getAttribute('data-close')).close(); };

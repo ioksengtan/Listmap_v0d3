@@ -53,6 +53,31 @@ function timerSnapshot() {
     panels: txt('status-panel') + ' ' + txt('roll-panel'),
   };
 }
+// 捲到頁面最底後，量最後一個元素（頁尾最後一段）的下緣與底部固定列的上緣
+async function bottomClearance(pg) {
+  await pg.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await pg.waitForTimeout(150);
+  return pg.evaluate(() => {
+    const main = document.querySelector('main');
+    let last = main.lastElementChild;
+    while (last && last.lastElementChild) last = last.lastElementChild;
+    const bar = document.querySelector('.bar');
+    const lb = last.getBoundingClientRect().bottom, bt = bar.getBoundingClientRect().top;
+    return { ok: lb <= bt, lastBottom: Math.round(lb), barTop: Math.round(bt), scrollY: Math.round(window.scrollY), tag: last.tagName + ':' + last.textContent.trim().slice(0, 12) };
+  });
+}
+// 點擊位置上真的是這顆按鈕（沒有被遮罩、彈窗或其他元素蓋住），且不在 inert 範圍裡
+async function reallyClickable(pg, sel) {
+  return pg.evaluate((s) => {
+    const b = document.querySelector(s);
+    if (!b) return { ok: false, why: 'missing' };
+    const r = b.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    const inert = !!b.closest('[inert]');
+    const open = [...document.querySelectorAll('dialog[open]')].map((d) => d.id);
+    return { ok: !!hit && (hit === b || b.contains(hit)) && !inert && !b.disabled && open.length === 0, hit: hit ? (hit.id || hit.tagName) : null, inert, open, disabled: b.disabled, text: b.textContent.trim() };
+  }, sel);
+}
 function check(name, ok, extra) { results.push({ name, ok: !!ok, extra: extra || '' }); console.log((ok ? '✓ ' : '✗ ') + name + (extra ? ' — ' + extra : '')); }
 
 (async () => {
@@ -119,6 +144,7 @@ function check(name, ok, extra) { results.push({ name, ok: !!ok, extra: extra ||
   await page.waitForSelector('#btn-roll', { state: 'visible' });
 
   let shotRoll = false, shotMission = false, steps = 0, missions = 0, refreshChecked = false, wrongTested = null, wrongAfterMove = false;
+  let rollScrollChecked = false, mapBtnChecked = false, detourChecked = false;
   const ANSWER_LOOKUP = (st) => (st && st.missionDraw && st.missionDraw.qid ? ANSWER.get(st.missionDraw.qid) : null);
   const t0 = Date.now();
   while (steps < 80 && Date.now() - t0 < 240000) {
@@ -126,7 +152,23 @@ function check(name, ok, extra) { results.push({ name, ok: !!ok, extra: extra ||
     // 可擲骰就擲
     const rollBtn = page.locator('#btn-roll');
     if (await rollBtn.count() && await rollBtn.isEnabled()) {
-      await rollBtn.click();
+      if (!rollScrollChecked && steps >= 1) {
+        // 擲骰完成要自動捲回頂端；減少動態時用 instant，點完立刻就在頂端
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+        await page.waitForTimeout(100);
+        const yBefore = await page.evaluate(() => window.scrollY);
+        await page.evaluate(() => document.getElementById('btn-roll').click());
+        const yAfter = await page.evaluate(() => window.scrollY);
+        const nc = await page.locator('.cand').count();
+        if (nc > 0) {
+          check('擲骰完成後自動捲回頂端（prefers-reduced-motion: reduce → instant，點完同一輪就到 0）', yBefore > 200 && yAfter === 0, 'scrollY ' + yBefore + ' → ' + yAfter);
+          rollScrollChecked = true;
+        }
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+      } else {
+        await rollBtn.click();
+      }
     } else if (!(await page.locator('.cand').count())) {
       await page.waitForTimeout(500);
       continue;
@@ -140,6 +182,50 @@ function check(name, ok, extra) { results.push({ name, ok: !!ok, extra: extra ||
       await page.screenshot({ path: path.join(OUT, '02-roll-three-candidates.png') });
       shotRoll = true;
       check('擲骰顯示三個候選', n === 3, '02-roll-three-candidates.png');
+    }
+    if (!detourChecked) {
+      // 候選卡本身資訊足夠：編號、站名、路線、公里、車資、到終點公里；「離終點不會更近」的卡有說明，其他卡沒有
+      const cards = await page.$$eval('.cand', (els) => els.map((e) => ({
+        num: (e.querySelector('.num') || {}).textContent, nm: (e.querySelector('.nm') || {}).textContent, text: e.textContent,
+        notCloser: [...e.querySelectorAll('.tag')].some((t) => t.textContent === '離終點不會更近'),
+        why: e.querySelector('.why') ? e.querySelector('.why').textContent : null,
+        mapBtn: !!e.parentElement.querySelector('.cand-map'),
+      })));
+      const infoOk = cards.every((c, k) => c.num === String(k + 1) && c.nm && /所屬路線：/.test(c.text) && /路徑約 [\d.]+ 公里/.test(c.text) && /車資 [\d,]+ 旅費/.test(c.text) && /到終點約 [\d.]+ 公里/.test(c.text) && c.mapBtn);
+      check('候選卡有編號、站名、路線、公里、車資、到終點公里與「在地圖上看」按鈕', infoOk, cards.map((c) => c.num + c.nm).join('/'));
+      const whyOk = cards.every((c) => (c.notCloser ? !!c.why && (/^值得考慮：.+。$/.test(c.why) || /^繞路也算旅行/.test(c.why)) : c.why === null));
+      check('「離終點不會更近」的卡附一句為什麼值得選（其他卡不附）', whyOk, cards.filter((c) => c.why).map((c) => c.nm + '：' + c.why).join(' ｜ ') || '這次三張都是更近站或終點');
+      detourChecked = true;
+    }
+    if (!mapBtnChecked && n >= 2) {
+      // 往下捲到候選卡，點最後一張的「在地圖上看」：捲回頂端、該卡選取、地圖上的編號變成高亮色並移到地圖中央附近
+      const k = n - 1;
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+      await page.waitForTimeout(100);
+      const y0 = await page.evaluate(() => window.scrollY);
+      await page.locator('.cand-map').nth(k).click();
+      await page.waitForTimeout(1500);
+      const r = await page.evaluate((k) => {
+        const nm = document.querySelectorAll('.cand .nm')[k].textContent;
+        const mk = [...document.querySelectorAll('#map .leaflet-marker-icon')].find((e) => e.getAttribute('title') === '候選 ' + (k + 1) + '：' + nm);
+        const mr = document.getElementById('map').getBoundingClientRect();
+        const out = { y: window.scrollY, pressed: document.querySelector('.cand[data-k="' + k + '"]').getAttribute('aria-pressed'), onMap: document.querySelector('.cand-wrap[data-k="' + k + '"]').classList.contains('on-map'), marker: !!mk };
+        if (mk) {
+          const r = mk.getBoundingClientRect();
+          out.bg = getComputedStyle(mk.querySelector('span')).backgroundColor;
+          out.dx = Math.round(r.left + r.width / 2 - (mr.left + mr.width / 2));
+          out.dy = Math.round(r.top + r.height / 2 - (mr.top + mr.height / 2));
+          out.inside = r.left >= mr.left && r.right <= mr.right && r.top >= mr.top && r.bottom <= mr.bottom;
+        }
+        return out;
+      }, k);
+      check('「在地圖上看」：捲回頁面頂端、卡片選取、地圖定位到該候選並高亮',
+        y0 > 200 && r.y <= 1 && r.pressed === 'true' && r.onMap && r.marker && r.inside && r.bg === 'rgb(168, 53, 42)' && Math.abs(r.dx) <= 40 && Math.abs(r.dy) <= 40, JSON.stringify(Object.assign({ y0 }, r)));
+      await page.screenshot({ path: path.join(OUT, '07-show-on-map.png') });
+      const clear = await bottomClearance(page);
+      check('對局中捲到最底：最後一個元素的下緣高於底部固定列上緣', clear.ok, JSON.stringify(clear));
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      mapBtnChecked = true;
     }
     if (!refreshChecked) {
       const before = await page.locator('.cand .nm').allTextContents();
@@ -263,6 +349,30 @@ function check(name, ok, extra) { results.push({ name, ok: !!ok, extra: extra ||
     await page.click('#btn-end'); await page.click('#btn-end-yes');
     await page.waitForSelector('#end-dialog[open]');
     await page.screenshot({ path: path.join(OUT, '05-end.png') });
+  }
+  {
+    // 關掉結算彈窗後，底部固定列（戳章冊、看結算、再玩一次）仍可點，不被遮罩或 inert 卡住
+    const how = endOpen ? '抵達終點' : '提早結束（這局沒走到終點）';
+    await page.waitForTimeout(200);
+    await page.click('#end-dialog .dlg-close');
+    await page.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 3000 }).catch(() => {});
+    const bBook = await reallyClickable(page, '#btn-book');
+    const bEnd = await reallyClickable(page, '#btn-end');
+    const bAgain = await reallyClickable(page, '#btn-again-bar');
+    check(how + '：關閉結算彈窗後底部列的「戳章冊」「看結算」「再玩一次」都在最上層、可點、沒有 inert',
+      bBook.ok && bEnd.ok && bAgain.ok && bEnd.text === '看結算' && bAgain.text === '再玩一次', JSON.stringify([bBook, bEnd, bAgain]));
+    await page.screenshot({ path: path.join(OUT, '08-after-end-bar.png') });
+    await page.click('#btn-book');
+    const bookOpened = await page.waitForSelector('#book-dialog[open]', { timeout: 3000 }).then(() => true, () => false);
+    await page.click('#book-dialog .dlg-close');
+    const bookClosed = await page.waitForFunction(() => !document.getElementById('book-dialog').open, null, { timeout: 3000 }).then(() => true, () => false);
+    check(how + '：關閉彈窗後點「戳章冊」能開、能關', bookOpened && bookClosed);
+    await page.click('#btn-end');
+    const endAgain = await page.waitForSelector('#end-dialog[open]', { timeout: 3000 }).then(() => true, () => false);
+    check(how + '：點底部列「看結算」能再開結算', endAgain);
+    if (endAgain) await page.click('#end-dialog .dlg-close');
+    const clear = await bottomClearance(page);
+    check('結束後捲到最底：最後一個元素的下緣高於底部固定列上緣', clear.ok, JSON.stringify(clear));
   }
   check('無水平捲動（結束後）', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   check('答錯規則端對端已執行', !!wrongTested && wrongAfterMove, wrongTested ? '' : '這局沒有碰到任務站');

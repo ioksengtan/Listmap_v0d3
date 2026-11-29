@@ -546,6 +546,78 @@ check('走到終點即勝利、剩餘公里 0；提早結束保留戳章', () =>
   assert.equal(E.roll(net, g2, { now: T0 + 1e9 }, E.makeRng(1)).reason, 'over');
 });
 
+console.log('引擎：候選卡說明（離終點不會更近）');
+// 獨立重算：路徑換線次數（相鄰兩站取最短邊；連接段另算一條路線）
+function lineChangesRef(p) {
+  let ch = 0, prev = null;
+  for (let k = 1; k < p.length; k++) {
+    const es = net.adj[p[k - 1]].filter((a) => a[0] === p[k]).sort((a, b) => a[1] - b[1]);
+    if (!es.length) continue;
+    const ln = es[0][3] === 1 ? 'link:' + es[0][2] : es[0][2];
+    if (prev !== null && ln !== prev) ch++;
+    prev = ln;
+  }
+  return ch;
+}
+check('detourReasons：只對「離終點不會更近」的卡給說明；每一條理由都依資料成立、成立的條件都列出；都不成立給中性句', () => {
+  const seen = { mission: 0, story: 0, cheap: 0, new: 0, direct: 0, hub: 0, neutral: 0, closerOrEnd: 0 };
+  for (let seed = 1; seed <= 150; seed++) {
+    const rng = E.makeRng(5000 + seed);
+    const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, rng);
+    const game = E.newGame(net, pair, T0, { money: 300 + Math.floor(rng() * 700) });
+    const r = E.roll(net, game, { missionNodeSet, storyNodeSet, missionIndex, now: T0 }, rng);
+    if (!r.ok) continue;
+    const c = r.candidates;
+    // 戳章冊：隨機放進一些候選站，製造「已在冊裡」的情況
+    const book = new Set(game.stamps.map((s) => net.nodes[s.node].id));
+    c.forEach((x) => { if (rng() < 0.3) book.add(net.nodes[x.node].id); });
+    c.forEach((x, k) => {
+      const d = E.detourReasons(net, game, c, k, book);
+      if (x.isEnd || x.closer) { assert.equal(d, null, '更近站或終點不給繞路說明'); seen.closerOrEnd++; return; }
+      assert.ok(d);
+      const others = c.filter((_, j) => j !== k);
+      const want = [];
+      if (x.mission) want.push('mission');
+      if (x.story) want.push('story');
+      if (others.length && others.every((o) => x.fare < o.fare)) want.push('cheap');
+      if (!x.stamped && !book.has(net.nodes[x.node].id)) want.push('new');
+      if (lineChangesRef(x.path) === 0 && others.some((o) => lineChangesRef(o.path) > 0)) want.push('direct');
+      const nl = E.linesAtNode(net, x.node).length;
+      if (nl >= E.HUB_LINES) want.push('hub');
+      assert.deepEqual(d.codes, want, '種子 ' + seed + ' 候選 ' + k);
+      assert.equal(d.reasons.length, d.codes.length);
+      d.reasons.forEach((t) => assert.ok(!/終點/.test(t), '理由不寫終點字樣（避免和終點標籤混淆）：' + t));
+      if (want.includes('hub')) assert.ok(d.reasons.some((t) => t.includes('可接 ' + nl + ' 條路線')));
+      if (want.length) assert.equal(d.neutral, null);
+      else {
+        assert.ok(/^繞路也算旅行/.test(d.neutral), d.neutral);
+        assert.ok(x.stamped ? /不會多一枚戳章/.test(d.neutral) : /多蓋一枚戳章/.test(d.neutral));
+        seen.neutral++;
+      }
+      want.forEach((w) => seen[w]++);
+    });
+  }
+  console.log('    ' + JSON.stringify(seen));
+  ['mission', 'cheap', 'new', 'hub'].forEach((k) => assert.ok(seen[k] > 0, '抽樣中沒出現 ' + k));
+});
+check('detourReasons 人工情境：理由不成立時不列（任務、故事、最便宜、新站、直達都關掉 → 中性句）', () => {
+  const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(3));
+  const g = E.newGame(net, pair, T0, {});
+  // 找一個鄰站：只有一條路線、不是轉乘站
+  const nb = net.adj[g.cur].map((a) => a[0]).find((v) => E.linesAtNode(net, v).length < E.HUB_LINES && v !== g.end);
+  const mk = (over) => Object.assign({ node: nb, km: 5, fare: 50, toEndKm: 999, closer: false, isEnd: false, stamped: false, mission: false, story: false, path: [g.cur, nb] }, over);
+  const cands = [mk({}), mk({ fare: 50 }), mk({ fare: 40, closer: true })];
+  const inBook = new Set([net.nodes[nb].id]);
+  const d = E.detourReasons(net, g, cands, 0, inBook);
+  assert.deepEqual(d.codes, []);
+  assert.equal(d.neutral, '繞路也算旅行：多蓋一枚戳章、多一小時街頭表演收入。');
+  const d2 = E.detourReasons(net, g, [mk({ stamped: true }), cands[1], cands[2]], 0, inBook);
+  assert.ok(/不會多一枚戳章/.test(d2.neutral));
+  const d3 = E.detourReasons(net, g, [mk({ mission: true, story: true, fare: 30 }), cands[1], cands[2]], 0, new Set());
+  assert.deepEqual(d3.codes, ['mission', 'story', 'cheap', 'new']);
+  assert.equal(E.detourReasons(net, g, cands, 2, inBook), null);
+});
+
 console.log('引擎：時間');
 check('街頭表演：餘數保留、離線補發最多 12 小時、時鐘倒退不補發', () => {
   const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(5));
@@ -1040,6 +1112,14 @@ check('頁面：倒數一律經 formatWait，沒有舊的「不到 1 分鐘」�
   assert.ok(html.includes("E.formatWait(ms, PACE, 'clock')") && html.includes("E.formatWait(ms, PACE, 'text')") && html.includes("E.formatWait(ms, PACE, 'live')"));
   assert.ok(html.includes("'冷卻中（' + fmtClock(cd) + '）'"));
   assert.ok(html.includes('id="pace-note"') && html.includes('E.paceNote(PACE)'));
+});
+check('頁面：怎麼玩有取捨說明；候選卡有「在地圖上看」與繞路說明；底部留白含安全區；結束後底部列可看結算／再玩一次', () => {
+  assert.ok(pageText.includes('取捨：選「比現在更近終點」的站最省時間；繞路的站可以換到見聞任務、附近故事或新的戳章'));
+  assert.ok(html.includes('class="cand-map"') && html.includes('在地圖上看'));
+  assert.ok(html.includes('E.detourReasons(net, game, cands, k, bookIds)'));
+  assert.ok(/body\.playing main \{[^}]*padding-bottom: calc\(var\(--bar-h\) \+ env\(safe-area-inset-bottom/.test(html), '底部留白要含 env(safe-area-inset-bottom)');
+  assert.ok(html.includes("behavior: reducedMotion() ? 'instant' : 'smooth'"), '捲動尊重減少動態');
+  assert.ok(html.includes('id="btn-again-bar"') && html.includes("game.over ? '看結算' : '結束旅程'"));
 });
 check('實驗目錄有卡片', () => {
   const idx = fs.readFileSync(path.join(ROOT, 'exp/index.html'), 'utf8');
