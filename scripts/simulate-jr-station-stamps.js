@@ -234,6 +234,7 @@ if (args['balance-curve-fixture']) {
   const rows = [
     { hours: 2, econ: { balanceSamples: [{ hours: 0.2, money: 100 }, { hours: 0.8, money: 120 }, { hours: 1.2, money: 140 }, { hours: 25, money: 999 }] } },
     { hours: 1, econ: { balanceSamples: [{ hours: 0.5, money: 200 }] } },
+    { hours: 26, econ: { balanceSamples: [{ hours: 24, money: 240 }, { hours: 25, money: 250 }] } },
   ];
   fs.writeSync(1, JSON.stringify(makeBalanceCurve(rows)) + '\n');
   process.exit(0);

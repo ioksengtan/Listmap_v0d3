@@ -523,14 +523,14 @@
     kind = kind || 'clock';
     if (test) {
       if (ms < 60000) {
-        if (kind === 'live') return ms > 0 && ms <= LIVE_STEP_MS ? '不到 15 秒' : (ms > 0 ? Math.ceil(ms / LIVE_STEP_MS) * 15 + ' 秒' : '即將可以');
+        if (kind === 'live') return ms > 0 && ms <= LIVE_STEP_MS ? '15 秒內' : (ms > 0 ? Math.ceil(ms / LIVE_STEP_MS) * 15 + ' 秒' : '即將可以');
         return (Math.ceil(ms / 100) / 10).toFixed(1) + ' 秒';
       }
       return formatClock(kind === 'live' ? Math.ceil(ms / LIVE_STEP_MS) * LIVE_STEP_MS : ms);
     }
     if (kind === 'clock') return formatClock(ms);
     if (ms >= ABOUT_MIN_MS) return formatAboutMinutes(ms);
-    if (kind === 'live' && ms > 0 && ms <= LIVE_STEP_MS) return '不到 15 秒';
+    if (kind === 'live' && ms > 0 && ms <= LIVE_STEP_MS) return '15 秒內';
     return formatClock(kind === 'live' ? Math.min(ABOUT_MIN_MS - 1000, Math.ceil(ms / LIVE_STEP_MS) * LIVE_STEP_MS) : ms);
   }
 

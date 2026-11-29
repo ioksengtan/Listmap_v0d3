@@ -393,7 +393,7 @@ async function checkCorrect(pg, before, q, label) {
         const s1 = await page.evaluate(timerSnapshot);
         check('pace=3600 面板倒數、說明文字、街頭表演都用小數秒，畫面與讀屏不出現「分鐘」',
           /^\d\.\d 秒$/.test(s.hud) && /^\d\.\d 秒$/.test(s.busk) && /^\d\.\d 秒$/.test(s.cdText) && !/分鐘/.test(s.panels + s1.panels + s1.live) &&
-          /可擲骰 不到 15 秒 後/.test(s1.live) && s1.disabled === true && /^冷卻中（0\.\d 秒）$/.test(s1.label) && s1.cdText === s1.hud,
+          /可擲骰 15 秒內 後/.test(s1.live) && s1.disabled === true && /^冷卻中（0\.\d 秒）$/.test(s1.label) && s1.cdText === s1.hud,
           [s.hud, s.busk, s.cdText, s1.label, s1.hud, s1.live].join(' ｜ '));
         check('pace=3600 明寫「測試加速 ×3600：1 小時冷卻＝實際 1 秒」', s.paceNote.includes('測試加速 ×3600：1 小時冷卻＝實際 1 秒') && s.roll.includes('測試加速 ×3600：1 小時冷卻＝實際 1 秒'), s.paceNote);
         const back = await page.waitForFunction(() => { const b = document.getElementById('btn-roll'); return b && !b.disabled && b.textContent === '擲骰（出三個候選）'; }, null, { timeout: 3000 }).then(() => true, () => false);

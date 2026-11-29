@@ -476,7 +476,7 @@ check('測試加速 pace=3600：冷卻縮成實際 1 秒，期間 canRoll 為 fa
   assert.ok(E.canRoll(game, T0 + 1000));
   assert.equal(E.formatWait(E.cooldownLeft(game, T0 + 100), 3600, 'clock'), '0.9 秒');
   assert.equal(E.formatWait(E.cooldownLeft(game, T0 + 100), 3600, 'text'), '0.9 秒');
-  assert.equal(E.formatWait(E.cooldownLeft(game, T0 + 100), 3600, 'live'), '不到 15 秒');
+  assert.equal(E.formatWait(E.cooldownLeft(game, T0 + 100), 3600, 'live'), '15 秒內');
   assert.equal(E.paceNote(3600), '測試加速 ×3600：1 小時冷卻＝實際 1 秒');
   assert.equal(E.paceNote(60), '測試加速 ×60：1 小時冷卻＝實際 60 秒');
   assert.equal(E.paceNote(7200), '測試加速 ×7200：1 小時冷卻＝實際 0.5 秒');
@@ -494,8 +494,8 @@ check('頁面組合 aria-live 連續 60 秒最多更新 5 次，最後 15 秒語
         (roll > 0 ? '可擲骰 ' + E.formatWait(roll, pace, 'live') + ' 後' : '現在可以擲骰');
       if (previous !== null && value !== previous) changes++;
       previous = value;
-      if (busk > 0 && busk <= 15000) assert.ok(value.includes('下一筆街頭表演 不到 15 秒'));
-      if (roll > 0 && roll <= 15000) assert.ok(value.includes('可擲骰 不到 15 秒'));
+      if (busk > 0 && busk <= 15000) assert.ok(value.includes('下一筆街頭表演 15 秒內'));
+      if (roll > 0 && roll <= 15000) assert.ok(value.includes('可擲骰 15 秒內'));
     }
     assert.ok(changes <= 5, 'pace=' + pace + ' 實際更新 ' + changes + ' 次');
   });
@@ -514,8 +514,8 @@ check('倒數單位一致：正式 mm:ss（≥1 小時 h:mm:ss），「約 N 分
   assert.equal(E.formatWait(0, 3600, 'clock'), '0.0 秒');
   assert.equal(E.formatWait(1000, 3600, 'clock'), '1.0 秒');
   assert.equal(E.formatWait(12000, 3600, 'text'), '12.0 秒');
-  assert.equal(E.formatWait(15000, 1, 'live'), '不到 15 秒');
-  assert.equal(E.formatWait(15000, 3600, 'live'), '不到 15 秒');
+  assert.equal(E.formatWait(15000, 1, 'live'), '15 秒內');
+  assert.equal(E.formatWait(15000, 3600, 'live'), '15 秒內');
   assert.equal(E.formatWait(15001, 1, 'live'), '00:30');
   assert.equal(E.formatWait(15001, 3600, 'live'), '30 秒');
   assert.equal(E.formatWait(90000, 60, 'text'), '01:30');
@@ -525,7 +525,7 @@ check('倒數單位一致：正式 mm:ss（≥1 小時 h:mm:ss），「約 N 分
     assert.ok(!/分鐘/.test(clock));
     ['text', 'live'].forEach((k) => {
       const s = E.formatWait(ms, 1, k);
-      if (ms > 0 && ms <= 15000 && k === 'live') assert.equal(s, '不到 15 秒');
+      if (ms > 0 && ms <= 15000 && k === 'live') assert.equal(s, '15 秒內');
       else if (ms < 90000) assert.match(s, /^\d\d:\d\d$/, k + ' ' + ms + ' → ' + s);
       else assert.match(s, /^約 /, k + ' ' + ms + ' → ' + s);
     });
@@ -533,7 +533,7 @@ check('倒數單位一致：正式 mm:ss（≥1 小時 h:mm:ss），「約 N 分
       ['clock', 'text', 'live'].forEach((k) => {
         const s = E.formatWait(ms, 3600, k);
         assert.ok(!/分鐘|小時/.test(s), k + ' ' + ms + ' → ' + s);
-        if (ms < 60000) assert.match(s, k === 'live' ? /^(不到 15 秒|\d+ 秒|即將可以)$/ : /^\d+\.\d 秒$/);
+        if (ms < 60000) assert.match(s, k === 'live' ? /^(15 秒內|\d+ 秒|即將可以)$/ : /^\d+\.\d 秒$/);
       });
     }
   }
@@ -1305,6 +1305,8 @@ check('餘額曲線：同局同小時只計末筆、結束後不補值、限 0..
   assert.deepEqual(c.byElapsedHour[2], { hour: 2, samples: 1, mean: 140, median: 140, p10: 140, p90: 140, contributionGames: 1 });
   assert.equal(c.byElapsedHour[3].contributionGames, 0, '局結束後不得補值');
   assert.equal(c.byElapsedHour[3].mean, null, '空桶 JSON 應為 null，終端會顯示 —');
+  assert.deepEqual(c.byElapsedHour[24], { hour: 24, samples: 1, mean: 240, median: 240, p10: 240, p90: 240, contributionGames: 1 });
+  assert.equal(c.byElapsedHour[25], undefined, 'hours=26 且第 25 小時有樣本也不得形成 hour 25 格');
   assert.ok(!c.byElapsedHour.some((x) => x.hour > 24));
 });
 check('實驗目錄有卡片', () => {
