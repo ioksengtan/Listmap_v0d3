@@ -399,7 +399,6 @@
     // 倒數一律經引擎的 formatWait：同一個數值同一種單位（正式 mm:ss／≥90 秒才寫「約 N 分鐘」；測試加速用真實秒數）
     function fmtClock(ms) { return E.formatWait(ms, PACE, 'clock'); }
     function fmtText(ms) { return E.formatWait(ms, PACE, 'text'); }
-    function fmtLive(ms) { return E.formatWait(ms, PACE, 'live'); }
     function fmtHours(h) { return E.formatGameHours(h, PACE); }
     function fmtDuration(ms) {
       var min = Math.round(ms / 60000);
@@ -657,11 +656,6 @@
     function live(msg) {
       if (msg && msg !== lastLive) { lastLive = msg; $('timer-live').textContent = msg; }
     }
-    function liveWait(ms, action, waitFirst) {
-      if (ms >= 0 && ms <= 15000) return waitFirst ? '15 秒內' + action : action + ' 15 秒內';
-      return action + ' ' + fmtLive(ms) + ' 後';
-    }
-
     // ---- 主要畫面 ----
     function render() {
       if (!game) return;
@@ -700,7 +694,7 @@
       if ($('roll-cd-text')) $('roll-cd-text').textContent = fmtText(cd);
       if ($('broke-wait')) $('broke-wait').textContent = fmtText(brokeWaitMs(t));
       // 讀屏只在粗略值（formatWait 'live'）改變時朗讀，單位規則與畫面相同
-      live(liveWait(busk, '下一筆街頭表演', false) + '；' + (cd > 0 ? liveWait(cd, '可擲骰', true) : '現在可以擲骰'));
+      live(E.liveWait(busk, '下一筆街頭表演', false, PACE) + '；' + (cd > 0 ? E.liveWait(cd, '可擲骰', true, PACE) : '現在可以擲骰'));
     }
     var ROLL_LABEL = '擲骰（出三個候選）';
     function buskLeft(t) { return Math.max(0, game.hourMs - game.buskRemMs - (t - game.lastSeen)); }

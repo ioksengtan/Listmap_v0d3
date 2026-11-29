@@ -28,6 +28,7 @@
  *   canRoll(game, now)                   → boolean
  *   cooldownLeft(game, now)              → 毫秒
  *   formatWait(ms, pace, kind)           → 倒數字串（kind: clock|text|live；pace=1 用 mm:ss／「約 N 分鐘」(≥90 秒)，pace≠1 用真實秒數）
+ *   liveWait(ms, action, waitFirst, pace) → aria-live 的動作等待字串
  *   formatClock(ms) / paceNote(pace) / realSecondsPerHour(pace) / formatGameHours(h, pace)
  *   roll(net, game, ctx, rng)            → { ok:true, candidates } | { ok:false, reason:'broke'|'noroute'|'cooldown'|'over', cheapestFare }
  *                                            ctx: { missionNodeSet, storyNodeSet, missionIndex?, now? }；候選擲出後存在 game.candidates，再呼叫不重擲
@@ -532,6 +533,14 @@
     if (ms >= ABOUT_MIN_MS) return formatAboutMinutes(ms);
     if (kind === 'live' && ms > 0 && ms <= LIVE_STEP_MS) return '15 秒內';
     return formatClock(kind === 'live' ? Math.min(ABOUT_MIN_MS - 1000, Math.ceil(ms / LIVE_STEP_MS) * LIVE_STEP_MS) : ms);
+  }
+
+  /** aria-live 使用的粗粒度動作等待字串。 */
+  function liveWait(ms, action, waitFirst, pace) {
+    ms = Math.max(0, Number(ms) || 0);
+    if (ms <= 0) return waitFirst ? '現在可以擲骰' : '下一筆街頭表演即將入帳';
+    if (ms <= LIVE_STEP_MS) return waitFirst ? '15 秒內' + action : action + ' 15 秒內';
+    return action + ' ' + formatWait(ms, pace, 'live') + ' 後';
   }
 
   /** 遊戲 1 小時在這個 pace 下等於幾秒真實時間（最多三位小數）。 */
@@ -1192,6 +1201,7 @@
     cooldownLeft: cooldownLeft,
     formatClock: formatClock,
     formatWait: formatWait,
+    liveWait: liveWait,
     paceNote: paceNote,
     realSecondsPerHour: realSecondsPerHour,
     formatGameHours: formatGameHours,

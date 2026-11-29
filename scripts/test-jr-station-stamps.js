@@ -485,16 +485,22 @@ check('測試加速 pace=3600：冷卻縮成實際 1 秒，期間 canRoll 為 fa
   assert.equal(E.formatGameHours(12, 3600), '12 遊戲小時（測試加速：實際 12 秒）');
 });
 check('頁面組合 aria-live 連續 60 秒最多更新 5 次，最後 15 秒語意正確（pace=1 與 pace=3600）', () => {
-  const liveWait = (ms, action, waitFirst, pace) => ms >= 0 && ms <= 15000
-    ? (waitFirst ? '15 秒內' + action : action + ' 15 秒內')
-    : action + ' ' + E.formatWait(ms, pace, 'live') + ' 後';
   [1, 3600].forEach((pace) => {
+    assert.equal(E.liveWait(0, '下一筆街頭表演', false, pace), '下一筆街頭表演即將入帳');
+    assert.equal(E.liveWait(0, '可擲骰', true, pace), '現在可以擲骰');
+    [1, 14999, 15000].forEach((ms) => {
+      assert.equal(E.liveWait(ms, '下一筆街頭表演', false, pace), '下一筆街頭表演 15 秒內');
+      assert.equal(E.liveWait(ms, '可擲骰', true, pace), '15 秒內可擲骰');
+    });
+    const after = pace === 1 ? '00:30' : '30 秒';
+    assert.equal(E.liveWait(15001, '下一筆街頭表演', false, pace), '下一筆街頭表演 ' + after + ' 後');
+    assert.equal(E.liveWait(15001, '可擲骰', true, pace), '可擲骰 ' + after + ' 後');
     let previous = null, changes = 0;
     for (let elapsed = 0; elapsed <= 60000; elapsed += 250) {
       const busk = Math.max(0, 60000 - elapsed);
       const roll = Math.max(0, 45000 - elapsed);
-      const value = liveWait(busk, '下一筆街頭表演', false, pace) + '；' +
-        (roll > 0 ? liveWait(roll, '可擲骰', true, pace) : '現在可以擲骰');
+      const value = E.liveWait(busk, '下一筆街頭表演', false, pace) + '；' +
+        (roll > 0 ? E.liveWait(roll, '可擲骰', true, pace) : '現在可以擲骰');
       if (previous !== null && value !== previous) changes++;
       previous = value;
       if (busk > 0 && busk <= 15000) assert.ok(value.includes('下一筆街頭表演 15 秒內'));
@@ -1284,7 +1290,7 @@ check('頁面：測試加速橫幅、對話框可關閉、aria-live、尊重減�
 });
 check('頁面：倒數一律經 formatWait，沒有舊的「不到 1 分鐘」／fmtAbout，冷卻時按鈕顯示「冷卻中（…）」', () => {
   assert.ok(!/fmtAbout|不到 1 分鐘/.test(html), '殘留舊的倒數文字');
-  assert.ok(html.includes("E.formatWait(ms, PACE, 'clock')") && html.includes("E.formatWait(ms, PACE, 'text')") && html.includes("E.formatWait(ms, PACE, 'live')"));
+  assert.ok(html.includes("E.formatWait(ms, PACE, 'clock')") && html.includes("E.formatWait(ms, PACE, 'text')") && html.includes('E.liveWait('));
   assert.ok(html.includes("'冷卻中（' + fmtClock(cd) + '）'"));
   assert.ok(html.includes('id="pace-note"') && html.includes('E.paceNote(PACE)'));
 });
