@@ -80,7 +80,8 @@ function staticChecks() {
     assert(!html.includes('保持初建時的格局') && !/並未隨著?香火興盛而擴建/.test(html), 'temple sentence does not echo the source wording');
     // Pictorial sentence: own wording, facts kept, source still credited and linked.
     const step2000 = html.match(/<div class="story-step" data-step-year="2000"[\s\S]*?<\/figure>/)[0];
-    assert(step2000.includes('臺北旅遊網《台北畫刊》107 年 10 月') && step2000.includes('近 300 棟'), '2000: pictorial credited, nearly 300 kept');
+    assert(step2000.includes('臺北旅遊網《台北畫刊》107 年 10 月陳宛妤一文提到') && step2000.includes('已有近 300 棟街屋經過修復，工程是陸續進行的'), '2000: pictorial credited, gradual restoration wording');
+    assert(!html.includes('分批完成') && !readme.includes('done in batches'), 'does not say the work was finished in batches');
     ['閩南式', '仿洋樓式', '洋樓式', '巴洛克式', '近代建築', '北段', '南段', '中段']
         .forEach(w => assert(step2000.includes(w), '2000: keeps ' + w));
     assert(html.includes('href="https://www.travel.taipei/zh-tw/pictorial/article/18490"'), 'pictorial source is linked');
@@ -94,7 +95,7 @@ function staticChecks() {
     assert(html.includes('（臺北市政府工務局水利工程處〈河濱公園沿革和29個河濱公園介紹〉延平河濱公園篇這樣寫）') && !html.includes('延平河濱公園介紹頁') && !html.includes('臺北市水利工程處'), 'wharf agency uses the full name');
     assert.equal(data.sources.wharf.url, 'https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&s=092AD6C9EF3ABCB0&sms=3A0FD6D3764BFBA7', 'points.json wharf source');
     // Early sections warn that the base map is today's map.
-    ['1859', '1908'].forEach(y => {
+    ['1859', '1908', '1977'].forEach(y => {
         const step = html.match(new RegExp('<div class="story-step" data-step-year="' + y + '"[\\s\\S]*?(?=<div class="story-step")'))[0];
         assert(step.includes('底圖是今天的地圖') || step.includes('底圖仍是今天的地圖'), y + ': base-map caveat');
     });
