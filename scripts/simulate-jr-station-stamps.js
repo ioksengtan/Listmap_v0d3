@@ -92,16 +92,18 @@ function playOne(pair, kind, seed, cfgOverride) {
   let lastMoveT = T0;
   let cdUntilAtLastMove = T0;
   let brokeSince = null;
-  const econ = { cooldownMs: 0, brokeMs: 0, idleMs: 0, stepsAfterBroke: 0, rolls: 0, rollsFareLimited: 0, rollsEndUnaffordable: 0, affordShares: [], affordKm: [] };
+  const econ = { cooldownMs: 0, brokeMs: 0, idleMs: 0, stepsAfterBroke: 0, rolls: 0, rollsFareLimited: 0, rollsEndUnaffordable: 0, affordShares: [], affordKm: [], balanceSamples: [], maxMoney: game.money };
 
   function act() {
     // 上線時的一輪：結算表演 → 做任務 → 能擲就擲並選一站
     E.tickGame(game, now);
+    econ.maxMoney = Math.max(econ.maxMoney, game.money);
     const m = doMissions ? E.missionFor(game, missionIndex, rng) : null;
     if (m && !m.answered) {
       const right = rng() < 0.8;
       const choice = right ? m.mission.answer : (m.mission.answer + 1) % m.mission.options.length;
       E.answerMission(game, missionIndex, choice, now);
+      econ.maxMoney = Math.max(econ.maxMoney, game.money);
     }
     if (!E.canRoll(game, now)) return 'cooldown';
     const r = E.roll(net, game, Object.assign({ now }, ctxBase), rng);
@@ -145,6 +147,8 @@ function playOne(pair, kind, seed, cfgOverride) {
     if (r.candidates.some((c) => c.mission)) offeredMission++;
     if (r.candidates[idx].mission) pickedMission++;
     E.choose(net, game, idx, now);
+    econ.balanceSamples.push({ step: game.legs.length, hours: (now - T0) / H, money: game.money });
+    econ.maxMoney = Math.max(econ.maxMoney, game.money);
     cdUntilAtLastMove = game.cooldownUntil;
     if (storyNodeSet.has(game.cur)) sawStory = true;
     return 'moved';
@@ -246,6 +250,13 @@ function economyReport() {
         stepsDelayedByMoneyShare: legs ? r3(sum((x) => x.stepsAfterBroke) / legs) : null,
         gamesWithBrokeWait: rows.filter((r) => r.brokeWaits > 0).length,
       },
+      accumulation: {
+        gamesEverAbove830: rows.filter((r) => r.econ.maxMoney > 830).length,
+        gamesEverAbove830Share: r3(rows.filter((r) => r.econ.maxMoney > 830).length / rows.length),
+        gamesEndingAtLeast830: rows.filter((r) => r.econ.finalMoney >= 830).length,
+        gamesEndingAtLeast830Share: r3(rows.filter((r) => r.econ.finalMoney >= 830).length / rows.length),
+        affordableShareOfReachableMedian: (() => { const a = [].concat(...e.map((x) => x.affordShares)).map((v) => v * 1000); return a.length ? r3(pct(a, 0.5) / 1000) : null; })(),
+      },
       rolls: {
         total: sum((x) => x.rolls),
         fareLimitedShare: sum((x) => x.rolls) ? r3(sum((x) => x.rollsFareLimited) / sum((x) => x.rolls)) : null,
@@ -280,6 +291,36 @@ function economyReport() {
   });
   const pooledAgg = {};
   kinds.forEach((k) => { pooledAgg[k.key] = agg(pooled[k.key]); });
+  function balanceStats(samples, contributionGames) {
+    const money = samples.map((x) => x.money);
+    return { mean: mean(money), median: median(money), p10: pct(money, 0.1), p90: pct(money, 0.9), contributionGames };
+  }
+  function makeBalanceCurve(rows) {
+    const minGames = Math.ceil(rows.length * 0.8);
+    const maxStep = rows.reduce((max, r) => {
+      const n = r.econ.balanceSamples.length;
+      return n > max && rows.filter((x) => x.econ.balanceSamples.length >= n).length >= minGames ? n : max;
+    }, 0);
+    const byStep = [];
+    for (let step = 1; step <= maxStep; step++) {
+      const samples = rows.map((r) => r.econ.balanceSamples[step - 1]).filter(Boolean);
+      byStep.push(Object.assign({ step }, balanceStats(samples, samples.length)));
+    }
+    const byHour = [];
+    for (let hour = 0; hour <= 25; hour++) {
+      const samples = [];
+      let contributionGames = 0;
+      rows.forEach((r) => {
+        const inBin = r.econ.balanceSamples.filter((x) => hour === 25 ? x.hours > 24 : hour === 0 ? x.hours === 0 : x.hours > hour - 1 && x.hours <= hour);
+        if (inBin.length) contributionGames++;
+        samples.push(...inBin);
+      });
+      byHour.push(Object.assign({ hour: hour === 25 ? '24+' : hour, samples: samples.length }, balanceStats(samples, contributionGames)));
+    }
+    return { stepCoverageThreshold: 0.8, stepMax: maxStep, byStep, byElapsedHour: byHour };
+  }
+  const balanceCurve = {};
+  kinds.forEach((k) => { balanceCurve[k.key] = makeBalanceCurve(pooled[k.key]); });
   const diff = {};
   Object.keys(PLAYERS).forEach((b) => {
     const w = pooledAgg[b + '+任務'], wo = pooledAgg[b + '−任務'];
@@ -307,16 +348,22 @@ function economyReport() {
       const on = pooledAgg['online+任務'], off = pooledAgg['online−任務'], d3 = pooledAgg['every3h+任務'], dd = pooledAgg['daily+任務'];
       const brokeAll = kinds.reduce((a, k) => a + pooledAgg[k.key].broke.brokeRollAttempts, 0);
       const income = on.perGame.buskIncome.mean + on.perGame.missionIncome.mean;
+      const completelyBlockedGames = kinds.reduce((a, k) => a + pooledAgg[k.key].broke.gamesWithBrokeWait, 0);
+      const stackedKinds = kinds.filter((k) => pooledAgg[k.key].accumulation.gamesEverAbove830Share >= 0.5).map((k) => k.key + '（' + (pooledAgg[k.key].accumulation.gamesEverAbove830Share * 100).toFixed(1) + '%）');
+      const pressuredKinds = kinds.filter((k) => pooledAgg[k.key].rolls.affordableShareOfReachable.median < 0.5).map((k) => k.key + '（' + (pooledAgg[k.key].rolls.affordableShareOfReachable.median * 100).toFixed(1) + '%）');
       return [
         '全部 ' + kinds.length + ' 種策略 × ' + seeds.length * GAMES + ' 局共 ' + brokeAll + ' 次因旅費不足擲不了骰；等旅費占等待時數 ' + kinds.map((k) => pooledAgg[k.key].waitShare.waitMoney).reduce((a, b) => Math.max(a, b), 0) * 100 + '%（最大值）。',
         '一直在線（選最近）時每步車資 ' + on.farePerStep + '／' + off.farePerStep + '（做／不做任務），約等於每小時表演 ' + E.BUSK_PAY + '；擲骰時付得起的半徑中位只有 ' + on.rolls.affordableRadiusKm.median + '／' + off.rolls.affordableRadiusKm.median + ' 公里（上限 ' + E.STEP_LIMIT_KM + '），' + (on.rolls.fareLimitedShare * 100).toFixed(1) + '% 的擲骰有到得了卻付不起的站；結束剩餘中位 ' + on.perGame.finalMoney.median + '／' + off.perGame.finalMoney.median + '。',
         '每 3 小時上線者付得起半徑中位 ' + d3.rolls.affordableRadiusKm.median + ' 公里、每日上線者 ' + dd.rolls.affordableRadiusKm.median + ' 公里，剩餘中位 ' + d3.perGame.finalMoney.median + '／' + dd.perGame.finalMoney.median + '：離線補發讓旅費幾乎不構成限制。',
         '任務獎勵 ' + report0.rewards.join('/') + ' ＝表演 ' + report0.ratio.join('/') + ' 小時；一直在線每局平均任務收入 ' + on.perGame.missionIncome.mean + '（占收入 ' + Math.round((on.perGame.missionIncome.mean / income) * 1000) / 10 + '%），步數 ' + diff.online.stepsMeanDelta + '、時數中位 ' + diff.online.hoursMedianDelta + ' 小時。',
+        '堆積判讀：曾超過 830 的局比例 ≥ 50% 的玩家類型：' + (stackedKinds.length ? stackedKinds.join('、') : '無') + '。',
+        '旅費限制判讀：(1) 因旅費完全擲不了骰的局數：' + (completelyBlockedGames === 0 ? '0 局，沒有玩家被旅費卡住' : completelyBlockedGames + ' 局') + '；(2) ' + (pressuredKinds.length ? '旅費壓力：能去的範圍被縮小，但仍有下一步可走：' + pressuredKinds.join('、') : '擲骰時付得起的可達站占比中位低於 50% 的玩家類型：無') + '。',
       ];
     })(),
     pooled: pooledAgg,
     missionVsNoMission: diff,
     bySeed,
+    balanceCurve,
   };
   fs.mkdirSync(path.dirname(econOut), { recursive: true });
   fs.writeFileSync(econOut, JSON.stringify(report, null, 2) + '\n');
@@ -339,6 +386,14 @@ function economyReport() {
   seeds.forEach((s) => {
     const a = bySeed[s]['online+任務'], b = bySeed[s]['online−任務'];
     console.log('  seed ' + s + '：表演 ' + a.perGame.buskIncome.mean + '/' + b.perGame.buskIncome.mean + '、任務 ' + a.perGame.missionIncome.mean + '、車資 ' + a.perGame.fareSpent.mean + '/' + b.perGame.fareSpent.mean + '、剩餘中位 ' + a.perGame.finalMoney.median + '/' + b.perGame.finalMoney.median + '、被迫等旅費步 ' + a.broke.stepsDelayedByMoney + '/' + b.broke.stepsDelayedByMoney + '、限縮擲骰 ' + (a.rolls.fareLimitedShare * 100).toFixed(1) + '%/' + (b.rolls.fareLimitedShare * 100).toFixed(1) + '%');
+  });
+  console.log('平均餘額曲線（+任務；步數前 10 步／小時每 3 小時；格式：格=平均[中位,P10,P90](局數)）：');
+  ['online+任務', 'every3h+任務', 'daily+任務', 'random+任務'].forEach((key) => {
+    const c = balanceCurve[key];
+    const steps = c.byStep.slice(0, 10).map((x) => x.step + '=' + x.mean + '[' + x.median + ',' + x.p10 + ',' + x.p90 + '](' + x.contributionGames + ')').join(' ');
+    const hours = c.byElapsedHour.filter((x) => x.hour === '24+' || Number(x.hour) % 3 === 0).map((x) => x.hour + 'h=' + x.mean + '[' + x.median + ',' + x.p10 + ',' + x.p90 + '](' + x.contributionGames + ')').join(' ');
+    console.log('  ' + key + ' 步 ' + steps);
+    console.log('  ' + key + ' 時 ' + hours);
   });
   console.log('重點：');
   report.findings.forEach((f) => console.log('  · ' + f));
