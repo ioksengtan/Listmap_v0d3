@@ -495,7 +495,11 @@
       return b;
     }
     function fitAll() {
-      map.fitBounds(fullBounds(), { padding: [16, 16], maxZoom: 17, animate: false });
+      // The street runs north-south and the phone map is short, so whole zoom steps would leave it far too small.
+      // Allow quarter steps for this one frame only; everything else keeps whole-step zoom.
+      map.options.zoomSnap = 0.25;
+      map.fitBounds(fullBounds(), { padding: [12, 12], maxZoom: 17, animate: false });
+      map.options.zoomSnap = 1;
     }
 
     function render(index) {
