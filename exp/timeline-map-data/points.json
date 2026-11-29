@@ -1,0 +1,78 @@
+{
+  "checked": "2026-11-29",
+  "note": "Experiment data for exp/timeline-map.html only. Not part of data/landmarks.csv. Story-step narrative years live in the page; the existence and status of each point live here, separately.",
+  "statuses": {
+    "present": "存在",
+    "demolished": "已拆除",
+    "rebuilding": "已拆除，改建中",
+    "reopened": "新大樓開業",
+    "unknown": "年代未知"
+  },
+  "sources": {
+    "temple": { "title": "台北霞海城隍廟：廟方沿革", "url": "http://www.tpecitygod.org/culture-and-history-01.html" },
+    "market": { "title": "臺北市市場處：臺北市公有永樂市場", "url": "https://www.tcma.gov.taipei/News_Content.aspx?n=1A4C7120ABFD0F9F&s=C58B40D5621B5A00&sms=26C5BF03E7963F4E" },
+    "district": { "title": "臺北市大同區公所：迪化街", "url": "https://dtdo.gov.taipei/cp.aspx?n=F2ECB03E9CDBE130" },
+    "pictorial": { "title": "臺北旅遊網《台北畫刊》107 年 10 月", "url": "https://www.travel.taipei/zh-tw/pictorial/article/18490" },
+    "plan": { "title": "臺北市政府都市發展局：大稻埕歷史風貌特定專用區都市計畫說明書", "url": "https://webgis.udd.gov.taipei/book/P089002.pdf" },
+    "wharf": { "title": "臺北市政府工務局水利工程處：延平河濱公園", "url": "https://heo.gov.taipei/cp.aspx?n=381E79DC033A0624" }
+  },
+  "landmarks": {
+    "207700": { "name": "臺北市公有永樂市場", "lat": 25.0548967, "lng": 121.5105532 },
+    "207701": { "name": "台北霞海城隍廟", "lat": 25.0556263, "lng": 121.5102099 },
+    "207702": { "name": "迪化街一段", "lat": 25.0568709, "lng": 121.5112494 },
+    "207703": { "name": "大稻埕碼頭", "lat": 25.056729, "lng": 121.5079287 }
+  },
+  "points": [
+    {
+      "id": "207701",
+      "landmark": "207701",
+      "name": "台北霞海城隍廟",
+      "founded": 1859,
+      "founded_source": "temple",
+      "states": [
+        { "from": 1859, "status": "present", "label": "在今址（1859 年落成）", "source": "temple" }
+      ]
+    },
+    {
+      "id": "207700-1908",
+      "landmark": "207700",
+      "name": "永樂市場（原市場）",
+      "founded": 1908,
+      "founded_source": "market",
+      "states": [
+        { "from": 1908, "to": 1982, "status": "present", "label": "原市場（1908 年成立）", "source": "market" },
+        { "from": 1982, "to": 1985, "status": "rebuilding", "label": "原市場 1982 年拆除，改建中", "source": "market" }
+      ]
+    },
+    {
+      "id": "207700-1985",
+      "landmark": "207700",
+      "name": "永樂市場（改建綜合大樓）",
+      "founded": 1985,
+      "founded_source": "market",
+      "states": [
+        { "from": 1985, "status": "reopened", "label": "改建綜合大樓（1985 年開業）", "source": "market" }
+      ]
+    },
+    {
+      "id": "207702",
+      "landmark": "207702",
+      "name": "迪化街一段",
+      "founded": null,
+      "founded_note": "查不到可核對的創建年，不寫。1977 年是規劃事件年，不是街道創建年。",
+      "states": [
+        { "from": 1977, "status": "present", "label": "故事場景（1977 年起的規劃與保存事件；創建年未知）", "source": "district" }
+      ]
+    },
+    {
+      "id": "207703",
+      "landmark": "207703",
+      "name": "大稻埕碼頭",
+      "founded": null,
+      "founded_note": "查不到能對應這個釘點的創立年，只在「現在」出現。",
+      "states": [
+        { "from": "present", "status": "present", "label": "現況（創立年未知）", "source": "wharf" }
+      ]
+    }
+  ]
+}
