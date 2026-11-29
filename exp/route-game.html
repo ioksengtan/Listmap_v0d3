@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>機場港口旅行遊戲（實驗）</title>
+  <!--
+    Experimental route game. Pure static page, no backend.
+    Endpoints: exp/route-game-data/nodes.json (airports from OurAirports, ports from Natural Earth).
+    Nearby stories: ../data/static.json, stories with visibility "public" only.
+    Local storage keys all start with "listmap-route-game-".
+    Game-passed stamps are never written into the footprint map's "visited" data.
+    Rules follow the design spec, sections 1 and 2, plus the playtest votes in section 7
+    (arrive within 50 km, "one more step" applies automatically, renamed extend card).
+    Optional URL parameter ?seed=<number> makes a game repeatable.
+  -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
+    integrity="sha512-xodZBNTC5n17Xt2atTPuE1HxjVMSvLVW9ocqUKLsCC5CXdbqCmblAshOMAS6/keqq/sMZMZ19scR4PsZChSR7A=="
+    crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"
+    integrity="sha512-XQoYMqMTK8LvdxXYG3nZ448hOEQiglfqkJs1NOQV44cWnUrBc8PkAOcXy20w0vlaXaVUearIOBhiXZ5V3ynxwA=="
+    crossorigin=""></script>
+  <style>
+    :root {
+      --ink: #1d1a16;
+      --muted: #6b6258;
+      --paper: #f7f1e6;
+      --paper-deep: #ede3d0;
+      --line: #e4d8c4;
+      --card: #fffdf8;
+      --accent: #8a3b12;
+      --air: #2b5c8a;
+      --sea: #2a7a72;
+      --rail: #7a4a8a;
+      --road: #8a6a1f;
+      --story: #b23a2e;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background:
+        repeating-linear-gradient(0deg, transparent, transparent 2px,
+          rgba(90, 70, 40, 0.015) 2px, rgba(90, 70, 40, 0.015) 3px),
+        var(--paper);
+      color: var(--ink);
+      font-family: "Iwanami", "Source Han Serif TC", "Noto Serif TC", Georgia, serif;
+      line-height: 1.55;
+    }
+    .banner {
+      background: var(--accent);
+      color: #fff8ee;
+      padding: 8px 16px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+    main {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+    .sans, button, .lead, .panel, .hud, .cards, .foot, .note, .dialog, .route-list, .book {
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+    .kicker {
+      margin: 0 0 6px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    h1 { margin: 0 0 8px; font-size: 1.55rem; }
+    h2 { margin: 0 0 8px; font-size: 1.15rem; }
+    h3 { margin: 0 0 6px; font-size: 1rem; }
+    p { margin: 0 0 10px; }
+    a { color: var(--accent); overflow-wrap: anywhere; word-break: break-word; }
+    .lead { font-size: 14px; color: #3f392f; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: #3f392f;
+      overflow-wrap: anywhere;
+    }
+    .panel ul, .panel ol { margin: 0 0 8px; padding-left: 1.3em; }
+    .panel li { margin: 0 0 4px; }
+    [hidden] { display: none !important; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+    button {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: inherit;
+      background: var(--card);
+      border: 1px solid #c9b89a;
+      border-radius: 999px;
+      padding: 9px 14px;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff8ee; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #2b4c7e; outline-offset: 2px; }
+
+    .map-card {
+      margin: 0 -16px 12px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: #e7f0f4;
+      position: relative;
+    }
+    #map { width: 100%; height: 300px; }
+    /* 寬螢幕的圓角只裁 #map，不在 .map-card 上 overflow: hidden，免得右下角圖磚署名被切掉。 */
+    @media (min-width: 640px) {
+      #map { height: 380px; border-radius: 15px; overflow: hidden; }
+      .map-card { margin: 0 0 12px; border: 1px solid var(--line); border-radius: 16px; }
+      #map .leaflet-bottom.leaflet-right { right: 10px; bottom: 6px; }
+      #map .leaflet-control-attribution { border-radius: 6px; }
+    }
+    #map .leaflet-control-attribution { font-size: 11px; background: rgba(255, 255, 255, 0.88); }
+    .map-fallback {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; text-align: center;
+      font-family: ui-sans-serif, system-ui, sans-serif; font-size: 13px; color: var(--muted);
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin: 0 0 10px;
+    }
+    .hud div {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 6px 8px;
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 0;
+    }
+    .hud strong { display: block; font-size: 17px; color: var(--ink); }
+    .where { font-size: 14px; margin: 0 0 8px; overflow-wrap: anywhere; }
+    .mode-tag {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .mode-air { background: var(--air); }
+    .mode-sea { background: var(--sea); }
+    .mode-rail { background: var(--rail); }
+    .mode-road { background: var(--road); }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin: 0 0 10px;
+      padding: 0;
+      list-style: none;
+    }
+    @media (min-width: 640px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .card {
+      width: 100%;
+      text-align: left;
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: var(--card);
+      border: 1px solid #c9b89a;
+      box-shadow: 0 2px 0 rgba(90, 70, 40, 0.12);
+      font-weight: 400;
+      display: block;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .card .kind { font-size: 11px; letter-spacing: 0.08em; color: var(--muted); display: block; }
+    .card .title { font-size: 15px; font-weight: 700; display: block; margin: 2px 0; }
+    .card .meta { font-size: 12px; color: #3f392f; display: block; }
+    .card.place { border-left: 6px solid var(--accent); }
+    .card.mode { border-left: 6px solid var(--air); background: #f4f7fb; }
+    .card.res { border-left: 6px solid var(--road); background: #fbf6ea; }
+    .badge {
+      display: inline-block;
+      margin: 4px 4px 0 0;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid currentColor;
+    }
+    .badge.story { color: var(--story); }
+    .badge.goal { color: #2e7d32; }
+    .badge.closer { color: #2b5c8a; }
+    .badge.extra { color: var(--road); }
+    .badge.arrive { color: #fff; background: #2e7d32; border-color: #2e7d32; }
+    .badge.closer { background: #e8f0f8; font-size: 12px; }
+    .card-wrap { min-width: 0; }
+    /* 「看附近故事」放在牌面外的獨立按鈕列，用故事紅底白字，和牌面（米白底）明顯分開。 */
+    .peek-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--line);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .peek-row .peek {
+      font-size: 12px;
+      padding: 4px 12px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--story);
+      border-color: var(--story);
+      border-radius: 8px;
+    }
+    .steps-note { font-size: 13px; font-weight: 700; color: #2e6b2e; margin: 0 0 8px; }
+
+    .resources { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+    .resources button { font-size: 13px; padding: 6px 10px; }
+    .stamps-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .stamp {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 0; max-width: 100%;
+      padding: 3px 9px;
+      border: 2px dashed #a14a1c;
+      border-radius: 10px;
+      color: #8a3b12;
+      background: rgba(255, 250, 238, 0.9);
+      font-size: 12px; font-weight: 700;
+      transform: rotate(-2deg);
+      overflow-wrap: anywhere;
+    }
+    .stamp.goal { border-style: double; border-width: 4px; color: #2e6b2e; border-color: #2e6b2e; }
+    .stamp.unfinished { color: #6b6258; border-color: #8a8174; }
+    .log { font-size: 13px; color: var(--muted); margin: 0 0 8px; min-height: 1.5em; }
+
+    .dialog-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(29, 26, 22, 0.45);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 12px;
+      z-index: 2000;
+    }
+    @media (min-width: 640px) { .dialog-backdrop { align-items: center; } }
+    .dialog {
+      width: 100%; max-width: 460px; max-height: 85vh; overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+    .dialog ul { list-style: none; margin: 0 0 8px; padding: 0; }
+    .dialog li { margin: 0 0 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fffaf0; }
+    .dialog small { color: var(--muted); }
+
+    .route-list { margin: 0 0 8px; padding-left: 1.4em; font-size: 14px; }
+    .route-list li { margin: 0 0 4px; overflow-wrap: anywhere; }
+    .big-number { font-size: 26px; font-weight: 700; color: var(--ink); }
+    textarea.share {
+      width: 100%; min-height: 110px; font: inherit; font-size: 13px;
+      border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: #fffaf0;
+      resize: vertical;
+    }
+    .book h3 { margin-top: 10px; }
+    .book .stamps-strip { margin-bottom: 8px; }
+    .foot {
+      margin-top: 20px;
+      font-size: 12px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+    .foot p { margin: 0 0 8px; }
+    .foot a { color: var(--muted); }
+    .leaflet-container { font-family: ui-sans-serif, system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <div class="banner">實驗頁 · 非正式功能 · 不會自動發布</div>
+  <main>
+    <p class="kicker">實驗頁</p>
+    <h1>機場港口旅行遊戲</h1>
+
+    <!-- 封面 -->
+    <section id="screen-cover" data-screen="cover">
+      <p class="lead">從一座機場或港口出發，用十步走到另一端的終點；走到終點 50 公里內的任一機場或港口就算抵達。每一回合抽三張牌、選一張：走一段路、換一種走法，或收一張資源牌。路過的端點會蓋上「遊戲路過」戳章；附近有 Listmap 公開故事時，會翻出故事卡。</p>
+      <div class="panel">
+        <h2>怎麼玩</h2>
+        <ul>
+          <li>基本有 10 步。每選一張「地點牌」就扣 1 步，並在地圖上畫線；第一次抵達的端點才會蓋一枚戳章。</li>
+          <li>「交通方法牌」立刻換成空運、海運、鐵路或公路，不移動、不扣步，並馬上補滿三張牌繼續選。每回合最多換一次。</li>
+          <li>每段距離有上限：空運只在機場之間，4,000 公里；海運只在港口之間，2,500 公里；鐵路任意兩端點，800 公里；公路任意兩端點，400 公里。</li>
+          <li>走到距離終點大圓距離 50 公里以內的任一端點（機場或港口都算，含終點本身）就算抵達。終點是機場還是港口會寫在確認畫面與對局畫面上。</li>
+          <li>「資源牌」：選了「多 1 步」會立刻自動生效，本局可用步數變成 11，畫面會註明「已自動加上 1 步」，不必另外按按鈕，一局最多一次。「額外重抽」與「這一程走更遠」放進手頭，最多 2 張；「這一程走更遠」要在抵達之後、下一輪抽牌之前啟用。</li>
+          <li>只要目前走得到比現在更靠近終點的端點（含要換一種交通方法才走得到的），每一輪三張牌裡一定至少有一張「更靠近終點」的地點牌。另外每局有一次免費重抽。</li>
+          <li>步數用完還沒到也沒關係：已蓋的「遊戲路過」戳章會留在戳章冊。</li>
+        </ul>
+        <p>機場牌上會標出國際航空運輸協會（International Air Transport Association）機場代碼，之後簡稱「機場代碼」。距離一律是大圓距離，只供遊戲，不作導航。</p>
+      </div>
+      <p class="log" id="load-status" role="status">正在讀取端點與故事資料…</p>
+      <div class="btn-row">
+        <button type="button" class="primary" id="btn-new" disabled>抽一組起點與終點</button>
+        <button type="button" id="btn-book-cover">打開戳章冊</button>
+      </div>
+    </section>
+
+    <!-- 地圖（確認、對局、結算共用） -->
+    <div class="map-card" id="map-card" hidden>
+      <div id="map" aria-label="路線地圖"></div>
+      <div class="map-fallback" id="map-fallback" hidden>地圖元件沒有載入，仍可以照常玩；路線會列在下方。</div>
+    </div>
+
+    <!-- 確認起終點 -->
+    <section id="screen-confirm" data-screen="confirm" hidden>
+      <div class="panel">
+        <h2>這一局的起點與終點</h2>
+        <p id="confirm-start"></p>
+        <p id="confirm-end"></p>
+        <p id="confirm-info"></p>
+        <div class="btn-row">
+          <button type="button" class="primary" id="btn-start">出發</button>
+          <button type="button" id="btn-repick">換一組</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 對局 -->
+    <section id="screen-play" data-screen="play" hidden>
+      <div class="hud" aria-live="polite">
+        <div>剩餘步數<strong id="hud-steps">10</strong></div>
+        <div>離終點<strong id="hud-km">—</strong></div>
+        <div>戳章<strong id="hud-stamps">0</strong></div>
+      </div>
+      <p class="steps-note" id="steps-note" hidden></p>
+      <p class="where" id="where"></p>
+      <p class="where" id="goal-line"></p>
+      <p class="log" id="log" role="status"></p>
+      <h2 class="sans" id="cards-heading">選一張牌</h2>
+      <ul class="cards" id="cards"></ul>
+      <div class="btn-row" id="draw-row">
+        <button type="button" class="primary" id="btn-draw">抽下一輪三張牌</button>
+        <button type="button" id="btn-reroll">免費重抽（剩 1 次）</button>
+      </div>
+      <div class="panel">
+        <h3>手頭資源（最多 2 張）</h3>
+        <div class="resources" id="resources"></div>
+        <p class="log" id="res-note"></p>
+        <h3>本局戳章</h3>
+        <ul class="stamps-strip" id="play-stamps"></ul>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="btn-giveup">結束這一局</button>
+      </div>
+    </section>
+
+    <!-- 結算 -->
+    <section id="screen-result" data-screen="result" hidden>
+      <div class="panel">
+        <h2 id="result-title"></h2>
+        <p>離終點還剩 <span class="big-number" id="result-km">0</span> 公里</p>
+        <p id="result-summary"></p>
+        <h3>完整路線</h3>
+        <ol class="route-list" id="result-route"></ol>
+        <h3>這一局蓋的「遊戲路過」戳章</h3>
+        <p class="note">「遊戲路過」只代表在遊戲裡路過，不是真的去過，也不會寫進足跡塗色地圖的「去過」。</p>
+        <ul class="stamps-strip" id="result-stamps"></ul>
+        <h3>分享文字</h3>
+        <p class="note">複製後由你自己決定要不要貼出去；這個頁面不會代為發布。</p>
+        <textarea class="share" id="share-text" readonly></textarea>
+        <div class="btn-row">
+          <button type="button" id="btn-copy">複製分享文字</button>
+          <button type="button" id="btn-book-result">打開戳章冊</button>
+          <button type="button" class="primary" id="btn-again">再來一局</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 戳章冊 -->
+    <section id="screen-book" data-screen="book" hidden>
+      <div class="panel book">
+        <h2>戳章冊（遊戲路過）</h2>
+        <p>這裡的戳章都是「遊戲路過」：只代表在遊戲裡路過，不是真的去過。只存在這台裝置的瀏覽器裡，不會寫進足跡塗色地圖的「去過」。</p>
+        <p id="book-summary"></p>
+        <h3>成功抵達的終點</h3>
+        <ul class="stamps-strip" id="book-goal"></ul>
+        <h3>途中路過</h3>
+        <ul class="stamps-strip" id="book-passed"></ul>
+        <h3>未完成那一局走過的點</h3>
+        <ul class="stamps-strip" id="book-unfinished"></ul>
+        <div class="btn-row">
+          <button type="button" class="primary" id="btn-book-new">來一局</button>
+          <button type="button" id="btn-book-back">回封面</button>
+          <button type="button" id="btn-book-clear">清除戳章冊</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p>端點資料（2026-11-29 擷取）：機場來自 OurAirports（<a href="https://ourairports.com/data/">https://ourairports.com/data/</a>，公眾領域，GitHub 授權檔為 The Unlicense），港口來自 Natural Earth（<a href="https://www.naturalearthdata.com/">https://www.naturalearthdata.com/</a>，公眾領域，下載自官方維護的 GitHub 儲存庫 <a href="https://github.com/nvkelso/natural-earth-vector">https://github.com/nvkelso/natural-earth-vector</a>）。Made with Natural Earth. 說明見 <a href="route-game-data/README.md">端點資料說明</a>。</p>
+      <p>地圖圖磚：© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 貢獻者。地圖圖磚來自 OpenStreetMap，圖上的界線不代表 Listmap 的立場。端點資料沒有使用 OpenStreetMap 資料庫。台灣與日本端點的中文名為人工翻譯，非來自其他資料庫。</p>
+      <p>附近故事只取 Listmap 可見度為公開的故事與地標。距離為大圓距離，只供遊戲與地圖瀏覽，不作航空或航海導航。</p>
+      <p><a href="index.html">← 回實驗頁目錄</a> · <a href="../index.html">回 Listmap 首頁</a></p>
+    </footer>
+  </main>
+
+  <div class="dialog-backdrop" id="story-dialog" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="story-title">
+      <p class="kicker">附近故事</p>
+      <h2 id="story-title"></h2>
+      <p id="story-lead"></p>
+      <ul id="story-list"></ul>
+      <div class="btn-row">
+        <button type="button" class="primary" id="btn-story-close">略過，繼續</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // ---- 常數 ----
+    var KEY_PREFIX = 'listmap-route-game-';
+    var KEY_GAMES = KEY_PREFIX + 'games-v1';
+    var KEY_CURRENT = KEY_PREFIX + 'current-game-v1';
+    var BASE_STEPS = 10;
+    var STORY_RADIUS_KM = 30;
+    var PAIR_MIN_KM = 3000;
+    var PAIR_MAX_KM = 8000;
+    // 一兩步就能走到的組合太容易（試玩後調整）：最少要 3 步才配成一局。
+    var PAIR_MIN_STEPS = 3;
+    var STORY_GUARANTEE_AFTER_LEGS = 4;
+    var ARRIVE_WITHIN_KM = 50;   // 投票 C：走到終點 50 公里內的任一端點就算抵達
+    var MODES = {
+      air: { label: '空運', limit: 4000, extend: 1000, color: '#2b5c8a', dash: null },
+      sea: { label: '海運', limit: 2500, extend: 600, color: '#2a7a72', dash: '8 6' },
+      rail: { label: '鐵路', limit: 800, extend: 200, color: '#7a4a8a', dash: '2 6' },
+      road: { label: '公路', limit: 400, extend: 100, color: '#8a6a1f', dash: '1 4' }
+    };
+    var MODE_KEYS = ['air', 'sea', 'rail', 'road'];
+    var RESOURCES = {
+      extraStep: { label: '多 1 步', desc: '選了就自動生效：本局可用步數從 10 變成 11，不必另外按按鈕；一局最多一次。' },
+      reroll: { label: '額外重抽', desc: '看著目前三張牌、還沒選之前，把三張全部換掉。' },
+      extend: { label: '這一程走更遠', desc: '抵達之後、下一輪抽牌之前啟用；依當時交通方法加長下一次抽牌的距離上限。' }
+    };
+    var RES_KEYS = ['extraStep', 'reroll', 'extend'];
+
+    // ---- 亂數（可用 ?seed= 重現） ----
+    var seedParam = new URLSearchParams(location.search).get('seed');
+    var rand = Math.random;
+    if (seedParam !== null && seedParam !== '' && isFinite(Number(seedParam))) {
+      var s = (Number(seedParam) >>> 0) || 1;
+      rand = function () {
+        s = (s + 0x6D2B79F5) >>> 0;
+        var t = s;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function randInt(n) { return Math.floor(rand() * n); }
+    function shuffle(arr) {
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = randInt(i + 1);
+        var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+      }
+      return arr;
+    }
+    function weightedPick(items, weightFn) {
+      var total = 0, ws = items.map(function (it) { var w = Math.max(0, weightFn(it)); total += w; return w; });
+      if (!items.length) return null;
+      if (total <= 0) return items[randInt(items.length)];
+      var r = rand() * total;
+      for (var i = 0; i < items.length; i++) { r -= ws[i]; if (r <= 0) return items[i]; }
+      return items[items.length - 1];
+    }
+
+    // ---- 小工具 ----
+    function $(id) { return document.getElementById(id); }
+    function el(tag, cls, text) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+      return e;
+    }
+    function fmtKm(km) { return Math.round(km).toLocaleString('zh-TW'); }
+    function haversine(lat1, lng1, lat2, lng2) {
+      var R = 6371, toRad = Math.PI / 180;
+      var dLat = (lat2 - lat1) * toRad, dLng = (lng2 - lng1) * toRad;
+      var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+    }
+
+    // ---- 資料 ----
+    var nodes = [];        // {id, kind, name, name_zh, lat, lng, iata, stories: [{story_id,title,landmark,km}]}（不含國家或地區欄位）
+    var N = 0;
+    var dist = null;       // Float32Array N*N
+    var anyAdj = [];       // 任一交通方法一步可達（不含加長）
+
+    function D(a, b) { return dist[a * N + b]; }
+    // 顯示名稱：有 name_zh 時中文為主標、來源名稱為副標；沒有時只用來源名稱。不顯示國家或地區。
+    function kindLabel(n) { return n.kind === 'airport' ? '機場' : '港口'; }
+    function mainName(n) { return n.name_zh || n.name; }
+    function subName(n) { return n.name_zh ? n.name : ''; }
+    function displayName(n) { return n.name_zh ? n.name_zh + '（' + n.name + '）' : n.name; }
+    function shortName(n) { return displayName(n) + (n.iata ? ' ' + n.iata : ''); }
+    function nodeLabel(n) {
+      return displayName(n) + ' · ' + kindLabel(n) + (n.iata ? ' · 機場代碼 ' + n.iata : '');
+    }
+    function nearGoal(j) { return D(j, game.end) <= ARRIVE_WITHIN_KM; }
+    function hasStory(i) { return nodes[i].stories.length > 0; }
+
+    function legal(mode, a, b, extraKm) {
+      if (a === b) return false;
+      var na = nodes[a], nb = nodes[b];
+      if (mode === 'air' && (na.kind !== 'airport' || nb.kind !== 'airport')) return false;
+      if (mode === 'sea' && (na.kind !== 'port' || nb.kind !== 'port')) return false;
+      return D(a, b) <= MODES[mode].limit + (extraKm || 0);
+    }
+    function reachable(mode, from, extraKm) {
+      var out = [];
+      for (var j = 0; j < N; j++) if (legal(mode, from, j, extraKm)) out.push(j);
+      return out;
+    }
+    function bfs(src) {
+      var d = new Int16Array(N).fill(-1);
+      d[src] = 0;
+      var q = [src];
+      for (var h = 0; h < q.length; h++) {
+        var u = q[h];
+        anyAdj[u].forEach(function (v) { if (d[v] < 0) { d[v] = d[u] + 1; q.push(v); } });
+      }
+      return d;
+    }
+
+    function prepare(nodeData, staticData) {
+      nodes = nodeData.nodes.filter(function (n) {
+        return isFinite(n.lat) && isFinite(n.lng) && (n.kind === 'airport' || n.kind === 'port');
+      }).map(function (n) {
+        // 只拷顯示需要的欄位；cc 等國家或地區欄位不進顯示用物件。
+        return {
+          id: String(n.id), kind: n.kind, name: n.name,
+          name_zh: typeof n.name_zh === 'string' ? n.name_zh.trim() : '',
+          lat: +n.lat, lng: +n.lng, iata: n.iata || '', stories: []
+        };
+      });
+      N = nodes.length;
+      dist = new Float32Array(N * N);
+      for (var i = 0; i < N; i++) {
+        for (var j = i + 1; j < N; j++) {
+          var d = haversine(nodes[i].lat, nodes[i].lng, nodes[j].lat, nodes[j].lng);
+          dist[i * N + j] = d; dist[j * N + i] = d;
+        }
+      }
+      anyAdj = [];
+      for (i = 0; i < N; i++) {
+        var adj = [];
+        for (j = 0; j < N; j++) {
+          if (i === j) continue;
+          if (legal('rail', i, j) || legal('air', i, j) || legal('sea', i, j)) adj.push(j);
+        }
+        anyAdj.push(adj);
+      }
+
+      // 只取可見度為公開的故事；地標沒有可見度欄，跟著所屬故事。
+      var publicStories = {};
+      (staticData.stories || []).forEach(function (st) {
+        if (String(st.visibility || '').trim() === 'public') publicStories[String(st.story_id)] = st;
+      });
+      var landmarks = [];
+      (staticData.landmarks || []).forEach(function (lm) {
+        var st = publicStories[String(lm.story_id)];
+        if (!st) return;
+        if (lm.visibility != null && String(lm.visibility).trim() !== 'public') return;
+        var lat = parseFloat(lm.lat), lng = parseFloat(lm.lng);
+        if (!isFinite(lat) || !isFinite(lng)) return;
+        landmarks.push({ lat: lat, lng: lng, name: lm.name || '', story: st });
+      });
+      nodes.forEach(function (n) {
+        var best = {};
+        landmarks.forEach(function (lm) {
+          if (Math.abs(lm.lat - n.lat) > 0.6) return;
+          var km = haversine(n.lat, n.lng, lm.lat, lm.lng);
+          if (km > STORY_RADIUS_KM) return;
+          var sid = String(lm.story.story_id);
+          if (!best[sid] || best[sid].km > km) {
+            best[sid] = { story_id: sid, title: lm.story.title || ('故事 ' + sid), landmark: lm.name, km: km };
+          }
+        });
+        n.stories = Object.keys(best).map(function (k) { return best[k]; })
+          .sort(function (a, b) { return a.km - b.km; });
+      });
+    }
+
+    // ---- 起終點配對 ----
+    var bfsCache = {};
+    function bfsFrom(i) { if (!bfsCache[i]) bfsCache[i] = bfs(i); return bfsCache[i]; }
+
+    function pickPair() {
+      var storyNodes = [];
+      for (var i = 0; i < N; i++) if (hasStory(i)) storyNodes.push(i);
+      for (var attempt = 0; attempt < 4000; attempt++) {
+        // 優先讓起點或終點靠近故事；其餘時候全世界任選。
+        var start = (storyNodes.length && rand() < 0.35) ? storyNodes[randInt(storyNodes.length)] : randInt(N);
+        var ends = [];
+        for (var j = 0; j < N; j++) {
+          var d = D(start, j);
+          if (d >= PAIR_MIN_KM && d <= PAIR_MAX_KM) ends.push(j);
+        }
+        if (!ends.length) continue;
+        var end = weightedPick(ends, function (j) { return hasStory(j) ? 3 : 1; });
+        var dS = bfsFrom(start), dE = bfsFrom(end);
+        if (dS[end] < PAIR_MIN_STEPS || dS[end] > BASE_STEPS) continue;
+        // 必須存在一條最多 10 步、且經過至少一個故事附近端點的路徑。
+        var witness = -1;
+        for (var v = 0; v < N; v++) {
+          if (!hasStory(v) || dS[v] < 0 || dE[v] < 0) continue;
+          if (dS[v] + dE[v] <= BASE_STEPS) { witness = v; break; }
+        }
+        if (witness < 0) continue;
+        return { start: start, end: end, minSteps: dS[end], witness: witness };
+      }
+      return null;
+    }
+
+    // ---- 本機儲存 ----
+    function loadGames() {
+      try {
+        var raw = localStorage.getItem(KEY_GAMES);
+        var list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch (e) { return []; }
+    }
+    function saveGames(list) {
+      try { localStorage.setItem(KEY_GAMES, JSON.stringify(list.slice(-200))); } catch (e) { /* 儲存空間不足時只略過 */ }
+    }
+    // 上次沒結束就離開的那一局，當作未完成保留戳章。
+    function settleAbandoned() {
+      try {
+        var raw = localStorage.getItem(KEY_CURRENT);
+        if (!raw) return;
+        var g = JSON.parse(raw);
+        localStorage.removeItem(KEY_CURRENT);
+        if (!g || !g.id || !Array.isArray(g.stamps)) return;
+        var list = loadGames();
+        if (list.some(function (x) { return x.id === g.id; })) return;
+        g.result = 'unfinished';
+        list.push(g);
+        saveGames(list);
+      } catch (e) { /* 忽略壞掉的暫存 */ }
+    }
+    // 只存名稱、中文名（若有）、種類與機場代碼；不存國家或地區欄位、不存國旗。
+    function nodeRecord(i) {
+      var n = nodes[i];
+      var r = { id: n.id, name: n.name, kind: n.kind };
+      if (n.name_zh) r.name_zh = n.name_zh;
+      if (n.iata) r.iata = n.iata;
+      return r;
+    }
+    function recordFor(game, result) {
+      var rec = {
+        id: game.id,
+        at: game.startedAt,
+        result: result,
+        start: nodeRecord(game.start),
+        end: nodeRecord(game.end),
+        stamps: game.stamps.map(nodeRecord),
+        remainingKm: Math.round(D(game.cur, game.end))
+      };
+      if (result === 'won') rec.arrivedAt = nodeRecord(game.cur);
+      return rec;
+    }
+    function saveCurrent() {
+      if (!game || game.over) return;
+      try { localStorage.setItem(KEY_CURRENT, JSON.stringify(recordFor(game, 'playing'))); } catch (e) { /* 略過 */ }
+    }
+
+    // ---- 遊戲狀態 ----
+    var game = null;
+    var pendingPair = null;
+
+    function newGame(pair) {
+      var startNode = nodes[pair.start];
+      game = {
+        id: Date.now().toString(36) + '-' + Math.floor(rand() * 1e6).toString(36),
+        startedAt: new Date().toISOString(),
+        start: pair.start,
+        end: pair.end,
+        cur: pair.start,
+        mode: startNode.kind === 'airport' ? 'air' : 'sea',
+        maxSteps: BASE_STEPS,
+        stepsUsed: 0,
+        legs: [],                  // {from,to,mode,km,extended}
+        stamps: [],                // 已蓋戳章的端點（不含起點）
+        visited: {},               // 走過的端點（含起點）
+        hand: [],                  // 手頭資源
+        extraStepUsed: false,
+        freeRerollLeft: 1,
+        modeChangedThisTurn: false,
+        extendArmed: false,
+        storyShown: false,
+        cards: null,               // 目前三張牌
+        cardsHavePlace: false,
+        phase: 'await-draw',       // await-draw | choosing
+        over: false,
+        won: false,
+        endedEarly: false
+      };
+      game.visited[pair.start] = true;
+    }
+
+    function stepsLeft() { return game.maxSteps - game.stepsUsed; }
+    function closerThanNow(j) { return D(j, game.end) < D(game.cur, game.end) - 1e-6; }
+
+    // 抽牌時的距離加長：只看「當時」的交通方法。
+    function extraFor(mode) { return game.extendArmed ? MODES[mode].extend : 0; }
+
+    // 依目前狀態抽三張牌。kind: 'normal' | 'refill' | 'reroll' | 'resource'
+    function drawCards(kind) {
+      var cur = game.cur, mode = game.mode;
+      var allowModeCards = !game.modeChangedThisTurn;
+      var cards = [];
+      var usedNodes = {};
+      var dE = bfsFrom(game.end);
+      var curExtra = extraFor(mode);
+      var reach = reachable(mode, cur, curExtra);
+
+      function placeCard(j, viaMode, tag) {
+        usedNodes[j] = true;
+        var m = viaMode || mode;
+        return {
+          type: 'place', node: j, viaMode: viaMode || null, tag: tag || null,
+          km: D(cur, j),
+          extended: extraFor(m) > 0 && D(cur, j) > MODES[m].limit
+        };
+      }
+      // 找一張符合條件的地點牌：先用目前方法，不行再附上可用的交通方法。
+      function forcedPlace(pred, tag) {
+        var cand = reach.filter(function (j) { return !usedNodes[j] && pred(j); });
+        if (cand.length) {
+          return placeCard(weightedPick(cand, placeWeight), null, tag);
+        }
+        var options = [];
+        MODE_KEYS.forEach(function (m) {
+          if (m === mode) return;
+          reachable(m, cur, extraFor(m)).forEach(function (j) {
+            if (!usedNodes[j] && pred(j)) options.push({ j: j, m: m });
+          });
+        });
+        if (!options.length) return null;
+        var pick = weightedPick(options, function (o) { return placeWeight(o.j); });
+        return placeCard(pick.j, pick.m, tag);
+      }
+      function placeWeight(j) {
+        var w = 1;
+        if (nearGoal(j)) w += 8;
+        if (dE[j] >= 0 && dE[j] < dE[cur]) w += 4;
+        if (closerThanNow(j)) w += 2;
+        if (hasStory(j)) w += 2.5;          // 優先經過有故事附近的端點
+        if (game.visited[j]) w *= 0.15;
+        if (dE[j] >= 0 && dE[j] > stepsLeft() - 1) w *= 0.5;
+        return w;
+      }
+
+      // 1. 故事卡保障
+      if (!game.storyShown && game.legs.length >= STORY_GUARANTEE_AFTER_LEGS) {
+        var sc = forcedPlace(function (j) { return hasStory(j); }, 'story-guarantee');
+        if (sc) cards.push(sc);
+      }
+      // 2. 保底：只要走得到更靠近終點的端點（含換交通方法才走得到），每一輪都至少放一張。
+      if (!cards.some(function (c) { return closerThanNow(c.node); })) {
+        var pc = forcedPlace(closerThanNow, 'closer-guarantee');
+        if (pc) cards.push(pc);
+      }
+
+      // 3. 至少一張目前方法到得了的地點牌（換方法後的補牌一定要有）
+      var freeReach = reach.filter(function (j) { return !usedNodes[j]; });
+      if (!cards.some(function (c) { return c.type === 'place'; }) && freeReach.length) {
+        cards.push(placeCard(weightedPick(freeReach, placeWeight)));
+      }
+
+      // 4. 其餘位置
+      var modeOptions = allowModeCards ? MODE_KEYS.filter(function (m) {
+        return m !== mode && reachable(m, cur, 0).length > 0;
+      }) : [];
+      // 「多 1 步」選了就自動生效、不佔手頭；其餘資源牌要手頭未滿 2 張。
+      var resOptions = RES_KEYS.filter(function (r) {
+        return r === 'extraStep' ? !game.extraStepUsed : game.hand.length < 2;
+      });
+      var modeCount = 0, resCount = 0, guard = 0;
+      while (cards.length < 3 && guard++ < 30) {
+        var r = rand();
+        freeReach = reach.filter(function (j) { return !usedNodes[j]; });
+        if (r < 0.3 && modeOptions.length && modeCount < 2) {
+          var mopts = modeOptions.filter(function (m) { return !cards.some(function (c) { return c.type === 'mode' && c.mode === m; }); });
+          if (mopts.length) {
+            // 偏好能讓下一步更靠近終點的方法
+            var mm = weightedPick(mopts, function (m) {
+              return reachable(m, cur, 0).some(closerThanNow) ? 3 : 1;
+            });
+            cards.push({ type: 'mode', mode: mm });
+            modeCount++;
+            continue;
+          }
+        }
+        if (r >= 0.3 && r < 0.45 && resOptions.length && resCount < 1) {
+          cards.push({ type: 'res', res: resOptions[randInt(resOptions.length)] });
+          resCount++;
+          continue;
+        }
+        if (freeReach.length) {
+          cards.push(placeCard(weightedPick(freeReach, placeWeight)));
+          continue;
+        }
+        if (modeOptions.length && modeCount < modeOptions.length) {
+          var left = modeOptions.filter(function (m) { return !cards.some(function (c) { return c.type === 'mode' && c.mode === m; }); });
+          if (left.length) { cards.push({ type: 'mode', mode: left[0] }); modeCount++; continue; }
+        }
+        if (resOptions.length && resCount < 1) {
+          cards.push({ type: 'res', res: resOptions[randInt(resOptions.length)] });
+          resCount++;
+          continue;
+        }
+        break;
+      }
+      // 5. 完全沒有可走的牌時（理論上不會發生），附上可用的交通方法
+      if (!cards.some(function (c) { return c.type === 'place'; }) &&
+          !cards.some(function (c) { return c.type === 'mode'; })) {
+        var fb = forcedPlace(function () { return true; }, 'fallback');
+        if (fb) { if (cards.length >= 3) cards.pop(); cards.push(fb); }
+      }
+      shuffle(cards);
+
+      var hasPlace = cards.some(function (c) { return c.type === 'place'; });
+      // 加長只作用在隨後那一次「含有地點牌」的抽牌。
+      if (hasPlace && game.extendArmed) game.extendArmed = false;
+
+      game.cards = cards;
+      game.cardsHavePlace = hasPlace;
+      game.phase = 'choosing';
+      game.lastDrawKind = kind;
+      // 故事卡保障：抽出保障牌時直接翻出該端點的附近故事卡。
+      var guaranteed = cards.filter(function (c) { return c.tag === 'story-guarantee'; })[0];
+      if (guaranteed && !game.storyShown) pendingStoryNode = guaranteed.node;
+    }
+    var pendingStoryNode = -1;
+    function flushPendingStory() {
+      if (pendingStoryNode < 0) return;
+      var i = pendingStoryNode;
+      pendingStoryNode = -1;
+      showStories(i, '下一站候選');
+    }
+
+    // ---- 動作 ----
+    function actDraw() {
+      if (!game || game.over || game.phase !== 'await-draw') return;
+      drawCards('normal');
+      setLog(game.cards.some(function (c) { return c.tag === 'story-guarantee'; }) ? '這一輪放入一張附近有故事的地點牌。' : '');
+      render();
+      flushPendingStory();
+    }
+
+    function actReroll(useResource) {
+      if (!game || game.over || game.phase !== 'choosing') return;
+      if (useResource) {
+        var idx = game.hand.indexOf('reroll');
+        if (idx < 0) return;
+        game.hand.splice(idx, 1);
+        setLog('用了「額外重抽」，三張全部換掉。');
+      } else {
+        if (game.freeRerollLeft <= 0) return;
+        game.freeRerollLeft--;
+        setLog('用了免費重抽，三張全部換掉。');
+      }
+      drawCards('reroll');
+      render();
+      flushPendingStory();
+    }
+
+    // 投票 C：「多 1 步」選了就自動生效，不放進手頭。
+    function applyExtraStep() {
+      if (!game || game.extraStepUsed) return false;
+      game.extraStepUsed = true;
+      game.maxSteps = BASE_STEPS + 1;
+      return true;
+    }
+    // 舊局暫存若還把「多 1 步」放在手頭：載入時自動生效並從手頭拿掉。
+    function normalizeGame() {
+      if (!game || !Array.isArray(game.hand)) return;
+      var had = false;
+      while (game.hand.indexOf('extraStep') >= 0) { game.hand.splice(game.hand.indexOf('extraStep'), 1); had = true; }
+      if (had && applyExtraStep()) setLog('手頭的「多 1 步」已自動生效：本局可用步數變成 11（已自動加上 1 步）。');
+    }
+
+    function canArmExtend() {
+      if (!game || game.over || game.extendArmed) return false;
+      if (game.hand.indexOf('extend') < 0) return false;
+      if (game.phase === 'await-draw') return true;
+      // 已抽出的牌裡還沒有地點牌時，下一次含地點牌的抽牌還沒發生。
+      return game.phase === 'choosing' && !game.cardsHavePlace;
+    }
+    function actExtend() {
+      if (!canArmExtend()) return;
+      game.hand.splice(game.hand.indexOf('extend'), 1);
+      game.extendArmed = true;
+      setLog('「這一程走更遠」已啟用：下一次抽牌依當時的交通方法加長距離上限。');
+      render();
+    }
+
+    function actPick(index) {
+      if (!game || game.over || game.phase !== 'choosing') return;
+      var card = game.cards[index];
+      if (!card) return;
+      if (card.type === 'res') {
+        var msg;
+        if (card.res === 'extraStep') {
+          if (game.extraStepUsed) return;
+          applyExtraStep();
+          msg = '選了「多 1 步」：已自動加上 1 步，本局可用步數變成 11。其餘的牌丟掉，重新抽三張。';
+        } else {
+          if (game.hand.length >= 2) return;
+          game.hand.push(card.res);
+          msg = '收下「' + RESOURCES[card.res].label + '」，其餘的牌丟掉，重新抽三張。';
+        }
+        // 這一回合已三選一：其餘的牌丟掉；不扣步，隨即重新抽三張。
+        drawCards('resource');
+        setLog(msg);
+        render();
+        flushPendingStory();
+        return;
+      }
+      if (card.type === 'mode') {
+        if (game.modeChangedThisTurn) return;
+        game.mode = card.mode;
+        game.modeChangedThisTurn = true;
+        drawCards('refill');
+        setLog('改成' + MODES[card.mode].label + '，補滿三張牌。');
+        render();
+        flushPendingStory();
+        return;
+      }
+      // 地點牌
+      if (card.viaMode) game.mode = card.viaMode; // 保障牌附的方法不受每回合一次限制
+      walkTo(card);
+    }
+
+    function walkTo(card) {
+      var from = game.cur, to = card.node;
+      game.stepsUsed++;
+      game.legs.push({ from: from, to: to, mode: game.mode, km: D(from, to), extended: card.extended });
+      game.cur = to;
+      var isNew = !game.visited[to];
+      game.visited[to] = true;
+      if (isNew) game.stamps.push(to);
+      game.modeChangedThisTurn = false;
+      game.cards = null;
+      game.cardsHavePlace = false;
+      game.phase = 'await-draw';
+      setLog((isNew ? '抵達並蓋上「遊戲路過」戳章：' : '回到：') + displayName(nodes[to]) + '（' + MODES[game.mode].label + ' ' + fmtKm(D(from, to)) + ' 公里）');
+      drawRoute();
+      saveCurrent();
+
+      // 投票 C：距離終點 50 公里內的任一端點（含終點本身）就算抵達。
+      if (nearGoal(to)) { finish(true); return; }
+      if (stepsLeft() <= 0) { finish(false); return; }
+      render();
+      if (isNew && hasStory(to)) showStories(to, '抵達');
+    }
+
+    function finish(won, early) {
+      game.over = true;
+      game.won = won;
+      game.endedEarly = !!early;
+      var rec = recordFor(game, won ? 'won' : 'unfinished');
+      var list = loadGames().filter(function (x) { return x.id !== rec.id; });
+      list.push(rec);
+      saveGames(list);
+      try { localStorage.removeItem(KEY_CURRENT); } catch (e) { /* 略過 */ }
+      render();
+      show('result');
+      renderResult();
+      if (won && hasStory(game.cur)) showStories(game.cur, '抵達終點');
+      else if (won && hasStory(game.end)) showStories(game.end, '抵達終點');
+    }
+
+    // ---- 附近故事卡 ----
+    function showStories(i, why) {
+      var n = nodes[i];
+      if (!n.stories.length) return;
+      if (game) game.storyShown = true;
+      $('story-title').textContent = displayName(n) + (n.iata ? ' · 機場代碼 ' + n.iata : '');
+      $('story-lead').textContent = (why ? why + '：' : '') + '這個' + kindLabel(n) +
+        '約 ' + STORY_RADIUS_KM + ' 公里內有 ' + n.stories.length + ' 篇 Listmap 公開故事。可以點進去看，也可以略過。';
+      var ul = $('story-list');
+      ul.textContent = '';
+      n.stories.slice(0, 6).forEach(function (st) {
+        var li = el('li');
+        var a = el('a', null, st.title);
+        a.href = '../stories/' + encodeURIComponent(st.story_id) + '.html';
+        a.target = '_blank';
+        a.rel = 'noopener';
+        li.appendChild(a);
+        li.appendChild(el('br'));
+        li.appendChild(el('small', null, (st.landmark ? st.landmark + ' · ' : '') + '距離約 ' + Math.max(1, Math.round(st.km)) + ' 公里'));
+        ul.appendChild(li);
+      });
+      if (n.stories.length > 6) ul.appendChild(el('li', null, '另有 ' + (n.stories.length - 6) + ' 篇。'));
+      $('story-dialog').hidden = false;
+      $('btn-story-close').focus();
+      render();
+    }
+    function closeStories() { $('story-dialog').hidden = true; }
+
+    // ---- 地圖 ----
+    var map = null, layer = null;
+    function initMap() {
+      if (map || !window.L) {
+        if (!window.L) $('map-fallback').hidden = false;
+        return;
+      }
+      map = L.map('map', { worldCopyJump: false, zoomControl: true, scrollWheelZoom: false, minZoom: 1, maxZoom: 10 });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 貢獻者',
+        maxZoom: 19
+      }).addTo(map);
+      layer = L.layerGroup().addTo(map);
+      map.setView([20, 120], 2);
+    }
+    // 跨換日線時把經度攤平，線才不會繞地球一圈。
+    function unwrap(prevLng, lng) {
+      while (lng - prevLng > 180) lng -= 360;
+      while (lng - prevLng < -180) lng += 360;
+      return lng;
+    }
+    function drawRoute(previewCards) {
+      if (!map || !game) return;
+      layer.clearLayers();
+      var pts = [];
+      var start = nodes[game.start];
+      var lng = start.lng;
+      var startLL = [start.lat, lng];
+      pts.push(startLL);
+      game.legs.forEach(function (leg) {
+        var n = nodes[leg.to];
+        lng = unwrap(lng, n.lng);
+        var ll = [n.lat, lng];
+        L.polyline([pts[pts.length - 1], ll], {
+          color: MODES[leg.mode].color, weight: 4, opacity: 0.9, dashArray: MODES[leg.mode].dash
+        }).addTo(layer);
+        pts.push(ll);
+      });
+      var curLng = lng;
+      var end = nodes[game.end];
+      var endLL = [end.lat, unwrap(curLng, end.lng)];
+      var arrivedNear = game.over && game.won;
+      if (!arrivedNear) {
+        L.polyline([pts[pts.length - 1], endLL], { color: '#6b6258', weight: 1.5, opacity: 0.6, dashArray: '3 7' }).addTo(layer);
+      }
+      game.stamps.forEach(function (i, k) {
+        L.circleMarker(pts[k + 1], { radius: 6, color: '#8a3b12', weight: 2, fillColor: '#fff4e0', fillOpacity: 1 })
+          .bindTooltip('遊戲路過：' + nodeLabel(nodes[i])).addTo(layer);
+      });
+      L.circleMarker(startLL, { radius: 8, color: '#1d1a16', weight: 2, fillColor: '#f7f1e6', fillOpacity: 1 })
+        .bindTooltip('起點：' + nodeLabel(start)).addTo(layer);
+      L.circleMarker(endLL, { radius: 9, color: '#2e7d32', weight: 3, fillColor: '#e3f2df', fillOpacity: 1 })
+        .bindTooltip('終點：' + nodeLabel(end)).addTo(layer);
+      var curLL = pts[pts.length - 1];
+      if (!game.over) {
+        L.circleMarker(curLL, { radius: 5, color: '#b23a2e', weight: 2, fillColor: '#b23a2e', fillOpacity: 1 })
+          .bindTooltip('目前：' + nodeLabel(nodes[game.cur])).addTo(layer);
+      }
+      var bounds = pts.concat([endLL]);
+      (previewCards || []).forEach(function (c) {
+        if (c.type !== 'place') return;
+        var n = nodes[c.node];
+        var ll = [n.lat, unwrap(curLL[1], n.lng)];
+        L.circleMarker(ll, { radius: 5, color: '#8a3b12', weight: 1, dashArray: '2 3', fillColor: '#ffffff', fillOpacity: 0.8 })
+          .bindTooltip('候選：' + nodeLabel(n)).addTo(layer);
+        bounds.push(ll);
+      });
+      map.invalidateSize();
+      map.fitBounds(L.latLngBounds(bounds), { padding: [24, 24], maxZoom: 6, animate: false });
+    }
+
+    // ---- 畫面 ----
+    var screens = ['cover', 'confirm', 'play', 'result', 'book'];
+    function show(name) {
+      screens.forEach(function (s) { $('screen-' + s).hidden = s !== name; });
+      var withMap = name === 'confirm' || name === 'play' || name === 'result';
+      $('map-card').hidden = !withMap;
+      if (withMap) {
+        initMap();
+        if (map) setTimeout(function () { map.invalidateSize(); drawRoute(game && game.cards); }, 0);
+      }
+      window.scrollTo(0, 0);
+    }
+    var logText = '';
+    function setLog(t) { logText = t || ''; }
+
+    function goalText() {
+      var e = nodes[game.end];
+      return '終點 ' + displayName(e) + ' · 類型：' + kindLabel(e) + (e.iata ? ' · 機場代碼 ' + e.iata : '') +
+        ' · 走到終點 ' + ARRIVE_WITHIN_KM + ' 公里內的任一機場或港口就算抵達';
+    }
+
+    function render() {
+      if (!game) return;
+      normalizeGame();
+      $('hud-steps').textContent = stepsLeft() + ' / ' + game.maxSteps;
+      $('steps-note').hidden = !game.extraStepUsed;
+      $('steps-note').textContent = game.extraStepUsed ? '已自動加上 1 步：抽到「多 1 步」，本局可用步數變成 11。' : '';
+      $('hud-km').textContent = fmtKm(D(game.cur, game.end)) + ' 公里';
+      $('hud-stamps').textContent = game.stamps.length;
+      var where = $('where');
+      where.textContent = '';
+      where.appendChild(document.createTextNode('目前在 ' + nodeLabel(nodes[game.cur]) + ' · 交通方法 '));
+      where.appendChild(el('span', 'mode-tag mode-' + game.mode, MODES[game.mode].label));
+      if (game.extendArmed) where.appendChild(el('span', 'badge extra', '這一程走更遠已啟用'));
+      $('goal-line').textContent = goalText();
+      $('log').textContent = logText;
+
+      var ul = $('cards');
+      ul.textContent = '';
+      var choosing = game.phase === 'choosing' && !game.over;
+      $('cards-heading').textContent = choosing ? '選一張牌' : '抽牌';
+      if (choosing) {
+        game.cards.forEach(function (c, idx) { ul.appendChild(renderCard(c, idx)); });
+        if (!game.cards.length) ul.appendChild(el('li', 'log', '這一輪沒有牌了，請重抽。'));
+      }
+      var outOfSteps = stepsLeft() <= 0;
+      $('btn-draw').hidden = choosing;
+      $('btn-draw').disabled = game.over || outOfSteps;
+      $('btn-reroll').hidden = !choosing;
+      $('btn-reroll').disabled = game.freeRerollLeft <= 0;
+      $('btn-reroll').textContent = '免費重抽（剩 ' + game.freeRerollLeft + ' 次）';
+
+      var res = $('resources');
+      res.textContent = '';
+      if (!game.hand.length) res.appendChild(el('span', 'log', '還沒有資源牌。'));
+      game.hand.forEach(function (r) {
+        var b = el('button', null, '啟用「' + RESOURCES[r].label + '」');
+        b.type = 'button';
+        b.title = RESOURCES[r].desc;
+        if (r === 'reroll') { b.disabled = !choosing; b.onclick = function () { actReroll(true); }; }
+        if (r === 'extend') { b.disabled = !canArmExtend(); b.onclick = actExtend; }
+        res.appendChild(b);
+      });
+      var notes = [];
+      if (game.hand.indexOf('extend') >= 0 && !canArmExtend() && !game.extendArmed) notes.push('「這一程走更遠」要在抵達之後、下一輪抽牌之前啟用。');
+      if (game.hand.indexOf('reroll') >= 0 && !choosing) notes.push('「額外重抽」要在看著三張牌、還沒選之前啟用。');
+      if (game.modeChangedThisTurn && !game.over) notes.push('本回合已換過一次交通方法。');
+      $('res-note').textContent = notes.join(' ');
+      renderStampStrip($('play-stamps'), game.stamps.map(function (i) { return { name: shortName(nodes[i]), cls: '', title: '遊戲路過：' + nodeLabel(nodes[i]) }; }), '還沒蓋章。');
+      if (!game.over && map && $('screen-play').hidden === false) drawRoute(choosing ? game.cards : null);
+    }
+
+    function renderCard(c, idx) {
+      var li = el('li', 'card-wrap');
+      var b = el('button', 'card ' + c.type);
+      b.type = 'button';
+      if (c.type === 'place') {
+        var n = nodes[c.node];
+        var m = c.viaMode || game.mode;
+        b.appendChild(el('span', 'kind', '地點牌 · ' + kindLabel(n) + ' · 扣 1 步'));
+        b.appendChild(el('span', 'title', mainName(n)));
+        if (subName(n)) b.appendChild(el('span', 'meta', subName(n)));
+        var meta = MODES[m].label + ' ' + fmtKm(c.km) + ' 公里 · 到終點 ' + fmtKm(D(c.node, game.end)) + ' 公里';
+        if (n.iata) meta += ' · 機場代碼 ' + n.iata;
+        b.appendChild(el('span', 'meta', meta));
+        var badges = el('span');
+        if (c.node === game.end) badges.appendChild(el('span', 'badge arrive', '終點，可抵達'));
+        else if (nearGoal(c.node)) badges.appendChild(el('span', 'badge arrive', '終點附近，可抵達'));
+        if (c.node !== game.end && closerThanNow(c.node)) badges.appendChild(el('span', 'badge closer', '更靠近終點'));
+        if (c.viaMode) badges.appendChild(el('span', 'badge extra', '附交通方法：' + MODES[c.viaMode].label));
+        if (c.extended) badges.appendChild(el('span', 'badge extra', '這一程走更遠'));
+        if (hasStory(c.node)) badges.appendChild(el('span', 'badge story', '附近有故事'));
+        if (game.visited[c.node]) badges.appendChild(el('span', 'badge', '已走過'));
+        b.appendChild(badges);
+        b.setAttribute('aria-label', '地點牌：走到 ' + nodeLabel(n) + '，' + meta +
+          (nearGoal(c.node) ? '，終點附近，可抵達' : ''));
+      } else if (c.type === 'mode') {
+        b.appendChild(el('span', 'kind', '交通方法牌 · 不扣步'));
+        b.appendChild(el('span', 'title', '改成' + MODES[c.mode].label));
+        b.appendChild(el('span', 'meta', describeMode(c.mode) + ' · 換完立刻補滿三張'));
+        if (game.modeChangedThisTurn) b.disabled = true;
+      } else {
+        b.appendChild(el('span', 'kind', '資源牌 · 不扣步'));
+        b.appendChild(el('span', 'title', RESOURCES[c.res].label));
+        b.appendChild(el('span', 'meta', RESOURCES[c.res].desc));
+        if (c.res === 'extraStep') b.appendChild(el('span', 'badge extra', '選了自動生效'));
+        if (c.res === 'extraStep' ? game.extraStepUsed : game.hand.length >= 2) b.disabled = true;
+      }
+      b.onclick = function () { actPick(idx); };
+      li.appendChild(b);
+      // 牌面外的獨立按鈕列：只看故事，不會選這張牌。
+      if (c.type === 'place' && hasStory(c.node)) {
+        var row = el('div', 'peek-row');
+        var peek = el('button', 'peek', '看附近故事');
+        peek.type = 'button';
+        peek.setAttribute('aria-label', '看 ' + displayName(nodes[c.node]) + ' 附近的故事（不會選這張牌）');
+        peek.onclick = function () { showStories(c.node, '下一站候選'); };
+        row.appendChild(peek);
+        row.appendChild(el('span', null, '只看故事，不選牌'));
+        li.appendChild(row);
+      }
+      return li;
+    }
+    function describeMode(m) {
+      var t = { air: '機場到機場', sea: '港口到港口', rail: '任意兩端點', road: '任意兩端點' }[m];
+      return t + '，每段最多 ' + fmtKm(MODES[m].limit) + ' 公里';
+    }
+
+    function renderStampStrip(ul, items, emptyText) {
+      ul.textContent = '';
+      if (!items.length) { ul.appendChild(el('li', 'log', emptyText)); return; }
+      items.forEach(function (it) {
+        var li = el('li', 'stamp' + (it.cls ? ' ' + it.cls : ''), it.name);
+        if (it.title) li.title = it.title;
+        ul.appendChild(li);
+      });
+    }
+
+    function renderResult() {
+      var remaining = D(game.cur, game.end);
+      var atEnd = game.cur === game.end;
+      $('result-title').textContent = game.won ? '抵達終點！' : (game.endedEarly ? '這一局提早結束' : '步數用完，這一局沒走到');
+      $('result-km').textContent = fmtKm(atEnd ? 0 : remaining);
+      $('result-summary').textContent = '從 ' + nodeLabel(nodes[game.start]) + ' 到 ' + nodeLabel(nodes[game.end]) +
+        '，用了 ' + game.stepsUsed + ' / ' + game.maxSteps + ' 步，蓋了 ' + game.stamps.length + ' 枚「遊戲路過」戳章。' +
+        (game.won && !atEnd ? '停在 ' + displayName(nodes[game.cur]) + '，在終點 ' + ARRIVE_WITHIN_KM + ' 公里內，算抵達。' : '') +
+        (game.extraStepUsed ? '本局抽到「多 1 步」，已自動加上 1 步。' : '') +
+        (game.won ? '' : '戳章仍留在戳章冊。') + '這些戳章不是真的去過，不會寫進足跡塗色地圖的「去過」。';
+      var ol = $('result-route');
+      ol.textContent = '';
+      ol.appendChild(el('li', null, '起點：' + nodeLabel(nodes[game.start])));
+      game.legs.forEach(function (leg) {
+        ol.appendChild(el('li', null, MODES[leg.mode].label + ' ' + fmtKm(leg.km) + ' 公里' + (leg.extended ? '（這一程走更遠）' : '') +
+          ' → ' + nodeLabel(nodes[leg.to]) + (leg.to === game.end ? '（終點）' : (game.won && leg.to === game.cur ? '（終點 ' + ARRIVE_WITHIN_KM + ' 公里內，算抵達）' : ''))));
+      });
+      if (!game.won) ol.appendChild(el('li', null, '未抵達終點：' + nodeLabel(nodes[game.end]) + '，還差 ' + fmtKm(remaining) + ' 公里'));
+      renderStampStrip($('result-stamps'), game.stamps.map(function (i) {
+        return { name: shortName(nodes[i]), title: '遊戲路過：' + nodeLabel(nodes[i]),
+          cls: game.won ? (i === game.cur ? 'goal' : '') : 'unfinished' };
+      }), '這一局沒有蓋到戳章。');
+      var lines = ['Listmap 機場港口旅行遊戲（實驗）', shortName(nodes[game.start]) + ' → ' + shortName(nodes[game.end])];
+      lines.push(game.won ? ('抵達終點，用了 ' + game.stepsUsed + ' 步' + (atEnd ? '' : '（停在終點 ' + fmtKm(remaining) + ' 公里處）'))
+        : ('離終點還剩 ' + fmtKm(remaining) + ' 公里'));
+      lines.push('路線：' + [shortName(nodes[game.start])].concat(game.legs.map(function (l) { return MODES[l.mode].label + '→' + shortName(nodes[l.to]); })).join(' '));
+      lines.push('「遊戲路過」戳章 ' + game.stamps.length + ' 枚（遊戲路過，不是真的去過）');
+      $('share-text').value = lines.join('\n');
+      drawRoute();
+    }
+
+    function renderBook() {
+      var list = loadGames();
+      var goal = {}, passed = {}, unfinished = {};
+      list.forEach(function (g) {
+        (g.stamps || []).forEach(function (s) {
+          var goalId = g.arrivedAt ? g.arrivedAt.id : (g.end && g.end.id);
+          if (g.result === 'won' && s.id === goalId) goal[s.id] = add(goal[s.id], s);
+          else if (g.result === 'won') passed[s.id] = add(passed[s.id], s);
+          else unfinished[s.id] = add(unfinished[s.id], s);
+        });
+      });
+      function add(prev, s) {
+        var label = (s.name_zh ? s.name_zh + '（' + s.name + '）' : s.name) + (s.iata ? ' ' + s.iata : '');
+        return { name: label, count: (prev ? prev.count : 0) + 1 };
+      }
+      function items(obj, cls) {
+        return Object.keys(obj).map(function (k) { return obj[k]; })
+          .sort(function (a, b) { return b.count - a.count || a.name.localeCompare(b.name); })
+          .map(function (o) { return { name: o.name + (o.count > 1 ? ' ×' + o.count : ''), cls: cls }; });
+      }
+      var won = list.filter(function (g) { return g.result === 'won'; }).length;
+      $('book-summary').textContent = '共 ' + list.length + ' 局，成功抵達 ' + won + ' 局。';
+      renderStampStrip($('book-goal'), items(goal, 'goal'), '還沒有成功抵達的終點。');
+      renderStampStrip($('book-passed'), items(passed, ''), '還沒有。');
+      renderStampStrip($('book-unfinished'), items(unfinished, 'unfinished'), '還沒有。');
+    }
+
+    // ---- 流程 ----
+    function goConfirm() {
+      var pair = pickPair();
+      if (!pair) { $('load-status').textContent = '這次沒抽到合適的起終點，請再試一次。'; show('cover'); return; }
+      pendingPair = pair;
+      newGame(pair);
+      var s = nodes[pair.start], e = nodes[pair.end];
+      $('confirm-start').textContent = '起點：' + nodeLabel(s) + '（開局交通方法：' + MODES[game.mode].label + '）';
+      $('confirm-end').textContent = '終點：' + displayName(e) + ' · 類型：' + kindLabel(e) +
+        (e.iata ? ' · 機場代碼 ' + e.iata : '') + '。走到終點 ' + ARRIVE_WITHIN_KM + ' 公里內的任一機場或港口（含終點本身）就算抵達。';
+      $('confirm-info').textContent = '大圓距離約 ' + fmtKm(D(pair.start, pair.end)) + ' 公里。這一組已確認在 ' + BASE_STEPS +
+        ' 步內有路可走（最少 ' + pair.minSteps + ' 步），而且有一條可完成的路會經過有故事的端點。';
+      setLog('');
+      show('confirm');
+      // 起點 30 公里內有公開地標：確認畫面就翻出故事卡，本局保障滿足。
+      if (hasStory(pair.start)) showStories(pair.start, '起點附近');
+    }
+
+    function bind() {
+      $('btn-new').onclick = goConfirm;
+      $('btn-repick').onclick = goConfirm;
+      $('btn-start').onclick = function () {
+        saveCurrent();
+        show('play');
+        setLog('出發！先抽三張牌。');
+        render();
+        actDraw();
+      };
+      $('btn-draw').onclick = actDraw;
+      $('btn-reroll').onclick = function () { actReroll(false); };
+      $('btn-giveup').onclick = function () {
+        if (!game || game.over) return;
+        if (window.confirm('結束這一局？已蓋的戳章會留著。')) finish(false, true);
+      };
+      $('btn-again').onclick = goConfirm;
+      $('btn-copy').onclick = function () {
+        var t = $('share-text');
+        var done = function () { $('btn-copy').textContent = '已複製'; setTimeout(function () { $('btn-copy').textContent = '複製分享文字'; }, 1500); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(t.value).then(done, function () { t.select(); });
+        } else { t.select(); try { document.execCommand('copy'); done(); } catch (e) { /* 讓使用者自己複製 */ } }
+      };
+      function openBook() { renderBook(); show('book'); }
+      $('btn-book-cover').onclick = openBook;
+      $('btn-book-result').onclick = openBook;
+      $('btn-book-new').onclick = function () { if (N) goConfirm(); else show('cover'); };
+      $('btn-book-back').onclick = function () { show('cover'); };
+      $('btn-book-clear').onclick = function () {
+        if (!window.confirm('清除這台裝置上的機場港口旅行遊戲戳章冊？')) return;
+        try { localStorage.removeItem(KEY_GAMES); } catch (e) { /* 略過 */ }
+        renderBook();
+      };
+      $('btn-story-close').onclick = closeStories;
+      $('story-dialog').addEventListener('click', function (ev) { if (ev.target === $('story-dialog')) closeStories(); });
+      document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('story-dialog').hidden) closeStories(); });
+    }
+
+    function load() {
+      bind();
+      Promise.all([
+        fetch('route-game-data/nodes.json').then(function (r) { if (!r.ok) throw new Error('nodes ' + r.status); return r.json(); }),
+        fetch('../data/static.json').then(function (r) { if (!r.ok) throw new Error('static ' + r.status); return r.json(); })
+      ]).then(function (res) {
+        prepare(res[0], res[1]);
+        settleAbandoned();
+        var withStory = nodes.filter(function (n) { return n.stories.length; }).length;
+        $('load-status').textContent = '已載入 ' + N + ' 個端點，其中 ' + withStory + ' 個約 30 公里內有公開故事。';
+        $('btn-new').disabled = false;
+      }).catch(function () {
+        $('load-status').textContent = '資料讀取失敗，請重新整理再試一次。';
+      });
+    }
+
+    // 供測試讀取狀態用。只提供只讀查詢，不提供可改寫對局或戳章冊的掛鉤。
+    window.routeGame = {
+      state: function () { return game; },
+      nodes: function () { return nodes; },
+      dist: function (a, b) { return D(a, b); },
+      legal: legal,
+      bfsFrom: bfsFrom,
+      MODES: MODES,
+      ARRIVE_WITHIN_KM: ARRIVE_WITHIN_KM,
+      label: function (i) { return nodeLabel(nodes[i]); }
+    };
+
+    load();
+  })();
+  </script>
+</body>
+</html>
