@@ -28,6 +28,13 @@ function serve() {
 
 const MISSIONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'exp/jr-station-stamps-data/missions.json'), 'utf8')).missions;
 const ANSWER = new Map(MISSIONS.map((m) => [m.id, m]));
+// 測試端自己建一份路網（與頁面讀同一個 network.json，節點索引一致），只用來決定「點哪張候選卡」
+const E = require(path.join(ROOT, 'exp/jr-station-stamps-data/engine.js'));
+const NET = E.buildNet(JSON.parse(fs.readFileSync(path.join(ROOT, 'exp/jr-station-stamps-data/network.json'), 'utf8')));
+// 正式題庫有沒有對應多個車站的（有的話，「答錯→同題庫另一站再答」才有可能在正式資料上端對端走到）
+const BANK_NODES = new Map();
+MISSIONS.forEach((m) => { if (!BANK_NODES.has(m.bank)) BANK_NODES.set(m.bank, new Set()); m.nodes.forEach((id) => BANK_NODES.get(m.bank).add(id)); });
+const MULTI_BANKS = [...BANK_NODES].filter(([, s]) => s.size > 1).map(([b]) => b);
 const results = [];
 // 在頁面內讀取計時相關的畫面狀態（同一個畫面週期內一次讀完）
 function timerSnapshot() {
@@ -79,6 +86,49 @@ async function reallyClickable(pg, sel) {
   }, sel);
 }
 function check(name, ok, extra) { results.push({ name, ok: !!ok, extra: extra || '' }); console.log((ok ? '✓ ' : '✗ ') + name + (extra ? ' — ' + extra : '')); }
+
+// 剛在頁面上點了正解之後：旅費（扣掉同時間的街頭表演收入）剛好多了該題 reward、畫面寫「答對」、解說、出處連結與查核日；
+// 這個題庫本局已結束：重新整理後同站不再有可按的選項、引擎對該題庫所有車站都回報不開放、任務收入不再增加。
+// before 是點擊前的 window.stampTrip.state()。
+async function checkCorrect(pg, before, q, label) {
+  const after = await pg.evaluate(() => window.stampTrip.state());
+  const gotMission = after.earnedMission - before.earnedMission;
+  const gotNet = (after.money - after.earnedBusk) - (before.money - before.earnedBusk);
+  const ui = await pg.evaluate(() => {
+    const area = document.getElementById('mission-area');
+    const v = area.querySelector('.verdict');
+    const a = area.querySelector('.note a');
+    return {
+      verdict: v ? v.textContent : '', ok: !!(v && v.classList.contains('ok')),
+      text: area.textContent,
+      href: a ? a.getAttribute('href') : '', rel: a ? a.getAttribute('rel') || '' : '', target: a ? a.getAttribute('target') : '', linkText: a ? a.textContent : '',
+      enabled: [...area.querySelectorAll('.opts button')].filter((b) => !b.disabled).length,
+      answerMark: [...area.querySelectorAll('.opts button.is-answer')].map((b) => b.textContent),
+    };
+  });
+  check(label + '：旅費增加該題 reward（' + q.reward + '，已扣除同時間的街頭表演）', gotMission === q.reward && gotNet === q.reward, 'earnedMission +' + gotMission + '、money−earnedBusk +' + gotNet);
+  check(label + '：畫面顯示「答對」與得到的旅費、正解標記，選項全部停用',
+    ui.ok && /^答對了！得到 [\d,]+ 旅費/.test(ui.verdict) && ui.verdict.includes(q.reward.toLocaleString('en-US')) && ui.enabled === 0 && ui.answerMark.length === 1, ui.verdict);
+  check(label + '：顯示解說、出處連結（https、rel=noopener、target=_blank、中文出處標題）與查核日',
+    !!q.explain && ui.text.includes(q.explain) && /^https:\/\//.test(ui.href) && ui.href === q.source_url && /\bnoopener\b/.test(ui.rel) && ui.target === '_blank' &&
+    ui.linkText === q.source_label && /[一-鿿]/.test(ui.linkText) && !/^https?:/.test(ui.linkText) && ui.text.includes('查核日 ' + q.source_checked) && /^\d{4}-\d{2}-\d{2}$/.test(q.source_checked),
+    ui.linkText + ' → ' + ui.href + ' rel=' + ui.rel + '；查核日 ' + q.source_checked);
+  // 同題庫同局不再給報酬
+  const nodes = [...BANK_NODES.get(q.bank)].map((id) => NET.idIndex.get(id));
+  const closed = await pg.evaluate(([bank, ns]) => { const s = window.stampTrip.state(); return ns.map((n) => window.StampTripEngine.bankOpenAt(s, bank, n)); }, [q.bank, nodes]);
+  await pg.reload({ waitUntil: 'load' });
+  await pg.waitForFunction(() => window.stampTrip && window.stampTrip.ready(), null, { timeout: 60000 });
+  if (await pg.locator('#btn-continue').isVisible()) await pg.click('#btn-continue');
+  await pg.waitForTimeout(300);
+  const re = await pg.evaluate(() => ({
+    take: !!document.getElementById('btn-take'),
+    enabled: [...document.querySelectorAll('#mission-area .opts button')].filter((b) => !b.disabled).length,
+    st: window.stampTrip.state(),
+  }));
+  check(label + '：該題庫同局不再給報酬（banks 記為 done、所有對應車站都不開放、重新整理後同站沒有「接任務」也沒有可按選項、任務收入不變）',
+    after.banks[q.bank] === 'done' && closed.every((x) => x === false) && !re.take && re.enabled === 0 && re.st.earnedMission === after.earnedMission && re.st.banks[q.bank] === 'done',
+    q.bank + ' 站 ' + nodes.length + '；earnedMission ' + after.earnedMission + ' → ' + re.st.earnedMission);
+}
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
@@ -145,6 +195,7 @@ function check(name, ok, extra) { results.push({ name, ok: !!ok, extra: extra ||
 
   let shotRoll = false, shotMission = false, steps = 0, missions = 0, refreshChecked = false, wrongTested = null, wrongAfterMove = false;
   let rollScrollChecked = false, mapBtnChecked = false, detourChecked = false;
+  let retried = false, retryInfo = null, correctChecked = false;
   const ANSWER_LOOKUP = (st) => (st && st.missionDraw && st.missionDraw.qid ? ANSWER.get(st.missionDraw.qid) : null);
   const t0 = Date.now();
   while (steps < 80 && Date.now() - t0 < 240000) {
@@ -252,6 +303,20 @@ function check(name, ok, extra) { results.push({ name, ok: !!ok, extra: extra ||
     let pick = info.findIndex((t) => t.includes('終點') && !t.includes('不會更近') && /標籤|終點$|終點/.test(t) && t.includes('終點'));
     const endIdx = info.findIndex((t) => /<|終點/.test(t) && t.replace(/離終點|比現在更近終點|到終點約/g, '').includes('終點'));
     pick = endIdx;
+    if (wrongTested && !retried) {
+      // 答錯後還沒回原站再答：候選裡有原站就選它（已蓋章的站只會以「保留任務候選位」出現，卡上要標有見聞任務），
+      // 否則選不是終點、路網上離原站最近的一張，讓下一次擲骰有機會把原站排進任務候選位
+      const cs = (await page.evaluate(() => window.stampTrip.state())).candidates || [];
+      const back = cs.findIndex((c) => c.node === wrongTested.node);
+      if (back >= 0) {
+        check('答錯後離開，原站以「有見聞任務」的候選卡再度出現', /有見聞任務/.test(info[back]), info[back].replace(/\s+/g, ' ').slice(0, 80));
+        pick = back;
+      } else {
+        const dA = NET.distFrom(wrongTested.node).dist;
+        pick = -1;
+        cs.forEach((c, i) => { if (!c.isEnd && (pick < 0 || dA[c.node] < dA[cs[pick].node])) pick = i; });
+      }
+    }
     if (pick < 0) pick = info.findIndex((t) => t.includes('有見聞任務') && t.includes('更近'));
     if (pick < 0) pick = info.findIndex((t) => t.includes('有見聞任務'));
     if (pick < 0) pick = info.findIndex((t) => t.includes('比現在更近終點'));
@@ -281,6 +346,7 @@ function check(name, ok, extra) { results.push({ name, ok: !!ok, extra: extra ||
     await page.waitForTimeout(600);
     // 任務
     if (await page.locator('#btn-take').count()) {
+      const takeText = await page.locator('#mission-area').textContent();
       await page.click('#btn-take');
       if (!shotMission) {
         await page.evaluate(() => { const b = document.getElementById('mission-area'); const m = document.getElementById('map-wrap'); window.scrollTo(0, b.getBoundingClientRect().top + window.scrollY - (m ? m.getBoundingClientRect().height : 0) - 8); });
@@ -312,8 +378,23 @@ function check(name, ok, extra) { results.push({ name, ok: !!ok, extra: extra ||
         const w = s3.wrong && s3.wrong[q.bank];
         check('答錯後在同站（重新整理後）不能再試', !sameStation.take && sameStation.enabledOpts === 0 && w && w.node === s3.cur && w.left === false, JSON.stringify(sameStation) + ' ' + JSON.stringify(w));
         wrongTested = { bank: q.bank, node: s3.cur };
+      } else if (q) {
+        const isRetry = !!(wrongTested && !retried && st.cur === wrongTested.node && q.bank === wrongTested.bank);
+        if (isRetry) {
+          retryInfo = { station: await page.evaluate((i) => window.stampTrip.nodeName(i), st.cur), qid: q.id, steps };
+          const w = st.wrong && st.wrong[q.bank];
+          check('離開再回到答錯的原站：有「接任務」，並寫「上次答錯的題庫，現在可以再試一次」',
+            /上次答錯的題庫，現在可以再試一次/.test(takeText) && w && w.left === true, retryInfo.station + ' ' + q.id + ' ' + JSON.stringify(w));
+        }
+        await page.locator('#mission-area .opts button').nth(q.answer).click();
+        await page.waitForTimeout(150);
+        if (!correctChecked || isRetry) {
+          await checkCorrect(page, st, q, isRetry ? '回原站再答一次並答對' : '答對流程');
+          correctChecked = true;
+        }
+        if (isRetry) retried = true;
       } else {
-        await page.locator('#mission-area .opts button').nth(q ? q.answer : 0).click();
+        await page.locator('#mission-area .opts button').nth(0).click();
       }
       missions++;
     }
@@ -376,6 +457,10 @@ function check(name, ok, extra) { results.push({ name, ok: !!ok, extra: extra ||
   }
   check('無水平捲動（結束後）', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   check('答錯規則端對端已執行', !!wrongTested && wrongAfterMove, wrongTested ? '' : '這局沒有碰到任務站');
+  check('答對流程端對端已執行', correctChecked);
+  check('答錯→離開→回到原站真的再答一次並答對（只用公開點按）', retried, retryInfo ? retryInfo.station + '（' + retryInfo.qid + '，第 ' + retryInfo.steps + ' 步）' : '沒有走回原站');
+  console.log('· 正式 missions.json 對應多站的題庫：' + (MULTI_BANKS.length ? MULTI_BANKS.join('、') : '沒有（' + BANK_NODES.size + ' 個題庫各只對應一站）；「答錯→同題庫另一站再答」改由 npm test 的人工小圖＋假題庫單元測試證明'));
+  results.push({ name: '正式資料多站題庫', ok: true, extra: MULTI_BANKS.length ? MULTI_BANKS.join('、') : 'none' });
   check('沒有頁面錯誤', errors.length === 0, errors.slice(0, 3).join(' | '));
 
   // 正式鍵與測試鍵分開：不帶 pace 開頁，不應看到測試對局

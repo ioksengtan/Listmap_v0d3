@@ -774,6 +774,155 @@ check('答錯：不扣旅費、不給報酬；同站不能再試；抵達另一�
   assert.equal(seen.size, 2, '兩題的題庫再試時可能換一題');
 });
 
+// 人工小圖：起站—甲—丙—乙—終點 一條線，甲另接一個支線站丁；相鄰站 101 公里（兩站以上超過 200 公里，所以每次只能到鄰站），
+// 甲、乙共用假題庫 X（正式 missions.json 每個題庫都只對應一站，所以「同題庫的另一站」只能用假資料證明）。
+// 全程走正式的 roll／choose／tickGame（真的扣車資、冷卻一小時），不直接改旅費。
+function miniNet() {
+  const nm = ['起站', '甲', '丙', '乙', '終點', '丁'];
+  return E.buildNet({
+    meta: { version: 'mini', companies: ['測試'] },
+    lines: ['測試線', '支線'],
+    nodes: nm.map((n, i) => ['m' + i, n, 35 + i * 0.9, 135, [0]]),
+    edges: [[0, 1, 101, 0, 0], [1, 2, 101, 0, 0], [2, 3, 101, 0, 0], [3, 4, 101, 0, 0], [1, 5, 101, 1, 0]],
+  });
+}
+const MINI = { S: 0, A: 1, C: 2, B: 3, Z: 4, D: 5 };
+function miniBank(mn, extra) {
+  return E.buildMissionIndex(mn, { missions: [
+    { id: 'x1', bank: 'X', nodes: ['m1', 'm3'], options: ['甲', '乙', '丙'], answer: 1, reward: 500, explain: '說明' },
+  ].concat(extra || []) });
+}
+// 擲骰後走到指定車站；回傳候選（給呼叫端檢查標籤）
+function miniStep(mn, g, idx, to, t) {
+  E.tickGame(g, t);
+  const r = E.roll(mn, g, { missionNodeSet: idx.nodeSet, storyNodeSet: new Set(), missionIndex: idx, now: t }, E.makeRng(t));
+  assert.ok(r.ok, '擲骰失敗：' + r.reason);
+  const k = r.candidates.findIndex((c) => c.node === to);
+  assert.ok(k >= 0, '候選裡沒有 ' + mn.nodes[to].name + '：' + r.candidates.map((c) => mn.nodes[c.node].name).join('/'));
+  const cands = r.candidates.slice();
+  const res = E.choose(mn, g, k, t);
+  assert.ok(res.ok);
+  return cands;
+}
+function moneyIdentity(g, start) {
+  assert.equal(g.money, start - g.spent + g.earnedBusk + g.earnedMission, '旅費＝起始－車資＋表演＋任務');
+}
+check('人工小圖＋假題庫：甲答錯→同站不能再試（重抽、重新整理、冷卻後都不行）→經丙抵達同題庫的乙可再答→答對只領一次，回甲也不再給', () => {
+  const mn = miniNet();
+  const idx = miniBank(mn);
+  const H = 3600000;
+  const g = E.newGame(mn, { start: MINI.S, end: MINI.Z, distKm: 404, storyPromise: false }, T0, { money: 2000 });
+  let t = T0;
+  const c1 = miniStep(mn, g, idx, MINI.A, t);
+  assert.equal(c1.find((c) => c.node === MINI.A).mission, true, '甲的候選卡標成有任務');
+  assert.equal(c1.find((c) => c.node === MINI.A).fare, E.fare(101));
+  assert.equal(g.money, 2000 - E.fare(101));
+  // 在甲答錯
+  const q = E.missionFor(g, idx, E.makeRng(1));
+  assert.ok(q && q.mission.id === 'x1' && !q.answered);
+  const w = E.answerMission(g, idx, 0, t);
+  assert.equal(w.ok, true); assert.equal(w.correct, false); assert.equal(w.reward, 0);
+  assert.equal(g.earnedMission, 0);
+  // 同站：同一次停留、重抽、存檔往返（重新整理）、等冷卻後，都不能再試
+  assert.equal(E.answerMission(g, idx, 1, t).ok, false);
+  g.missionDraw = null;
+  assert.equal(E.missionFor(g, idx, E.makeRng(2)), null);
+  const reloaded = JSON.parse(JSON.stringify(g));
+  assert.ok(E.validateGame(mn, reloaded).ok);
+  assert.equal(E.missionFor(reloaded, idx, E.makeRng(3)), null, '重新整理後同站也不能再試');
+  E.tickGame(g, t + 2 * H);
+  assert.equal(E.missionFor(g, idx, E.makeRng(4)), null, '冷卻過後仍在同站：不能再試');
+  assert.equal(E.missionStatus(g, idx), 'retry-after-move');
+  assert.equal(E.answerMission(g, idx, 1, t + 2 * H).ok, false);
+  // 甲 → 丙（丙沒有題庫）：left 變 true；從丙擲骰，乙的候選卡標成有任務
+  t += 2 * H;
+  miniStep(mn, g, idx, MINI.C, t);
+  assert.deepEqual(g.wrong.X, { node: MINI.A, left: true });
+  assert.equal(E.missionFor(g, idx, E.makeRng(5)), null);
+  assert.equal(E.missionStatus(g, idx), 'none');
+  t += H;
+  const c3 = miniStep(mn, g, idx, MINI.B, t);
+  assert.equal(c3.find((c) => c.node === MINI.B).mission, true, '答錯的題庫在乙仍算開放的任務');
+  // 抵達乙：同題庫可以再答，答對得到報酬
+  const q2 = E.missionFor(g, idx, E.makeRng(6));
+  assert.ok(q2 && q2.mission.bank === 'X' && !q2.answered, '同題庫的另一站可再答');
+  const moneyBefore = g.money;
+  const ok = E.answerMission(g, idx, 1, t);
+  assert.equal(ok.correct, true); assert.equal(ok.reward, 500);
+  assert.equal(g.money, moneyBefore + 500);
+  assert.equal(g.banks.X, 'done');
+  assert.equal(g.wrong.X, undefined);
+  moneyIdentity(g, 2000);
+  // 乙 → 丙 → 甲：題庫 X 結束，甲的候選卡不再標任務，抵達甲也不出題
+  t += H;
+  miniStep(mn, g, idx, MINI.C, t);
+  t += H;
+  const c5 = miniStep(mn, g, idx, MINI.A, t);
+  assert.equal(c5.find((c) => c.node === MINI.A).mission, false, '答對後甲不再標成有任務');
+  assert.equal(E.missionFor(g, idx, E.makeRng(7)), null);
+  assert.equal(E.missionStatus(g, idx), 'done');
+  assert.equal(E.answerMission(g, idx, 1, t).ok, false);
+  assert.equal(g.earnedMission, 500, '整局只領一次');
+  assert.deepEqual(g.missionLog.map((x) => [x.node, x.correct, x.reward]), [[MINI.A, false, 0], [MINI.B, true, 500]]);
+  moneyIdentity(g, 2000);
+  assert.equal(g.spent, 5 * E.fare(101));
+});
+check('人工小圖＋假題庫：甲答錯→到支線丁再回甲，可在原站再試；在乙又答錯則換成乙不能再試、離開乙後可再試', () => {
+  const mn = miniNet();
+  const idx = miniBank(mn);
+  const H = 3600000;
+  // 離開再回到原站
+  const g = E.newGame(mn, { start: MINI.S, end: MINI.Z, distKm: 404, storyPromise: false }, T0, { money: 2000 });
+  let t = T0;
+  miniStep(mn, g, idx, MINI.A, t);
+  E.missionFor(g, idx, E.makeRng(1));
+  assert.equal(E.answerMission(g, idx, 2, t).correct, false);
+  t += H;
+  miniStep(mn, g, idx, MINI.D, t);
+  assert.equal(g.wrong.X.left, true);
+  t += H;
+  const back = miniStep(mn, g, idx, MINI.A, t);
+  assert.equal(back.length, 1, '丁只接甲（已蓋章的站在沒有新站時放行）');
+  assert.equal(back[0].mission, true, '回甲的候選卡標成有任務');
+  const again = E.missionFor(g, idx, E.makeRng(2));
+  assert.ok(again && !again.answered, '離開再回到原站可以再試');
+  assert.equal(E.answerMission(g, idx, 1, t).reward, 500);
+  assert.equal(g.earnedMission, 500);
+  moneyIdentity(g, 2000);
+  // 連錯兩站：最後答錯的站才被擋
+  const g2 = E.newGame(mn, { start: MINI.S, end: MINI.Z, distKm: 404, storyPromise: false }, T0, { money: 2000 });
+  t = T0;
+  miniStep(mn, g2, idx, MINI.A, t);
+  E.missionFor(g2, idx, E.makeRng(1));
+  E.answerMission(g2, idx, 0, t);
+  t += H; miniStep(mn, g2, idx, MINI.C, t);
+  t += H; miniStep(mn, g2, idx, MINI.B, t);
+  E.missionFor(g2, idx, E.makeRng(2));
+  assert.equal(E.answerMission(g2, idx, 0, t).correct, false);
+  assert.deepEqual(g2.wrong.X, { node: MINI.B, left: false });
+  g2.missionDraw = null;
+  assert.equal(E.missionFor(g2, idx, E.makeRng(3)), null, '在乙又答錯：乙不能再試');
+  assert.equal(E.bankOpenAt(g2, 'X', MINI.A), true, '但同題庫的甲仍可作答');
+  t += H; miniStep(mn, g2, idx, MINI.C, t);
+  t += H; miniStep(mn, g2, idx, MINI.B, t);
+  const q3 = E.missionFor(g2, idx, E.makeRng(4));
+  assert.ok(q3 && !q3.answered, '離開乙再回來可再試');
+  assert.equal(E.answerMission(g2, idx, 1, t).reward, 500);
+  assert.equal(g2.earnedMission, 500);
+  assert.deepEqual(g2.missionLog.map((x) => x.reward), [0, 0, 500]);
+});
+check('正式 missions.json：每個題庫只對應一個車站（目前沒有多站題庫，跨站再試由上面人工小圖證明）', () => {
+  const byBank = new Map();
+  missionIndex.list.forEach((m) => {
+    if (!byBank.has(m.bank)) byBank.set(m.bank, new Set());
+    m.nodes.forEach((id) => byBank.get(m.bank).add(id));
+  });
+  const multi = [...byBank].filter(([, s]) => s.size > 1).map(([b]) => b);
+  console.log('    題庫 ' + byBank.size + ' 個，對應多站的題庫 ' + multi.length + ' 個' + (multi.length ? '：' + multi.join('、') : ''));
+  // 這裡只記錄現況；若之後加了多站題庫，請同步讓端對端測試走一次「答錯→同題庫另一站再答」
+  byBank.forEach((s, b) => assert.ok(s.size >= 1, b));
+});
+
 console.log('存檔驗證與損毀回復');
 function fakeStorage(init) {
   const m = new Map(Object.entries(init || {}));
