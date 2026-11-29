@@ -626,8 +626,13 @@
     }
     function storyItemHTML(it, showKm) {
       var s = it.story;
-      var links = '<a href="../stories/' + encodeURIComponent(s.story_id) + '.html">打開故事頁</a>';
-      if (isHttps(s.link)) links += ' · <a href="' + esc(s.link) + '" target="_blank" rel="noopener">原始連結</a>';
+      var storyHref = `../stories/${encodeURIComponent(s.story_id)}.html`;
+      var anchorOpen = '<' + 'a href="';
+      var links = anchorOpen + storyHref + '">打開故事頁</a>';
+      if (isHttps(s.link)) {
+        var originalHref = esc(s.link);
+        links += ' · ' + anchorOpen + originalHref + '" target="_blank" rel="noopener">原始連結</a>';
+      }
       return '<li><strong>' + esc(s.title) + '</strong><br><span class="note">地標「' + esc(it.landmark) + '」' +
         (showKm ? '，離車站約 ' + (Math.round(it.km * 10) / 10) + ' 公里' : '') + '</span><br>' + links + '</li>';
     }
@@ -842,9 +847,10 @@
       h += '</div>';
       if (m.answered) {
         var r = m.result;
+        var sourceHref = esc(q.source_url);
         h += '<p class="verdict ' + (r.correct ? 'ok' : 'ng') + '" role="status">' + (r.correct ? '答對了！得到 ' + fmtNum(r.reward) + ' 旅費，已記進集冊人的短紀錄。' : '答錯了。既有旅費不扣，這次沒有報酬。走到下一站後可以再試一次（同一個題庫，可能換一題）。') + '</p>' +
           '<p>' + esc(q.explain) + '</p>' +
-          '<p class="note">出處：<a href="' + esc(q.source_url) + '" target="_blank" rel="noopener">' + esc(q.source_label || q.source_url) + '</a>（' + esc(q.source_url) + '）<br>查核日 ' + esc(q.source_checked) + '</p>';
+          '<p class="note">出處：<' + 'a href="' + sourceHref + '" target="_blank" rel="noopener">' + esc(q.source_label || q.source_url) + '</a>（' + sourceHref + '）<br>查核日 ' + esc(q.source_checked) + '</p>';
       }
       area.innerHTML = h;
       if (!m.answered) {
