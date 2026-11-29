@@ -1258,6 +1258,7 @@ check('頁尾（只看 <footer> 內）：圖磚署名、界線聲明、資料署
     '車站與路線資料不使用 OpenStreetMap 資料庫；戳章為 Listmap 原創圖案。',
     '旅費是遊戲點數，不是日圓也不是新台幣；車資是 Listmap 自訂公式，不是真實票價',
     '不是官方遊戲',
+    '與日本旅客鐵道各公司無關',
   ];
   lines.forEach((l) => assert.ok(footText.includes(l), '頁尾缺字串：' + l.slice(0, 40)));
   assert.ok(/<a href="https:\/\/www\.openstreetmap\.org\/copyright"[^>]*>OpenStreetMap<\/a> 貢獻者/.test(footHtml), '圖磚署名');

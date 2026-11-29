@@ -26,7 +26,7 @@
 | 檔案 | 內容 | 大小 |
 |---|---|---|
 | `network.json` | 節點（車站群組，含營運公司）、邊（相鄰站）、線名 | 284,539 位元組（gzip 約 96,315） |
-| `missions.json` | 任務題庫：38 題、19 個題庫、17 個車站群組，六個地區（出處見下節） | 25,852 位元組 |
+| `missions.json` | 任務題庫：35 題、19 個題庫、17 個車站群組，六個地區（出處見下節） | 24,263 位元組 |
 | `engine.js` | 遊戲引擎（純函式；API 列在檔頭註解；瀏覽器全域名稱 `window.StampTripEngine`） | — |
 
 `network.json` 格式：
@@ -45,7 +45,7 @@
 
 ## 任務出處
 
-`missions.json` 由已逐題核對的任務輸入檔（`packages/game-jr-station-stamps/impl/evidence/missions-verified-input.json`，38 題）經 `scripts/build-jr-station-data.js --missions` 產生，站名解析為 N02-25 群組代碼。
+`missions.json` 由已逐題核對的任務輸入檔（`packages/game-jr-station-stamps/impl/evidence/missions-verified-input.json`，35 題）經 `scripts/build-jr-station-data.js --missions` 產生，站名解析為 N02-25 群組代碼。
 
 - 事實出處：維基資料（Wikidata）的結構化資料。Wikidata 主命名空間的結構化資料依 CC0 提供（https://www.wikidata.org/wiki/Wikidata:Licensing ）。
 - 題目、選項與解說：Listmap 自行撰寫，不抄寫、不近義改寫維基百科正文。
