@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>端點航線（實驗）</title>
+  <title>機場港口旅行遊戲（實驗）</title>
   <!--
     Experimental route game. Pure static page, no backend.
     Endpoints: exp/route-game-data/nodes.json (airports from OurAirports, ports from Natural Earth).
@@ -295,7 +295,7 @@
   <div class="banner">實驗頁 · 非正式功能 · 不會自動發布</div>
   <main>
     <p class="kicker">實驗頁</p>
-    <h1>端點航線</h1>
+    <h1>機場港口旅行遊戲</h1>
 
     <!-- 封面 -->
     <section id="screen-cover" data-screen="cover">
@@ -1259,7 +1259,7 @@
         return { name: shortName(nodes[i]), title: '遊戲路過：' + nodeLabel(nodes[i]),
           cls: game.won ? (i === game.cur ? 'goal' : '') : 'unfinished' };
       }), '這一局沒有蓋到戳章。');
-      var lines = ['Listmap 端點航線（實驗）', shortName(nodes[game.start]) + ' → ' + shortName(nodes[game.end])];
+      var lines = ['Listmap 機場港口旅行遊戲（實驗）', shortName(nodes[game.start]) + ' → ' + shortName(nodes[game.end])];
       lines.push(game.won ? ('抵達終點，用了 ' + game.stepsUsed + ' 步' + (atEnd ? '' : '（停在終點 ' + fmtKm(remaining) + ' 公里處）'))
         : ('離終點還剩 ' + fmtKm(remaining) + ' 公里'));
       lines.push('路線：' + [shortName(nodes[game.start])].concat(game.legs.map(function (l) { return MODES[l.mode].label + '→' + shortName(nodes[l.to]); })).join(' '));
@@ -1343,7 +1343,7 @@
       $('btn-book-new').onclick = function () { if (N) goConfirm(); else show('cover'); };
       $('btn-book-back').onclick = function () { show('cover'); };
       $('btn-book-clear').onclick = function () {
-        if (!window.confirm('清除這台裝置上的端點航線戳章冊？')) return;
+        if (!window.confirm('清除這台裝置上的機場港口旅行遊戲戳章冊？')) return;
         try { localStorage.removeItem(KEY_GAMES); } catch (e) { /* 略過 */ }
         renderBook();
       };

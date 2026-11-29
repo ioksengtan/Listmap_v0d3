@@ -2781,7 +2781,7 @@
       "iata": "HUN",
       "cc": "TW",
       "typ": "large",
-      "name_zh": "花蓮佳山機場"
+      "name_zh": "花蓮機場"
     },
     {
       "id": "INN",
@@ -2966,7 +2966,7 @@
       "iata": "MYJ",
       "cc": "JP",
       "typ": "large",
-      "name_zh": "松山機場"
+      "name_zh": "松山機場（日本愛媛）"
     },
     {
       "id": "MZG",
@@ -3198,7 +3198,7 @@
     {
       "id": "RMQ",
       "kind": "airport",
-      "name": "Taichung International Airport / Ching Chuang Kang Air Base",
+      "name": "Taichung International Airport",
       "lat": 24.2647,
       "lng": 120.621,
       "src": "ourairports",
@@ -3288,7 +3288,7 @@
     {
       "id": "TNN",
       "kind": "airport",
-      "name": "Tainan International Airport / Tainan Air Base",
+      "name": "Tainan International Airport",
       "lat": 22.9504,
       "lng": 120.206,
       "src": "ourairports",
@@ -3535,7 +3535,7 @@
       "lng": 135.18846,
       "src": "naturalearth",
       "sr": 8,
-      "name_zh": "海南港"
+      "name_zh": "海南港（日本和歌山）"
     },
     {
       "id": "p1730087563",
@@ -4150,7 +4150,7 @@
     {
       "id": "p1730089433",
       "kind": "port",
-      "name": "San Jose (Pacific)",
+      "name": "San Jose (Guatemala)",
       "lat": 13.91556,
       "lng": -90.84128,
       "src": "naturalearth",

@@ -1,4 +1,4 @@
-# 端點航線實驗頁｜端點資料說明
+# 機場港口旅行遊戲實驗頁｜端點資料說明
 
 本目錄的 `nodes.json` 是給 Listmap 實驗頁 `exp/route-game.html` 使用的精簡端點資料，只供遊戲與地圖瀏覽，不作航空或航海導航。
 
@@ -88,13 +88,17 @@ GitHub 授權檔 The Unlicense 寫道：
 
 - Liverpool（加拿大那一筆）改為 Liverpool (Nova Scotia)
 - Alexandria（維吉尼亞州那一筆）改為 Alexandria (Virginia)
-- San Jose（瓜地馬拉太平洋岸那一筆）改為 San Jose (Pacific)；「Pacific」是依本檔座標寫的方位說明，不是國家名
+- San Jose（瓜地馬拉太平洋岸那一筆）改為 San Jose (Guatemala)，用以區別其他同名城市；這是加在名稱裡的說明，不是國家欄位
 
 ### 其他人工改名
 
 - AWZ：來源名稱「Qasem Soleimani International Airport」由人工改為 Ahvaz International Airport。
 - 原 Natural Earth 名稱「Taipei」的港口，實際位於新北八里，由人工改為 Taipei Port (Bali, New Taipei)；`name_zh` 為「臺北港（八里）」。
 - 去掉自衛隊基地字樣：KMQ 由「Komatsu Airport / JASDF Komatsu Air Base」改為 Komatsu Airport；NKM 由「Nagoya Airport / JASDF Komaki Air Base」改為 Nagoya Airport。
+- 去掉空軍基地字樣：RMQ 由「Taichung International Airport / Ching Chuang Kang Air Base」改為 Taichung International Airport；TNN 由「Tainan International Airport / Tainan Air Base」改為 Tainan International Airport。
+- MYJ 的 `name_zh` 由「松山機場」改為「松山機場（日本愛媛）」，以免與臺北松山國際機場混淆。
+- 和歌山縣海南市港口（`p1730087561`）的 `name_zh` 由「海南港」改為「海南港（日本和歌山）」，以免被讀成中國海南。
+- HUN 的 `name_zh` 由「花蓮佳山機場」改為「花蓮機場」，避免把花蓮機場與佳山基地混為一談。
 
 ### 基隆港座標（人工修正）
 
