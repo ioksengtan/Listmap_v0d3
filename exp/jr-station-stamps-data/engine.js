@@ -27,6 +27,8 @@
  *   tickGame(game, now, {mode})          → { earned, hours, clockBack, offline }（街頭表演結算；mode: foreground|offline(預設)|hidden）
  *   canRoll(game, now)                   → boolean
  *   cooldownLeft(game, now)              → 毫秒
+ *   formatWait(ms, pace, kind)           → 倒數字串（kind: clock|text|live；pace=1 用 mm:ss／「約 N 分鐘」(≥90 秒)，pace≠1 用真實秒數）
+ *   formatClock(ms) / paceNote(pace) / realSecondsPerHour(pace) / formatGameHours(h, pace)
  *   roll(net, game, ctx, rng)            → { ok:true, candidates } | { ok:false, reason:'broke'|'noroute'|'cooldown'|'over', cheapestFare }
  *                                            ctx: { missionNodeSet, storyNodeSet, missionIndex?, now? }；候選擲出後存在 game.candidates，再呼叫不重擲
  *                                            （給 missionIndex 時，保留任務候選位只看本局尚未結束的題庫）
@@ -486,6 +488,67 @@
 
   function cooldownLeft(game, now) {
     return Math.max(0, game.cooldownUntil - now);
+  }
+
+  // ---------- 倒數顯示 ----------
+  // 規則：同一個數值同一種單位。正式節奏（pace=1）倒數用 mm:ss（≥1 小時用 h:mm:ss），
+  // 文字「約 N 分鐘」只在 ≥ 90 秒時出現，不到 90 秒直接寫 mm:ss；
+  // 測試加速（pace≠1）一律以真實時間顯示：不到 60 秒用小數秒（「0.9 秒」），更長用 m:ss，絕不出現「約 N 分鐘」。
+  var ABOUT_MIN_MS = 90000;
+  var LIVE_STEP_MS = 15000; // 讀屏在不到 90 秒時以 15 秒為一格朗讀，避免每秒插話
+
+  function formatClock(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    // 剛好 1 小時顯示 60:00（剛走完一步時），超過 1 小時才用 h:mm:ss
+    var h = s > 3600 ? Math.floor(s / 3600) : 0;
+    var m = Math.floor((s - h * 3600) / 60), r = s % 60;
+    var mm = (m < 10 ? '0' : '') + m, ss = (r < 10 ? '0' : '') + r;
+    return h ? h + ':' + mm + ':' + ss : mm + ':' + ss;
+  }
+
+  function formatAboutMinutes(ms) {
+    var min = Math.round(ms / 60000);
+    if (ms <= HOUR_MS_BASE) return '約 ' + min + ' 分鐘';
+    var h = Math.floor(min / 60), m = min % 60;
+    return '約 ' + h + ' 小時' + (m ? ' ' + m + ' 分鐘' : '');
+  }
+
+  /**
+   * 等待時間的顯示字串（ms 為真實毫秒）。
+   * kind：'clock'（面板倒數、按鈕）｜'text'（說明文字）｜'live'（讀屏，粗略值，變化較少）。
+   */
+  function formatWait(ms, pace, kind) {
+    ms = Math.max(0, Number(ms) || 0);
+    var test = Number(pace) !== 1;
+    kind = kind || 'clock';
+    if (test) {
+      if (ms < 60000) {
+        if (kind === 'live') return Math.ceil(ms / 1000) + ' 秒';
+        return (Math.ceil(ms / 100) / 10).toFixed(1) + ' 秒';
+      }
+      return formatClock(kind === 'live' ? Math.ceil(ms / LIVE_STEP_MS) * LIVE_STEP_MS : ms);
+    }
+    if (kind === 'clock') return formatClock(ms);
+    if (ms >= ABOUT_MIN_MS) return formatAboutMinutes(ms);
+    return formatClock(kind === 'live' ? Math.min(ABOUT_MIN_MS - 1000, Math.ceil(ms / LIVE_STEP_MS) * LIVE_STEP_MS) : ms);
+  }
+
+  /** 遊戲 1 小時在這個 pace 下等於幾秒真實時間（最多三位小數）。 */
+  function realSecondsPerHour(pace) {
+    return Math.round(hourMs(pace)) / 1000;
+  }
+
+  /** 測試加速說明；pace=1 回傳空字串。 */
+  function paceNote(pace) {
+    if (Number(pace) === 1) return '';
+    var p = Math.min(100000, Math.max(1, Number(pace) || 1));
+    return '測試加速 ×' + p + '：1 小時冷卻＝實際 ' + realSecondsPerHour(p) + ' 秒';
+  }
+
+  /** 遊戲小時數的文字；測試加速時附上實際秒數。 */
+  function formatGameHours(h, pace) {
+    if (Number(pace) === 1) return h + ' 小時';
+    return h + ' 遊戲小時（測試加速：實際 ' + Math.round(h * hourMs(pace)) / 1000 + ' 秒）';
   }
 
   function weightedTake(pool, weightOf, rng) {
@@ -1072,6 +1135,11 @@
     nextBuskIn: nextBuskIn,
     canRoll: canRoll,
     cooldownLeft: cooldownLeft,
+    formatClock: formatClock,
+    formatWait: formatWait,
+    paceNote: paceNote,
+    realSecondsPerHour: realSecondsPerHour,
+    formatGameHours: formatGameHours,
     roll: roll,
     choose: choose,
     missionFor: missionFor,

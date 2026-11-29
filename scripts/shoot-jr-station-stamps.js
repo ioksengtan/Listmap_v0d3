@@ -29,6 +29,30 @@ function serve() {
 const MISSIONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'exp/jr-station-stamps-data/missions.json'), 'utf8')).missions;
 const ANSWER = new Map(MISSIONS.map((m) => [m.id, m]));
 const results = [];
+// 在頁面內讀取計時相關的畫面狀態（同一個畫面週期內一次讀完）
+function timerSnapshot() {
+  const $ = (id) => document.getElementById(id);
+  const txt = (id) => ($(id) ? $(id).textContent.trim() : '');
+  const st = window.stampTrip.state();
+  const b = $('btn-roll');
+  const t = Date.now();
+  return {
+    over: st.over,
+    cooldownUntil: st.cooldownUntil,
+    lastLegT: st.legs.length ? st.legs[st.legs.length - 1].t : null,
+    cdLeft: window.StampTripEngine.cooldownLeft(st, t),
+    canRoll: window.StampTripEngine.canRoll(st, t),
+    disabled: b ? b.disabled : null,
+    label: b ? b.textContent.trim() : '',
+    hud: txt('roll-timer'),
+    busk: txt('busk-timer'),
+    cdText: txt('roll-cd-text'),
+    live: txt('timer-live'),
+    paceNote: $('pace-note').hidden ? '' : txt('pace-note'),
+    roll: txt('roll-panel'),
+    panels: txt('status-panel') + ' ' + txt('roll-panel'),
+  };
+}
 function check(name, ok, extra) { results.push({ name, ok: !!ok, extra: extra || '' }); console.log((ok ? '✓ ' : '✗ ') + name + (extra ? ' — ' + extra : '')); }
 
 (async () => {
@@ -149,6 +173,25 @@ function check(name, ok, extra) { results.push({ name, ok: !!ok, extra: extra ||
     await page.locator('.cand').nth(pick).click();
     await page.click('#btn-go');
     steps++;
+    if (steps === 1) {
+      // 測試加速 ×3600：冷卻只剩實際 1 秒，但走完一步後的畫面就要看得到「冷卻中」與小數秒倒數
+      const s = await page.evaluate(timerSnapshot);
+      if (!s.over) {
+        check('pace=3600 走完一步：擲骰按鈕 disabled 並顯示「冷卻中（N.N 秒）」、canRoll 為 false',
+          s.disabled === true && /^冷卻中（\d\.\d 秒）$/.test(s.label) && s.canRoll === false && s.cdLeft > 0 && s.cdLeft <= 1000, JSON.stringify({ label: s.label, cdLeft: s.cdLeft }));
+        // 讀屏區先播「抵達…」，下一個畫面週期（250 毫秒）換回倒數；冷卻還剩約 0.7 秒
+        await page.waitForTimeout(300);
+        const s1 = await page.evaluate(timerSnapshot);
+        check('pace=3600 面板倒數、說明文字、街頭表演都用小數秒，畫面與讀屏不出現「分鐘」',
+          /^\d\.\d 秒$/.test(s.hud) && /^\d\.\d 秒$/.test(s.busk) && /^\d\.\d 秒$/.test(s.cdText) && !/分鐘/.test(s.panels + s1.panels + s1.live) &&
+          /可擲骰 1 秒 後/.test(s1.live) && s1.disabled === true && /^冷卻中（0\.\d 秒）$/.test(s1.label) && s1.cdText === s1.hud,
+          [s.hud, s.busk, s.cdText, s1.label, s1.hud, s1.live].join(' ｜ '));
+        check('pace=3600 明寫「測試加速 ×3600：1 小時冷卻＝實際 1 秒」', s.paceNote.includes('測試加速 ×3600：1 小時冷卻＝實際 1 秒') && s.roll.includes('測試加速 ×3600：1 小時冷卻＝實際 1 秒'), s.paceNote);
+        const back = await page.waitForFunction(() => { const b = document.getElementById('btn-roll'); return b && !b.disabled && b.textContent === '擲骰（出三個候選）'; }, null, { timeout: 3000 }).then(() => true, () => false);
+        const after = await page.evaluate(timerSnapshot);
+        check('pace=3600 約 1 秒後冷卻結束：按鈕恢復可按、面板顯示「現在可以」', back && after.hud === '現在可以', after.label + ' ｜ ' + after.hud);
+      }
+    }
     await page.waitForTimeout(600);
     // 任務
     if (await page.locator('#btn-take').count()) {
@@ -232,6 +275,47 @@ function check(name, ok, extra) { results.push({ name, ok: !!ok, extra: extra ||
   const keys2 = await p2.evaluate(() => window.stampTrip.keys);
   check('pace=1 使用正式鍵且與測試鍵不同', keys2.game !== keys.game && !/test/.test(keys2.game), JSON.stringify(keys2));
   check('pace=1 沒有測試橫幅', !(await p2.locator('#pace-banner').isVisible()));
+
+  // 正式節奏（不加速）：走一步後 cooldownUntil = 出發時間 + 1 小時，期間按鈕 disabled、面板約 59:5x 倒數
+  {
+    const p2errors = [];
+    p2.on('pageerror', (e) => p2errors.push(String(e)));
+    await p2.click('#btn-new');
+    await p2.waitForSelector('#btn-confirm-pair', { state: 'visible' });
+    await p2.click('#btn-confirm-pair');
+    await p2.waitForSelector('#btn-roll', { state: 'visible' });
+    const first = await p2.evaluate(timerSnapshot);
+    check('pace=1 開局：第一次可立刻擲骰', first.disabled === false && first.hud === '現在可以' && first.label === '擲骰（出三個候選）', first.label);
+    await p2.click('#btn-roll');
+    await p2.waitForSelector('.cand');
+    // 選一個不是終點的候選，才會留在冷卻中（走到終點就結束了）
+    const endTag = await p2.$$eval('.cand', (els) => els.map((e) => !!e.querySelector('.tag.end')));
+    const k = endTag.findIndex((x) => !x);
+    await p2.locator('.cand').nth(k < 0 ? 0 : k).click();
+    await p2.click('#btn-go');
+    const s0 = await p2.evaluate(timerSnapshot);
+    check('pace=1 剛走完：按鈕立刻 disabled，倒數 60:00 或 59:59', s0.disabled === true && /^(60:00|59:59)$/.test(s0.hud), s0.label + ' ｜ ' + s0.hud);
+    await p2.waitForTimeout(1500);
+    const s = await p2.evaluate(timerSnapshot);
+    const leg = s.lastLegT;
+    check('pace=1 走完一步：cooldownUntil = 出發時間 + 1 小時（3,600,000 毫秒）、canRoll 為 false',
+      !s.over && s.cooldownUntil - leg === 3600000 && s.canRoll === false && s.cdLeft > 3590000, JSON.stringify({ diff: s.cooldownUntil - leg, cdLeft: s.cdLeft }));
+    check('pace=1 冷卻中：擲骰按鈕 disabled、顯示「冷卻中（59:5x）」，面板倒數 59:5x',
+      s.disabled === true && /^冷卻中（59:5\d）$/.test(s.label) && /^59:5\d$/.test(s.hud), s.label + ' ｜ ' + s.hud);
+    check('pace=1 說明文字與讀屏：≥90 秒時寫「約 60 分鐘」，街頭表演倒數 mm:ss，沒有測試加速說明',
+      s.cdText === '約 60 分鐘' && /約 60 分鐘/.test(s.live) && !/秒/.test(s.live) && /^\d\d:\d\d$/.test(s.busk) && s.paceNote === '' && !/測試加速/.test(s.panels),
+      s.cdText + ' ｜ ' + s.live + ' ｜ ' + s.busk);
+    await p2.waitForTimeout(2200);
+    const s2 = await p2.evaluate(timerSnapshot);
+    check('pace=1 兩秒後仍在冷卻、倒數往下走', s2.disabled === true && /^59:5\d$/.test(s2.hud) && s2.cdLeft < s.cdLeft - 1500 && /^冷卻中（59:5\d）$/.test(s2.label), s.hud + ' → ' + s2.hud);
+    await p2.evaluate(() => { const b = document.getElementById('status-panel'); const m = document.getElementById('map-wrap'); window.scrollTo(0, b.getBoundingClientRect().top + window.scrollY - (m ? m.getBoundingClientRect().height : 0) - 8); });
+    await p2.waitForTimeout(300);
+    await p2.screenshot({ path: path.join(OUT, '06-cooldown-pace1.png') });
+    check('pace=1 冷卻畫面截圖、沒有頁面錯誤', p2errors.length === 0, '06-cooldown-pace1.png ' + p2errors.join('|'));
+    // 收尾：結束這局正式對局，避免把測試留在正式鍵裡
+    await p2.click('#btn-end'); await p2.click('#btn-end-yes');
+    await p2.evaluate((k) => { localStorage.removeItem(k.game); localStorage.removeItem(k.book); }, keys2);
+  }
 
   const bad = await page.$$eval('button', (bs) => bs.filter((b) => b.offsetParent && (b.getBoundingClientRect().height < 40)).map((b) => b.textContent.trim().slice(0, 12)));
   check('可見按鈕高度皆 ≥ 40 像素', bad.length === 0, bad.join(','));

@@ -270,6 +270,7 @@
           <div><span class="lbl">下一筆街頭表演 +200</span><span class="val" id="busk-timer" aria-hidden="true"></span></div>
           <div><span class="lbl">下次可擲骰</span><span class="val" id="roll-timer" aria-hidden="true"></span></div>
         </div>
+        <p class="note" id="pace-note" hidden style="margin-top:6px"></p>
         <p class="sr-only" id="timer-live" aria-live="polite" aria-atomic="true"></p>
         <p class="status-msg" id="play-offline" hidden style="margin-top:10px"></p>
       </div>
@@ -358,11 +359,13 @@
     var seeded = seedParam !== null && seedParam !== '' && isFinite(Number(seedParam));
     var rng = E ? E.makeRng(seeded ? (Number(seedParam) >>> 0) || 1 : (Math.random() * 4294967296) >>> 0) : Math.random;
 
-    if (TEST) {
+    if (TEST && E) {
       ['pace-banner', 'pace-banner-map'].forEach(function (id) {
-        $(id).textContent = '測試加速 ×' + PACE + '，不是正式規則（另存一份測試紀錄）';
+        $(id).textContent = E.paceNote(PACE) + '，不是正式規則（倒數以實際秒數顯示；另存一份測試紀錄）';
         $(id).hidden = false;
       });
+      $('pace-note').textContent = E.paceNote(PACE) + '。面板倒數、擲骰按鈕與讀屏都以實際秒數顯示。';
+      $('pace-note').hidden = false;
     }
 
     // ---- 狀態 ----
@@ -382,20 +385,11 @@
       });
     }
     function fmtNum(n) { return Math.round(n).toLocaleString('zh-TW'); }
-    function fmtClock(ms) {
-      var s = Math.max(0, Math.ceil(ms / 1000));
-      var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
-      var mm = (m < 10 ? '0' : '') + m, ss = (r < 10 ? '0' : '') + r;
-      return h ? h + ':' + mm + ':' + ss : mm + ':' + ss;
-    }
-    function fmtAbout(ms) {
-      if (ms <= 0) return '現在';
-      var min = Math.ceil(ms / 60000);
-      if (min < 1) return '不到 1 分鐘';
-      if (min < 60) return '約 ' + min + ' 分鐘';
-      var h = Math.floor(min / 60), m = min % 60;
-      return '約 ' + h + ' 小時' + (m ? ' ' + m + ' 分鐘' : '');
-    }
+    // 倒數一律經引擎的 formatWait：同一個數值同一種單位（正式 mm:ss／≥90 秒才寫「約 N 分鐘」；測試加速用真實秒數）
+    function fmtClock(ms) { return E.formatWait(ms, PACE, 'clock'); }
+    function fmtText(ms) { return E.formatWait(ms, PACE, 'text'); }
+    function fmtLive(ms) { return E.formatWait(ms, PACE, 'live'); }
+    function fmtHours(h) { return E.formatGameHours(h, PACE); }
     function fmtDuration(ms) {
       var min = Math.round(ms / 60000);
       if (min < 1) return Math.max(0, Math.round(ms / 1000)) + ' 秒';
@@ -646,12 +640,28 @@
         $('roll-timer').textContent = '—';
         return;
       }
-      var busk = Math.max(0, game.hourMs - game.buskRemMs - (t - game.lastSeen));
+      var busk = buskLeft(t);
       var cd = E.cooldownLeft(game, t);
       $('busk-timer').textContent = fmtClock(busk);
       $('roll-timer').textContent = cd > 0 ? fmtClock(cd) : '現在可以';
-      // 讀屏只在「約 N 分鐘」的粗略值改變時朗讀
-      live('街頭表演' + fmtAbout(busk) + '後；' + (cd > 0 ? '擲骰' + fmtAbout(cd) + '後' : '現在可以擲骰'));
+      // 擲骰按鈕與說明文字跟著每個畫面週期更新，數值與單位和面板倒數一致
+      var btn = $('btn-roll');
+      if (btn && !game.candidates) {
+        btn.disabled = cd > 0;
+        btn.textContent = cd > 0 ? '冷卻中（' + fmtClock(cd) + '）' : ROLL_LABEL;
+      }
+      if ($('roll-cd-text')) $('roll-cd-text').textContent = fmtText(cd);
+      if ($('broke-wait')) $('broke-wait').textContent = fmtText(brokeWaitMs(t));
+      // 讀屏只在粗略值（formatWait 'live'）改變時朗讀，單位規則與畫面相同
+      live('下一筆街頭表演 ' + fmtLive(busk) + ' 後；' + (cd > 0 ? '可擲骰 ' + fmtLive(cd) + ' 後' : '現在可以擲骰'));
+    }
+    var ROLL_LABEL = '擲骰（出三個候選）';
+    function buskLeft(t) { return Math.max(0, game.hourMs - game.buskRemMs - (t - game.lastSeen)); }
+    function brokeWaitMs(t) {
+      if (!rollMsg || rollMsg.reason !== 'broke') return 0;
+      var need = Math.max(0, rollMsg.cheapestFare - game.money);
+      var hours = Math.ceil(need / E.BUSK_PAY);
+      return hours > 0 ? (hours - 1) * game.hourMs + buskLeft(t) : 0;
     }
 
     function renderRoll(t) {
@@ -709,22 +719,22 @@
       var cd = E.cooldownLeft(game, t);
       var h2 = '';
       if (cd > 0) {
-        h2 += '<p>剛走完一步，要等冷卻結束才能再擲骰（' + fmtAbout(cd) + '）。可以先做任務或看看附近故事。</p>';
+        h2 += '<p>剛走完一步，要等冷卻結束才能再擲骰（還要 <span id="roll-cd-text">' + esc(fmtText(cd)) + '</span>）。可以先做任務或看看附近故事。</p>';
+        if (TEST) h2 += '<p class="note">' + esc(E.paceNote(PACE)) + '，所以這裡的冷卻只有實際 ' + E.realSecondsPerHour(PACE) + ' 秒。</p>';
       } else {
         h2 += '<p>擲骰會在 200 公里內、付得起的車站裡出三個候選。也可以先做任務或再等一下，讓旅費多一點、可去的站更遠。</p>';
       }
       if (rollMsg) {
         if (rollMsg.reason === 'broke') {
           var need = Math.max(0, rollMsg.cheapestFare - game.money);
-          var hours = Math.ceil(need / E.BUSK_PAY);
-          var waitMs = hours > 0 ? (hours - 1) * game.hourMs + Math.max(0, game.hourMs - game.buskRemMs - (t - game.lastSeen)) : 0;
           h2 += '<p class="status-msg err" role="alert">旅費不夠：最便宜的下一站車資 ' + fmtNum(rollMsg.cheapestFare) + ' 旅費，還差 ' + fmtNum(need) +
-            ' 旅費。靠街頭表演' + fmtAbout(waitMs) + '後可以補足；有任務的話先接任務會更快。</p>';
+            ' 旅費。靠街頭表演再等 <span id="broke-wait">' + esc(fmtText(brokeWaitMs(t))) + '</span> 可以補足；有任務的話先接任務會更快。</p>';
         } else if (rollMsg.reason === 'noroute') {
           h2 += '<p class="status-msg err" role="alert">這一站沿鐵路 200 公里內沒有可以去的車站。可以結束這趟旅程。</p>';
         }
       }
-      h2 += '<div class="btn-row"><button type="button" class="primary" id="btn-roll"' + (cd > 0 ? ' disabled' : '') + '>擲骰（出三個候選）</button>' +
+      h2 += '<div class="btn-row"><button type="button" class="primary" id="btn-roll"' + (cd > 0 ? ' disabled' : '') + '>' +
+        (cd > 0 ? '冷卻中（' + esc(fmtClock(cd)) + '）' : ROLL_LABEL) + '</button>' +
         (rollMsg ? '<button type="button" id="btn-end-inline">結束旅程</button>' : '') + '</div>';
       body.innerHTML = h2;
       $('btn-roll').onclick = doRoll;
@@ -978,8 +988,8 @@
     }
     function showTickNote(r, where) {
       var el = where === 'cover' ? $('cover-offline') : $('play-offline');
-      if (r.clockBack) { el.textContent = '裝置時間比上次紀錄早，這段時間不補發街頭表演，冷卻最多剩 1 小時。'; el.hidden = false; }
-      else if (r.offline && r.earned > 0 && r.hours >= 1) { el.textContent = '離線期間補發了 ' + fmtNum(r.earned) + ' 旅費（街頭表演 ' + r.hours + ' 小時；一次最多補 12 小時）。'; el.hidden = false; }
+      if (r.clockBack) { el.textContent = '裝置時間比上次紀錄早，這段時間不補發街頭表演，冷卻最多剩 ' + fmtHours(1) + '。'; el.hidden = false; }
+      else if (r.offline && r.earned > 0 && r.hours >= 1) { el.textContent = '離線期間補發了 ' + fmtNum(r.earned) + ' 旅費（街頭表演 ' + fmtHours(r.hours) + '；一次最多補 ' + fmtHours(E.OFFLINE_CAP_HOURS) + '）。'; el.hidden = false; }
     }
     var prevCanRoll = null;
     var loopTimer = null;

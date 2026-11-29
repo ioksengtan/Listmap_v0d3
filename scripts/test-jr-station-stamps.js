@@ -428,6 +428,94 @@ check('負擔不起：回傳 broke 與最便宜車資；冷卻中不能擲骰；
   assert.equal(game.stamps.length, 2);
   assert.equal(game.candidates, null);
 });
+check('正式 pace=1：每走一步 cooldownUntil = now + 1 小時，期間 canRoll 為 false、roll 回 cooldown，倒數約 59:5x', () => {
+  const HOUR = 3600000;
+  const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(21));
+  const game = E.newGame(net, pair, T0, { pace: 1 });
+  assert.equal(game.pace, 1);
+  assert.equal(game.hourMs, HOUR);
+  let t = T0;
+  for (let step = 0; step < 4 && !game.over; step++) {
+    game.money = 100000;
+    assert.ok(E.canRoll(game, t), '第 ' + step + ' 步前應可擲骰');
+    const r = E.roll(net, game, { now: t }, E.makeRng(step + 1));
+    assert.ok(r.ok);
+    const c = r.candidates.findIndex((x) => !x.isEnd);
+    E.choose(net, game, c >= 0 ? c : 0, t);
+    if (game.over) break;
+    assert.equal(game.cooldownUntil, t + HOUR, '第 ' + step + ' 步後 cooldownUntil');
+    [1, 2000, 60000, 30 * 60000, HOUR - 1].forEach((d) => {
+      assert.equal(E.canRoll(game, t + d), false, '冷卻中 +' + d);
+      const rr = E.roll(net, game, { now: t + d }, E.makeRng(9));
+      assert.equal(rr.reason, 'cooldown');
+      assert.equal(rr.waitMs, HOUR - d);
+    });
+    assert.equal(E.formatWait(E.cooldownLeft(game, t), 1, 'clock'), '60:00');
+    assert.equal(E.cooldownLeft(game, t + 2000), HOUR - 2000);
+    assert.equal(E.formatWait(E.cooldownLeft(game, t + 2000), 1, 'clock'), '59:58');
+    assert.match(E.formatWait(E.cooldownLeft(game, t + 5000), 1, 'clock'), /^59:5\d$/);
+    assert.equal(E.formatWait(E.cooldownLeft(game, t + 2000), 1, 'text'), '約 60 分鐘');
+    // 前景每 250 毫秒結算一次也不會把冷卻縮短
+    for (let k = 1; k <= 8; k++) E.tickGame(game, t + k * 250, { mode: 'foreground' });
+    assert.equal(game.cooldownUntil, t + HOUR);
+    t += HOUR;
+    assert.ok(E.canRoll(game, t), '滿 1 小時後可擲骰');
+    assert.equal(E.cooldownLeft(game, t), 0);
+  }
+});
+check('測試加速 pace=3600：冷卻縮成實際 1 秒，期間 canRoll 為 false，倒數以小數秒顯示', () => {
+  const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(21));
+  const game = E.newGame(net, pair, T0, { pace: 3600 });
+  assert.equal(game.hourMs, 1000);
+  const r = E.roll(net, game, { now: T0 }, E.makeRng(1));
+  E.choose(net, game, Math.max(0, r.candidates.findIndex((x) => !x.isEnd)), T0);
+  assert.equal(game.cooldownUntil, T0 + 1000);
+  assert.equal(E.canRoll(game, T0 + 100), false);
+  assert.equal(E.canRoll(game, T0 + 999), false);
+  assert.ok(E.canRoll(game, T0 + 1000));
+  assert.equal(E.formatWait(E.cooldownLeft(game, T0 + 100), 3600, 'clock'), '0.9 秒');
+  assert.equal(E.formatWait(E.cooldownLeft(game, T0 + 100), 3600, 'text'), '0.9 秒');
+  assert.equal(E.formatWait(E.cooldownLeft(game, T0 + 100), 3600, 'live'), '1 秒');
+  assert.equal(E.paceNote(3600), '測試加速 ×3600：1 小時冷卻＝實際 1 秒');
+  assert.equal(E.paceNote(60), '測試加速 ×60：1 小時冷卻＝實際 60 秒');
+  assert.equal(E.paceNote(7200), '測試加速 ×7200：1 小時冷卻＝實際 0.5 秒');
+  assert.equal(E.paceNote(1), '');
+  assert.equal(E.formatGameHours(12, 1), '12 小時');
+  assert.equal(E.formatGameHours(12, 3600), '12 遊戲小時（測試加速：實際 12 秒）');
+});
+check('倒數單位一致：正式 mm:ss（≥1 小時 h:mm:ss），「約 N 分鐘」只在 ≥90 秒；測試加速只用實際秒數', () => {
+  assert.equal(E.formatWait(1000, 1, 'clock'), '00:01');
+  assert.equal(E.formatWait(1000, 1, 'text'), '00:01');
+  assert.equal(E.formatWait(89000, 1, 'text'), '01:29');
+  assert.equal(E.formatWait(90000, 1, 'text'), '約 2 分鐘');
+  assert.equal(E.formatWait(3600000, 1, 'clock'), '60:00');
+  assert.equal(E.formatWait(3600000, 1, 'text'), '約 60 分鐘');
+  assert.equal(E.formatWait(3601000, 1, 'clock'), '1:00:01');
+  assert.equal(E.formatWait(7200000, 1, 'clock'), '2:00:00');
+  assert.equal(E.formatWait(3 * 3600000 + 61000, 1, 'clock'), '3:01:01');
+  assert.equal(E.formatWait(5 * 3600000 + 20 * 60000, 1, 'text'), '約 5 小時 20 分鐘');
+  assert.equal(E.formatWait(0, 3600, 'clock'), '0.0 秒');
+  assert.equal(E.formatWait(1000, 3600, 'clock'), '1.0 秒');
+  assert.equal(E.formatWait(12000, 3600, 'text'), '12.0 秒');
+  assert.equal(E.formatWait(90000, 60, 'text'), '01:30');
+  for (let ms = 0; ms <= 13 * 3600000; ms += 997) {
+    const clock = E.formatWait(ms, 1, 'clock');
+    assert.match(clock, /^(\d+:)?\d\d:\d\d$/, 'clock ' + ms);
+    assert.ok(!/分鐘/.test(clock));
+    ['text', 'live'].forEach((k) => {
+      const s = E.formatWait(ms, 1, k);
+      if (ms < 90000) assert.match(s, /^\d\d:\d\d$/, k + ' ' + ms + ' → ' + s);
+      else assert.match(s, /^約 /, k + ' ' + ms + ' → ' + s);
+    });
+    if (ms <= 12 * 3600000 / 3600 * 20) {
+      ['clock', 'text', 'live'].forEach((k) => {
+        const s = E.formatWait(ms, 3600, k);
+        assert.ok(!/分鐘|小時/.test(s), k + ' ' + ms + ' → ' + s);
+        if (ms < 60000) assert.match(s, k === 'live' ? /^\d+ 秒$/ : /^\d+\.\d 秒$/);
+      });
+    }
+  }
+});
 check('走到終點即勝利、剩餘公里 0；提早結束保留戳章', () => {
   const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(11));
   const game = E.newGame(net, pair, T0, {});
@@ -946,6 +1034,12 @@ check('頁面：測試加速橫幅、對話框可關閉、aria-live、尊重減�
   assert.ok((html.match(/data-close="(book-dialog|end-dialog|end-confirm)"/g) || []).length >= 3);
   assert.ok(html.includes('aria-live="polite"'));
   assert.ok(!/setStamp|setMoney|addMoney/.test(html), '不得有改寫旅費或戳章冊的掛鉤');
+});
+check('頁面：倒數一律經 formatWait，沒有舊的「不到 1 分鐘」／fmtAbout，冷卻時按鈕顯示「冷卻中（…）」', () => {
+  assert.ok(!/fmtAbout|不到 1 分鐘/.test(html), '殘留舊的倒數文字');
+  assert.ok(html.includes("E.formatWait(ms, PACE, 'clock')") && html.includes("E.formatWait(ms, PACE, 'text')") && html.includes("E.formatWait(ms, PACE, 'live')"));
+  assert.ok(html.includes("'冷卻中（' + fmtClock(cd) + '）'"));
+  assert.ok(html.includes('id="pace-note"') && html.includes('E.paceNote(PACE)'));
 });
 check('實驗目錄有卡片', () => {
   const idx = fs.readFileSync(path.join(ROOT, 'exp/index.html'), 'utf8');
