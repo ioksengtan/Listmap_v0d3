@@ -16,10 +16,10 @@
 
 | key | used for | url |
 |---|---|---|
-| temple | 1821 / 1853 background, 1856 work started, 1859 completed at the present site; not enlarged after completion (paraphrased) | http://www.tpecitygod.org/culture-and-history-01.html |
+| temple | 1821 / 1853 background, 1856 work started, 1859 completed at the present site; not enlarged after completion (paraphrased). The original address returned HTTP 500 on 2026-11-29 (the https version has a self-signed certificate, so the http address is kept); Internet Archive snapshot of 2021-09-24 22:18:10 UTC (HTTP 200 on 2026-11-29): https://web.archive.org/web/20210924221810/http://www.tpecitygod.org/culture-and-history-01.html | http://www.tpecitygod.org/culture-and-history-01.html |
 | market | 1908 founded, 1982 original market demolished, 1985 rebuilt complex opened | https://www.tcma.gov.taipei/News_Content.aspx?n=1A4C7120ABFD0F9F&s=C58B40D5621B5A00&sms=26C5BF03E7963F4E |
 | district | 1977-10-18 20 m road designated, 1978 conservation dispute, 1995-07-03 width 7.8–8 m, 1999-06-29 approved, 2000-02 published | https://dtdo.gov.taipei/cp.aspx?n=F2ECB03E9CDBE130 |
-| pictorial | restoration of nearly 300 buildings has been carried out gradually over time; which building types are more common in the northern vs. southern and middle sections (paraphrased, not quoted) | https://www.travel.taipei/zh-tw/pictorial/article/18490 |
+| pictorial | article by 陳宛妤, 《台北畫刊》 民國 107 年 10 月; restoration of nearly 300 buildings has been carried out gradually over time; which building types are more common in the northern vs. southern and middle sections (paraphrased, not quoted) | https://www.travel.taipei/zh-tw/pictorial/article/18490 |
 | plan | effective 2000-02-01 00:00 (stated in the public notice on the first page of the plan document) | https://webgis.udd.gov.taipei/book/P089002.pdf |
 | wharf | present-day location: outside Water Gate No. 5 at the end of Minsheng West Road (臺北市政府工務局水利工程處〈河濱公園沿革和29個河濱公園介紹〉延平河濱公園篇) | https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&s=092AD6C9EF3ABCB0&sms=3A0FD6D3764BFBA7 |
 
