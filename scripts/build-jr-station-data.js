@@ -7,8 +7,12 @@
  * 用法：
  *   node scripts/build-jr-station-data.js --station <N02-25_Station.geojson> \
  *        --section <N02-25_RailroadSection.geojson> [--missions <任務草稿.json>] [--out <輸出資料夾>]
+ *        [--report <建置報告.json>] [--prefectures <都道府縣界線.geojson>]
  *
- * 輸入是國土數值情報（鐵道資料）2025 年度版（國土交通省，創用 CC 姓名標示 4.0）。
+ * --report 寫出建置報告（端點配對率、孤島連接段、公里異常邊、去前綴與重名清單），不含原始 GeoJSON。
+ * --prefectures 預設 data/boundaries/japan-prefectures.geojson，只用來替重名站的顯示名加都道府縣。
+ *
+ * 輸入是国土数値情報（鐵道資料）2025 年度版（國土交通省，創用 CC 姓名標示 4.0）。
  * 輸出 exp/jr-station-stamps-data/network.json（以及給了 --missions 時的 missions.json）。
  *
  * 方法摘要：
@@ -37,6 +41,67 @@ const SNAP_M = 400; // 區間端點配到車站的距離上限（公尺）
 const MERGE_M = 10; // 端點合併容許（公尺）
 const BRIDGE_LIMIT_KM = 150; // 孤島連接段上限
 const MAX_BYTES = 400 * 1024;
+
+// 原資料站名帶那兩個拉丁字母前綴的六家公司車站：只處理這份明確對照表（N02-25 實際命中 11 站）。
+// 不在表內的名稱若含該字樣（半形或全形），建置直接失敗並印出名稱，不靜默改名。
+const LATIN_PREFIX = 'JR';
+const PREFIX_RENAME = {
+  [LATIN_PREFIX + '藤森']: '藤森', // 006199 奈良線
+  [LATIN_PREFIX + '小倉']: '小倉', // 006339 奈良線（京都府宇治市）
+  [LATIN_PREFIX + '総持寺']: '総持寺', // 006498 東海道線
+  [LATIN_PREFIX + '三山木']: '三山木', // 006636 片町線
+  [LATIN_PREFIX + '淡路']: '淡路', // 006872 おおさか東線
+  [LATIN_PREFIX + '野江']: '野江', // 007041 おおさか東線
+  [LATIN_PREFIX + '難波']: '難波', // 007321 関西線
+  [LATIN_PREFIX + '河内永和']: '河内永和', // 007344 おおさか東線
+  [LATIN_PREFIX + '俊徳道']: '俊徳道', // 007376 おおさか東線
+  [LATIN_PREFIX + '長瀬']: '長瀬', // 007422 おおさか東線
+  [LATIN_PREFIX + '五位堂']: '五位堂', // 007782 和歌山線
+};
+const LATIN_GUARD = /[JＪ][RＲ]/;
+// 都道府縣名轉成台灣繁體中文寫法（只換字形，不改名稱）
+const PREF_CHARS = { '県': '縣', '静': '靜', '徳': '德', '児': '兒', '広': '廣', '縄': '繩' };
+function prefZh(name) {
+  return name.replace(/[県静徳児広縄]/g, (c) => PREF_CHARS[c]);
+}
+
+/** 點是否在多邊形環內（射線法，[lng,lat]）。 */
+function inRing(x, y, ring) {
+  let c = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i];
+    const [xj, yj] = ring[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+
+/** 由都道府縣界線（国土数値情報行政區域資料，經 Listmap 簡化）判斷站位置所屬都道府縣；落在簡化後的界外時取最近的頂點。 */
+function makePrefLookup(file) {
+  const feats = JSON.parse(fs.readFileSync(file, 'utf8')).features;
+  const polys = [];
+  feats.forEach((f) => {
+    const list = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    list.forEach((p) => polys.push({ name: f.properties.name, rings: p }));
+  });
+  return (lat, lng) => {
+    for (const p of polys) {
+      if (inRing(lng, lat, p.rings[0]) && !p.rings.slice(1).some((h) => inRing(lng, lat, h))) return { name: p.name, inside: true };
+    }
+    let best = null;
+    let bestD = Infinity;
+    for (const p of polys) {
+      for (const c of p.rings[0]) {
+        const d = haversineKm(lat, lng, c[1], c[0]);
+        if (d < bestD) {
+          bestD = d;
+          best = p.name;
+        }
+      }
+    }
+    return { name: best, inside: false, km: bestD };
+  };
+}
 
 function parseArgs(argv) {
   const out = {};
@@ -182,6 +247,7 @@ function main() {
   const sectionPath = args.section || '/tmp/n02-research/N02-25_GML/UTF-8/N02-25_RailroadSection.geojson';
   const outDir = path.resolve(args.out || path.join(ROOT, 'exp/jr-station-stamps-data'));
   const coordDigits = Number(args['coord-digits'] || 4);
+  const prefPath = path.resolve(args.prefectures || path.join(ROOT, 'data/boundaries/japan-prefectures.geojson'));
 
   const stationFeatures = JSON.parse(fs.readFileSync(stationPath, 'utf8')).features;
   const sectionFeatures = JSON.parse(fs.readFileSync(sectionPath, 'utf8')).features;
@@ -210,18 +276,33 @@ function main() {
   });
   const nodeIds = [...groups.keys()].sort();
   const nodeIndex = new Map(nodeIds.map((id, i) => [id, i]));
+  const latinFailures = [];
+  const parenFailures = [];
   const nodes = nodeIds.map((id) => {
     const g = groups.get(id);
     const lat = g.lats.reduce((a, b) => a + b, 0) / g.lats.length;
     const lng = g.lngs.reduce((a, b) => a + b, 0) / g.lngs.length;
-    // 站名若帶那兩個拉丁字母前綴（例如京阪神一帶為區別私鐵同名站而加的），顯示名去掉；
+    // 站名若帶那兩個拉丁字母前綴（京阪神一帶為區別私鐵同名站而加的），依 PREFIX_RENAME 對照表改顯示名；
     // 原名保留在 names，供任務草稿比對
     const raw = [...g.names][0];
-    const name = raw.replace(/^\u004a\u0052\s*/, '').replace(/\u004a\u0052/g, '');
-    return { id, name, rawName: raw, names: [...g.names, name], lat, lng, ops: [...g.ops], lines: [...g.lines] };
+    [...g.names].forEach((nm) => {
+      if (LATIN_GUARD.test(nm) && !Object.prototype.hasOwnProperty.call(PREFIX_RENAME, nm)) latinFailures.push(id + ' ' + nm);
+      if (/[（）()]/.test(nm)) parenFailures.push(id + ' ' + nm);
+    });
+    const base = Object.prototype.hasOwnProperty.call(PREFIX_RENAME, raw) ? PREFIX_RENAME[raw] : raw;
+    return { id, name: base, baseName: base, rawName: raw, names: [...g.names, base], lat, lng, ops: [...g.ops], lines: [...g.lines] };
   });
+  if (latinFailures.length) {
+    throw new Error('站名含拉丁字母前綴但不在 PREFIX_RENAME 對照表內（請人工確認後加入對照表）：\n  ' + latinFailures.join('\n  '));
+  }
+  if (parenFailures.length) {
+    // 顯示名的括號保留給重名區分用（引擎以結尾括號辨識），原名不得自帶括號
+    throw new Error('站名本身含括號，與重名區分的括號衝突：\n  ' + parenFailures.join('\n  '));
+  }
+  const hitPrefix = new Set(nodes.filter((n) => n.rawName !== n.baseName).map((n) => n.rawName));
+  const unusedPrefix = Object.keys(PREFIX_RENAME).filter((k) => !hitPrefix.has(k));
   const multiName = nodes.filter((n) => groups.get(n.id).names.size > 1);
-  const renamed = nodes.filter((n) => n.rawName !== n.name);
+  const renamed = nodes.filter((n) => n.rawName !== n.baseName);
 
   // ---- 2. 依營運公司＋路線建立相鄰邊 ----
   const lineKey = (op, line) => op + '\u0000' + line;
@@ -249,7 +330,8 @@ function main() {
   // 檔案裡不得出現那兩個拉丁字母：線名含該前綴者改寫（大阪的東西線加地名區別）
   const LINE_RENAME = { ['\u004a\u0052東西線']: '東西線（大阪）' };
   function lineIdx(raw) {
-    const name = LINE_RENAME[raw] || raw.replace(/\u004a\u0052/g, '');
+    if (!LINE_RENAME[raw] && LATIN_GUARD.test(raw)) throw new Error('線名含拉丁字母前綴但不在 LINE_RENAME 對照表內：' + raw);
+    const name = LINE_RENAME[raw] || raw;
     if (!lineNameIdx.has(name)) {
       lineNameIdx.set(name, lineNames.length);
       lineNames.push(name);
@@ -606,6 +688,54 @@ function main() {
     if (!(e.km > 0)) fail('非正公里 ' + nodes[e.a].name + '-' + nodes[e.b].name);
   });
 
+  // ---- 5b. 重名站：顯示名重複者一律加括號區分（都道府縣；同一都道府縣內再重複時改用線名） ----
+  const prefLookup = makePrefLookup(prefPath);
+  const lineRecordCount = new Map();
+  sixRecords.forEach((r) => lineRecordCount.set(r.line, (lineRecordCount.get(r.line) || 0) + 1));
+  const byBase = new Map();
+  nodes.forEach((n) => {
+    if (!byBase.has(n.baseName)) byBase.set(n.baseName, []);
+    byBase.get(n.baseName).push(n);
+  });
+  const duplicates = [];
+  for (const [base, list] of byBase) {
+    if (list.length < 2) continue;
+    list.forEach((n) => {
+      n.pref = prefLookup(n.lat, n.lng);
+    });
+    const prefCount = new Map();
+    list.forEach((n) => prefCount.set(n.pref.name, (prefCount.get(n.pref.name) || 0) + 1));
+    list.forEach((n) => {
+      if (prefCount.get(n.pref.name) === 1) {
+        n.name = base + '（' + prefZh(n.pref.name) + '）';
+        n.suffixBy = 'prefecture';
+        return;
+      }
+      // 同一都道府縣內同名：取這站獨有的線名（優先在來線，再取全國站數較多的線，最後依字串排序）
+      const others = new Set();
+      list.filter((o) => o !== n && o.pref.name === n.pref.name).forEach((o) => o.lines.forEach((l) => others.add(l)));
+      const own = n.lines.filter((l) => !others.has(l));
+      own.sort((a, b) => (/新幹線/.test(a) - /新幹線/.test(b)) || (lineRecordCount.get(b) - lineRecordCount.get(a)) || (a < b ? -1 : a > b ? 1 : 0));
+      if (!own.length) fail('同名站 ' + base + '（' + n.id + '）找不到可區分的線名');
+      n.name = base + '（' + (LINE_RENAME[own[0]] || own[0]) + '）';
+      n.suffixBy = 'line';
+    });
+    duplicates.push({
+      base,
+      nodes: list.map((n) => ({ id: n.id, name: n.name, by: n.suffixBy, prefecture: n.pref.name, prefectureInside: n.pref.inside, lines: n.lines })),
+    });
+  }
+  nodes.forEach((n) => {
+    if (n.name !== n.baseName) n.names.push(n.name);
+  });
+  {
+    const seenNames = new Map();
+    nodes.forEach((n) => {
+      if (seenNames.has(n.name)) fail('顯示名仍重複：' + n.name + '（' + seenNames.get(n.name) + '、' + n.id + '）');
+      seenNames.set(n.name, n.id);
+    });
+  }
+
   // ---- 6. 輸出 ----
   const network = {
     meta: {
@@ -615,23 +745,29 @@ function main() {
       source_url: 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html',
       license: 'CC BY 4.0',
       license_url: 'https://creativecommons.org/licenses/by/4.0/',
+      terms_url: 'https://nlftp.mlit.go.jp/ksj/other/agreement.html',
       data_date: '2025-12-31',
       retrieved: '2026-11-29',
       version: 'N02-25',
       processing:
         'Listmap 加工：篩選六家日本旅客鐵道公司（北海道、東日本、東海、西日本、四國、九州）的車站、依群組代碼（N02_005g）合併共站、' +
         '由鐵道區間算出相鄰站與路徑公里（沿折線大圓距離加總，取 1 位小數）、座標取 ' + coordDigits + ' 位小數、' +
-        '必要時以其他鐵道的連接段銜接孤島（旗標 1，只過不停）。',
+        '必要時以其他鐵道的連接段銜接孤島（旗標 1，只過不停）；' +
+        '站名的拉丁字母前綴依明確對照表去除（' + renamed.length + ' 站）；顯示名重複的站加括號區分（' + duplicates.length + ' 組），' +
+        '括號內為都道府縣（依「国土数値情報（行政区域データ）」2026年版〔国土交通省，CC BY 4.0，https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html 〕經 Listmap 簡化的界線判斷）或線名。',
       disclaimer:
         '本資料由 Listmap 加工，不是政府或各鐵路公司製作；Listmap 與日本政府及各鐵路公司沒有隸屬、授權或背書關係。' +
         '資料不作導航、測量或購票，遊戲旅費不是真實票價。',
+      companies: SIX_OPS,
+      node_fields_inherited:
+        '每個節點的來源與擷取日不在節點重複，統一繼承本 meta 的 source、source_url、terms_url、license、license_url、data_date、retrieved。',
       format: {
-        nodes: '[群組代碼, 站名, 緯度, 經度]，依群組代碼排序，位置即索引',
+        nodes: '[群組代碼, 站名, 緯度, 經度, [營運公司索引（指向 meta.companies）...]]，依群組代碼排序，位置即索引',
         edges: '[節點索引a, 節點索引b, 路徑公里, 線名索引, 旗標(0 一般；1 其他鐵道連接段，只過不停)]',
       },
     },
     lines: lineNames,
-    nodes: nodes.map((n) => [n.id, n.name, round(n.lat, coordDigits), round(n.lng, coordDigits)]),
+    nodes: nodes.map((n) => [n.id, n.name, round(n.lat, coordDigits), round(n.lng, coordDigits), n.ops.map((o) => SIX_OPS.indexOf(o)).sort((a, b) => a - b)]),
     edges: edges.map((e) => [e.a, e.b, Math.max(0.1, round(e.km, 1)), e.line, e.flag]),
   };
   const text = JSON.stringify(network);
@@ -660,7 +796,10 @@ function main() {
     endpointMatchRate: round((endpointMatched / endpointTotal) * 100, 2) + '%',
     recordsWithoutEdge: sixRecords.filter((r) => !recordDegree.get(r)).map((r) => r.op + ' ' + r.line + ' ' + r.name),
     linesWithoutSections,
-    renamedStations: renamed.map((n) => n.id + ' ' + n.name),
+    renamedStations: renamed.map((n) => ({ id: n.id, raw: n.rawName, base: n.baseName, name: n.name })),
+    prefixRenameUnused: unusedPrefix,
+    duplicateNames: duplicates,
+    multiCompanyNodes: nodes.filter((n) => n.ops.length > 1).map((n) => n.id + ' ' + n.name + '：' + n.ops.join('、')),
     groupsWithMultipleNames: multiName.map((n) => n.id + ' ' + n.names.join('／')),
     componentsBefore: before.sizes.length,
     mainBefore: before.sizes[before.main],
@@ -683,7 +822,10 @@ function main() {
   console.log('未接回的站 ' + isolated.length + '：' + isolated.map((n) => n.name).join('、'));
   console.log('公里異常 ' + anomalies.length + ' 條' + (anomalies.length ? '：' : ''));
   anomalies.slice(0, 40).forEach((a) => console.log('  ' + a.a + '—' + a.b + ' ' + a.km + ' 公里（直線 ' + a.gc + '）' + a.line));
+  console.log('去除前綴 ' + renamed.length + ' 站：' + renamed.map((n) => n.id + ' ' + n.name).join('、') + (unusedPrefix.length ? '（對照表未命中 ' + unusedPrefix.length + '）' : ''));
+  console.log('重名 ' + duplicates.length + ' 組：' + duplicates.map((d) => d.nodes.map((x) => x.name).join('／')).join('；'));
   if (missionReport) console.log('任務 ' + missionReport.count + ' 題；未解析站名 ' + missionReport.unresolved.length);
+  if (args.report) console.log('建置報告寫入 ' + path.resolve(args.report));
   if (bytes > MAX_BYTES) process.exitCode = 2;
 }
 

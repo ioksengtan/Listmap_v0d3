@@ -6,14 +6,14 @@
  * 對局狀態 game 是普通物件，可直接 JSON.stringify 存進本機儲存；節點一律用 network.json 的陣列索引。
  *
  * API
- *   常數  HOUR_MS_BASE, START_MONEY(400), BUSK_PAY(200), OFFLINE_CAP_HOURS(12), STEP_LIMIT_KM(200),
- *         STORY_KM(10), PAIR_MIN_KM(120), PAIR_MAX_KM(400), PAIR_MAX_STEPS(8), STORY_TRIES(300), MISSION_SLACK_KM(30),
+ *   常數  HOUR_MS_BASE, START_MONEY(400), BUSK_PAY(200), OFFLINE_CAP_HOURS(12), FOREGROUND_GAP_MS(2 分鐘), STEP_LIMIT_KM(200),
+ *         STORY_KM(10), PAIR_MIN_KM(120), PAIR_MAX_KM(400), PAIR_MAX_STEPS(8), MISSION_SLACK_KM(30), MAX_SAVE_CHARS,
  *         MOTIFS, REGIONS
  *   hourMs(pace)                         → 一個遊戲小時的毫秒數 = 3600000 / pace（pace 夾在 1..100000）
  *   makeRng(seed)                        → mulberry32 亂數函式
  *   haversineKm(lat1, lng1, lat2, lng2)  → 大圓距離（只用於故事卡距離，不用於車資與可達判斷）
  *   fare(km)                             → Math.round(30 + 4 * km)（遊戲旅費，不是真實票價）
- *   buildNet(networkJson)                → net：{ meta, lines, nodes[{idx,id,name,lat,lng}], idIndex, adj,
+ *   buildNet(networkJson)                → net：{ meta, lines, nodes[{idx,id,name,lat,lng,companies[公司名稱]}], idIndex, adj,
  *                                            edges, comp, mainComp, inMain(i), mainNodes,
  *                                            dijkstra(src, limitKm?) → {dist, prev}, distFrom(src)（有快取）,
  *                                            path(src, dst) → [節點索引...] }
@@ -21,10 +21,10 @@
  *   storyNodesFromPoints(net, points, km=10) → Set（points 為 [{lat,lng}]，例如公開地標）
  *   nearestPoint(net, routeNodes, points) → { point, node, km } | null（結算補示故事卡用）
  *   stepsAlong(net, pathNodes, limitKm=200) → 沿路徑每步不超過 limitKm 的最少步數（走不了回傳 Infinity）
- *   pickPair(net, ctx, rng)              → { start, end, pathNodes, distKm, pathKm, steps, storyPromise } | null
+ *   pickPair(net, ctx, rng)              → { start, end, pathNodes, distKm, pathKm, steps, storyPromise, storyRelax } | null
  *                                            ctx: { missionNodeSet, storyNodeSet }
  *   newGame(net, pair, now, opts)        → game（opts: { pace, money }）
- *   tickGame(game, now)                  → { earned, hours, clockBack }（街頭表演結算）
+ *   tickGame(game, now, {mode})          → { earned, hours, clockBack, offline }（街頭表演結算；mode: foreground|offline(預設)|hidden）
  *   canRoll(game, now)                   → boolean
  *   cooldownLeft(game, now)              → 毫秒
  *   roll(net, game, ctx, rng)            → { ok:true, candidates } | { ok:false, reason:'broke'|'noroute'|'cooldown'|'over', cheapestFare }
@@ -32,9 +32,14 @@
  *                                            （給 missionIndex 時，保留任務候選位只看本局尚未結束的題庫）
  *   choose(net, game, candIdx, now)      → { ok, leg, won }
  *   missionFor(game, missionIndex, rng)  → { mission, answered, result } | null（同站同一次停留只抽一題）
- *   answerMission(game, missionIndex, choiceIdx, now) → { ok, correct, reward, answer, explain }
+ *   missionStatus(game, missionIndex)    → 'none'|'open'|'retry-after-move'|'done'
+ *   answerMission(game, missionIndex, choiceIdx, now) → { ok, correct, reward, answer, explain, retryAfterMove }
+ *                                            答錯不扣旅費、不給報酬；抵達另一站後才能再試同題庫；答對後同題庫整局只領一次
+ *   validateGame(net, game) / validateBook(net, book) → { ok, errors }
+ *   loadStored(storage, key, check, now) → { value, status, error?, backupKey? }（損毀時備份到 key-corrupt-<now>，最多一份）
  *   endGame(game, now)                   → game（提早結束）
  *   summary(game, net?)                  → 結算資料
+ *   baseName(name)                       → 去掉重名區分的結尾括號
  *   stampSpec(node)                      → { id, text, motif, region, regionName, hue, rotate, label, note }
  *   regionOf(lat, lng)                   → 八區代碼（粗分，只供配色）
  */
@@ -48,12 +53,13 @@
   var START_MONEY = 400;
   var BUSK_PAY = 200;
   var OFFLINE_CAP_HOURS = 12;
+  // 前景兩次結算的間隔超過這個真實毫秒數（不隨 pace 縮短），就當作頁面被凍結或裝置休眠，改按離線補發
+  var FOREGROUND_GAP_MS = 2 * 60 * 1000;
   var STEP_LIMIT_KM = 200;
   var STORY_KM = 10;
   var PAIR_MIN_KM = 120;
   var PAIR_MAX_KM = 400;
   var PAIR_MAX_STEPS = 8;
-  var STORY_TRIES = 300;
   var PAIR_TRIES = 3000;
   // 保留任務候選位：任務站離終點最多可比現在站遠幾公里
   var MISSION_SLACK_KM = 30;
@@ -141,8 +147,12 @@
   // ---------- 路網 ----------
   function buildNet(json) {
     var n = json.nodes.length;
+    var companies = (json.meta && json.meta.companies) || [];
     var nodes = json.nodes.map(function (r, i) {
-      return { idx: i, id: r[0], name: r[1], lat: r[2], lng: r[3] };
+      return {
+        idx: i, id: r[0], name: r[1], lat: r[2], lng: r[3],
+        companies: (Array.isArray(r[4]) ? r[4] : []).map(function (k) { return companies[k]; }),
+      };
     });
     var idIndex = new Map();
     nodes.forEach(function (nd) { idIndex.set(nd.id, nd.idx); });
@@ -294,8 +304,21 @@
    * 先抽一個有任務的站 m，再在 m 附近抽起點 S、在 S 的 120–400 公里帶裡抽終點 E。
    * 驗證路徑＝S→m→E 的最短路（若要求故事站，再插入一個故事站 t），
    * 需滿足：每步 ≤200 公里時最多 8 步、總長不超過最短路的 1.5 倍（或多 60 公里）。
-   * 前 STORY_TRIES 次要求驗證路徑經過故事站；之後放寬並回傳 storyPromise:false。
+   * 故事保障：只要起點 S 的 120–400 公里終點帶裡有任何故事站（最大分量內），驗證路徑就必須經過故事站；
+   * 這一組做不到就整組重抽（換起點），絕不因嘗試次數用完而放寬。
+   * 只有在 S 的終點帶裡完全沒有故事站時才放寬：回傳 storyPromise:false 與 storyRelax:'no-story-in-band'
+   * （此時若驗證路徑剛好經過故事站，storyPromise 仍為 true）。
    */
+  function bandHasStory(net, tS, story) {
+    if (!story) return false;
+    var it = story.values();
+    for (var r = it.next(); !r.done; r = it.next()) {
+      var d = tS.dist[r.value];
+      if (net.inMain(r.value) && d >= PAIR_MIN_KM && d <= PAIR_MAX_KM) return true;
+    }
+    return false;
+  }
+
   function pickPair(net, ctx, rng) {
     ctx = ctx || {};
     var missions = [];
@@ -307,7 +330,6 @@
     var maxTries = ctx.maxTries || PAIR_TRIES;
 
     for (var attempt = 0; attempt < maxTries; attempt++) {
-      var wantStory = !!story && attempt < STORY_TRIES;
       var m = pickFrom(missions, rng);
       var tm = net.distFrom(m);
       // 起點：離任務站 0–PAIR_MAX_KM 的主分量站
@@ -330,6 +352,7 @@
         if (dy >= PAIR_MIN_KM && dy <= PAIR_MAX_KM) band.push(y);
       }
       if (!band.length) continue;
+      var wantStory = bandHasStory(net, tS, story);
       var E = pickFrom(band, rng);
       var direct = tS.dist[E];
       var maxLen = Math.max(direct * DETOUR_RATIO, direct + DETOUR_MIN_EXTRA_KM);
@@ -369,6 +392,7 @@
         steps: steps,
         missionNode: m,
         storyPromise: !!(story && hasStory),
+        storyRelax: wantStory ? null : 'no-story-in-band',
       };
     }
     return null;
@@ -399,7 +423,9 @@
       stamps: [{ node: pair.start, t: now, kind: 'start' }],
       candidates: null,
       rollCount: 0,
-      banks: {}, // 題庫識別碼 → 'done' | 'failed'
+      banks: {}, // 題庫識別碼 → 'done'（答對，本局不再給報酬）；舊存檔可能有 'failed'，一律視為已結束
+      wrong: {}, // 題庫識別碼 → { node: 答錯時的車站, left: 是否已抵達另一站 }；left 為 true 後才能再試
+      rev: 0, // 存檔版次（頁面每次寫入 +1，用來偵測另一個分頁已改過對局）
       missionLog: [],
       missionDraw: null,
       earnedBusk: 0,
@@ -412,19 +438,30 @@
     };
   }
 
-  /** 街頭表演：依時間戳差累積，餘數保留；單次補發最多 12 小時；時鐘倒退不補發。 */
-  function tickGame(game, now) {
+  /**
+   * 街頭表演：依時間戳差累積，餘數保留；時鐘倒退不補發。
+   * opts.mode：
+   *   'foreground'（頁面可見、迴圈持續執行）：這次與上次的間隔 ≤ FOREGROUND_GAP_MS 時照實累積，不套 12 小時上限；
+   *                 間隔更長代表頁面被凍結或裝置休眠，這一段改按離線補發（最多 12 小時）。
+   *   'offline'（預設；頁面載入、從背景回到前景）：這一整段最多補 12 小時。
+   *   'hidden'（頁面在背景時迴圈被瀏覽器喚醒）：什麼都不做，也不推進計時基準；回到前景時再以 'offline' 一次結算。
+   */
+  function tickGame(game, now, opts) {
+    var mode = (opts && opts.mode) || 'offline';
     var H = game.hourMs;
+    if (mode === 'hidden') return { earned: 0, hours: 0, clockBack: false, offline: false, skipped: true };
     if (game.over) {
       game.lastSeen = Math.max(game.lastSeen, now);
-      return { earned: 0, hours: 0, clockBack: false };
+      return { earned: 0, hours: 0, clockBack: false, offline: false };
     }
     if (now < game.lastSeen) {
       game.lastSeen = now;
       game.cooldownUntil = Math.min(game.cooldownUntil, now + H);
-      return { earned: 0, hours: 0, clockBack: true };
+      return { earned: 0, hours: 0, clockBack: true, offline: false };
     }
-    var dt = Math.min(now - game.lastSeen, OFFLINE_CAP_HOURS * H);
+    var gap = now - game.lastSeen;
+    var offline = !(mode === 'foreground' && gap <= FOREGROUND_GAP_MS);
+    var dt = offline ? Math.min(gap, OFFLINE_CAP_HOURS * H) : gap;
     var acc = game.buskRemMs + dt;
     var hours = Math.floor(acc / H);
     game.buskRemMs = acc - hours * H;
@@ -432,7 +469,7 @@
     var earned = hours * BUSK_PAY;
     game.money += earned;
     game.earnedBusk += earned;
-    return { earned: earned, hours: hours, clockBack: false };
+    return { earned: earned, hours: hours, clockBack: false, offline: offline, capped: offline && gap > OFFLINE_CAP_HOURS * H };
   }
 
   function nextBuskIn(game) {
@@ -458,11 +495,22 @@
     return pool.length - 1;
   }
 
-  /** 這站在本局是否還有沒結束的題庫（有 missionIndex 時看題庫；只有 missionNodeSet 時視為有）。 */
+  /**
+   * 題庫在車站 v 能不能作答：答對過（'done'，或舊存檔的 'failed'）就整局不行；
+   * 答錯後，要先抵達一個與答錯時不同的車站（left 為 true）才能再試。
+   */
+  function bankOpenAt(game, bank, v) {
+    if (game.banks[bank]) return false;
+    var w = game.wrong && game.wrong[bank];
+    if (w && !w.left && w.node === v) return false;
+    return true;
+  }
+
+  /** 走到車站 v 時是否還有能作答的題庫（有 missionIndex 時看題庫；只有 missionNodeSet 時視為有）。 */
   function hasOpenMission(game, ctx, v) {
     if (ctx.missionIndex && ctx.missionIndex.byNode) {
       var list = ctx.missionIndex.byNode.get(v) || [];
-      for (var i = 0; i < list.length; i++) if (!game.banks[list[i].bank]) return true;
+      for (var i = 0; i < list.length; i++) if (bankOpenAt(game, list[i].bank, v)) return true;
       return false;
     }
     return setHas(ctx.missionNodeSet, v);
@@ -584,6 +632,8 @@
     game.cooldownUntil = now + game.hourMs;
     game.candidates = null;
     game.missionDraw = null;
+    // 抵達與答錯時不同的車站，答錯的題庫就可以再試
+    if (game.wrong) Object.keys(game.wrong).forEach(function (b) { if (game.wrong[b].node !== c.node) game.wrong[b].left = true; });
     game.distToEndKm = round1(net.distFrom(game.end).dist[c.node]);
     if (won) {
       game.over = true;
@@ -611,14 +661,19 @@
     return { list: list, byId: byId, byNode: byNode, nodeSet: new Set(byNode.keys()) };
   }
 
-  /** 目前這次停留的任務。同一次停留只抽一題（存在 game.missionDraw），已結束的題庫不再出。 */
+  /**
+   * 目前這次停留的任務。同一次停留只抽一題（存在 game.missionDraw）。
+   * 從這站能作答的題庫裡抽（含答錯後已離開過的題庫：可能換一題，題庫只有一題時同題再出）。
+   * 回傳 null 表示這次停留沒有可作答的題；原因用 missionStatus() 查。
+   */
   function missionFor(game, missionIndex, rng) {
     if (game.over || !missionIndex) return null;
     var step = game.legs.length;
     var draw = game.missionDraw;
+    if (draw && draw.qid && !missionIndex.byId.get(draw.qid)) draw = null; // 題庫換版後找不到該題：重抽
     if (!draw || draw.step !== step || draw.node !== game.cur) {
       var all = missionIndex.byNode.get(game.cur) || [];
-      var open = all.filter(function (m) { return !game.banks[m.bank]; });
+      var open = all.filter(function (m) { return bankOpenAt(game, m.bank, game.cur); });
       draw = { step: step, node: game.cur, qid: open.length ? pickFrom(open, rng).id : null, answered: false, result: null };
       game.missionDraw = draw;
     }
@@ -626,20 +681,38 @@
     return { mission: missionIndex.byId.get(draw.qid), answered: draw.answered, result: draw.result };
   }
 
+  /** 這站任務的狀態（給畫面說明）：'none' 沒有題庫｜'open' 可作答｜'retry-after-move' 答錯、走到下一站後可再試｜'done' 都答對過了。 */
+  function missionStatus(game, missionIndex) {
+    var all = (missionIndex && missionIndex.byNode.get(game.cur)) || [];
+    if (!all.length) return 'none';
+    var blocked = false, open = false;
+    all.forEach(function (m) {
+      if (bankOpenAt(game, m.bank, game.cur)) open = true;
+      else if (!game.banks[m.bank]) blocked = true;
+    });
+    return open ? 'open' : blocked ? 'retry-after-move' : 'done';
+  }
+
   function answerMission(game, missionIndex, choiceIdx, now) {
     var draw = game.missionDraw;
     if (game.over || !draw || !draw.qid || draw.answered || draw.node !== game.cur) return { ok: false, reason: 'nomission' };
     var m = missionIndex.byId.get(draw.qid);
-    if (!m || game.banks[m.bank]) return { ok: false, reason: 'bankclosed' };
+    if (!m || !bankOpenAt(game, m.bank, game.cur)) return { ok: false, reason: 'bankclosed' };
     var correct = choiceIdx === m.answer;
-    var reward = correct ? m.reward : 0;
+    var reward = correct ? m.reward : 0; // 答錯不扣既有旅費，這次也不給報酬
     game.money += reward;
     game.earnedMission += reward;
-    game.banks[m.bank] = correct ? 'done' : 'failed';
+    if (!game.wrong) game.wrong = {};
+    if (correct) {
+      game.banks[m.bank] = 'done';
+      delete game.wrong[m.bank];
+    } else {
+      game.wrong[m.bank] = { node: game.cur, left: false };
+    }
     game.missionLog.push({ qid: m.id, bank: m.bank, node: game.cur, t: now, correct: correct, reward: reward });
     draw.answered = true;
     draw.result = { correct: correct, reward: reward };
-    return { ok: true, correct: correct, reward: reward, answer: m.answer, explain: m.explain };
+    return { ok: true, correct: correct, reward: reward, answer: m.answer, explain: m.explain, retryAfterMove: !correct };
   }
 
   function endGame(game, now) {
@@ -677,6 +750,158 @@
       gameHours: elapsed / game.hourMs, // 以遊戲小時計（pace=1 時等於真實小時）
       realMs: elapsed,
     };
+  }
+
+  // ---------- 存檔驗證 ----------
+  var MAX_SAVE_CHARS = 2000000; // 存檔原文上限（字元）
+  var MAX_STR = 200; // 一般字串欄位上限
+  var MAX_LIST = 20000; // 陣列長度上限
+
+  function Checker() { this.errors = []; }
+  Checker.prototype.fail = function (msg) { if (this.errors.length < 20) this.errors.push(msg); return false; };
+  function isObj(x) { return x !== null && typeof x === 'object' && !Array.isArray(x); }
+  function isFin(x) { return typeof x === 'number' && isFinite(x); }
+  function isStr(x, max) { return typeof x === 'string' && x.length <= (max || MAX_STR); }
+  function isIdx(n, x) { return typeof x === 'number' && x % 1 === 0 && x >= 0 && x < n; }
+  function isBool(x) { return x === true || x === false; }
+  function isArr(x, max) { return Array.isArray(x) && x.length <= (max || MAX_LIST); }
+
+  /**
+   * 驗證對局存檔的結構與型別（必要欄位、陣列、節點索引範圍、有限數值、候選與戳章內容、字串長度）。
+   * 回傳 { ok, errors }；不修改輸入。
+   */
+  function validateGame(net, g) {
+    var c = new Checker();
+    var n = net.nodes.length;
+    if (!isObj(g)) { c.fail('不是物件'); return { ok: false, errors: c.errors }; }
+    if (g.v !== 1) c.fail('v');
+    if (!isStr(g.dataVersion, 40) || g.dataVersion !== ((net.meta && net.meta.version) || '')) c.fail('dataVersion');
+    if (!isFin(g.pace) || g.pace < 1 || g.pace > 100000) c.fail('pace');
+    if (!isFin(g.hourMs) || g.hourMs <= 0 || (isFin(g.pace) && Math.abs(g.hourMs - hourMs(g.pace)) > 1e-6 * g.hourMs)) c.fail('hourMs');
+    ['start', 'end', 'cur'].forEach(function (k) { if (!isIdx(n, g[k])) c.fail(k); });
+    ['pairDistKm', 'money', 'earnedBusk', 'earnedMission', 'spent', 'distToEndKm'].forEach(function (k) {
+      if (!isFin(g[k]) || g[k] < 0) c.fail(k);
+    });
+    if (!isFin(g.buskRemMs) || g.buskRemMs < 0 || (isFin(g.hourMs) && g.buskRemMs >= g.hourMs)) c.fail('buskRemMs');
+    ['lastSeen', 'startedAt', 'cooldownUntil'].forEach(function (k) { if (!isFin(g[k])) c.fail(k); });
+    if (!isBool(g.storyPromise)) c.fail('storyPromise');
+    if (!isBool(g.over)) c.fail('over');
+    if (!(g.outcome === null || g.outcome === 'arrived' || g.outcome === 'ended')) c.fail('outcome');
+    if (g.over === true && g.outcome === null) c.fail('outcome/over');
+    if (!(g.endedAt === null || isFin(g.endedAt))) c.fail('endedAt');
+    if (!(typeof g.rollCount === 'number' && g.rollCount % 1 === 0 && g.rollCount >= 0)) c.fail('rollCount');
+    if (g.rev !== undefined && !(typeof g.rev === 'number' && g.rev % 1 === 0 && g.rev >= 0)) c.fail('rev');
+    if (g.id !== undefined && !isStr(g.id, 64)) c.fail('id');
+    if (g.sawStory !== undefined && !isBool(g.sawStory)) c.fail('sawStory');
+    var pathOk = function (p) {
+      if (!isArr(p, 5000) || p.length < 1) return false;
+      for (var i = 0; i < p.length; i++) if (!isIdx(n, p[i])) return false;
+      return true;
+    };
+    if (!isArr(g.legs)) c.fail('legs');
+    else g.legs.forEach(function (l, i) {
+      if (!isObj(l) || !isIdx(n, l.from) || !isIdx(n, l.to) || !isFin(l.km) || l.km < 0 || !isFin(l.fare) || l.fare < 0 || !isFin(l.t) ||
+        !(l.path === undefined || pathOk(l.path))) c.fail('legs[' + i + ']');
+    });
+    if (!isArr(g.route) || g.route.length < 1) c.fail('route');
+    else {
+      g.route.forEach(function (x, i) { if (!isIdx(n, x)) c.fail('route[' + i + ']'); });
+      if (g.route[0] !== g.start) c.fail('route[0]≠start');
+      if (g.route[g.route.length - 1] !== g.cur) c.fail('route 末站≠cur');
+      if (isArr(g.legs) && g.route.length !== g.legs.length + 1) c.fail('route/legs 長度');
+    }
+    if (!isArr(g.stamps) || g.stamps.length < 1) c.fail('stamps');
+    else g.stamps.forEach(function (s, i) {
+      if (!isObj(s) || !isIdx(n, s.node) || !isFin(s.t) || !(s.kind === 'start' || s.kind === 'pass' || s.kind === 'end')) c.fail('stamps[' + i + ']');
+    });
+    if (g.candidates !== null) {
+      if (!isArr(g.candidates, 3) || g.candidates.length < 1) c.fail('candidates');
+      else g.candidates.forEach(function (x, i) {
+        if (!isObj(x) || !isIdx(n, x.node) || !isFin(x.km) || x.km < 0 || !isFin(x.fare) || x.fare < 0 || !isFin(x.toEndKm) ||
+          !isBool(x.closer) || !isBool(x.isEnd) || !isBool(x.stamped) || !isBool(x.mission) || !isBool(x.story) || !pathOk(x.path)) c.fail('candidates[' + i + ']');
+      });
+    }
+    var bankKeyOk = function (k) { return k.length > 0 && k.length <= MAX_STR; };
+    if (!isObj(g.banks)) c.fail('banks');
+    else Object.keys(g.banks).forEach(function (k) {
+      if (!bankKeyOk(k) || !(g.banks[k] === 'done' || g.banks[k] === 'failed')) c.fail('banks.' + k.slice(0, 20));
+    });
+    if (g.wrong !== undefined) {
+      if (!isObj(g.wrong)) c.fail('wrong');
+      else Object.keys(g.wrong).forEach(function (k) {
+        var w = g.wrong[k];
+        if (!bankKeyOk(k) || !isObj(w) || !isIdx(n, w.node) || !isBool(w.left)) c.fail('wrong.' + k.slice(0, 20));
+      });
+    }
+    if (!isArr(g.missionLog)) c.fail('missionLog');
+    else g.missionLog.forEach(function (x, i) {
+      if (!isObj(x) || !isStr(x.qid) || !isStr(x.bank) || !isIdx(n, x.node) || !isFin(x.t) || !isBool(x.correct) || !isFin(x.reward) ||
+        !(x.choice === undefined || (typeof x.choice === 'number' && x.choice % 1 === 0 && x.choice >= 0 && x.choice < 10))) c.fail('missionLog[' + i + ']');
+    });
+    var d = g.missionDraw;
+    if (d !== null) {
+      if (!isObj(d) || !(typeof d.step === 'number' && d.step % 1 === 0 && d.step >= 0) || !isIdx(n, d.node) ||
+        !(d.qid === null || isStr(d.qid)) || !isBool(d.answered) ||
+        !(d.result === null || (isObj(d.result) && isBool(d.result.correct) && isFin(d.result.reward)))) c.fail('missionDraw');
+    }
+    return { ok: c.errors.length === 0, errors: c.errors };
+  }
+
+  /** 驗證戳章冊：{ v:1, entries:[{node,name,lat,lng,game,kind,t}], games:[{id,outcome,start,end,stamps,missions,t}] }。net 可省略。 */
+  function validateBook(net, b) {
+    var c = new Checker();
+    if (!isObj(b)) { c.fail('不是物件'); return { ok: false, errors: c.errors }; }
+    if (b.v !== 1) c.fail('v');
+    if (!isArr(b.entries, 200000)) c.fail('entries');
+    else b.entries.forEach(function (e, i) {
+      if (!isObj(e) || !isStr(e.node, 16) || !e.node || !isStr(e.name, 100) || !isFin(e.lat) || !isFin(e.lng) ||
+        e.lat < -90 || e.lat > 90 || e.lng < -180 || e.lng > 180 ||
+        !isStr(e.game, 64) || !(e.kind === 'pass' || e.kind === 'end' || e.kind === 'ended') || !isFin(e.t)) c.fail('entries[' + i + ']');
+    });
+    if (!isArr(b.games, 50000)) c.fail('games');
+    else b.games.forEach(function (x, i) {
+      if (!isObj(x) || !isStr(x.id, 64) || !(x.outcome === 'arrived' || x.outcome === 'ended') || !isStr(x.start, 100) || !isStr(x.end, 100) ||
+        !isFin(x.stamps) || !isFin(x.missions) || !(x.t === null || isFin(x.t))) c.fail('games[' + i + ']');
+    });
+    return { ok: c.errors.length === 0, errors: c.errors };
+  }
+
+  function emptyBook() { return { v: 1, entries: [], games: [] }; }
+
+  /**
+   * 從 storage（localStorage 或同介面的物件）讀出 key 並驗證。
+   * 損毀（非 JSON、過大、結構不合格）時：先刪掉既有的「key-corrupt-*」備份（最多保留一份），
+   * 把原文改存到「key-corrupt-<now>」，再刪掉原鍵；回傳 value:null。任何儲存例外都吞掉，不讓頁面壞掉。
+   * 回傳 { value, status:'ok'|'empty'|'corrupt'|'unavailable', error?, backupKey? }
+   */
+  function loadStored(storage, key, check, now) {
+    var text;
+    try { text = storage.getItem(key); } catch (e) { return { value: null, status: 'unavailable' }; }
+    if (text === null || text === undefined) return { value: null, status: 'empty' };
+    var val, err = null;
+    if (typeof text !== 'string' || text.length > MAX_SAVE_CHARS) err = '存檔過大';
+    else {
+      try { val = JSON.parse(text); } catch (e) { err = '不是合法 JSON'; }
+    }
+    if (!err) {
+      var r;
+      try { r = check(val); } catch (e) { r = { ok: false, errors: ['驗證時發生例外'] }; }
+      if (!r.ok) err = r.errors.join('；');
+    }
+    if (!err) return { value: val, status: 'ok' };
+    var prefix = key + '-corrupt-';
+    var backupKey = prefix + now;
+    try {
+      var old = [];
+      for (var i = 0; i < storage.length; i++) {
+        var k = storage.key(i);
+        if (k && k.indexOf(prefix) === 0) old.push(k);
+      }
+      old.forEach(function (k2) { storage.removeItem(k2); });
+    } catch (e) { /* 略過 */ }
+    try { storage.removeItem(key); } catch (e) { /* 略過 */ }
+    try { storage.setItem(backupKey, typeof text === 'string' ? text : String(text)); } catch (e) { backupKey = null; }
+    return { value: null, status: 'corrupt', error: err, backupKey: backupKey };
   }
 
   // ---------- 故事點 ----------
@@ -758,8 +983,14 @@
     return h >>> 0;
   }
 
+  /** 去掉重名區分用的結尾括號（「小倉（福岡縣）」→「小倉」）；原資料六家公司站名本身不含括號（建置時檢查）。 */
+  function baseName(name) {
+    return String(name).replace(/（[^（）]*）$/, '');
+  }
+
   function stampSpec(node) {
-    var name = node.name;
+    // 戳章主題、雜湊與印面文字只看站名本體，括號裡的府縣或線名不影響圖樣
+    var name = baseName(node.name);
     var motif = null;
     for (var i = 0; i < MOTIF_RULES.length; i++) {
       if (MOTIF_RULES[i][1].test(name)) { motif = MOTIF_RULES[i][0]; break; }
@@ -787,12 +1018,13 @@
     START_MONEY: START_MONEY,
     BUSK_PAY: BUSK_PAY,
     OFFLINE_CAP_HOURS: OFFLINE_CAP_HOURS,
+    FOREGROUND_GAP_MS: FOREGROUND_GAP_MS,
+    MAX_SAVE_CHARS: MAX_SAVE_CHARS,
     STEP_LIMIT_KM: STEP_LIMIT_KM,
     STORY_KM: STORY_KM,
     PAIR_MIN_KM: PAIR_MIN_KM,
     PAIR_MAX_KM: PAIR_MAX_KM,
     PAIR_MAX_STEPS: PAIR_MAX_STEPS,
-    STORY_TRIES: STORY_TRIES,
     MISSION_SLACK_KM: MISSION_SLACK_KM,
     MOTIFS: MOTIFS,
     REGIONS: REGIONS,
@@ -815,10 +1047,17 @@
     roll: roll,
     choose: choose,
     missionFor: missionFor,
+    missionStatus: missionStatus,
+    bankOpenAt: bankOpenAt,
+    validateGame: validateGame,
+    validateBook: validateBook,
+    emptyBook: emptyBook,
+    loadStored: loadStored,
     answerMission: answerMission,
     endGame: endGame,
     summary: summary,
     regionOf: regionOf,
+    baseName: baseName,
     stampSpec: stampSpec,
   };
 });

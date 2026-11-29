@@ -49,7 +49,7 @@ check('節點數約 4,300、無重複 id、依 id 排序', () => {
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(ids, [...ids].sort());
   json.nodes.forEach((n) => {
-    assert.equal(n.length, 4);
+    assert.equal(n.length, 5);
     assert.ok(typeof n[1] === 'string' && n[1].length > 0);
     assert.ok(n[2] > 24 && n[2] < 46 && n[3] > 122 && n[3] < 146, '座標 ' + n);
   });
@@ -74,15 +74,59 @@ check('network.json 未壓縮 ≤ 400 KB', () => {
   console.log('    大小 ' + bytes + ' 位元組（gzip ' + zlib.gzipSync(raw).length + '）');
   assert.ok(bytes <= 400 * 1024);
 });
-check('meta 有來源、授權、版本與加工說明', () => {
+check('meta 有來源、利用規約、授權、資料日、擷取日、版本、加工說明與公司表（節點由 meta 繼承來源與擷取日）', () => {
   const m = json.meta;
+  ['source', 'source_url', 'terms_url', 'license', 'license_url', 'data_date', 'retrieved'].forEach((k) => {
+    assert.ok(typeof m[k] === 'string' && m[k].length > 0, 'meta 缺 ' + k);
+  });
+  assert.equal(m.source, '国土数値情報（鉄道データ）2025年度版');
   assert.equal(m.source_url, 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html');
+  assert.equal(m.terms_url, 'https://nlftp.mlit.go.jp/ksj/other/agreement.html');
   assert.equal(m.license, 'CC BY 4.0');
   assert.equal(m.license_url, 'https://creativecommons.org/licenses/by/4.0/');
   assert.equal(m.version, 'N02-25');
   assert.equal(m.data_date, '2025-12-31');
   assert.equal(m.retrieved, '2026-11-29');
-  assert.ok(m.processing && m.disclaimer);
+  assert.ok(m.processing && m.disclaimer && m.node_fields_inherited);
+  assert.deepEqual(m.companies, ['北海道旅客鉄道', '東日本旅客鉄道', '東海旅客鉄道', '西日本旅客鉄道', '四国旅客鉄道', '九州旅客鉄道']);
+});
+check('節點營運公司：每站至少一家、索引有效且不重複；buildNet 放進 node.companies（名稱陣列）', () => {
+  let multi = 0;
+  json.nodes.forEach((n, i) => {
+    const c = n[4];
+    assert.ok(Array.isArray(c) && c.length >= 1, n[0] + ' 缺公司');
+    assert.equal(new Set(c).size, c.length);
+    c.forEach((k) => assert.ok(Number.isInteger(k) && k >= 0 && k < json.meta.companies.length));
+    assert.deepEqual(net.nodes[i].companies, c.map((k) => json.meta.companies[k]));
+    if (c.length > 1) multi++;
+  });
+  // 跨公司共站（例如新幹線與在來線分屬不同公司）
+  const tokyo = net.nodes.find((n) => n.name === '東京（東海道線）');
+  assert.ok(tokyo && tokyo.companies.includes('東日本旅客鉄道') && tokyo.companies.includes('東海旅客鉄道'), '東京站應同時列東日本與東海');
+  console.log('    多家公司共站 ' + multi + ' 站');
+});
+check('顯示名不重複；重名站加括號（小倉分京都府、福岡縣）；去前綴只限 11 站對照表', () => {
+  const names = json.nodes.map((n) => n[1]);
+  assert.equal(new Set(names).size, names.length, '顯示名重複');
+  const kokura = json.nodes.filter((n) => n[1].startsWith('小倉（'));
+  assert.deepEqual(kokura.map((n) => [n[0], n[1]]), [['006339', '小倉（京都府）'], ['008684', '小倉（福岡縣）']]);
+  assert.ok(kokura[0][2] > 34.8 && kokura[0][2] < 35.0 && kokura[1][2] > 33.8 && kokura[1][2] < 33.95, '小倉兩站緯度與府縣對不上');
+  const want = { '006199': '藤森', '006498': '総持寺', '006636': '三山木', '006872': '淡路', '007041': '野江', '007321': '難波', '007344': '河内永和', '007376': '俊徳道', '007422': '長瀬', '007782': '五位堂' };
+  Object.entries(want).forEach(([id, nm]) => assert.equal(net.nodes[net.idIndex.get(id)].name, nm));
+});
+check('建置腳本：站名含拉丁字母前綴但不在對照表時建置失敗並印出名稱', () => {
+  const os = require('node:os');
+  const { spawnSync } = require('node:child_process');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stamps-guard-'));
+  const prefix = String.fromCharCode(74, 82);
+  const feat = { type: 'Feature', properties: { N02_003: '試驗線', N02_004: '西日本旅客鉄道', N02_005: prefix + '新駅', N02_005g: '999999' }, geometry: { type: 'LineString', coordinates: [[135, 35], [135.001, 35]] } };
+  fs.writeFileSync(path.join(dir, 'st.geojson'), JSON.stringify({ type: 'FeatureCollection', features: [feat] }));
+  fs.writeFileSync(path.join(dir, 'sec.geojson'), JSON.stringify({ type: 'FeatureCollection', features: [] }));
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/build-jr-station-data.js'), '--station', path.join(dir, 'st.geojson'), '--section', path.join(dir, 'sec.geojson'), '--out', path.join(dir, 'out')], { encoding: 'utf8' });
+  assert.notEqual(r.status, 0, '應該失敗');
+  assert.ok(r.stderr.includes('999999 ' + prefix + '新駅'), '要印出名稱：' + r.stderr.slice(0, 200));
+  assert.ok(!fs.existsSync(path.join(dir, 'out', 'network.json')), '失敗時不得寫出 network.json');
+  fs.rmSync(dir, { recursive: true, force: true });
 });
 check('最大連通分量涵蓋率', () => {
   const cov = net.mainNodes.length / net.nodes.length;
@@ -139,6 +183,7 @@ function assertPath(p) {
 check('pickPair 100 個種子：120–400 公里、≤8 步、經過有任務的站', () => {
   let story = 0;
   const steps = [];
+  const relaxed = [];
   for (let seed = 1; seed <= 100; seed++) {
     const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(seed));
     assert.ok(pair, '種子 ' + seed + ' 配不到');
@@ -153,12 +198,40 @@ check('pickPair 100 個種子：120–400 公里、≤8 步、經過有任務的
     assert.ok(s <= 8, '步數 ' + s);
     assert.ok(pair.pathNodes.some((i) => missionNodeSet.has(i)), '未經過任務站');
     if (pair.storyPromise) {
-      assert.ok(pair.pathNodes.some((i) => storyNodeSet.has(i)));
+      assert.ok(pair.pathNodes.some((i) => storyNodeSet.has(i)), '承諾故事卡但驗證路徑沒有故事站');
       story++;
+    }
+    const tS = net.dijkstra(pair.start).dist;
+    const bandStory = [...storyNodeSet].some((i) => net.inMain(i) && tS[i] >= 120 && tS[i] <= 400);
+    if (bandStory) assert.equal(pair.storyRelax, null, '終點帶有故事站卻放寬');
+    else {
+      assert.equal(pair.storyRelax, 'no-story-in-band');
+      relaxed.push(net.nodes[pair.start].name + '（原因：起點終點帶內沒有故事站）');
     }
     steps.push(s);
   }
-  console.log('    承諾故事卡 ' + story + '/100；驗證步數 ' + Math.min(...steps) + '–' + Math.max(...steps));
+  console.log('    承諾故事卡 ' + story + '/100；驗證步數 ' + Math.min(...steps) + '–' + Math.max(...steps) + '；放寬 ' + relaxed.length + (relaxed.length ? '：' + relaxed.join('、') : ''));
+});
+check('pickPair 故事站極少（只有 1 站）時也不因嘗試次數放寬：終點帶內有該站就一定經過它', () => {
+  const only = net.nodes.find((n) => n.name === '名古屋').idx;
+  const one = new Set([only]);
+  let promised = 0, relaxed = 0;
+  for (let seed = 1; seed <= 30; seed++) {
+    const pair = E.pickPair(net, { missionNodeSet, storyNodeSet: one }, E.makeRng(seed));
+    assert.ok(pair, '種子 ' + seed + ' 配不到');
+    const d = net.dijkstra(pair.start).dist[only];
+    if (d >= 120 && d <= 400) {
+      assert.equal(pair.storyPromise, true, '種子 ' + seed + '：帶內有故事站卻沒承諾');
+      assert.equal(pair.storyRelax, null);
+      assert.ok(pair.pathNodes.includes(only));
+      promised++;
+    } else {
+      assert.equal(pair.storyRelax, 'no-story-in-band');
+      if (pair.storyPromise) assert.ok(pair.pathNodes.includes(only));
+      relaxed++;
+    }
+  }
+  console.log('    承諾 ' + promised + '、放寬（帶內無故事站）' + relaxed);
 });
 check('pickPair 沒有任務站時回傳 null', () => {
   assert.equal(E.pickPair(net, { missionNodeSet: new Set(), storyNodeSet }, E.makeRng(1)), null);
@@ -352,36 +425,79 @@ check('街頭表演：餘數保留、離線補發最多 12 小時、時鐘倒退
   assert.equal(E.tickGame(g, T0 + 1.2 * H).earned, 200); // 0.6 + 0.6
   assert.ok(Math.abs(g.buskRemMs - 0.2 * H) < 1);
   // 離線一週：只補 12 小時
-  const r = E.tickGame(g, T0 + 1.2 * H + 7 * 24 * H);
+  const r = E.tickGame(g, T0 + 1.2 * H + 7 * 24 * H, { mode: 'offline' });
   assert.equal(r.earned, 12 * 200);
+  assert.equal(r.offline, true);
   assert.equal(g.money, 400 + 13 * 200);
   // 時鐘倒退：不補發、基準改成現在、冷卻最多剩 1 小時
   g.cooldownUntil = g.lastSeen + 10 * H;
   const back = g.lastSeen - 24 * H;
-  const rb = E.tickGame(g, back);
+  const rb = E.tickGame(g, back, { mode: 'foreground' });
   assert.equal(rb.clockBack, true);
   assert.equal(rb.earned, 0);
   assert.equal(g.lastSeen, back);
   assert.equal(g.cooldownUntil, back + H);
   assert.equal(E.tickGame(g, back + H).earned, 200);
 });
+check('前景連續 14 小時（虛擬時鐘每 250 毫秒、每 1 分鐘各一輪）可領滿 14 小時，不套 12 小時上限', () => {
+  const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(5));
+  [250, 60000].forEach((stepMs) => {
+    const g = E.newGame(net, pair, T0, { pace: 1 });
+    let earned = 0;
+    for (let t = T0 + stepMs; t <= T0 + 14 * 3600000; t += stepMs) earned += E.tickGame(g, t, { mode: 'foreground' }).earned;
+    assert.equal(earned, 14 * 200, '每 ' + stepMs + ' 毫秒一輪');
+    assert.equal(g.money, 400 + 14 * 200);
+  });
+});
+check('背景：凍結 30 小時回來只補 12 小時；背景分頁被喚醒（hidden）不累積也不推進基準；前景間隔過長視為凍結', () => {
+  const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(5));
+  const H = 3600000;
+  // 凍結 30 小時後 visibilitychange → offline
+  const g = E.newGame(net, pair, T0, { pace: 1 });
+  const r = E.tickGame(g, T0 + 30 * H, { mode: 'offline' });
+  assert.equal(r.earned, 12 * 200);
+  // 背景分頁每分鐘被喚醒 30 小時：hidden 模式一律不算；回前景再一次補發，仍只有 12 小時
+  const g2 = E.newGame(net, pair, T0, { pace: 1 });
+  let woke = 0;
+  for (let t = T0 + 60000; t <= T0 + 30 * H; t += 60000) woke += E.tickGame(g2, t, { mode: 'hidden' }).earned;
+  assert.equal(woke, 0);
+  assert.equal(g2.lastSeen, T0);
+  assert.equal(E.tickGame(g2, T0 + 30 * H, { mode: 'offline' }).earned, 12 * 200);
+  // 前景迴圈，但兩次間隔 30 小時（裝置休眠）：視為離線，只補 12 小時
+  const g3 = E.newGame(net, pair, T0, { pace: 1 });
+  const r3 = E.tickGame(g3, T0 + 30 * H, { mode: 'foreground' });
+  assert.equal(r3.offline, true);
+  assert.equal(r3.earned, 12 * 200);
+  // 門檻以內仍是前景
+  const g4 = E.newGame(net, pair, T0, { pace: 3600 }); // 1 遊戲小時 = 1 秒
+  const r4 = E.tickGame(g4, T0 + E.FOREGROUND_GAP_MS, { mode: 'foreground' });
+  assert.equal(r4.offline, false);
+  assert.equal(r4.earned, (E.FOREGROUND_GAP_MS / 1000) * 200, '加速局前景 2 分鐘＝120 遊戲小時，不套上限');
+  // 時鐘倒退不補發（offline 也一樣）
+  const g5 = E.newGame(net, pair, T0, { pace: 1 });
+  assert.equal(E.tickGame(g5, T0 - 5 * H, { mode: 'offline' }).earned, 0);
+});
 check('pace 只縮短 HOUR', () => {
   const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(5));
   const g = E.newGame(net, pair, T0, { pace: 3600 });
   assert.equal(g.hourMs, 1000);
   assert.equal(E.tickGame(g, T0 + 3500).earned, 600);
-  assert.equal(E.tickGame(g, T0 + 3500 + 100 * 1000).earned, 12 * 200);
+  assert.equal(E.tickGame(g, T0 + 3500 + 100 * 1000, { mode: 'offline' }).earned, 12 * 200);
 });
 
 console.log('引擎：任務');
-check('答對得獎勵、答錯不扣錢且題庫本局關閉、同題庫只領一次、同站只抽一題', () => {
+function moveTo(g, node, t) {
+  g.candidates = [{ node, km: 1, fare: 0, toEndKm: 1, closer: true, isEnd: node === g.end, stamped: false, mission: false, story: false, path: [g.cur, node] }];
+  return E.choose(net, g, 0, t);
+}
+check('答對得獎勵、同題庫整局只領一次、同站同次停留只抽一題', () => {
   const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(9));
   const a = pair.start;
+  const b = net.adj[a].map((x) => x[0]).find((v) => v !== pair.end);
   const fake = {
     missions: [
-      { id: 'q1', bank: 'b1', nodes: [net.nodes[a].id], options: ['甲', '乙', '丙'], answer: 1, reward: 500, explain: '說明' },
-      { id: 'q2', bank: 'b1', nodes: [net.nodes[a].id], options: ['甲', '乙', '丙'], answer: 0, reward: 500, explain: '說明' },
-      { id: 'q3', bank: 'b2', nodes: [net.nodes[a].id], options: ['甲', '乙', '丙'], answer: 2, reward: 600, explain: '說明' },
+      { id: 'q1', bank: 'b1', nodes: [net.nodes[a].id, net.nodes[b].id], options: ['甲', '乙', '丙'], answer: 1, reward: 500, explain: '說明' },
+      { id: 'q2', bank: 'b1', nodes: [net.nodes[a].id, net.nodes[b].id], options: ['甲', '乙', '丙'], answer: 0, reward: 500, explain: '說明' },
     ],
   };
   const idx = E.buildMissionIndex(net, fake);
@@ -391,30 +507,221 @@ check('答對得獎勵、答錯不扣錢且題庫本局關閉、同題庫只領�
   assert.deepEqual(E.missionFor(g, idx, E.makeRng(2)).mission, m1.mission, '同一次停留重複呼叫要回同一題');
   const res = E.answerMission(g, idx, m1.mission.answer, T0);
   assert.equal(res.correct, true);
-  assert.equal(g.money, 400 + m1.mission.reward);
+  assert.equal(g.money, 400 + 500);
   assert.equal(E.answerMission(g, idx, m1.mission.answer, T0).ok, false, '同一題不能再答');
   assert.equal(E.missionFor(g, idx, E.makeRng(3)).answered, true, '同站只抽一題');
-  // 模擬回到同站的另一次停留：已領的題庫不再出
-  g.missionDraw = null;
-  g.legs.push({});
-  const m2 = E.missionFor(g, idx, E.makeRng(4));
-  if (m2) assert.notEqual(m2.mission.bank, m1.mission.bank);
-  // 答錯
-  const g2 = E.newGame(net, pair, T0, {});
-  const w = E.missionFor(g2, idx, E.makeRng(1));
-  const wrong = (w.mission.answer + 1) % w.mission.options.length;
-  const rw = E.answerMission(g2, idx, wrong, T0);
+  // 走到共用題庫的鄰站、再走回來：已答對的題庫都不再出
+  moveTo(g, b, T0 + 1);
+  assert.equal(E.missionFor(g, idx, E.makeRng(4)), null);
+  assert.equal(E.missionStatus(g, idx), 'done');
+  moveTo(g, a, T0 + 2);
+  assert.equal(E.missionFor(g, idx, E.makeRng(5)), null);
+});
+check('答錯：不扣旅費、不給報酬；同站不能再試；抵達另一站後可再試（題庫只有一題時同題再出）；答對後整局只領一次', () => {
+  const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(9));
+  const a = pair.start;
+  const nb = net.adj[a].map((x) => x[0]).filter((v) => v !== pair.end);
+  const b = nb[0];
+  const one = { missions: [{ id: 'solo', bank: 'bs', nodes: [net.nodes[a].id], options: ['甲', '乙', '丙'], answer: 2, reward: 500, explain: '說明' }] };
+  const idx = E.buildMissionIndex(net, one);
+  const g = E.newGame(net, pair, T0, {});
+  const w = E.missionFor(g, idx, E.makeRng(1));
+  const rw = E.answerMission(g, idx, 0, T0);
   assert.equal(rw.correct, false);
   assert.equal(rw.reward, 0);
-  assert.equal(g2.money, 400);
-  assert.equal(g2.banks[w.mission.bank], 'failed');
-  g2.missionDraw = null;
-  g2.legs.push({});
-  for (let s = 0; s < 20; s++) {
-    g2.missionDraw = null;
-    const again = E.missionFor(g2, idx, E.makeRng(s));
-    if (again) assert.notEqual(again.mission.bank, w.mission.bank, '答錯的題庫本局不再出');
+  assert.equal(rw.retryAfterMove, true);
+  assert.equal(g.money, 400);
+  assert.deepEqual(g.wrong.bs, { node: a, left: false });
+  assert.equal(E.answerMission(g, idx, 2, T0).ok, false, '同一次停留不能再答');
+  // 同站的另一次「抽題」（例如重新整理）也不能換題重試
+  g.missionDraw = null;
+  assert.equal(E.missionFor(g, idx, E.makeRng(2)), null);
+  assert.equal(E.missionStatus(g, idx), 'retry-after-move');
+  assert.equal(E.bankOpenAt(g, 'bs', a), false);
+  assert.equal(E.bankOpenAt(g, 'bs', b), true, '別站（共用題庫時）可以再試');
+  // 走到下一站，再走回來：同題再出，可以再答
+  moveTo(g, b, T0 + 1);
+  assert.equal(g.wrong.bs.left, true);
+  assert.equal(E.missionFor(g, idx, E.makeRng(3)), null, 'b 站沒有這個題庫');
+  moveTo(g, a, T0 + 2);
+  const again = E.missionFor(g, idx, E.makeRng(4));
+  assert.ok(again && again.mission.id === w.mission.id && !again.answered, '題庫只有一題時同題再出');
+  const ok = E.answerMission(g, idx, 2, T0 + 3);
+  assert.equal(ok.correct, true);
+  assert.equal(g.money, 400 + 500);
+  assert.equal(g.banks.bs, 'done');
+  moveTo(g, b, T0 + 4);
+  moveTo(g, a, T0 + 5);
+  assert.equal(E.missionFor(g, idx, E.makeRng(5)), null, '答對後整局只領一次');
+  // 兩題的題庫：答錯後到共用題庫的鄰站，可再抽（可能換一題）
+  const two = { missions: [
+    { id: 't1', bank: 'bt', nodes: [net.nodes[a].id, net.nodes[b].id], options: ['甲', '乙', '丙'], answer: 1, reward: 400, explain: '' },
+    { id: 't2', bank: 'bt', nodes: [net.nodes[a].id, net.nodes[b].id], options: ['甲', '乙', '丙'], answer: 1, reward: 400, explain: '' },
+  ] };
+  const idx2 = E.buildMissionIndex(net, two);
+  const seen = new Set();
+  for (let seed = 1; seed <= 20; seed++) {
+    const g2 = E.newGame(net, pair, T0, {});
+    E.missionFor(g2, idx2, E.makeRng(seed));
+    E.answerMission(g2, idx2, 0, T0);
+    moveTo(g2, b, T0 + 1);
+    const m2 = E.missionFor(g2, idx2, E.makeRng(seed + 100));
+    assert.ok(m2 && !m2.answered, '鄰站共用題庫：走到下一站即可再試');
+    seen.add(m2.mission.id);
   }
+  assert.equal(seen.size, 2, '兩題的題庫再試時可能換一題');
+});
+
+console.log('存檔驗證與損毀回復');
+function fakeStorage(init) {
+  const m = new Map(Object.entries(init || {}));
+  return {
+    get length() { return m.size; },
+    key: (i) => [...m.keys()][i] ?? null,
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => { m.set(k, String(v)); },
+    removeItem: (k) => { m.delete(k); },
+    dump: () => Object.fromEntries(m),
+  };
+}
+function sampleGame() {
+  const pair = E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(21));
+  const g = E.newGame(net, pair, T0, { pace: 3600 });
+  g.id = 'gtest'; g.sawStory = false;
+  const r = E.roll(net, g, { missionNodeSet, storyNodeSet, missionIndex, now: T0 }, E.makeRng(2));
+  E.choose(net, g, 0, T0);
+  E.missionFor(g, missionIndex, E.makeRng(3));
+  E.roll(net, g, { missionNodeSet, storyNodeSet, missionIndex, now: T0 + g.hourMs }, E.makeRng(4));
+  g.missionLog.push({ qid: 'm001', bank: 'x', node: g.cur, t: T0, correct: false, reward: 0, choice: 1 });
+  g.wrong = { x: { node: g.cur, left: false } };
+  assert.ok(r.ok);
+  return g;
+}
+function sampleBook(g) {
+  const nd = net.nodes[g.cur];
+  return { v: 1, entries: [{ node: nd.id, name: nd.name, lat: nd.lat, lng: nd.lng, game: g.id, kind: 'pass', t: T0 }], games: [{ id: 'old', outcome: 'arrived', start: 'a', end: 'b', stamps: 3, missions: 1, t: T0 }] };
+}
+const BIG = 'x'.repeat(E.MAX_SAVE_CHARS + 10);
+function corruptGames(g) {
+  const c = (f) => { const x = JSON.parse(JSON.stringify(g)); f(x); return x; };
+  return {
+    '缺 stamps': c((x) => { delete x.stamps; }),
+    '缺 legs': c((x) => { delete x.legs; }),
+    '缺 money': c((x) => { delete x.money; }),
+    '缺 hourMs': c((x) => { delete x.hourMs; }),
+    'money 是字串': c((x) => { x.money = '400'; }),
+    'money 是 NaN（存成 null）': c((x) => { x.money = null; }),
+    'money 負數': c((x) => { x.money = -5; }),
+    'cur 越界': c((x) => { x.cur = net.nodes.length; }),
+    'cur 小數': c((x) => { x.cur = 1.5; }),
+    'end 是字串': c((x) => { x.end = '12'; }),
+    'stamps:[null]': c((x) => { x.stamps = [null]; }),
+    'stamps 節點越界': c((x) => { x.stamps[0].node = -1; }),
+    'candidates:[{}]': c((x) => { x.candidates = [{}]; }),
+    'candidates 四個': c((x) => { x.candidates = [0, 1, 2, 3].map(() => x.candidates[0]); }),
+    'candidates path 越界': c((x) => { x.candidates[0].path = [x.cur, 999999]; }),
+    'legs:[null]': c((x) => { x.legs = [null]; }),
+    'route 與 cur 不符': c((x) => { x.route = [x.start]; }),
+    'banks 是陣列': c((x) => { x.banks = []; }),
+    'banks 值錯': c((x) => { x.banks = { a: 1 }; }),
+    'wrong 結構錯': c((x) => { x.wrong = { a: { node: 'x' } }; }),
+    'missionLog:[null]': c((x) => { x.missionLog = [null]; }),
+    'missionDraw:{}': c((x) => { x.missionDraw = {}; }),
+    'qid 巨大字串': c((x) => { x.missionDraw.qid = 'q'.repeat(100000); }),
+    'id 巨大字串': c((x) => { x.id = 'g'.repeat(5000); }),
+    'dataVersion 不符': c((x) => { x.dataVersion = 'N02-99'; }),
+    'v 錯': c((x) => { x.v = 2; }),
+    'pace 是字串': c((x) => { x.pace = '60'; }),
+    'lastSeen Infinity（存成 null）': c((x) => { x.lastSeen = null; }),
+    'buskRemMs 超過一小時': c((x) => { x.buskRemMs = x.hourMs * 2; }),
+    'over 是字串': c((x) => { x.over = 'no'; }),
+    '陣列本身': [],
+    '數字': 42,
+    '字串': 'hello',
+    'null': null,
+  };
+}
+check('validateGame：正常對局通過；各種合法 JSON 的損毀存檔都回報失敗', () => {
+  const g = sampleGame();
+  const ok = E.validateGame(net, JSON.parse(JSON.stringify(g)));
+  assert.ok(ok.ok, ok.errors.join('；'));
+  // 剛開局（尚未擲骰、沒有 id）也通過
+  assert.ok(E.validateGame(net, E.newGame(net, E.pickPair(net, { missionNodeSet, storyNodeSet }, E.makeRng(1)), T0, {})).ok);
+  Object.entries(corruptGames(g)).forEach(([label, bad]) => {
+    const r = E.validateGame(net, bad);
+    assert.equal(r.ok, false, label + ' 應該不合格');
+    assert.ok(r.errors.length > 0);
+  });
+});
+check('validateBook：正常通過；entries:[null]、錯型別、缺欄位、巨大字串都失敗', () => {
+  const g = sampleGame();
+  const b = sampleBook(g);
+  assert.ok(E.validateBook(net, b).ok);
+  assert.ok(E.validateBook(net, E.emptyBook()).ok);
+  const c = (f) => { const x = JSON.parse(JSON.stringify(b)); f(x); return x; };
+  const bads = {
+    'entries:[null]': c((x) => { x.entries = [null]; }),
+    'entries 不是陣列': c((x) => { x.entries = {}; }),
+    '缺 games': c((x) => { delete x.games; }),
+    'games:[null]': c((x) => { x.games = [null]; }),
+    'lat 是字串': c((x) => { x.entries[0].lat = '35'; }),
+    'kind 錯': c((x) => { x.entries[0].kind = 'visited'; }),
+    'name 巨大': c((x) => { x.entries[0].name = 'n'.repeat(1000); }),
+    'node 是數字': c((x) => { x.entries[0].node = 12; }),
+    'v 錯': c((x) => { x.v = 0; }),
+    '陣列本身': [],
+  };
+  Object.entries(bads).forEach(([label, bad]) => assert.equal(E.validateBook(net, bad).ok, false, label));
+});
+check('loadStored：損毀時備份到 -corrupt-<時間>（最多一份）並回到預設；模擬頁面載入流程不丟例外', () => {
+  const g = sampleGame();
+  const KEY = 'listmap-jr-stamps-test-game-v1';
+  const BKEY = 'listmap-jr-stamps-test-book-v1';
+  const cases = Object.entries(corruptGames(g)).map(([k, v]) => [k, JSON.stringify(v)]);
+  cases.push(['語法錯誤', '{"v":1,'], ['巨大字串', BIG], ['空字串', '']);
+  // 模擬頁面的載入：讀對局與戳章冊、結算、抽任務、擲骰、結算畫面、開戳章冊
+  const pageLoad = (st, t) => {
+    const r = E.loadStored(st, KEY, (x) => E.validateGame(net, x), t);
+    const rb = E.loadStored(st, BKEY, (x) => E.validateBook(net, x), t);
+    const book = rb.value || E.emptyBook();
+    book.entries.forEach((e) => E.stampSpec(net.idIndex.has(e.node) ? net.nodes[net.idIndex.get(e.node)] : e));
+    const game = r.value;
+    if (game) {
+      E.tickGame(game, t, { mode: 'offline' });
+      E.missionFor(game, missionIndex, E.makeRng(1));
+      E.missionStatus(game, missionIndex);
+      E.roll(net, game, { missionNodeSet, storyNodeSet, missionIndex, now: t }, E.makeRng(1));
+      E.summary(game, net);
+    }
+    return { r, rb, game };
+  };
+  let backups = 0;
+  cases.forEach(([label, text], i) => {
+    const st = fakeStorage({ [KEY]: text, [BKEY]: '{"v":1,"entries":[null],"games":[]}', [KEY + '-corrupt-1']: 'older' });
+    let out;
+    assert.doesNotThrow(() => { out = pageLoad(st, T0 + i); }, label);
+    assert.equal(out.game, null, label + ' 不應載入');
+    assert.equal(out.r.status, label === '空字串' ? 'corrupt' : 'corrupt', label);
+    const d = st.dump();
+    const bk = Object.keys(d).filter((k) => k.startsWith(KEY + '-corrupt-'));
+    assert.deepEqual(bk, [KEY + '-corrupt-' + (T0 + i)], label + ' 備份最多一份');
+    if (text.length <= E.MAX_SAVE_CHARS) assert.equal(d[bk[0]], text, label + ' 備份內容是原文');
+    assert.ok(!(KEY in d), label + ' 原鍵已移除');
+    assert.equal(out.rb.status, 'corrupt');
+    assert.ok(Object.keys(d).some((k) => k.startsWith(BKEY + '-corrupt-')));
+    backups++;
+  });
+  // 正常存檔照常載入，不產生備份
+  const st = fakeStorage({ [KEY]: JSON.stringify(g), [BKEY]: JSON.stringify(sampleBook(g)) });
+  const ok = pageLoad(st, T0 + 999);
+  assert.equal(ok.r.status, 'ok');
+  assert.ok(ok.game);
+  assert.equal(ok.rb.status, 'ok');
+  assert.equal(Object.keys(st.dump()).length, 2);
+  // 儲存體丟例外（例如隱私模式）也不壞
+  const throwing = { getItem() { throw new Error('denied'); } };
+  assert.equal(E.loadStored(throwing, KEY, () => ({ ok: true }), T0).status, 'unavailable');
+  console.log('    損毀情境 ' + backups + ' 種，皆回到預設且只留一份備份');
 });
 
 console.log('戳章');
@@ -503,20 +810,36 @@ check('頁面：語言、標題、viewport、Leaflet 1.7.1 含 integrity、載�
   const ext = [...html.matchAll(/<(?:script|link)[^>]+(?:src|href)="(https?:[^"]+)"/g)].map((m) => m[1]);
   ext.forEach((u) => assert.ok(u.startsWith('https://unpkg.com/leaflet@1.7.1/'), '外部資源 ' + u));
 });
-check('頁尾：圖磚署名、界線聲明、CC BY 4.0 資料署名（含連結）、不使用 OpenStreetMap 資料庫', () => {
+const footMatch = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/);
+const footHtml = footMatch ? footMatch[0] : '';
+const footText = footHtml.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+check('頁尾（只看 <footer> 內）：圖磚署名、界線聲明、資料署名單句結構、授權與總利用規約、非官方與車資聲明', () => {
+  assert.ok(footMatch, '頁面沒有 <footer>');
+  assert.ok(/<footer\b[^>]*role="contentinfo"/.test(footHtml));
   const lines = [
     '地圖上的國界或行政界線不代表 Listmap 的立場。',
-    '本遊戲車站與路線資料係由 Listmap 依「国土数値情報（鉄道データ）」（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html ）篩選日本旅客鐵道各社資料並加工製作。原資料依創用 CC 姓名標示 4.0 國際（https://creativecommons.org/licenses/by/4.0/ ）提供，已加工；本遊戲不是政府或各鐵路公司製作，沒有授權或背書關係，不作導航。擷取日 2026-11-29。',
+    '本資料由 Listmap 依「国土数値情報（鉄道データ）2025年度版」（国土交通省，https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html ）加工製作。',
+    '原資料依創用 CC 姓名標示 4.0 國際（https://creativecommons.org/licenses/by/4.0/ ）提供',
+    '本遊戲不是政府或各鐵路公司製作，沒有授權或背書關係，不作導航。',
+    '依鐵道資料個別頁所列使用許諾條件（創用 CC 姓名標示 4.0 國際）；国土数値情報的總利用規約為 https://nlftp.mlit.go.jp/ksj/other/agreement.html 。',
+    '擷取日 2026-11-29。',
     '車站與路線資料不使用 OpenStreetMap 資料庫；戳章為 Listmap 原創圖案。',
     '旅費是遊戲點數，不是日圓也不是新台幣；車資是 Listmap 自訂公式，不是真實票價',
-    '這是遊戲裡的原創圖案，不是實際車站的紀念戳章',
+    '不是官方遊戲',
   ];
-  lines.forEach((l) => assert.ok(pageText.includes(l), '缺字串：' + l.slice(0, 30)));
-  assert.ok(/<a href="https:\/\/www\.openstreetmap\.org\/copyright"[^>]*>OpenStreetMap<\/a> 貢獻者/.test(html), '圖磚署名');
-  assert.ok(/<a href="https:\/\/leafletjs\.com\/"[^>]*>Leaflet<\/a>/.test(html), 'Leaflet 署名');
-  assert.ok(html.includes('<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html"'), '來源連結');
-  assert.ok(html.includes('<a href="https://creativecommons.org/licenses/by/4.0/"'), '授權連結');
+  lines.forEach((l) => assert.ok(footText.includes(l), '頁尾缺字串：' + l.slice(0, 40)));
+  assert.ok(/<a href="https:\/\/www\.openstreetmap\.org\/copyright"[^>]*>OpenStreetMap<\/a> 貢獻者/.test(footHtml), '圖磚署名');
+  assert.ok(/<a href="https:\/\/leafletjs\.com\/"[^>]*>Leaflet<\/a>/.test(footHtml), 'Leaflet 署名');
+  ['https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html', 'https://creativecommons.org/licenses/by/4.0/', 'https://nlftp.mlit.go.jp/ksj/other/agreement.html', 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html']
+    .forEach((u) => assert.ok(footHtml.includes('<a href="' + u + '"'), '頁尾連結 ' + u));
   assert.ok(html.includes('OpenStreetMap</a> 貢獻者\','), '地圖內圖磚署名');
+  assert.ok(pageText.includes('這是遊戲裡的原創圖案，不是實際車站的紀念戳章'));
+});
+check('README 署名第一段為官方範例的單句結構，並說明個別頁授權與總利用規約', () => {
+  const readme = fs.readFileSync(path.join(DATA_DIR, 'README.md'), 'utf8');
+  assert.ok(readme.includes('本資料由 Listmap 依「国土数値情報（鉄道データ）2025年度版」（国土交通省，https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html ）加工製作。'));
+  assert.ok(readme.includes('依鐵道資料個別頁所列使用許諾條件（創用 CC 姓名標示 4.0 國際）；国土数値情報的總利用規約為 https://nlftp.mlit.go.jp/ksj/other/agreement.html 。'));
+  assert.ok(readme.includes('https://creativecommons.org/licenses/by/4.0/'));
 });
 check('頁面：測試加速橫幅、對話框可關閉、aria-live、尊重減少動態、沒有改寫用掛鉤', () => {
   assert.ok(html.includes('不是正式規則'));

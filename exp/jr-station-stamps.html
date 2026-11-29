@@ -235,7 +235,7 @@
         <ol>
           <li>每局抽一組起點與終點；擲骰會在付得起的下一站裡出三個候選，選一站前往、蓋一枚原創戳章。</li>
           <li>每走一步要等 1 小時真實時間；街頭表演每滿 1 小時自動得到 200 旅費，關掉頁面也會累積（一次最多補 12 小時）。</li>
-          <li>有見聞任務的車站可以接任務、答一題選擇題，答對多得旅費；走到終點就完成旅程。</li>
+          <li>有見聞任務的車站可以接任務、答一題選擇題，答對多得旅費（同一題庫每局只領一次）；答錯不扣旅費，走到下一站後可以再試。走到終點就完成旅程。</li>
         </ol>
         <p class="note">旅費是遊戲點數，不是日圓也不是新台幣；車資是 Listmap 自訂公式，不是真實票價。</p>
         <p class="note">本遊戲的戳章是 Listmap 自己畫的原創圖案，蓋下的是「遊戲路過」，不是實際到訪。</p>
@@ -291,9 +291,11 @@
       </div>
     </section>
 
-    <footer class="foot" id="foot">
+    <footer class="foot" id="foot" role="contentinfo">
       <p>地圖圖磚：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者；地圖程式庫：<a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>。地圖上的國界或行政界線不代表 Listmap 的立場。</p>
-      <p>本遊戲車站與路線資料係由 Listmap 依「国土数値情報（鉄道データ）」（国土交通省）（<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html</a> ）篩選日本旅客鐵道各社資料並加工製作。原資料依創用 CC 姓名標示 4.0 國際（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/</a> ）提供，已加工；本遊戲不是政府或各鐵路公司製作，沒有授權或背書關係，不作導航。擷取日 2026-11-29。</p>
+      <p>本資料由 Listmap 依「国土数値情報（鉄道データ）2025年度版」（国土交通省，<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html</a> ）加工製作。原資料依創用 CC 姓名標示 4.0 國際（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/</a> ）提供；Listmap 已篩選日本旅客鐵道六家公司的車站、依群組代碼合併共站、由鐵道區間計算相鄰站與路徑公里，並以其他鐵道的連接段銜接孤島。本遊戲不是政府或各鐵路公司製作，沒有授權或背書關係，不作導航。依鐵道資料個別頁所列使用許諾條件（創用 CC 姓名標示 4.0 國際）；国土数値情報的總利用規約為 <a href="https://nlftp.mlit.go.jp/ksj/other/agreement.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/other/agreement.html</a> 。擷取日 2026-11-29。</p>
+      <p>重名車站括號內的都道府縣，依「国土数値情報（行政区域データ）」2026年版（国土交通省，<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html</a> ，創用 CC 姓名標示 4.0 國際）經 Listmap 簡化的界線判斷。</p>
+      <p>不是官方遊戲。旅費是遊戲點數，不是日圓也不是新台幣；車資是 Listmap 自訂公式，不是真實票價，不能拿來買票或規劃實際行程。</p>
       <p>車站與路線資料不使用 OpenStreetMap 資料庫；戳章為 Listmap 原創圖案。</p>
       <p>任務題的事實出自維基資料（Wikidata）結構化資料（依 <a href="https://www.wikidata.org/wiki/Wikidata:Licensing" target="_blank" rel="noopener">CC0</a> 提供），題目與解說為 Listmap 自行撰寫，每題附出處與查核日。附近故事只取 Listmap 可見度為公開的故事。說明見 <a href="jr-station-stamps-data/README.md">資料說明</a>。</p>
       <p><a href="index.html">← 回實驗頁目錄</a> · <a href="../index.html">回 Listmap 首頁</a></p>
@@ -414,20 +416,54 @@
     function now() { return Date.now(); }
 
     // ---- 本機儲存 ----
-    function loadJSON(key) {
-      try { var t = localStorage.getItem(key); return t ? JSON.parse(t) : null; } catch (e) { return null; }
-    }
+    // 一律經引擎驗證；損毀的存檔備份到「鍵名-corrupt-<時間>」（最多一份）後回到預設，不讓頁面壞掉。
+    var store = (function () { try { return window.localStorage; } catch (e) { return null; } })();
+    var corruptNotes = [];
     function saveJSON(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* 儲存空間不足時略過 */ }
+      if (!store) return;
+      try { store.setItem(key, JSON.stringify(val)); } catch (e) { /* 儲存空間不足時略過 */ }
     }
-    function saveGame() { if (game) saveJSON(KEY_GAME, game); }
+    function readGameStored(note) {
+      if (!store || !net) return null;
+      var r = E.loadStored(store, KEY_GAME, function (g) { return E.validateGame(net, g); }, now());
+      if (r.status === 'corrupt' && note) corruptNotes.push('對局');
+      return r.value;
+    }
+    // 另一個分頁已寫入更新的版本（或另開了新局）時，改用存檔的版本，不覆寫。force：本頁剛開新局。
+    function saveGame(force) {
+      if (!game) return;
+      if (!force) {
+        var stored = readGameStored(false);
+        if (stored && (stored.id !== game.id ? (stored.startedAt || 0) > (game.startedAt || 0) : (stored.rev || 0) > (game.rev || 0))) {
+          adoptOther(stored);
+          return;
+        }
+      }
+      game.rev = (game.rev || 0) + 1;
+      saveJSON(KEY_GAME, game);
+    }
+    // 每個會改變對局的動作前先呼叫：若另一個分頁已改過，改用最新紀錄並中止這次動作（避免兩個分頁各擲一次骰）。
+    function freshen() {
+      if (!game) return true;
+      var stored = readGameStored(false);
+      if (stored && (stored.id !== game.id || (stored.rev || 0) !== (game.rev || 0))) { adoptOther(stored); return false; }
+      return true;
+    }
+    function adoptOther(g) {
+      game = g;
+      selected = null; rollMsg = null; missionOpen = false;
+      var el = $('play').hidden ? $('cover-offline') : $('play-offline');
+      el.textContent = '另一個分頁更新了這趟旅程，已改用最新紀錄（請在同一個分頁裡玩，避免兩邊互相覆蓋）。';
+      el.hidden = false;
+      if ($('play').hidden) showCover(); else { render(); drawMap(true); }
+    }
 
     // 戳章冊：{ v, entries: [{ node(群組代碼), name, lat, lng, game, kind: pass|end|ended, t }], games: [...] }
-    function loadBook() {
-      var b = loadJSON(KEY_BOOK);
-      if (!b || !Array.isArray(b.entries)) b = { v: 1, entries: [], games: [] };
-      if (!Array.isArray(b.games)) b.games = [];
-      return b;
+    function loadBook(note) {
+      if (!store) return E.emptyBook();
+      var r = E.loadStored(store, KEY_BOOK, function (b) { return E.validateBook(net, b); }, now());
+      if (r.status === 'corrupt' && note) corruptNotes.push('戳章冊');
+      return r.value || E.emptyBook();
     }
     function syncBook(g) {
       if (!g || !net) return;
@@ -535,7 +571,7 @@
       var frame = round
         ? '<circle cx="50" cy="50" r="46" fill="none" stroke="' + c + '" stroke-width="3.5"/><circle cx="50" cy="50" r="41" fill="none" stroke="' + c + '" stroke-width="1.2"/>'
         : '<rect x="5" y="5" width="90" height="90" rx="10" fill="none" stroke="' + c + '" stroke-width="3.5"/><rect x="10" y="10" width="80" height="80" rx="7" fill="none" stroke="' + c + '" stroke-width="1.2"/>';
-      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" role="img" aria-label="原創戳章：' + esc(name) + '（' + sp.motif + '圖形，' + sp.regionName + '配色）">' +
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 100 100" role="img" aria-label="原創戳章：' + esc(node.name) + '（' + sp.motif + '圖形，' + sp.regionName + '配色）">' +
         '<g transform="rotate(' + sp.rotate + ' 50 50)">' +
         '<circle cx="50" cy="50" r="' + (round ? 41 : 44) + '" fill="#fffaf0"/>' + frame +
         '<g transform="translate(0 4)">' + motifSVG(sp.motif, c) + '</g>' +
@@ -710,16 +746,21 @@
     function renderMission() {
       var area = $('mission-area');
       var all = missionIndex.byNode.get(game.cur) || [];
+      var drawBefore = JSON.stringify(game.missionDraw);
       var m = game.over ? null : E.missionFor(game, missionIndex, rng);
-      saveGame();
+      if (JSON.stringify(game.missionDraw) !== drawBefore) saveGame(); // 只在真的抽了新題時寫入
       if (!m) {
+        var st = game.over ? 'done' : E.missionStatus(game, missionIndex);
         if (!all.length) area.innerHTML = '<p class="note" style="margin-top:10px">這站的見聞還在收集中。</p>';
+        else if (st === 'retry-after-move') area.innerHTML = '<p class="note" id="retry-note" style="margin-top:10px">這站的見聞剛才沒有核對成功。走到下一站後可以再試一次。</p>';
         else area.innerHTML = '<p class="note" style="margin-top:10px">這站的見聞本局已核對過，集冊人的題庫在這局不再給報酬。</p>';
         return;
       }
       var q = m.mission;
       if (!m.answered && !missionOpen) {
-        area.innerHTML = '<h3 style="margin-top:12px">集冊人的委託</h3><p>這站有一則公開的當地見聞要核對，答對可得 ' + fmtNum(q.reward) + ' 旅費。</p>' +
+        var retrying = game.wrong && game.wrong[q.bank] && game.wrong[q.bank].left;
+        area.innerHTML = '<h3 style="margin-top:12px">集冊人的委託</h3><p>這站有一則公開的當地見聞要核對，答對可得 ' + fmtNum(q.reward) + ' 旅費。' +
+          (retrying ? '（上次答錯的題庫，現在可以再試一次。）' : '') + '</p>' +
           '<div class="btn-row"><button type="button" class="primary" id="btn-take">接任務</button></div>';
         $('btn-take').onclick = function () { missionOpen = true; renderMission(); var f = document.querySelector('#mission-area .opts button'); if (f) f.focus(); };
         return;
@@ -737,7 +778,7 @@
       h += '</div>';
       if (m.answered) {
         var r = m.result;
-        h += '<p class="verdict ' + (r.correct ? 'ok' : 'ng') + '" role="status">' + (r.correct ? '答對了！得到 ' + fmtNum(r.reward) + ' 旅費，已記進集冊人的短紀錄。' : '答錯了。既有旅費不扣，但這個題庫本局不再給報酬。') + '</p>' +
+        h += '<p class="verdict ' + (r.correct ? 'ok' : 'ng') + '" role="status">' + (r.correct ? '答對了！得到 ' + fmtNum(r.reward) + ' 旅費，已記進集冊人的短紀錄。' : '答錯了。既有旅費不扣，這次沒有報酬。走到下一站後可以再試一次（同一個題庫，可能換一題）。') + '</p>' +
           '<p>' + esc(q.explain) + '</p>' +
           '<p class="note">出處：<a href="' + esc(q.source_url) + '" target="_blank" rel="noopener">' + esc(q.source_label || q.source_url) + '</a>（' + esc(q.source_url) + '）<br>查核日 ' + esc(q.source_checked) + '</p>';
       }
@@ -768,9 +809,11 @@
       if (b) b.focus();
     }
     function ctx() { return { missionNodeSet: missionIndex.nodeSet, storyNodeSet: storyNodeSet, missionIndex: missionIndex, now: now() }; }
+    function fg() { return { mode: document.visibilityState === 'hidden' ? 'hidden' : 'foreground' }; }
     function doRoll() {
+      if (!freshen()) return;
       var t = now();
-      E.tickGame(game, t);
+      E.tickGame(game, t, fg());
       var r = E.roll(net, game, ctx(), rng);
       if (r.ok) { rollMsg = null; selected = null; saveGame(); live('擲出 ' + r.candidates.length + ' 個候選'); }
       else { rollMsg = r.reason === 'broke' || r.reason === 'noroute' ? r : null; }
@@ -781,8 +824,9 @@
     }
     function go() {
       if (selected == null) return;
+      if (!freshen()) return;
       var t = now();
-      E.tickGame(game, t);
+      E.tickGame(game, t, fg());
       var r = E.choose(net, game, selected, t);
       if (!r.ok) { render(); return; }
       selected = null;
@@ -798,6 +842,7 @@
       if (r.won) setTimeout(openEnd, 700);
     }
     function answer(k) {
+      if (!freshen()) return;
       var r = E.answerMission(game, missionIndex, k, now());
       if (!r.ok) return;
       var lg = game.missionLog[game.missionLog.length - 1];
@@ -812,6 +857,7 @@
     function finishEarly() {
       $('end-confirm').close();
       if (!game || game.over) return;
+      if (!freshen()) return;
       E.endGame(game, now());
       saveGame();
       syncBook(game);
@@ -910,31 +956,40 @@
     function startPair() {
       if (!pendingPair) return;
       var t = now();
-      if (game && !game.over) { E.endGame(game, t); syncBook(game); }
+      freshen(); // 另一個分頁若已改過舊局，先讀回再結算
+      if (game && !game.over) { E.endGame(game, t); saveGame(true); syncBook(game); }
       game = E.newGame(net, pendingPair, t, { pace: PACE });
       game.id = 'g' + t.toString(36) + Math.floor(rng() * 1e6).toString(36);
       game.sawStory = false;
       pendingPair = null;
       selected = null; rollMsg = null; missionOpen = false; justArrived = true;
-      saveGame();
+      saveGame(true);
       syncBook(game);
       showPlay();
     }
 
     // ---- 時間 ----
+    // 頁面載入或從背景回到前景：這一整段按離線補發（最多 12 小時）
     function settle(where) {
       if (!game || game.over) return;
-      var r = E.tickGame(game, now());
-      saveGame();
+      var r = E.tickGame(game, now(), { mode: 'offline' });
+      if (r.earned > 0 || r.clockBack) saveGame(); // 沒有變化就不寫，避免無謂地觸發其他分頁重新載入
+      showTickNote(r, where);
+    }
+    function showTickNote(r, where) {
       var el = where === 'cover' ? $('cover-offline') : $('play-offline');
       if (r.clockBack) { el.textContent = '裝置時間比上次紀錄早，這段時間不補發街頭表演，冷卻最多剩 1 小時。'; el.hidden = false; }
-      else if (r.earned > 0 && r.hours >= 1) { el.textContent = '離線期間補發了 ' + fmtNum(r.earned) + ' 旅費（街頭表演 ' + r.hours + ' 小時；一次最多補 12 小時）。'; el.hidden = false; }
+      else if (r.offline && r.earned > 0 && r.hours >= 1) { el.textContent = '離線期間補發了 ' + fmtNum(r.earned) + ' 旅費（街頭表演 ' + r.hours + ' 小時；一次最多補 12 小時）。'; el.hidden = false; }
     }
     var prevCanRoll = null;
+    var loopTimer = null;
     function loop() {
       if (!game || game.over || $('play').hidden) return;
+      if (document.visibilityState === 'hidden') return; // 背景分頁被喚醒也不累積，回到前景時一次結算
       var t = now();
-      var r = E.tickGame(game, t);
+      // 前景持續執行：照實累積；兩次間隔超過 FOREGROUND_GAP_MS（頁面被凍結或休眠）時引擎改按離線補發
+      var r = E.tickGame(game, t, { mode: 'foreground' });
+      if (r.offline || r.clockBack) showTickNote(r, 'play');
       if (r.earned > 0) { saveGame(); live('街頭表演得到 ' + r.earned + ' 旅費'); if (rollMsg) rollMsg = null, renderRoll(t); }
       var can = E.canRoll(game, t);
       if (prevCanRoll !== null && can !== prevCanRoll && !game.candidates) renderRoll(t);
@@ -957,18 +1012,27 @@
         b.onclick = function () { $(b.getAttribute('data-close')).close(); };
       });
       document.addEventListener('visibilitychange', function () {
-        if (document.visibilityState === 'visible' && game && !game.over) { settle($('play').hidden ? 'cover' : 'play'); if (!$('play').hidden) render(); }
+        if (document.visibilityState === 'hidden') {
+          if (loopTimer) { clearInterval(loopTimer); loopTimer = null; }
+          return;
+        }
+        if (game && !game.over && net) {
+          freshen();
+          settle($('play').hidden ? 'cover' : 'play');
+          if (!$('play').hidden) render();
+        }
+        if (!loopTimer) loopTimer = setInterval(loop, 250);
       });
-      // 另一個分頁改了存檔：以本機儲存為準
+      // 另一個分頁改了存檔：以本機儲存為準（經驗證；不合格的內容不採用）
       window.addEventListener('storage', function (ev) {
-        if (ev.key !== KEY_GAME) return;
-        var g = loadJSON(KEY_GAME);
-        if (!g) return;
-        game = g;
-        selected = null;
-        if ($('play').hidden) showCover(); else { render(); drawMap(true); }
+        if (ev.key !== KEY_GAME || !net || ev.newValue == null) return;
+        var g = null;
+        try { g = JSON.parse(ev.newValue); } catch (e) { return; }
+        if (!E.validateGame(net, g).ok) return;
+        if (game && g.id === game.id && (g.rev || 0) === (game.rev || 0)) return;
+        adoptOther(g);
       });
-      setInterval(loop, 250);
+      if (document.visibilityState !== 'hidden') loopTimer = setInterval(loop, 250);
     }
 
     function fail(msg) {
@@ -1003,9 +1067,13 @@
         get('../data/static.json', '故事資料')
       ]).then(function (res) {
         prepare(res[0], res[1], res[2]);
-        var saved = loadJSON(KEY_GAME);
-        if (saved && saved.v === 1 && saved.dataVersion === net.meta.version && saved.cur < net.nodes.length) game = saved;
+        game = readGameStored(true);
+        loadBook(true); // 只為了提早檢查並隔離損毀的戳章冊
         settle('cover');
+        if (corruptNotes.length) {
+          $('cover-offline').textContent = '本機的' + corruptNotes.join('與') + '紀錄格式不正確，已另存備份並重新開始（原內容保留在瀏覽器的備份鍵裡）。';
+          $('cover-offline').hidden = false;
+        }
         $('load-status').textContent = '已載入 ' + fmtNum(net.nodes.length) + ' 個車站、' + missionIndex.list.length + ' 題見聞任務（' + missionIndex.nodeSet.size + ' 站）。';
         $('btn-new').disabled = false;
         showCover();
@@ -1021,6 +1089,7 @@
       keys: { game: KEY_GAME, book: KEY_BOOK },
       state: function () { return game ? JSON.parse(JSON.stringify(game)) : null; },
       nodeName: function (i) { return net ? net.nodes[i].name : null; },
+      notes: function () { return corruptNotes.slice(); },
       book: function () { return loadBook(); }
     });
 
