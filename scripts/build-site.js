@@ -68,6 +68,9 @@ const EXP_FILES = [
   'exp/quiz-listmap-places.json',
   'exp/route-game-data/nodes.json',
   'exp/route-game-data/README.md',
+  'exp/timeline-map.html',
+  'exp/timeline-map-data/points.json',
+  'exp/timeline-map-data/README.md',
 ];
 
 /**
