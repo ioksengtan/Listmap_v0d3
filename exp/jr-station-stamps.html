@@ -226,7 +226,7 @@
     <div class="pace-banner" id="pace-banner" hidden></div>
   </div>
 
-  <div id="map-wrap" tabindex="-1" aria-label="地圖：目前旅程位置">
+  <div id="map-wrap" tabindex="-1" role="group" aria-label="地圖：目前旅程位置">
     <div class="pace-banner" id="pace-banner-map" hidden></div>
     <div id="map" role="region" aria-label="旅程地圖：起點、終點、目前站、已走路線與候選站"></div>
     <div class="map-fallback" id="map-fallback" hidden>地圖元件載入失敗，仍可用下方面板繼續遊玩。</div>
@@ -417,18 +417,31 @@
       try { window.scrollTo({ top: 0, left: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }); }
       catch (e) { window.scrollTo(0, 0); }
     }
+    var mapTabCleanup = null;
     function focusMap(candidateCount, highlighted) {
       var target = $('map-wrap');
-      var label = highlighted == null ? '地圖：已顯示候選 ' + candidateCount + ' 站' : '地圖：已高亮候選 ' + (highlighted + 1);
+      var names = game && game.candidates ? game.candidates.map(function (c) { return nodeName(c.node); }) : [];
+      var label = highlighted == null
+        ? '地圖：已顯示候選 ' + candidateCount + ' 站（' + names.join('、') + '）'
+        : '地圖：已高亮候選 ' + (highlighted + 1) + '（' + (names[highlighted] || '') + '）';
       target.setAttribute('aria-label', label);
-      target.onkeydown = function (ev) {
-        if (ev.key !== 'Tab' || ev.shiftKey) return;
+      if (mapTabCleanup) mapTabCleanup();
+      function cleanup() {
+        target.removeEventListener('keydown', onMapTab);
+        target.removeEventListener('blur', cleanup);
+        if (mapTabCleanup === cleanup) mapTabCleanup = null;
+      }
+      function onMapTab(ev) {
+        if (ev.target !== target || ev.key !== 'Tab' || ev.shiftKey) return;
         var first = document.querySelector('.cand');
         if (!first) return;
         ev.preventDefault();
-        target.onkeydown = null;
+        cleanup();
         first.focus();
-      };
+      }
+      mapTabCleanup = cleanup;
+      target.addEventListener('keydown', onMapTab);
+      target.addEventListener('blur', cleanup);
       try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
       scrollTopOfPage();
     }
@@ -1078,7 +1091,8 @@
       // 前景持續執行：照實累積；兩次間隔超過 FOREGROUND_GAP_MS（頁面被凍結或休眠）時引擎改按離線補發
       var r = E.tickGame(game, t, { mode: 'foreground' });
       if (r.offline || r.clockBack) showTickNote(r, 'play');
-      if (r.earned > 0) { saveGame(); live('街頭表演得到 ' + r.earned + ' 旅費'); if (rollMsg) rollMsg = null, renderRoll(t); }
+      // 加速測試每秒可能跨過多個遊戲小時，不逐筆打斷讀屏；正式節奏仍公告收入。
+      if (r.earned > 0) { saveGame(); if (PACE === 1) live('街頭表演得到 ' + r.earned + ' 旅費'); if (rollMsg) rollMsg = null, renderRoll(t); }
       var can = E.canRoll(game, t);
       if (prevCanRoll !== null && can !== prevCanRoll && !game.candidates) renderRoll(t);
       prevCanRoll = can;

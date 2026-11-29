@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
+const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const DATA_DIR = path.join(ROOT, 'exp/jr-station-stamps-data');
@@ -475,7 +476,7 @@ check('測試加速 pace=3600：冷卻縮成實際 1 秒，期間 canRoll 為 fa
   assert.ok(E.canRoll(game, T0 + 1000));
   assert.equal(E.formatWait(E.cooldownLeft(game, T0 + 100), 3600, 'clock'), '0.9 秒');
   assert.equal(E.formatWait(E.cooldownLeft(game, T0 + 100), 3600, 'text'), '0.9 秒');
-  assert.equal(E.formatWait(E.cooldownLeft(game, T0 + 100), 3600, 'live'), '15 秒');
+  assert.equal(E.formatWait(E.cooldownLeft(game, T0 + 100), 3600, 'live'), '不到 15 秒');
   assert.equal(E.paceNote(3600), '測試加速 ×3600：1 小時冷卻＝實際 1 秒');
   assert.equal(E.paceNote(60), '測試加速 ×60：1 小時冷卻＝實際 60 秒');
   assert.equal(E.paceNote(7200), '測試加速 ×7200：1 小時冷卻＝實際 0.5 秒');
@@ -483,13 +484,18 @@ check('測試加速 pace=3600：冷卻縮成實際 1 秒，期間 canRoll 為 fa
   assert.equal(E.formatGameHours(12, 1), '12 小時');
   assert.equal(E.formatGameHours(12, 3600), '12 遊戲小時（測試加速：實際 12 秒）');
 });
-check('aria-live 連續 60 秒最多更新 5 次（pace=1 與 pace=3600）', () => {
+check('頁面組合 aria-live 連續 60 秒最多更新 5 次，最後 15 秒語意正確（pace=1 與 pace=3600）', () => {
   [1, 3600].forEach((pace) => {
     let previous = null, changes = 0;
     for (let elapsed = 0; elapsed <= 60000; elapsed += 250) {
-      const value = E.formatWait(60000 - elapsed, pace, 'live');
+      const busk = Math.max(0, 60000 - elapsed);
+      const roll = Math.max(0, 45000 - elapsed);
+      const value = '下一筆街頭表演 ' + E.formatWait(busk, pace, 'live') + ' 後；' +
+        (roll > 0 ? '可擲骰 ' + E.formatWait(roll, pace, 'live') + ' 後' : '現在可以擲骰');
       if (previous !== null && value !== previous) changes++;
       previous = value;
+      if (busk > 0 && busk <= 15000) assert.ok(value.includes('下一筆街頭表演 不到 15 秒'));
+      if (roll > 0 && roll <= 15000) assert.ok(value.includes('可擲骰 不到 15 秒'));
     }
     assert.ok(changes <= 5, 'pace=' + pace + ' 實際更新 ' + changes + ' 次');
   });
@@ -508,6 +514,10 @@ check('倒數單位一致：正式 mm:ss（≥1 小時 h:mm:ss），「約 N 分
   assert.equal(E.formatWait(0, 3600, 'clock'), '0.0 秒');
   assert.equal(E.formatWait(1000, 3600, 'clock'), '1.0 秒');
   assert.equal(E.formatWait(12000, 3600, 'text'), '12.0 秒');
+  assert.equal(E.formatWait(15000, 1, 'live'), '不到 15 秒');
+  assert.equal(E.formatWait(15000, 3600, 'live'), '不到 15 秒');
+  assert.equal(E.formatWait(15001, 1, 'live'), '00:30');
+  assert.equal(E.formatWait(15001, 3600, 'live'), '30 秒');
   assert.equal(E.formatWait(90000, 60, 'text'), '01:30');
   for (let ms = 0; ms <= 13 * 3600000; ms += 997) {
     const clock = E.formatWait(ms, 1, 'clock');
@@ -515,14 +525,15 @@ check('倒數單位一致：正式 mm:ss（≥1 小時 h:mm:ss），「約 N 分
     assert.ok(!/分鐘/.test(clock));
     ['text', 'live'].forEach((k) => {
       const s = E.formatWait(ms, 1, k);
-      if (ms < 90000) assert.match(s, /^\d\d:\d\d$/, k + ' ' + ms + ' → ' + s);
+      if (ms > 0 && ms <= 15000 && k === 'live') assert.equal(s, '不到 15 秒');
+      else if (ms < 90000) assert.match(s, /^\d\d:\d\d$/, k + ' ' + ms + ' → ' + s);
       else assert.match(s, /^約 /, k + ' ' + ms + ' → ' + s);
     });
     if (ms <= 12 * 3600000 / 3600 * 20) {
       ['clock', 'text', 'live'].forEach((k) => {
         const s = E.formatWait(ms, 3600, k);
         assert.ok(!/分鐘|小時/.test(s), k + ' ' + ms + ' → ' + s);
-        if (ms < 60000) assert.match(s, k === 'live' ? /^(\d+ 秒|即將可以)$/ : /^\d+\.\d 秒$/);
+        if (ms < 60000) assert.match(s, k === 'live' ? /^(不到 15 秒|\d+ 秒|即將可以)$/ : /^\d+\.\d 秒$/);
       });
     }
   }
@@ -1279,8 +1290,22 @@ check('頁面：怎麼玩有取捨說明；候選卡有「在地圖上看」與�
   assert.ok(html.includes('E.detourReasons(net, game, cands, k, bookIds)'));
   assert.ok(/body\.playing main \{[^}]*padding-bottom: calc\(var\(--bar-h\) \+ env\(safe-area-inset-bottom/.test(html), '底部留白要含 env(safe-area-inset-bottom)');
   assert.ok(html.includes("behavior: reducedMotion() ? 'auto' : 'smooth'"), '捲動尊重減少動態且使用標準 auto');
-  assert.ok(html.includes('id="map-wrap" tabindex="-1"') && html.includes('function focusMap('), '地圖可承接程式化焦點');
+  assert.ok(html.includes('id="map-wrap" tabindex="-1" role="group"') && html.includes('function focusMap('), '地圖可承接程式化焦點且有可靠名稱角色');
+  assert.ok(!html.includes('target.onkeydown') && html.includes("ev.target !== target") && html.includes("target.addEventListener('blur', cleanup)"), 'Tab 只攔截容器本身且 blur 會清除');
+  assert.ok(html.includes("names.join('、')") && html.includes("names[highlighted]"), '地圖焦點名稱包含候選站名');
   assert.ok(html.includes('id="btn-again-bar"') && html.includes("game.over ? '看結算' : '結束旅程'"));
+});
+check('餘額曲線：同局同小時只計末筆、結束後不補值、限 0..24h、空桶 null、貢獻局數正確', () => {
+  const run = spawnSync(process.execPath, [path.join(ROOT, 'scripts/simulate-jr-station-stamps.js'), '--balance-curve-fixture'], { encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  const c = JSON.parse(run.stdout);
+  assert.equal(c.byElapsedHour.length, 25, '只能有 0..24 小時');
+  assert.deepEqual(c.byElapsedHour[1], { hour: 1, samples: 2, mean: 160, median: 160, p10: 128, p90: 192, contributionGames: 2 });
+  assert.equal(c.byElapsedHour[1].mean, 160, '第一局同小時的 100 不得重複計入，應只取 120');
+  assert.deepEqual(c.byElapsedHour[2], { hour: 2, samples: 1, mean: 140, median: 140, p10: 140, p90: 140, contributionGames: 1 });
+  assert.equal(c.byElapsedHour[3].contributionGames, 0, '局結束後不得補值');
+  assert.equal(c.byElapsedHour[3].mean, null, '空桶 JSON 應為 null，終端會顯示 —');
+  assert.ok(!c.byElapsedHour.some((x) => x.hour > 24));
 });
 check('實驗目錄有卡片', () => {
   const idx = fs.readFileSync(path.join(ROOT, 'exp/index.html'), 'utf8');

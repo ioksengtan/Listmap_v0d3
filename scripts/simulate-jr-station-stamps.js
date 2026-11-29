@@ -199,6 +199,46 @@ function pct(arr, p) {
 }
 const mean = (arr) => (arr.length ? Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 100) / 100 : null);
 
+function balanceStats(samples) {
+  const money = samples.map((x) => x.money);
+  return { mean: mean(money), median: pct(money, 0.5), p10: pct(money, 0.1), p90: pct(money, 0.9), contributionGames: samples.length };
+}
+
+// 仍在進行局的最後已知移動後餘額；每局每個小時格最多只貢獻一筆。
+function makeBalanceCurve(rows) {
+  const minGames = Math.ceil(rows.length * 0.8);
+  const maxStep = rows.reduce((max, r) => {
+    const n = r.econ.balanceSamples.length;
+    return n > max && rows.filter((x) => x.econ.balanceSamples.length >= n).length >= minGames ? n : max;
+  }, 0);
+  const byStep = [];
+  for (let step = 1; step <= maxStep; step++) {
+    const samples = rows.map((r) => r.econ.balanceSamples[step - 1]).filter(Boolean);
+    byStep.push(Object.assign({ step }, balanceStats(samples)));
+  }
+  const byHour = [];
+  for (let hour = 0; hour <= 24; hour++) {
+    const samples = [];
+    rows.forEach((r) => {
+      if (r.hours < hour) return; // 局結束後不向後補值
+      const known = r.econ.balanceSamples.filter((x) => x.hours <= hour).pop();
+      if (known) samples.push(known);
+    });
+    byHour.push(Object.assign({ hour, samples: samples.length }, balanceStats(samples)));
+  }
+  return { stepCoverageThreshold: 0.8, stepMax: maxStep, byStep, byElapsedHour: byHour };
+}
+
+// 提供單元腳本一組小型固定輸入，直接驗證報告實際使用的純函式。
+if (args['balance-curve-fixture']) {
+  const rows = [
+    { hours: 2, econ: { balanceSamples: [{ hours: 0.2, money: 100 }, { hours: 0.8, money: 120 }, { hours: 1.2, money: 140 }, { hours: 25, money: 999 }] } },
+    { hours: 1, econ: { balanceSamples: [{ hours: 0.5, money: 200 }] } },
+  ];
+  fs.writeSync(1, JSON.stringify(makeBalanceCurve(rows)) + '\n');
+  process.exit(0);
+}
+
 if (ECONOMY) {
   economyReport();
   process.exit(0);
@@ -291,37 +331,9 @@ function economyReport() {
   });
   const pooledAgg = {};
   kinds.forEach((k) => { pooledAgg[k.key] = agg(pooled[k.key]); });
-  function balanceStats(samples, contributionGames) {
-    const money = samples.map((x) => x.money);
-    return { mean: mean(money), median: median(money), p10: pct(money, 0.1), p90: pct(money, 0.9), contributionGames };
-  }
-  function makeBalanceCurve(rows) {
-    const minGames = Math.ceil(rows.length * 0.8);
-    const maxStep = rows.reduce((max, r) => {
-      const n = r.econ.balanceSamples.length;
-      return n > max && rows.filter((x) => x.econ.balanceSamples.length >= n).length >= minGames ? n : max;
-    }, 0);
-    const byStep = [];
-    for (let step = 1; step <= maxStep; step++) {
-      const samples = rows.map((r) => r.econ.balanceSamples[step - 1]).filter(Boolean);
-      byStep.push(Object.assign({ step }, balanceStats(samples, samples.length)));
-    }
-    const byHour = [];
-    for (let hour = 0; hour <= 24; hour++) {
-      const samples = [];
-      rows.forEach((r) => {
-        // 固定時點橫切：仍在進行的每局，只取此小時格末以前最後一筆已知餘額。
-        // 局結束後不向後補值；超過 24 小時的部分截斷。
-        if (r.hours < hour) return;
-        const known = r.econ.balanceSamples.filter((x) => x.hours <= hour).pop();
-        if (known) samples.push(known);
-      });
-      byHour.push(Object.assign({ hour, samples: samples.length }, balanceStats(samples, samples.length)));
-    }
-    return { stepCoverageThreshold: 0.8, stepMax: maxStep, byStep, byElapsedHour: byHour };
-  }
   const balanceCurve = {
-    definition: '步數曲線：每局每步只貢獻該步完成後的一筆餘額。小時曲線：0..24 小時各格末，每局只貢獻該時點以前最後一筆已知餘額；局結束後不再貢獻，超過 24 小時截斷。',
+    name: '仍在進行局的最後已知移動後餘額',
+    definition: '步數曲線：每局每步只貢獻該步完成後的一筆餘額。小時曲線：0..24 小時各格末，僅仍在進行的局各自貢獻該時點以前最後一次成功移動後記錄的餘額；同局同小時只計一次，局結束後不再貢獻，超過 24 小時截斷。',
   };
   kinds.forEach((k) => { balanceCurve[k.key] = makeBalanceCurve(pooled[k.key]); });
   const diff = {};
@@ -390,7 +402,7 @@ function economyReport() {
     const a = bySeed[s]['online+任務'], b = bySeed[s]['online−任務'];
     console.log('  seed ' + s + '：表演 ' + a.perGame.buskIncome.mean + '/' + b.perGame.buskIncome.mean + '、任務 ' + a.perGame.missionIncome.mean + '、車資 ' + a.perGame.fareSpent.mean + '/' + b.perGame.fareSpent.mean + '、剩餘中位 ' + a.perGame.finalMoney.median + '/' + b.perGame.finalMoney.median + '、被迫等旅費步 ' + a.broke.stepsDelayedByMoney + '/' + b.broke.stepsDelayedByMoney + '、限縮擲骰 ' + (a.rolls.fareLimitedShare * 100).toFixed(1) + '%/' + (b.rolls.fareLimitedShare * 100).toFixed(1) + '%');
   });
-  console.log('平均餘額曲線（+任務；步數前 10 步／小時格末每 3 小時，僅 0..24h；格式：格=平均[中位,P10,P90](局數)，空格為「—」）：');
+  console.log('仍在進行局的最後已知移動後餘額（+任務；步數前 10 步／小時格末每 3 小時，僅 0..24h；格式：格=平均[中位,P10,P90](局數)，空格為「—」）：');
   const curveValue = (x) => x.mean == null ? '—' : x.mean + '[' + x.median + ',' + x.p10 + ',' + x.p90 + '](' + x.contributionGames + ')';
   ['online+任務', 'every3h+任務', 'daily+任務', 'random+任務'].forEach((key) => {
     const c = balanceCurve[key];

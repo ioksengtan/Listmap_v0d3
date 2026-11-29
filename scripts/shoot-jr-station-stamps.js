@@ -96,6 +96,34 @@ async function focusVisibleThenTab(pg) {
   const afterTab = await read();
   return { active, afterTab, ok: active.visible && afterTab.visible && /(^| )cand( |$)/.test(String(afterTab.cls)) };
 }
+async function inspectMapFocusAndTab(pg) {
+  const before = await pg.evaluate(() => {
+    const map = document.getElementById('map-wrap');
+    const names = [...document.querySelectorAll('.cand .nm')].map((e) => e.textContent.trim());
+    const shift = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true });
+    map.dispatchEvent(shift);
+    const control = document.querySelector('#map a, #map button');
+    let controlPrevented = null;
+    if (control) {
+      const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+      control.dispatchEvent(tab);
+      controlPrevented = tab.defaultPrevented;
+    }
+    map.focus();
+    return { id: document.activeElement.id, label: map.getAttribute('aria-label'), names, shiftPrevented: shift.defaultPrevented, controlPrevented };
+  });
+  const tab = await focusVisibleThenTab(pg);
+  return { before, tab };
+}
+async function countTimerLiveWrites(pg, milliseconds) {
+  return pg.evaluate((ms) => new Promise((resolve) => {
+    const target = document.getElementById('timer-live');
+    let writes = 0;
+    const observer = new MutationObserver((records) => { writes += records.length; });
+    observer.observe(target, { childList: true, characterData: true, subtree: true });
+    setTimeout(() => { observer.disconnect(); resolve(writes); }, ms);
+  }), milliseconds);
+}
 function check(name, ok, extra) { results.push({ name, ok: !!ok, extra: extra || '' }); console.log((ok ? '✓ ' : '✗ ') + name + (extra ? ' — ' + extra : '')); }
 
 // 剛在頁面上點了正解之後：旅費（扣掉同時間的街頭表演收入）剛好多了該題 reward、畫面寫「答對」、解說、出處連結與查核日；
@@ -203,6 +231,8 @@ async function checkCorrect(pg, before, q, label) {
   await page.waitForSelector('#btn-confirm-pair', { state: 'visible' });
   await page.click('#btn-confirm-pair');
   await page.waitForSelector('#btn-roll', { state: 'visible' });
+  const fastLiveWrites = await countTimerLiveWrites(page, 20000);
+  check('pace=3600：實際監看 #timer-live 20 秒，寫入次數按 60 秒上限比例不超過 2 次', fastLiveWrites <= 2, String(fastLiveWrites));
 
   let shotRoll = false, shotMission = false, steps = 0, missions = 0, refreshChecked = false, wrongTested = null, wrongAfterMove = false;
   let rollScrollChecked = false, mapBtnChecked = false, detourChecked = false;
@@ -225,8 +255,11 @@ async function checkCorrect(pg, before, q, label) {
         const nc = await page.locator('.cand').count();
         if (nc > 0) {
           check('擲骰完成後自動捲回頂端（prefers-reduced-motion: reduce → auto，點完同一輪就到 0）', yBefore > 200 && yAfter === 0, 'scrollY ' + yBefore + ' → ' + yAfter);
-          const focus = await focusVisibleThenTab(page);
-          check('擲骰後焦點在頂端可視區，Tab 一次後仍在合理可視位置、沒有頁面錯誤', focus.ok && errors.length === 0, JSON.stringify(focus) + ' errors=' + errors.join('|'));
+          const focus = await inspectMapFocusAndTab(page);
+          const namesOk = focus.before.names.every((name) => focus.before.label.includes(name));
+          check('擲骰後精確聚焦 map-wrap，名稱含三站；Shift+Tab 與地圖控制項 Tab 不攔截，正向 Tab 才進候選',
+            focus.before.id === 'map-wrap' && namesOk && !focus.before.shiftPrevented && focus.before.controlPrevented !== true && focus.tab.ok && errors.length === 0,
+            JSON.stringify(focus) + ' errors=' + errors.join('|'));
           rollScrollChecked = true;
         }
         await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -285,8 +318,18 @@ async function checkCorrect(pg, before, q, label) {
       }, k);
       check('「在地圖上看」：捲回頁面頂端、卡片選取、地圖定位到該候選並高亮',
         y0 > 200 && r.y <= 1 && r.pressed === 'true' && r.onMap && r.marker && r.inside && r.bg === 'rgb(168, 53, 42)' && Math.abs(r.dx) <= 40 && Math.abs(r.dy) <= 40, JSON.stringify(Object.assign({ y0 }, r)));
-      const focus = await focusVisibleThenTab(page);
-      check('「在地圖上看」後焦點在頂端可視區，Tab 一次後仍在合理可視位置、沒有頁面錯誤', focus.ok && errors.length === 0, JSON.stringify(focus) + ' errors=' + errors.join('|'));
+      const focus = await page.evaluate(() => ({ id: document.activeElement.id, label: document.activeElement.getAttribute('aria-label') || '' }));
+      const highlightedName = await page.locator('.cand .nm').nth(k).textContent();
+      const zoom = page.locator('.leaflet-control-zoom-in');
+      let controlTabOk = true;
+      if (await zoom.count()) {
+        await zoom.click();
+        await page.keyboard.press('Tab');
+        controlTabOk = !(await page.evaluate(() => document.activeElement.classList.contains('cand')));
+      }
+      check('「在地圖上看」後精確聚焦 map-wrap、名稱含高亮站名；點地圖控制項後 Tab 不被強制跳候選',
+        focus.id === 'map-wrap' && focus.label.includes(highlightedName) && controlTabOk && errors.length === 0,
+        JSON.stringify({ focus, highlightedName, controlTabOk }) + ' errors=' + errors.join('|'));
       await page.screenshot({ path: path.join(OUT, '07-show-on-map.png') });
       const clear = await bottomClearance(page);
       check('對局中捲到最底：最後一個元素的下緣高於底部固定列上緣', clear.ok, JSON.stringify(clear));
@@ -350,7 +393,7 @@ async function checkCorrect(pg, before, q, label) {
         const s1 = await page.evaluate(timerSnapshot);
         check('pace=3600 面板倒數、說明文字、街頭表演都用小數秒，畫面與讀屏不出現「分鐘」',
           /^\d\.\d 秒$/.test(s.hud) && /^\d\.\d 秒$/.test(s.busk) && /^\d\.\d 秒$/.test(s.cdText) && !/分鐘/.test(s.panels + s1.panels + s1.live) &&
-          /可擲骰 15 秒 後/.test(s1.live) && s1.disabled === true && /^冷卻中（0\.\d 秒）$/.test(s1.label) && s1.cdText === s1.hud,
+          /可擲骰 不到 15 秒 後/.test(s1.live) && s1.disabled === true && /^冷卻中（0\.\d 秒）$/.test(s1.label) && s1.cdText === s1.hud,
           [s.hud, s.busk, s.cdText, s1.label, s1.hud, s1.live].join(' ｜ '));
         check('pace=3600 明寫「測試加速 ×3600：1 小時冷卻＝實際 1 秒」', s.paceNote.includes('測試加速 ×3600：1 小時冷卻＝實際 1 秒') && s.roll.includes('測試加速 ×3600：1 小時冷卻＝實際 1 秒'), s.paceNote);
         const back = await page.waitForFunction(() => { const b = document.getElementById('btn-roll'); return b && !b.disabled && b.textContent === '擲骰（出三個候選）'; }, null, { timeout: 3000 }).then(() => true, () => false);
@@ -494,6 +537,8 @@ async function checkCorrect(pg, before, q, label) {
     await p2.waitForSelector('#btn-confirm-pair', { state: 'visible' });
     await p2.click('#btn-confirm-pair');
     await p2.waitForSelector('#btn-roll', { state: 'visible' });
+    const normalLiveWrites = await countTimerLiveWrites(p2, 60000);
+    check('pace=1：實際監看 #timer-live 60 秒，寫入次數不超過 5 次', normalLiveWrites <= 5, String(normalLiveWrites));
     const first = await p2.evaluate(timerSnapshot);
     check('pace=1 開局：第一次可立刻擲骰', first.disabled === false && first.hud === '現在可以' && first.label === '擲骰（出三個候選）', first.label);
     await p2.click('#btn-roll');
