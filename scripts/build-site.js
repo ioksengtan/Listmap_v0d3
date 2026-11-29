@@ -60,11 +60,14 @@ const EXP_FILES = [
   'exp/map-flower.html',
   'exp/collection-draft.html',
   'exp/quiz-listmap.html',
+  'exp/route-game.html',
   'exp/area_energy.json',
   'exp/demo-flower.json',
   'exp/areas.json',
   'exp/story_areas.json',
   'exp/quiz-listmap-places.json',
+  'exp/route-game-data/nodes.json',
+  'exp/route-game-data/README.md',
 ];
 
 /**
