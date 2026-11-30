@@ -6,7 +6,7 @@
  *
  * 用法：node scripts/simulate-jr-station-stamps.js --games 200 --pace 1 --seed 1 [--missions <missions.json>] [--out <json>]
  * 旅費平衡報告：node scripts/simulate-jr-station-stamps.js --economy [<json>] --games 200 --pace 1 --seeds 1,2,3
- *   每種玩家類型各跑「做任務」與「不做任務」，統計表演／任務收入、車資、每步冷卻與等旅費時數、剩餘旅費。
+ *   每種玩家類型各跑「做任務」與「不做任務」，統計表演／任務／城市挑戰收入、車資、每步冷卻與等旅費時數、剩餘旅費。走到有城市挑戰的站時兩種策略都會作答（答對率 80%，每題每局一次）。
  *
  * pace 只把一個遊戲小時（HOUR）縮短為 3600000/pace 毫秒；規則本身不變。
  * 報告裡的「真實小時」一律換算回 pace=1，也就是「經過的毫秒 ÷ HOUR」。
@@ -65,6 +65,10 @@ if (fs.existsSync(missionsPath)) {
   missionIndex = E.buildMissionIndex(net, fake);
   missionSource = '合成題庫（找不到 missions.json）';
 }
+const citiesPath = path.join(DATA_DIR, 'cities.json');
+const cityIndex = fs.existsSync(citiesPath)
+  ? E.buildCityIndex(net, JSON.parse(fs.readFileSync(citiesPath, 'utf8')))
+  : null;
 const ctxBase = { missionNodeSet: missionIndex.nodeSet, storyNodeSet, missionIndex };
 
 const PLAYERS = {
@@ -104,6 +108,16 @@ function playOne(pair, kind, seed, cfgOverride) {
       const choice = right ? m.mission.answer : (m.mission.answer + 1) % m.mission.options.length;
       E.answerMission(game, missionIndex, choice, now);
       econ.maxMoney = Math.max(econ.maxMoney, game.money);
+    }
+    if (cityIndex) {
+      E.cityChallengesFor(game, cityIndex).forEach((row) => {
+        if (row.status !== 'open') return;
+        const q = row.challenge;
+        const right = rng() < 0.8;
+        const choice = right ? q.answer : (q.answer + 1) % q.options.length;
+        E.answerCityChallenge(game, cityIndex, q.id, choice, now);
+        econ.maxMoney = Math.max(econ.maxMoney, game.money);
+      });
     }
     if (!E.canRoll(game, now)) return 'cooldown';
     const r = E.roll(net, game, Object.assign({ now }, ctxBase), rng);
@@ -183,7 +197,7 @@ function playOne(pair, kind, seed, cfgOverride) {
     sawStory,
     storyPromise: pair.storyPromise,
     econ: Object.assign(econ, {
-      busk: game.earnedBusk, mission: game.earnedMission, spent: game.spent, finalMoney: game.money,
+      busk: game.earnedBusk, mission: game.earnedMission, city: game.earnedCity || 0, spent: game.spent, finalMoney: game.money,
       legs: game.legs.length,
     }),
   };
@@ -271,6 +285,7 @@ function economyReport() {
       perGame: {
         buskIncome: { mean: mean(e.map((x) => x.busk)), median: median(e.map((x) => x.busk)) },
         missionIncome: { mean: mean(e.map((x) => x.mission)), median: median(e.map((x) => x.mission)) },
+        cityIncome: { mean: mean(e.map((x) => x.city || 0)), median: median(e.map((x) => x.city || 0)) },
         fareSpent: { mean: mean(e.map((x) => x.spent)), median: median(e.map((x) => x.spent)) },
         finalMoney: { mean: mean(e.map((x) => x.finalMoney)), median: median(e.map((x) => x.finalMoney)), p10: pct(e.map((x) => x.finalMoney), 0.1), min: pct(e.map((x) => x.finalMoney), 0) },
       },
@@ -307,8 +322,8 @@ function economyReport() {
         endReachableButUnaffordable: sum((x) => x.rollsEndUnaffordable),
       },
       incomeShare: (() => {
-        const b = sum((x) => x.busk), m = sum((x) => x.mission);
-        return b + m ? { busk: r3(b / (b + m)), mission: r3(m / (b + m)) } : null;
+        const b = sum((x) => x.busk), m = sum((x) => x.mission), c = sum((x) => x.city || 0);
+        return b + m + c ? { busk: r3(b / (b + m + c)), mission: r3(m / (b + m + c)), city: r3(c / (b + m + c)) } : null;
       })(),
     };
   }
@@ -356,14 +371,15 @@ function economyReport() {
   const report = {
     generated_by: 'scripts/simulate-jr-station-stamps.js --economy',
     params: { gamesPerSeed: GAMES, seeds, pace: PACE, maxGameHours: MAX_GAME_HOURS, missionAccuracy: 0.8, startMoney: E.START_MONEY, buskPerHour: E.BUSK_PAY, fare: '30 + 4 × 公里（四捨五入）', stepLimitKm: E.STEP_LIMIT_KM },
-    note: '每種玩家類型各跑「做任務」（+任務：能答就答、答對率 80%）與「不做任務」（−任務：從不作答）兩種策略，起終點與亂數種子相同。' +
+    note: '每種玩家類型各跑「做任務」（+任務：能答就答、答對率 80%）與「不做任務」（−任務：從不作答）兩種策略，起終點與亂數種子相同。走到有城市挑戰的站時，冷卻中以同樣 80% 答對率各答一輪（每題每局一次、答對 300 旅費），兩種策略都會作答，以反映現行規則。' +
       '每步時間＝上一步出發（或開局）到這一步出發：冷卻＝到 cooldownUntil 為止；等旅費＝冷卻已過但擲骰因旅費不足（broke）而延後；離線閒置＝其餘（玩家沒上線）。' +
       'fareLimitedShare＝擲骰當下 200 公里內有「到得了但付不起」的站的比例；affordableRadiusKm＝擲骰當下旅費付得起的最遠路徑公里（上限 200）；affordableShareOfReachable＝200 公里內付得起的站占比（中位）；第一步沒有冷卻，所以每步冷卻平均略低於 1 小時；endReachableButUnaffordable＝終點在 200 公里內卻付不起的擲骰次數。小時一律以 pace=1 真實小時計。',
     missions: { source: missionSource, questions: missionIndex.list.length, rewards: report0.rewards, rewardVsOneHourBusk: report0.ratio },
+    cities: cityIndex ? { source: 'exp/jr-station-stamps-data/cities.json', cities: cityIndex.list.length, challenges: cityIndex.challengeById.size, reward: 300, maxPerStation: 600, accuracy: 0.8, bothStrategiesAnswer: true } : null,
     findings: (() => {
       const on = pooledAgg['online+任務'], off = pooledAgg['online−任務'], d3 = pooledAgg['every3h+任務'], dd = pooledAgg['daily+任務'];
       const brokeAll = kinds.reduce((a, k) => a + pooledAgg[k.key].broke.brokeRollAttempts, 0);
-      const income = on.perGame.buskIncome.mean + on.perGame.missionIncome.mean;
+      const income = on.perGame.buskIncome.mean + on.perGame.missionIncome.mean + (on.perGame.cityIncome ? on.perGame.cityIncome.mean : 0);
       const completelyBlockedGames = kinds.reduce((a, k) => a + pooledAgg[k.key].broke.gamesWithBrokeWait, 0);
       const stackedKinds = kinds.filter((k) => pooledAgg[k.key].accumulation.gamesEverAbove830Share >= 0.5).map((k) => k.key + '（' + (pooledAgg[k.key].accumulation.gamesEverAbove830Share * 100).toFixed(1) + '%）');
       const pressuredKinds = kinds.filter((k) => pooledAgg[k.key].rolls.affordableShareOfReachable.median < 0.5).map((k) => k.key + '（' + (pooledAgg[k.key].rolls.affordableShareOfReachable.median * 100).toFixed(1) + '%）');
@@ -371,7 +387,7 @@ function economyReport() {
         '全部 ' + kinds.length + ' 種策略 × ' + seeds.length * GAMES + ' 局共 ' + brokeAll + ' 次因旅費不足擲不了骰；等旅費占等待時數 ' + kinds.map((k) => pooledAgg[k.key].waitShare.waitMoney).reduce((a, b) => Math.max(a, b), 0) * 100 + '%（最大值）。',
         '一直在線（選最近）時每步車資 ' + on.farePerStep + '／' + off.farePerStep + '（做／不做任務），約等於每小時表演 ' + E.BUSK_PAY + '；擲骰時付得起的半徑中位只有 ' + on.rolls.affordableRadiusKm.median + '／' + off.rolls.affordableRadiusKm.median + ' 公里（上限 ' + E.STEP_LIMIT_KM + '），' + (on.rolls.fareLimitedShare * 100).toFixed(1) + '% 的擲骰有到得了卻付不起的站；結束剩餘中位 ' + on.perGame.finalMoney.median + '／' + off.perGame.finalMoney.median + '。',
         '每 3 小時上線者付得起半徑中位 ' + d3.rolls.affordableRadiusKm.median + ' 公里、每日上線者 ' + dd.rolls.affordableRadiusKm.median + ' 公里，剩餘中位 ' + d3.perGame.finalMoney.median + '／' + dd.perGame.finalMoney.median + '：離線補發讓旅費幾乎不構成限制。',
-        '任務獎勵 ' + report0.rewards.join('/') + ' ＝表演 ' + report0.ratio.join('/') + ' 小時；一直在線每局平均任務收入 ' + on.perGame.missionIncome.mean + '（占收入 ' + Math.round((on.perGame.missionIncome.mean / income) * 1000) / 10 + '%），步數 ' + diff.online.stepsMeanDelta + '、時數中位 ' + diff.online.hoursMedianDelta + ' 小時。',
+        '任務獎勵 ' + report0.rewards.join('/') + ' ＝表演 ' + report0.ratio.join('/') + ' 小時；城市挑戰每題 300、每站最多 600。一直在線每局平均任務收入 ' + on.perGame.missionIncome.mean + '、城市挑戰收入 ' + on.perGame.cityIncome.mean + '（任務占收入 ' + Math.round((on.perGame.missionIncome.mean / income) * 1000) / 10 + '%，城市占 ' + Math.round((on.perGame.cityIncome.mean / income) * 1000) / 10 + '%），步數 ' + diff.online.stepsMeanDelta + '、時數中位 ' + diff.online.hoursMedianDelta + ' 小時。',
         '堆積判讀：曾超過 830 的局比例 ≥ 50% 的玩家類型：' + (stackedKinds.length ? stackedKinds.join('、') : '無') + '。',
         '旅費限制判讀：(1) 因旅費完全擲不了骰的局數：' + (completelyBlockedGames === 0 ? '0 局，沒有玩家被旅費卡住' : completelyBlockedGames + ' 局') + '；(2) ' + (pressuredKinds.length ? '旅費壓力：能去的範圍被縮小，但仍有下一步可走：' + pressuredKinds.join('、') : '擲骰時付得起的可達站占比中位低於 50% 的玩家類型：無') + '。',
       ];
@@ -385,10 +401,10 @@ function economyReport() {
   fs.writeFileSync(econOut, JSON.stringify(report, null, 2) + '\n');
 
   console.log('旅費平衡報告：pace=' + PACE + '，種子 ' + seeds.join('、') + '，每種子 ' + GAMES + ' 局；起始 ' + E.START_MONEY + '、表演每小時 ' + E.BUSK_PAY + '、任務獎勵 ' + report.missions.rewards.join('/') + '（＝表演 ' + report.missions.rewardVsOneHourBusk.join('/') + ' 小時）');
-  const head = ['策略', '到達%', '步數', '表演收入', '任務收入', '車資支出', '每步車資', '剩餘中位', '每步冷卻h', '每步等旅費h', '每步離線h', '等旅費占比', '被迫等旅費步(占比)', '限縮擲骰%', '付得起半徑km', '付得起站比'];
+  const head = ['策略', '到達%', '步數', '表演收入', '任務收入', '城市收入', '車資支出', '每步車資', '剩餘中位', '每步冷卻h', '每步等旅費h', '每步離線h', '等旅費占比', '被迫等旅費步(占比)', '限縮擲骰%', '付得起半徑km', '付得起站比'];
   const rowsOut = kinds.map((k) => {
     const a = pooledAgg[k.key];
-    return [k.key, a.arrivalRate, a.steps.mean, a.perGame.buskIncome.mean, a.perGame.missionIncome.mean, a.perGame.fareSpent.mean, a.farePerStep, a.perGame.finalMoney.median,
+    return [k.key, a.arrivalRate, a.steps.mean, a.perGame.buskIncome.mean, a.perGame.missionIncome.mean, a.perGame.cityIncome.mean, a.perGame.fareSpent.mean, a.farePerStep, a.perGame.finalMoney.median,
       a.perStepHours.cooldown, a.perStepHours.waitMoney, a.perStepHours.offlineIdle, (a.waitShare.waitMoney * 100).toFixed(2) + '%',
       a.broke.stepsDelayedByMoney + '(' + (a.broke.stepsDelayedByMoneyShare * 100).toFixed(2) + '%)', (a.rolls.fareLimitedShare * 100).toFixed(1), a.rolls.affordableRadiusKm.median, a.rolls.affordableShareOfReachable.median].map(String);
   });

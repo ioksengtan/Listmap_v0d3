@@ -18,13 +18,13 @@
       "nodes": [
         "003949"
       ],
-      "intro": "港區位於東京都東南部，東南側對著東京灣，地形分成西北高台、臨海低地與填海地。面積約 20.36 平方公里，屬東京都的特別區。",
-      "intro_chars": 62,
+      "intro": "走到濱松町車站，就在港區，這一帶已經接近海邊。這個區是東京都的特別區；地勢上既看得到高台，沿海一帶也有後來填出來的土地。",
+      "intro_chars": 60,
       "sources": [
         {
           "label": "港區官方網站：港區的地勢",
           "url": "https://www.city.minato.tokyo.jp/soumu/kuse/gaiyo/chise.html",
-          "quote": "港区は、東京都のほぼ南東部に位置し、東京湾に面しています。",
+          "quote": "港区は、北西一帯の高台地、南東の東京湾に面した低地と芝浦海浜の埋立地からなっています。",
           "checked": "2026-11-30"
         },
         {
@@ -43,7 +43,7 @@
             "鹿兒島灣"
           ],
           "answer": 1,
-          "explain": "港區官方地勢說明寫明，港區位於東京都東南部，面對東京灣。",
+          "explain": "依港區官方地勢頁，這個區外側對著東京灣。",
           "source_label": "港區官方網站：港區的地勢",
           "source_url": "https://www.city.minato.tokyo.jp/soumu/kuse/gaiyo/chise.html",
           "source_quote": "東京湾に面しています。",
@@ -59,7 +59,7 @@
             "61.62 平方公里"
           ],
           "answer": 1,
-          "explain": "港區官方地勢頁寫明，區的總面積是 20.36 平方公里。",
+          "explain": "依港區官方公布的數字，這個區面積約 20.36 平方公里。",
           "source_label": "港區官方網站：港區的地勢",
           "source_url": "https://www.city.minato.tokyo.jp/soumu/kuse/gaiyo/chise.html",
           "source_quote": "港区の総面積は20.36平方キロメートルです。",
@@ -81,8 +81,8 @@
       "nodes": [
         "003639"
       ],
-      "intro": "墨田區位於東京都東部，四周有隅田川、荒川等河川，地勢低平。區名取自隅田川堤通稱「墨堤」的「墨」，以及「隅田川」的「田」。",
-      "intro_chars": 60,
+      "intro": "來到錦糸町車站，就進入墨田區。這個區名怎麼來的，區府在官方網站設有專頁說明：其中的「墨」字，是取自河堤長久以來的通稱「墨堤」。",
+      "intro_chars": 63,
       "sources": [
         {
           "label": "墨田區官方網站：區名由來",
@@ -99,36 +99,41 @@
       ],
       "challenges": [
         {
-          "prompt": "墨田區的區名，有一部分取自哪一條河川的名稱？",
+          "prompt": "墨田區的區名裡，「田」字取自哪一條河川的名稱？",
           "options": [
             "荒川",
             "多摩川",
             "隅田川"
           ],
           "answer": 2,
-          "explain": "墨田區官方說明寫明，區名取自隅田川堤通稱「墨堤」的「墨」，以及「隅田川」的「田」。",
+          "explain": "墨田這個區名裡的「田」，來自隅田川的名字；「墨」則來自河堤通稱墨堤。",
           "source_label": "墨田區官方網站：區名由來",
           "source_url": "https://www.city.sumida.lg.jp/faq/kuseijoho/gyousei_zenpan/1460.html",
-          "source_quote": "“隅田川”の名の「田」から",
+          "source_quote": "“墨堤”の呼び名の「墨」からと、“隅田川”の名の「田」から",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-sumida-01"
         },
         {
-          "prompt": "墨田區位於哪個都縣？",
+          "prompt": "依維基資料，墨田區的面積大約是多少？",
           "options": [
-            "神奈川縣",
-            "千葉縣",
-            "東京都"
+            "10.11 平方公里",
+            "13.77 平方公里",
+            "20.36 平方公里"
           ],
-          "answer": 2,
-          "explain": "墨田區是東京都的特別區，位於東京都東部。",
-          "source_label": "墨田區官方網站",
-          "source_url": "https://www.city.sumida.lg.jp/",
-          "source_quote": "東京都墨田区",
+          "answer": 1,
+          "explain": "依維基資料屬性 P2046，墨田區面積約 13.77 平方公里。",
+          "source_label": "維基資料：墨田區（面積）",
+          "source_url": "https://www.wikidata.org/wiki/Q235135",
+          "source_quote": "",
           "source_checked": "2026-11-30",
           "reward": 300,
-          "id": "city-sumida-02"
+          "id": "city-sumida-02",
+          "wikidata": {
+            "qid": "Q235135",
+            "property": "P2046",
+            "value": "13.77 平方公里"
+          }
         }
       ]
     },
@@ -144,13 +149,13 @@
       "nodes": [
         "003828"
       ],
-      "intro": "澀谷區位於東京 23 區的西南部，面積約 15.11 平方公里。區中央有明治神宮與代代木公園等綠地，整體約有十分之一是公園與林地。",
-      "intro_chars": 65,
+      "intro": "從原宿站出來，步行可到明治神宮。同一區還有代代木公園；把新宿御苑位在本區的那一部分也算進去，相關綠地約占全區一成，是這一區很顯眼的開闊地。",
+      "intro_chars": 69,
       "sources": [
         {
           "label": "澀谷區官方網站：地理",
           "url": "https://www.city.shibuya.tokyo.jp/kusei/shibuyaku/introduction/geo.html",
-          "quote": "渋谷区は、東京都23区の西南に位置しています。",
+          "quote": "中心部に、明治神宮・代々木公園という大きな緑地があり、新宿御苑の一部を加えると、全体の10分の1を緑地が占めています。",
           "checked": "2026-11-30"
         },
         {
@@ -164,15 +169,15 @@
         {
           "prompt": "澀谷區在東京 23 區裡，大致位於哪個方位？",
           "options": [
-            "西南部",
             "東北部",
-            "正南端的離島"
+            "西南部",
+            "正中央"
           ],
-          "answer": 0,
-          "explain": "澀谷區官方地理頁寫明，澀谷區位於東京 23 區的西南部。",
+          "answer": 1,
+          "explain": "依澀谷區官方地理頁，這個區在東京 23 區的西南側。",
           "source_label": "澀谷區官方網站：地理",
           "source_url": "https://www.city.shibuya.tokyo.jp/kusei/shibuyaku/introduction/geo.html",
-          "source_quote": "東京都23区の西南に位置しています。",
+          "source_quote": "渋谷区は、東京都23区の西南に位置しています。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-shibuya-01"
@@ -180,12 +185,12 @@
         {
           "prompt": "依澀谷區官方資料，區的面積大約是多少？",
           "options": [
-            "15.11 平方公里",
             "10.11 平方公里",
+            "15.11 平方公里",
             "20.36 平方公里"
           ],
-          "answer": 0,
-          "explain": "澀谷區官方地理頁寫明，區的面積是 15.11 平方公里。",
+          "answer": 1,
+          "explain": "依澀谷區官方公布的數字，這個區面積約 15.11 平方公里。",
           "source_label": "澀谷區官方網站：地理",
           "source_url": "https://www.city.shibuya.tokyo.jp/kusei/shibuyaku/introduction/geo.html",
           "source_quote": "15.11平方キロメートル",
@@ -207,13 +212,13 @@
       "nodes": [
         "003766"
       ],
-      "intro": "千代田區位於東京 23 區近中心，面積約 11.66 平方公里。區的中央是皇居所在地「千代田」，這片區域約佔全區面積的一成二。",
-      "intro_chars": 63,
+      "intro": "走出東京車站，附近就是丸之內一帶的辦公街廓。這個區在東京 23 區裡位置接近中心，官方公布面積約 11.66 平方公里。",
+      "intro_chars": 60,
       "sources": [
         {
           "label": "千代田區官方網站：區的位置、面積、人口",
           "url": "https://www.city.chiyoda.lg.jp/koho/kuse/gaiyo/yokoso/ichi.html",
-          "quote": "区の中央には、皇居のある「千代田区千代田」があり",
+          "quote": "千代田区の面積は11.66平方キロメートルです。",
           "checked": "2026-11-30"
         },
         {
@@ -232,7 +237,7 @@
             "澀谷區"
           ],
           "answer": 1,
-          "explain": "千代田區官方說明寫明，區的中央有皇居所在的「千代田區千代田」。",
+          "explain": "依千代田區官方說明，皇居位於本區。",
           "source_label": "千代田區官方網站：區的位置、面積、人口",
           "source_url": "https://www.city.chiyoda.lg.jp/koho/kuse/gaiyo/yokoso/ichi.html",
           "source_quote": "区の中央には、皇居のある「千代田区千代田」があり",
@@ -241,17 +246,17 @@
           "id": "city-chiyoda-01"
         },
         {
-          "prompt": "依千代田區官方資料，區的面積大約是多少？",
+          "prompt": "依千代田區官方說明，皇居所在的地塊約占全區多少？",
           "options": [
-            "11.66 平方公里",
-            "20.36 平方公里",
-            "15.11 平方公里"
+            "約 12%",
+            "約 30%",
+            "約 50%"
           ],
           "answer": 0,
-          "explain": "千代田區官方說明寫明，區的面積是 11.66 平方公里。",
+          "explain": "依千代田區官方說明，皇居所在的「千代田」地塊約占全區 12%。",
           "source_label": "千代田區官方網站：區的位置、面積、人口",
           "source_url": "https://www.city.chiyoda.lg.jp/koho/kuse/gaiyo/yokoso/ichi.html",
-          "source_quote": "千代田区の面積は11.66平方キロメートルです。",
+          "source_quote": "その面積は約1.42平方キロメートルで、区の約12パーセントを占めています。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-chiyoda-02"
@@ -270,13 +275,13 @@
       "nodes": [
         "004633"
       ],
-      "intro": "橫濱市是神奈川縣縣廳所在地，也是日本的政令指定都市，臨東京灣，擁有橫濱港。1889 年 4 月施行市制，1956 年成為政令指定都市。",
-      "intro_chars": 67,
+      "intro": "走到橫濱站一帶，就靠近橫濱港，外側臨著東京灣。這座城市在明治 22 年（1889 年）4 月施行市制，其後成為政令指定都市。",
+      "intro_chars": 62,
       "sources": [
         {
           "label": "橫濱市官方網站：橫濱市的足跡（簡年表）",
           "url": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/gaiyo/ayumi/chronological-table.html",
-          "quote": "昭和31(1956)年　政令指定都市となる。",
+          "quote": "明治22(1889)年4月 横浜に市制がしかれる",
           "checked": "2026-11-30"
         },
         {
@@ -301,8 +306,8 @@
             "神奈川縣"
           ],
           "answer": 2,
-          "explain": "橫濱市是神奈川縣的縣廳所在地，也是面對東京灣的港口城市。",
-          "source_label": "維基資料：橫濱市（縣廳所在）",
+          "explain": "依維基資料屬性 P1376（首府），橫濱市是神奈川縣的縣廳所在地。",
+          "source_label": "維基資料：橫濱市（首府）",
           "source_url": "https://www.wikidata.org/wiki/Q38283",
           "source_quote": "",
           "source_checked": "2026-11-30",
@@ -344,13 +349,13 @@
       "nodes": [
         "003505"
       ],
-      "intro": "台東區位於東京 23 區偏東，東側以隅田川與墨田區為界。面積約 10.11 平方公里，是東京 23 區當中面積最小的一區。",
-      "intro_chars": 61,
+      "intro": "走到上野一帶，就在台東區。依區府位置與面積頁（該頁更新日為 2015 年 4 月 1 日），這個區面積約 10.11 平方公里，在 23 區裡位置略偏東側。",
+      "intro_chars": 78,
       "sources": [
         {
           "label": "台東區官方網站：台東區的位置與面積",
           "url": "https://www.city.taito.lg.jp/kusei/shokai/abouttaito/tisei/ititomenseki.html",
-          "quote": "",
+          "quote": "東京23区部の中心よりやや東側に位置し",
           "checked": "2026-11-30"
         },
         {
@@ -369,10 +374,10 @@
             "利根川"
           ],
           "answer": 1,
-          "explain": "台東區官方位置說明寫明，東側以隅田川與墨田區相接。",
+          "explain": "台東區和墨田區之間隔著隅田川。",
           "source_label": "台東區官方網站：台東區的位置與面積",
           "source_url": "https://www.city.taito.lg.jp/kusei/shokai/abouttaito/tisei/ititomenseki.html",
-          "source_quote": "東は隅田川を境に墨田区",
+          "source_quote": "東は隅田川を境にして姉妹区の墨田区に隣接しています。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-taito-01"
@@ -385,10 +390,10 @@
             "恰好是中位數的一區"
           ],
           "answer": 1,
-          "explain": "台東區官方資料寫明，面積約 10.11 平方公里，是 23 區當中最窄的一區。",
+          "explain": "依台東區官方資料（該頁更新日為 2015 年 4 月 1 日），這個區面積約 10.11 平方公里，是東京 23 區裡面積最小的。",
           "source_label": "台東區官方網站：台東區的位置與面積",
           "source_url": "https://www.city.taito.lg.jp/kusei/shokai/abouttaito/tisei/ititomenseki.html",
-          "source_quote": "23区の中で最も狭い区",
+          "source_quote": "面積は、10.11平方キロメートルと23区で最も狭く",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-taito-02"
@@ -407,13 +412,13 @@
       "nodes": [
         "006145"
       ],
-      "intro": "伏見區在京都市南部，1931 年設區，是京都市面積較大的一區。區內地下水豐富，長期是京都有名的釀酒地，市街沿舊伏見港一帶展開。",
-      "intro_chars": 63,
+      "intro": "走到稲荷站，附近就是伏見稻荷大社所在的伏見區。這個區是京都市人口最多的一區；當地地下水適合釀酒，舊伏見港一帶仍看得到酒藏。",
+      "intro_chars": 61,
       "sources": [
         {
           "label": "京都市伏見區官方網站：伏見區的概要",
           "url": "https://www.city.kyoto.lg.jp/fushimi/page/0000013282.html",
-          "quote": "",
+          "quote": "京都市の南東部に位置する伏見区は、昭和6年に伏見市、深草町、醍醐村など9市町村と京都市との合併・編入によって誕生し",
           "checked": "2026-11-30"
         },
         {
@@ -425,17 +430,17 @@
       ],
       "challenges": [
         {
-          "prompt": "伏見區屬於哪一座城市？",
+          "prompt": "伏見區是在哪一年設立的？",
           "options": [
-            "大阪市",
-            "奈良市",
-            "京都市"
+            "1929 年",
+            "1931 年",
+            "1963 年"
           ],
-          "answer": 2,
-          "explain": "伏見區是京都市的一個區，位於京都市南部。",
+          "answer": 1,
+          "explain": "依伏見區官方概要，這個區在昭和 6 年（1931 年）設立。",
           "source_label": "京都市伏見區官方網站：伏見區的概要",
           "source_url": "https://www.city.kyoto.lg.jp/fushimi/page/0000013282.html",
-          "source_quote": "京都市伏見区",
+          "source_quote": "昭和6年に伏見市、深草町、醍醐村など9市町村と京都市との合併・編入によって誕生し",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-fushimi-01"
@@ -444,14 +449,14 @@
           "prompt": "伏見區在京都市的哪個方位？",
           "options": [
             "最北的山間",
-            "南部",
+            "東南部",
             "大阪灣岸"
           ],
           "answer": 1,
-          "explain": "伏見區位於京都市南部，1931 年設區。",
+          "explain": "伏見區在京都市東南方。官方概要寫的是京都市的東南部。",
           "source_label": "京都市伏見區官方網站：伏見區的概要",
           "source_url": "https://www.city.kyoto.lg.jp/fushimi/page/0000013282.html",
-          "source_quote": "京都市の南部",
+          "source_quote": "京都市の南東部に位置する伏見区は",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-fushimi-02"
@@ -470,9 +475,15 @@
       "nodes": [
         "007164"
       ],
-      "intro": "中央區位於大阪市中心，1989 年 2 月 13 日由舊東區與舊南區合併而成。大阪城公園就在這個區，四周是大阪都心的機關與商業街廓。",
-      "intro_chars": 66,
+      "intro": "走到大阪城公園這一帶，旅客就來到中央區。這個區由舊東區與舊南區合併而成；大阪城公園就在區內，四周是都心的機關與商業街廓。",
+      "intro_chars": 60,
       "sources": [
+        {
+          "label": "大阪市中央區官方網站：區的統計",
+          "url": "https://www.city.osaka.lg.jp/chuo/page/0000117923.html",
+          "quote": "創設日：平成元年（1989年）2月13日",
+          "checked": "2026-11-30"
+        },
         {
           "label": "大阪市中央區官方網站：區的概要",
           "url": "https://www.city.osaka.lg.jp/chuo/page/0000000905.html",
@@ -495,26 +506,31 @@
             "2012 年"
           ],
           "answer": 1,
-          "explain": "大阪市官方資料寫明，1989 年 2 月 13 日，舊東區與舊南區合併為中央區。",
-          "source_label": "大阪市中央區官方網站：區的概要",
-          "source_url": "https://www.city.osaka.lg.jp/chuo/page/0000000905.html",
-          "source_quote": "平成元年２月13日、東区と南区は中央区に",
+          "explain": "大阪市中央區由舊東區與舊南區合併而成。依區府「區的統計」頁，創設日為 1989 年 2 月 13 日；維基資料屬性 P571 也是同一天。",
+          "source_label": "大阪市中央區官方網站：區的統計",
+          "source_url": "https://www.city.osaka.lg.jp/chuo/page/0000117923.html",
+          "source_quote": "創設日：平成元年（1989年）2月13日",
           "source_checked": "2026-11-30",
           "reward": 300,
-          "id": "city-osaka-chuo-01"
+          "id": "city-osaka-chuo-01",
+          "wikidata": {
+            "qid": "Q876485",
+            "property": "P571",
+            "value": "1989-02-13"
+          }
         },
         {
-          "prompt": "大阪市中央區屬於哪一座城市？",
+          "prompt": "依中央區官方「區的統計」頁，這個區的面積大約是多少？",
           "options": [
-            "京都市",
-            "神戶市",
-            "大阪市"
+            "8.87 平方公里",
+            "11.66 平方公里",
+            "20.36 平方公里"
           ],
-          "answer": 2,
-          "explain": "中央區是大阪市的一個區，位於大阪市中心。",
-          "source_label": "大阪市中央區官方網站：區的概要",
-          "source_url": "https://www.city.osaka.lg.jp/chuo/page/0000000905.html",
-          "source_quote": "大阪市中央区",
+          "answer": 0,
+          "explain": "依中央區官方「區的統計」頁，面積為 8.87 平方公里（該頁註記平成 26 年 10 月、國土地理院發表）。",
+          "source_label": "大阪市中央區官方網站：區的統計",
+          "source_url": "https://www.city.osaka.lg.jp/chuo/page/0000117923.html",
+          "source_quote": "面積：8.87平方キロメートル",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-osaka-chuo-02"
@@ -533,13 +549,13 @@
       "nodes": [
         "005949"
       ],
-      "intro": "中京區位於京都市近中央，1929 年設區，面積約 7.41 平方公里。這裡集中許多機關與商店街，世界遺產二條城也在區內。",
-      "intro_chars": 60,
+      "intro": "走到二條這一帶，二條城就在中京區。這個區 1929 年設立，面積約 7.41 平方公里；依區府介紹，這裡機關多，也有許多商店街。",
+      "intro_chars": 64,
       "sources": [
         {
           "label": "京都市中京區官方網站：簡單介紹！中京講座",
           "url": "https://www.city.kyoto.lg.jp/nakagyo/page/0000318167.html",
-          "quote": "",
+          "quote": "中京区は京都市のほぼ中央に位置します。",
           "checked": "2026-11-30"
         },
         {
@@ -561,23 +577,23 @@
           "explain": "中京區官方介紹寫明，中京區位於京都市近中央。",
           "source_label": "京都市中京區官方網站：簡單介紹！中京講座",
           "source_url": "https://www.city.kyoto.lg.jp/nakagyo/page/0000318167.html",
-          "source_quote": "京都市のほぼ中央",
+          "source_quote": "中京区は京都市のほぼ中央に位置します。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-nakagyo-01"
         },
         {
-          "prompt": "中京區屬於哪一座城市？",
+          "prompt": "中京區內，已被列入世界遺產的是哪一處？",
           "options": [
-            "奈良市",
-            "京都市",
-            "大津市"
+            "元離宮二條城",
+            "伏見稻荷大社",
+            "大阪城"
           ],
-          "answer": 1,
-          "explain": "中京區是京都市的一個區。",
-          "source_label": "京都市中京區官方網站",
-          "source_url": "https://www.city.kyoto.lg.jp/nakagyo/",
-          "source_quote": "京都市中京区",
+          "answer": 0,
+          "explain": "依中京區官方介紹，世界遺產元離宮二條城在這個區。",
+          "source_label": "京都市中京區官方網站：簡單介紹！中京講座",
+          "source_url": "https://www.city.kyoto.lg.jp/nakagyo/page/0000318167.html",
+          "source_quote": "世界遺産・元離宮二条城",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-nakagyo-02"
@@ -596,13 +612,13 @@
       "nodes": [
         "009428"
       ],
-      "intro": "別府市在大分縣東海岸中部，面對別府灣，市街從由布、鶴見等山麓向灣岸的扇狀地展開。這裡以溫泉聞名，市區周圍分布著多處溫泉地。",
-      "intro_chars": 61,
+      "intro": "剛走到別府站，附近就能感覺到溫泉氣。市街從山腳往海邊鋪開，周圍還分布著多處溫泉地；這裡向來以溫泉聞名，也是國際觀光溫泉文化都市。",
+      "intro_chars": 64,
       "sources": [
         {
           "label": "別府市官方網站：別府市的概要",
           "url": "https://www.city.beppu.oita.jp/sisei/sinogaiyou/detail2.html",
-          "quote": "",
+          "quote": "歴史と文化あふれる国際観光温泉文化都市です。",
           "checked": "2026-11-30"
         },
         {
@@ -621,10 +637,10 @@
             "鹿兒島縣"
           ],
           "answer": 1,
-          "explain": "別府市是大分縣的城市，位於縣東海岸中部。",
+          "explain": "依別府市官方概要，別府市位於大分縣東海岸一帶。",
           "source_label": "別府市官方網站：別府市的概要",
           "source_url": "https://www.city.beppu.oita.jp/sisei/sinogaiyou/detail2.html",
-          "source_quote": "大分県",
+          "source_quote": "大分県の東海岸のほぼ中央に位置し",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-beppu-01"
@@ -637,10 +653,10 @@
             "廣島灣"
           ],
           "answer": 0,
-          "explain": "別府市官方概要寫明，市區面對別府灣。",
+          "explain": "依別府市官方概要，市區周圍有別府灣。",
           "source_label": "別府市官方網站：別府市的概要",
           "source_url": "https://www.city.beppu.oita.jp/sisei/sinogaiyou/detail2.html",
-          "source_quote": "別府湾に面する",
+          "source_quote": "波静かな別府湾に囲まれた美しい景観を誇り",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-beppu-02"
@@ -659,19 +675,13 @@
       "nodes": [
         "009813"
       ],
-      "intro": "長崎市是長崎縣縣廳所在地，也是縣內的行政與經濟中心。市區環繞長崎港發展而成，港灣深入內陸，街廓沿著河谷與斜坡向四周伸展。",
+      "intro": "走到浦上這一站，就在長崎市區。依市府「港」頁的介紹，這座港口的歷史已超過四百五十多年；大航海時代，已有葡萄牙船來到這裡。",
       "intro_chars": 60,
       "sources": [
         {
-          "label": "長崎市官方網站：市的概要",
-          "url": "https://www.city.nagasaki.lg.jp/life/7/50/204/",
-          "quote": "",
-          "checked": "2026-11-30"
-        },
-        {
           "label": "長崎市官方網站：港",
           "url": "https://www.city.nagasaki.lg.jp/site/miryoku/27504.html",
-          "quote": "",
+          "quote": "長崎港の歴史は今から450年以上の前のこと。",
           "checked": "2026-11-30"
         },
         {
@@ -690,26 +700,31 @@
             "長崎縣"
           ],
           "answer": 2,
-          "explain": "長崎市是長崎縣的縣廳所在地，也是縣內的行政與經濟中心。",
-          "source_label": "長崎市官方網站：市的概要",
-          "source_url": "https://www.city.nagasaki.lg.jp/life/7/50/204/",
-          "source_quote": "長崎県の県庁所在地",
+          "explain": "依維基資料屬性 P1376（首府），長崎市是長崎縣的縣廳所在地。",
+          "source_label": "維基資料：長崎市（首府）",
+          "source_url": "https://www.wikidata.org/wiki/Q38234",
+          "source_quote": "",
           "source_checked": "2026-11-30",
           "reward": 300,
-          "id": "city-nagasaki-01"
+          "id": "city-nagasaki-01",
+          "wikidata": {
+            "qid": "Q38234",
+            "property": "P1376",
+            "value": "Q169376 長崎縣"
+          }
         },
         {
-          "prompt": "長崎市的市區，主要是環繞哪一座港口發展起來的？",
+          "prompt": "依市府介紹，開港歷史已超過四百年的是哪一座港？",
           "options": [
             "橫濱港",
             "長崎港",
             "鹿兒島港"
           ],
           "answer": 1,
-          "explain": "長崎市官方介紹寫明，市區環繞長崎港發展。",
+          "explain": "依長崎市官方「港」頁，長崎港的歷史已超過四百年。",
           "source_label": "長崎市官方網站：港",
           "source_url": "https://www.city.nagasaki.lg.jp/site/miryoku/27504.html",
-          "source_quote": "長崎港",
+          "source_quote": "長崎港の歴史は今から450年以上の前のこと。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-nagasaki-02"
@@ -728,17 +743,17 @@
       "nodes": [
         "008679"
       ],
-      "intro": "小倉北區是福岡縣北九州市的一區。北九州市於 1963 年 2 月 10 日由門司、小倉、若松、八幡、戶畑五市合併成立，城市北側靠近關門海峽。",
-      "intro_chars": 70,
+      "intro": "西小倉站在小倉北區。這座城市由門司、小倉、若松、八幡、戶畑五市合併成立，後來再調整區界，形成現在的行政區劃；小倉北區就是其中一區。",
+      "intro_chars": 65,
       "sources": [
         {
-          "label": "北九州市官方網站：小倉的沿革",
-          "url": "https://www.city.kitakyushu.lg.jp/kokurakita/file_0004.html",
-          "quote": "",
+          "label": "北九州市官方網站：7 區的介紹",
+          "url": "https://www.city.kitakyushu.lg.jp/category/90000752.html",
+          "quote": "北九州市は、1963年（昭和38年）2月10日に門司市、小倉市、若松市、八幡市、戸畑市の五市が合併し、九州初の政令指定都市として誕生しました。",
           "checked": "2026-11-30"
         },
         {
-          "label": "維基資料：北九州市",
+          "label": "維基資料：北九州市（注意：此項是北九州市，不是小倉北區）",
           "url": "https://www.wikidata.org/wiki/Q188806",
           "quote": "",
           "checked": "2026-11-30"
@@ -746,17 +761,17 @@
       ],
       "challenges": [
         {
-          "prompt": "小倉北區屬於哪一座城市？",
+          "prompt": "北九州市目前分成幾個行政區？",
           "options": [
-            "福岡市",
-            "北九州市",
-            "下關市"
+            "五個",
+            "七個",
+            "二十三個"
           ],
           "answer": 1,
-          "explain": "小倉北區是福岡縣北九州市的一個區。",
-          "source_label": "北九州市官方網站：小倉北區",
-          "source_url": "https://www.city.kitakyushu.lg.jp/kokurakita/index.html",
-          "source_quote": "北九州市 小倉北区",
+          "explain": "依北九州市官方「7 區的介紹」，目前由七個行政區構成。",
+          "source_label": "北九州市官方網站：7 區的介紹",
+          "source_url": "https://www.city.kitakyushu.lg.jp/category/90000752.html",
+          "source_quote": "現在は7つの行政区で構成されています。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-kokurakita-01"
@@ -769,13 +784,18 @@
             "2012 年"
           ],
           "answer": 1,
-          "explain": "北九州市官方沿革寫明，1963 年 2 月 10 日由五市合併成立。",
-          "source_label": "北九州市官方網站：小倉的沿革",
-          "source_url": "https://www.city.kitakyushu.lg.jp/kokurakita/file_0004.html",
-          "source_quote": "1963年2月10日",
+          "explain": "依北九州市官方「7 區的介紹」，本市於 1963 年 2 月 10 日由上述五市合併成立。維基資料「北九州市」項目（Q188806，不是小倉北區）屬性 P571 也是同一天。",
+          "source_label": "北九州市官方網站：7 區的介紹",
+          "source_url": "https://www.city.kitakyushu.lg.jp/category/90000752.html",
+          "source_quote": "1963年（昭和38年）2月10日に門司市、小倉市、若松市、八幡市、戸畑市の五市が合併し",
           "source_checked": "2026-11-30",
           "reward": 300,
-          "id": "city-kokurakita-02"
+          "id": "city-kokurakita-02",
+          "wikidata": {
+            "qid": "Q188806",
+            "property": "P571",
+            "value": "1963-02-10"
+          }
         }
       ]
     },
@@ -791,13 +811,13 @@
       "nodes": [
         "010031"
       ],
-      "intro": "鹿兒島市是鹿兒島縣縣廳所在地，位於縣本土近中央，面對鹿兒島灣。灣中有活火山櫻島，與對岸市街隔海相望，是這座城市最顯眼的地景。",
-      "intro_chars": 62,
+      "intro": "走到鹿兒島站，就來看得到灣對岸的活火山櫻島。市街位在多條河川沖積出的小平野，這些河川都流入同一個海灣；平野周圍則是丘陵地。",
+      "intro_chars": 61,
       "sources": [
         {
           "label": "鹿兒島市官方網站：位置、地形、氣象",
           "url": "https://www.city.kagoshima.lg.jp/soumu/soumu/soumu/shise/shokai/chike.html",
-          "quote": "",
+          "quote": "市街地は、鹿児島湾に流入している甲突川等の河川により形成された小平野部にあり",
           "checked": "2026-11-30"
         },
         {
@@ -822,26 +842,31 @@
             "鹿兒島縣"
           ],
           "answer": 2,
-          "explain": "鹿兒島市是鹿兒島縣的縣廳所在地。",
-          "source_label": "鹿兒島市官方網站：位置、地形、氣象",
-          "source_url": "https://www.city.kagoshima.lg.jp/soumu/soumu/soumu/shise/shokai/chike.html",
-          "source_quote": "鹿児島県",
+          "explain": "依維基資料屬性 P1376（首府），鹿兒島市是鹿兒島縣的縣廳所在地。",
+          "source_label": "維基資料：鹿兒島市（首府）",
+          "source_url": "https://www.wikidata.org/wiki/Q15674",
+          "source_quote": "",
           "source_checked": "2026-11-30",
           "reward": 300,
-          "id": "city-kagoshima-01"
+          "id": "city-kagoshima-01",
+          "wikidata": {
+            "qid": "Q15674",
+            "property": "P1376",
+            "value": "Q15701 鹿兒島縣"
+          }
         },
         {
-          "prompt": "鹿兒島市面對哪一個灣？",
+          "prompt": "形成鹿兒島市街小平野的那些河川，是流入哪一個灣？",
           "options": [
             "別府灣",
             "鹿兒島灣",
             "東京灣"
           ],
           "answer": 1,
-          "explain": "鹿兒島市官方地形說明寫明，市區面對鹿兒島灣，灣中可見櫻島。",
+          "explain": "依鹿兒島市官方地形頁，市街所在的小平野，由流入鹿兒島灣的河川所形成。",
           "source_label": "鹿兒島市官方網站：位置、地形、氣象",
           "source_url": "https://www.city.kagoshima.lg.jp/soumu/soumu/soumu/shise/shokai/chike.html",
-          "source_quote": "鹿児島湾に面した",
+          "source_quote": "市街地は、鹿児島湾に流入している甲突川等の河川により形成された小平野部にあり",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-kagoshima-02"
@@ -860,13 +885,13 @@
       "nodes": [
         "009785"
       ],
-      "intro": "熊本市位於熊本縣近中央，是縣廳所在地。2012 年 4 月成為政令指定都市，市區在九州中部，周圍有從城下町發展出來的街廓。",
-      "intro_chars": 61,
+      "intro": "走到熊本車站一帶，就在熊本市。市區在九州中部，面對有明海，周圍有從城下町發展出來的街廓；後來市區擴大，才成為今天的規模。",
+      "intro_chars": 60,
       "sources": [
         {
           "label": "熊本市官方網站：熊本市的概要",
           "url": "https://www.city.kumamoto.jp/kiji00371347/index.html",
-          "quote": "",
+          "quote": "熊本市は、九州の中央、熊本県のほぼ中央部に位置する。 有明海に面し",
           "checked": "2026-11-30"
         },
         {
@@ -881,17 +906,22 @@
           "prompt": "熊本市是哪個縣的縣廳所在地？",
           "options": [
             "福岡縣",
-            "熊本縣",
-            "大分縣"
+            "大分縣",
+            "熊本縣"
           ],
-          "answer": 1,
-          "explain": "熊本市是熊本縣的縣廳所在地，位於縣的近中央。",
-          "source_label": "熊本市官方網站：熊本市的概要",
-          "source_url": "https://www.city.kumamoto.jp/kiji00371347/index.html",
-          "source_quote": "熊本縣",
+          "answer": 2,
+          "explain": "依維基資料屬性 P1376（首府），熊本市是熊本縣的縣廳所在地。",
+          "source_label": "維基資料：熊本市（首府）",
+          "source_url": "https://www.wikidata.org/wiki/Q199889",
+          "source_quote": "",
           "source_checked": "2026-11-30",
           "reward": 300,
-          "id": "city-kumamoto-01"
+          "id": "city-kumamoto-01",
+          "wikidata": {
+            "qid": "Q199889",
+            "property": "P1376",
+            "value": "Q130308 熊本縣"
+          }
         },
         {
           "prompt": "熊本市是在哪一年成為政令指定都市的？",
@@ -904,7 +934,7 @@
           "explain": "熊本市官方概要寫明，2012 年 4 月成為政令指定都市。",
           "source_label": "熊本市官方網站：熊本市的概要",
           "source_url": "https://www.city.kumamoto.jp/kiji00371347/index.html",
-          "source_quote": "平成24年（2012年）4月",
+          "source_quote": "平成24年(2012年)4月には全国で20番目、九州で3番目の政令指定都市へと移行した。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-kumamoto-02"
@@ -923,19 +953,19 @@
       "nodes": [
         "000227"
       ],
-      "intro": "札幌市位於北海道石狩平野西南部，是政令指定都市，也是北海道的中心都市。市街沿豐平川的扇狀地展開，1972 年成為政令指定都市。",
-      "intro_chars": 63,
+      "intro": "走出札幌車站，就進入這座位於石狩平野西南部的城市。它在昭和 47 年（1972 年）取得政令指定都市的地位，市街在這片平原上展開。",
+      "intro_chars": 65,
       "sources": [
         {
           "label": "札幌市官方網站：札幌市的概略",
           "url": "https://www.city.sapporo.jp/city/aramashi/",
-          "quote": "",
+          "quote": "北海道・石狩平野の南西部に位置する札幌市は",
           "checked": "2026-11-30"
         },
         {
-          "label": "札幌市官方網站：札幌市的河川分類",
-          "url": "https://www.city.sapporo.jp/s400/12462.html",
-          "quote": "",
+          "label": "札幌市官方網站：十區十色（中央區編）",
+          "url": "https://www.city.sapporo.jp/museum/ouchimuseum/0703.html",
+          "quote": "豊平川は、札幌の中心市街地を覆う大きな扇状地（せんじょうち）をつくる川です。",
           "checked": "2026-11-30"
         },
         {
@@ -947,33 +977,33 @@
       ],
       "challenges": [
         {
-          "prompt": "札幌市是哪一個都道府縣的中心都市？",
+          "prompt": "札幌市位於哪一個都道府縣？",
           "options": [
             "青森縣",
             "北海道",
             "秋田縣"
           ],
           "answer": 1,
-          "explain": "札幌市位於北海道，是北海道的中心都市與政令指定都市。",
+          "explain": "依札幌市官方概略，札幌市位於北海道、石狩平野的西南部。",
           "source_label": "札幌市官方網站：札幌市的概略",
           "source_url": "https://www.city.sapporo.jp/city/aramashi/",
-          "source_quote": "北海道",
+          "source_quote": "北海道・石狩平野の南西部に位置する札幌市は",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-sapporo-01"
         },
         {
-          "prompt": "流經札幌市街、並形成扇狀地的主要河川是哪一條？",
+          "prompt": "流經札幌市街的主要河川是哪一條？",
           "options": [
             "信濃川",
             "豐平川",
             "隅田川"
           ],
           "answer": 1,
-          "explain": "札幌市官方資料寫明，豐平川是流經市區的一級河川，中心市街就在它所形成的扇狀地上。",
-          "source_label": "札幌市官方網站：札幌市的河川分類",
-          "source_url": "https://www.city.sapporo.jp/s400/12462.html",
-          "source_quote": "豊平川",
+          "explain": "依市府博物館活動中心「十區十色」頁，豐平川冲積形成覆蓋中心市街的扇狀地。",
+          "source_label": "札幌市官方網站：十區十色（中央區編）",
+          "source_url": "https://www.city.sapporo.jp/museum/ouchimuseum/0703.html",
+          "source_quote": "豊平川は、札幌の中心市街地を覆う大きな扇状地（せんじょうち）をつくる川です。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-sapporo-02"
@@ -992,19 +1022,19 @@
       "nodes": [
         "001177"
       ],
-      "intro": "仙台市是宮城縣縣廳所在地，也是東北地方唯一的政令指定都市。市區綠地與行道樹多，向來有「杜之都」的稱呼，是東北的政治與經濟中心之一。",
-      "intro_chars": 65,
+      "intro": "走到仙台車站，就在這座東北地方唯一的政令指定都市。市區綠地與欅樹行道樹多，人口在百萬上下，也是東北的政治與經濟中心之一。",
+      "intro_chars": 60,
       "sources": [
-        {
-          "label": "仙台市官方網站：仙台市的概要（多語）",
-          "url": "https://www.city.sendai.jp/koryu/foreignlanguage/jp/index.html",
-          "quote": "自然と調和した「杜の都」として知られ",
-          "checked": "2026-11-30"
-        },
         {
           "label": "仙台市官方網站：仙台市是什麼樣的地方",
           "url": "https://www.city.sendai.jp/invest/profile/city.html",
-          "quote": "",
+          "quote": "東北地方で唯一の政令指定都市である仙台市は、109万人の人口を擁し",
+          "checked": "2026-11-30"
+        },
+        {
+          "label": "仙台市官方網站：仙台市的概要（多語）",
+          "url": "https://www.city.sendai.jp/koryu/foreignlanguage/jp/index.html",
+          "quote": "大都市でありながら、自然と調和した「杜の都」として知られています。",
           "checked": "2026-11-30"
         },
         {
@@ -1023,13 +1053,18 @@
             "宮城縣"
           ],
           "answer": 2,
-          "explain": "仙台市是宮城縣的縣廳所在地，也是東北地方唯一的政令指定都市。",
-          "source_label": "仙台市官方網站：仙台市是什麼樣的地方",
-          "source_url": "https://www.city.sendai.jp/invest/profile/city.html",
-          "source_quote": "宮城県",
+          "explain": "依維基資料屬性 P1376（首府），仙台市是宮城縣的縣廳所在地。",
+          "source_label": "維基資料：仙台市（首府）",
+          "source_url": "https://www.wikidata.org/wiki/Q46747",
+          "source_quote": "",
           "source_checked": "2026-11-30",
           "reward": 300,
-          "id": "city-sendai-01"
+          "id": "city-sendai-01",
+          "wikidata": {
+            "qid": "Q46747",
+            "property": "P1376",
+            "value": "Q47896 宮城縣"
+          }
         },
         {
           "prompt": "仙台市向來有哪一個稱呼？",
@@ -1039,10 +1074,10 @@
             "風之都"
           ],
           "answer": 1,
-          "explain": "仙台市官方概要以「杜之都・仙台」介紹這座城市，指市區綠地與自然相調和的意象。",
+          "explain": "仙台市官方多語概要寫道，這座城市以「杜之都」為人所知，指市區綠地與自然相調和的意象。",
           "source_label": "仙台市官方網站：仙台市的概要（多語）",
           "source_url": "https://www.city.sendai.jp/koryu/foreignlanguage/jp/index.html",
-          "source_quote": "「杜の都」として知られ",
+          "source_quote": "大都市でありながら、自然と調和した「杜の都」として知られています。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-sendai-02"
@@ -1061,13 +1096,19 @@
       "nodes": [
         "008029"
       ],
-      "intro": "廣島市位於廣島縣西部，面對廣島灣，是縣廳所在地，也是政令指定都市。平地多由太田川流域的沖積平原構成，河川在下游分流入海。",
+      "intro": "旅客走進廣島車站一帶，就會見到太田川下游分成數條河道。廣島市是政令指定都市，市區在該縣西側，車站附近也能看到分出的水路。",
       "intro_chars": 60,
       "sources": [
         {
+          "label": "廣島市官方網站：廣島市的水產業的概要",
+          "url": "https://www.city.hiroshima.lg.jp/business/sangyo/1021494/1026486/1017709.html",
+          "quote": "広島市街地で6本の河川に分流して、広島湾に注ぐ",
+          "checked": "2026-11-30"
+        },
+        {
           "label": "廣島市官方網站：廣島市的概要（令和 7 年版市勢要覽）",
           "url": "https://www.city.hiroshima.lg.jp/shisei/toukei/1006109/1027849/1048203/1048204.html",
-          "quote": "",
+          "quote": "本市は広島県の西部に位置し、広島湾に面しています。",
           "checked": "2026-11-30"
         },
         {
@@ -1086,13 +1127,18 @@
             "廣島縣"
           ],
           "answer": 2,
-          "explain": "廣島市是廣島縣的縣廳所在地，也是政令指定都市。",
-          "source_label": "廣島市官方網站：廣島市的概要",
-          "source_url": "https://www.city.hiroshima.lg.jp/shisei/toukei/1006109/1027849/1048203/1048204.html",
-          "source_quote": "広島県",
+          "explain": "依維基資料屬性 P1376（首府），廣島市是廣島縣的縣廳所在地。",
+          "source_label": "維基資料：廣島市（首府）",
+          "source_url": "https://www.wikidata.org/wiki/Q34664",
+          "source_quote": "",
           "source_checked": "2026-11-30",
           "reward": 300,
-          "id": "city-hiroshima-01"
+          "id": "city-hiroshima-01",
+          "wikidata": {
+            "qid": "Q34664",
+            "property": "P1376",
+            "value": "Q617375 廣島縣"
+          }
         },
         {
           "prompt": "廣島市面對哪一個灣？",
@@ -1102,10 +1148,10 @@
             "別府灣"
           ],
           "answer": 1,
-          "explain": "廣島市官方概要寫明，市區位於縣西部，面對廣島灣；平地多屬太田川流域的沖積平原。",
-          "source_label": "廣島市官方網站：廣島市的概要（令和 7 年版市勢要覽）",
-          "source_url": "https://www.city.hiroshima.lg.jp/shisei/toukei/1006109/1027849/1048203/1048204.html",
-          "source_quote": "広島湾に面して",
+          "explain": "依市勢要覽，市區面對廣島灣。依市府水產頁，太田川流到市區後分成數條河道，再注入廣島灣。",
+          "source_label": "廣島市官方網站：廣島市的水產業的概要",
+          "source_url": "https://www.city.hiroshima.lg.jp/business/sangyo/1021494/1026486/1017709.html",
+          "source_quote": "広島市街地で6本の河川に分流して、広島湾に注ぐ",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-hiroshima-02"
