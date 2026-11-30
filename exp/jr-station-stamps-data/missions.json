@@ -165,23 +165,23 @@
    "nodes": [
     "003828"
    ],
-   "prompt": "明治神宮的創建日期是哪一天？",
+   "prompt": "明治神宮主要祭拜的是哪一位天皇？",
    "options": [
-    "11 月 1 日",
-    "12 月 20 日",
-    "10 月 19 日"
+    "明治天皇",
+    "大正天皇",
+    "昭和天皇"
    ],
    "answer": 0,
-   "explain": "維基資料的創建日期是 1920 年 11 月 1 日。",
+   "explain": "維基資料記載，明治神宮主要祭拜明治天皇（以及昭憲皇太后）。",
    "source_label": "維基資料：明治神宮",
    "source_url": "https://www.wikidata.org/wiki/Q287165",
    "source_quote": "",
    "wikidata": {
     "qid": "Q287165",
-    "property": "P571",
-    "value": "1920-11-01"
+    "property": "P825",
+    "value": "Q174231 明治天皇"
    },
-   "source_checked": "2026-11-29",
+   "source_checked": "2026-11-30",
    "difficulty": 2,
    "reward": 500
   },
@@ -225,23 +225,23 @@
    "nodes": [
     "003766"
    ],
-   "prompt": "東京車站的啟用日期是哪一天？",
+   "prompt": "東京車站位於東京都的哪一個區？",
    "options": [
-    "10 月 1 日",
-    "7 月 20 日",
-    "12 月 20 日"
+    "港區",
+    "千代田區",
+    "澀谷區"
    ],
-   "answer": 2,
-   "explain": "維基資料記載其啟用日期為 1914 年 12 月 20 日。",
+   "answer": 1,
+   "explain": "維基資料記載，東京車站位於東京都千代田區。",
    "source_label": "維基資料：東京車站",
    "source_url": "https://www.wikidata.org/wiki/Q283196",
    "source_quote": "",
    "wikidata": {
     "qid": "Q283196",
-    "property": "P1619",
-    "value": "1914-12-20"
+    "property": "P131",
+    "value": "Q214051 千代田區"
    },
-   "source_checked": "2026-11-29",
+   "source_checked": "2026-11-30",
    "difficulty": 2,
    "reward": 500
   },
@@ -375,23 +375,23 @@
    "nodes": [
     "006145"
    ],
-   "prompt": "依維基資料所記的 711 年，伏見稻荷大社的創建年份屬於哪個世紀？",
+   "prompt": "伏見稻荷大社位於京都市的哪一個區？",
    "options": [
-    "第 17 世紀",
-    "第 8 世紀",
-    "第 7 世紀"
+    "中京區",
+    "伏見區",
+    "東山區"
    ],
    "answer": 1,
-   "explain": "711 年位於第 8 世紀。",
+   "explain": "維基資料記載，伏見稻荷大社位於京都市伏見區。",
    "source_label": "維基資料：伏見稻荷大社",
    "source_url": "https://www.wikidata.org/wiki/Q714828",
    "source_quote": "",
    "wikidata": {
     "qid": "Q714828",
-    "property": "P571",
-    "value": "711"
+    "property": "P131",
+    "value": "Q1197771 伏見區"
    },
-   "source_checked": "2026-11-29",
+   "source_checked": "2026-11-30",
    "difficulty": 2,
    "reward": 500
   },
@@ -435,23 +435,23 @@
    "nodes": [
     "007164"
    ],
-   "prompt": "大阪城公園在哪一天正式開放？",
+   "prompt": "依維基資料，大阪城公園的面積約為多少公頃？",
    "options": [
-    "11 月 3 日",
-    "10 月 1 日",
-    "11 月 7 日"
+    "27.5 公頃",
+    "105.6 公頃",
+    "20.36 公頃"
    ],
-   "answer": 2,
-   "explain": "維基資料記載正式開放日期為 1931 年 11 月 7 日。",
+   "answer": 1,
+   "explain": "維基資料記載，大阪城公園面積約為 105.6 公頃。",
    "source_label": "維基資料：大阪城公園",
    "source_url": "https://www.wikidata.org/wiki/Q150118",
    "source_quote": "",
    "wikidata": {
     "qid": "Q150118",
-    "property": "P1619",
-    "value": "1931-11-07"
+    "property": "P2046",
+    "value": "105.6 hectare"
    },
-   "source_checked": "2026-11-29",
+   "source_checked": "2026-11-30",
    "difficulty": 2,
    "reward": 500
   },
@@ -495,23 +495,23 @@
    "nodes": [
     "005949"
    ],
-   "prompt": "二條城的創建年份屬於哪個世紀？",
+   "prompt": "依維基資料，二條城是由哪一位歷史人物創建的？",
    "options": [
-    "第 15 世紀",
-    "第 16 世紀",
-    "第 17 世紀"
+    "豐臣秀吉",
+    "德川家康",
+    "織田信長"
    ],
-   "answer": 2,
-   "explain": "1601 年位於第 17 世紀。",
-   "source_label": "維基資料：二條城",
+   "answer": 1,
+   "explain": "維基資料記載，二條城的創建者包括德川家康。",
+   "source_label": "維基資料：元離宮二條城",
    "source_url": "https://www.wikidata.org/wiki/Q1013399",
    "source_quote": "",
    "wikidata": {
     "qid": "Q1013399",
-    "property": "P571",
-    "value": "1601"
+    "property": "P112",
+    "value": "Q171977 德川家康"
    },
-   "source_checked": "2026-11-29",
+   "source_checked": "2026-11-30",
    "difficulty": 2,
    "reward": 500
   },
@@ -675,23 +675,23 @@
    "nodes": [
     "008679"
    ],
-   "prompt": "依維基資料所記的 1602 年，小倉城的創建年份屬於哪個世紀？",
+   "prompt": "小倉城位於哪一座城市？",
    "options": [
-    "第 17 世紀",
-    "第 18 世紀",
-    "第 16 世紀"
+    "福岡市",
+    "熊本市",
+    "北九州市"
    ],
-   "answer": 0,
-   "explain": "1602 年位於第 17 世紀。",
-   "source_label": "維基資料：小倉城",
-   "source_url": "https://www.wikidata.org/wiki/Q581644",
+   "answer": 2,
+   "explain": "維基資料與小倉城官方網站均指出，小倉城位於北九州市。",
+   "source_label": "小倉城官方網站",
+   "source_url": "https://www.kokura-castle.jp/",
    "source_quote": "",
    "wikidata": {
     "qid": "Q581644",
-    "property": "P571",
-    "value": "1602"
+    "property": "P131",
+    "value": "Q11425982 城內（北九州市小倉北區）"
    },
-   "source_checked": "2026-11-29",
+   "source_checked": "2026-11-30",
    "difficulty": 2,
    "reward": 500
   },
@@ -735,23 +735,23 @@
    "nodes": [
     "010031"
    ],
-   "prompt": "鹿兒島市水族館的創建日期是哪一天？",
+   "prompt": "鹿兒島市水族館位於哪一座港口附近？",
    "options": [
-    "5 月 30 日",
-    "8 月 1 日",
-    "7 月 14 日"
+    "橫濱港",
+    "長崎港",
+    "鹿兒島港"
    ],
-   "answer": 0,
-   "explain": "維基資料的創建日期是 1997 年 5 月 30 日。",
-   "source_label": "維基資料：鹿兒島市水族館",
+   "answer": 2,
+   "explain": "維基資料記載，鹿兒島市水族館位於鹿兒島港附近。",
+   "source_label": "維基資料：鹿兒島水族館",
    "source_url": "https://www.wikidata.org/wiki/Q11259022",
    "source_quote": "",
    "wikidata": {
     "qid": "Q11259022",
-    "property": "P571",
-    "value": "1997-05-30"
+    "property": "P206",
+    "value": "Q11676701 鹿兒島港"
    },
-   "source_checked": "2026-11-29",
+   "source_checked": "2026-11-30",
    "difficulty": 2,
    "reward": 500
   },
@@ -795,23 +795,23 @@
    "nodes": [
     "009785"
    ],
-   "prompt": "櫻之馬場城彩苑的開放日期是哪一天？",
+   "prompt": "櫻之馬場城彩苑位於熊本市的哪一個區？",
    "options": [
-    "3 月 5 日",
-    "4 月 1 日",
-    "5 月 30 日"
+    "西區",
+    "中央區",
+    "東區"
    ],
-   "answer": 0,
-   "explain": "維基資料記載其開放日期為 2011 年 3 月 5 日。",
-   "source_label": "維基資料：櫻之馬場城彩苑",
+   "answer": 1,
+   "explain": "維基資料記載，櫻之馬場城彩苑位於熊本市中央區。",
+   "source_label": "維基資料：櫻之馬場 城彩苑",
    "source_url": "https://www.wikidata.org/wiki/Q21994631",
    "source_quote": "",
    "wikidata": {
     "qid": "Q21994631",
-    "property": "P1619",
-    "value": "2011-03-05"
+    "property": "P131",
+    "value": "Q137716 熊本市中央區"
    },
-   "source_checked": "2026-11-29",
+   "source_checked": "2026-11-30",
    "difficulty": 2,
    "reward": 500
   },
@@ -855,23 +855,23 @@
    "nodes": [
     "000227"
    ],
-   "prompt": "札幌市時計台的創建日期是哪一天？",
+   "prompt": "札幌市時計台被指定為日本的哪一種文化資產？",
    "options": [
-    "10 月 16 日",
-    "11 月 1 日",
-    "10 月 19 日"
+    "國寶",
+    "重要文化財產",
+    "世界遺產"
    ],
-   "answer": 0,
-   "explain": "維基資料的創建日期是 1878 年 10 月 16 日。",
-   "source_label": "維基資料：札幌市時計台",
+   "answer": 1,
+   "explain": "維基資料記載，札幌市時計台被指定為重要文化財產。",
+   "source_label": "維基資料：札幌市鐘樓",
    "source_url": "https://www.wikidata.org/wiki/Q1140619",
    "source_quote": "",
    "wikidata": {
     "qid": "Q1140619",
-    "property": "P571",
-    "value": "1878-10-16"
+    "property": "P1435",
+    "value": "Q1188622 重要文化財產"
    },
-   "source_checked": "2026-11-29",
+   "source_checked": "2026-11-30",
    "difficulty": 2,
    "reward": 500
   },
@@ -975,23 +975,23 @@
    "nodes": [
     "001177"
    ],
-   "prompt": "仙台媒體中心在幾月幾日開放？",
+   "prompt": "仙台媒體中心的設計者是哪一位建築師？",
    "options": [
-    "6 月 15 日",
-    "1 月 26 日",
-    "9 月 1 日"
+    "丹下健三",
+    "伊東豊雄",
+    "辰野金吾"
    ],
    "answer": 1,
-   "explain": "維基資料記載仙台媒體中心的開放日為 2001 年 1 月 26 日。",
+   "explain": "維基資料記載，仙台媒體中心的設計者是建築師伊東豊雄。",
    "source_label": "維基資料：仙台媒體中心",
    "source_url": "https://www.wikidata.org/wiki/Q988508",
    "source_quote": "",
    "wikidata": {
     "qid": "Q988508",
-    "property": "P1619",
-    "value": "2001-01-26"
+    "property": "P84",
+    "value": "Q333585 伊東豊雄"
    },
-   "source_checked": "2026-11-29",
+   "source_checked": "2026-11-30",
    "difficulty": 2,
    "reward": 500
   },
@@ -1035,23 +1035,23 @@
    "nodes": [
     "008029"
    ],
-   "prompt": "廣島和平紀念資料館在哪一天正式開放？",
+   "prompt": "廣島和平紀念資料館位於哪一座公園？",
    "options": [
-    "8 月 1 日",
-    "8 月 12 日",
-    "8 月 24 日"
+    "上野恩賜公園",
+    "大阪城公園",
+    "廣島和平紀念公園"
    ],
    "answer": 2,
-   "explain": "維基資料記載正式開放日期為 1955 年 8 月 24 日。",
+   "explain": "維基資料記載，廣島和平紀念資料館位於廣島和平紀念公園。",
    "source_label": "維基資料：廣島和平紀念資料館",
    "source_url": "https://www.wikidata.org/wiki/Q1200076",
    "source_quote": "",
    "wikidata": {
     "qid": "Q1200076",
-    "property": "P1619",
-    "value": "1955-08-24"
+    "property": "P276",
+    "value": "Q1207208 廣島和平紀念公園"
    },
-   "source_checked": "2026-11-29",
+   "source_checked": "2026-11-30",
    "difficulty": 2,
    "reward": 500
   }

@@ -72,6 +72,7 @@ const EXP_FILES = [
   'exp/jr-station-stamps-data/README.md',
   'exp/jr-station-stamps-data/network.json',
   'exp/jr-station-stamps-data/missions.json',
+  'exp/jr-station-stamps-data/cities.json',
   'exp/jr-station-stamps-data/engine.js',
   'exp/timeline-map.html',
   'exp/timeline-map-data/points.json',
