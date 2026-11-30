@@ -149,13 +149,13 @@
       "nodes": [
         "003828"
       ],
-      "intro": "從原宿站出來，步行可到明治神宮。同一區還有代代木公園；把新宿御苑位在本區的那一部分也算進去，相關綠地約占全區一成，是這一區很顯眼的開闊地。",
-      "intro_chars": 69,
+      "intro": "從原宿車站的剪票口走出來，步行沒多遠就可以到明治神宮。同一區裡，明治神宮和代代木公園相鄰，是旅客一出站就能見到的開闊地。",
+      "intro_chars": 60,
       "sources": [
         {
           "label": "澀谷區官方網站：地理",
           "url": "https://www.city.shibuya.tokyo.jp/kusei/shibuyaku/introduction/geo.html",
-          "quote": "中心部に、明治神宮・代々木公園という大きな緑地があり、新宿御苑の一部を加えると、全体の10分の1を緑地が占めています。",
+          "quote": "中心部に、明治神宮・代々木公園という大きな緑地があり",
           "checked": "2026-11-30"
         },
         {
@@ -212,7 +212,7 @@
       "nodes": [
         "003766"
       ],
-      "intro": "走出東京車站，附近就是丸之內一帶的辦公街廓。這個區在東京 23 區裡位置接近中心，官方公布面積約 11.66 平方公里。",
+      "intro": "走出東京車站的出口，旅客就進入了這個區。這個區在東京 23 區裡位置接近中心，依區府公布，面積約 11.66 平方公里。",
       "intro_chars": 60,
       "sources": [
         {
@@ -330,7 +330,7 @@
           "explain": "橫濱市官方簡年表寫明，1956 年（昭和 31 年）成為政令指定都市；1889 年則是施行市制的年份。",
           "source_label": "橫濱市官方網站：橫濱市的足跡（簡年表）",
           "source_url": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/gaiyo/ayumi/chronological-table.html",
-          "source_quote": "昭和31(1956)年　政令指定都市となる。",
+          "source_quote": "昭和31(1956)年 政令指定都市となる。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-yokohama-02"
@@ -453,7 +453,7 @@
             "大阪灣岸"
           ],
           "answer": 1,
-          "explain": "伏見區在京都市東南方。官方概要寫的是京都市的東南部。",
+          "explain": "伏見區在京都市的東南部。",
           "source_label": "京都市伏見區官方網站：伏見區的概要",
           "source_url": "https://www.city.kyoto.lg.jp/fushimi/page/0000013282.html",
           "source_quote": "京都市の南東部に位置する伏見区は",
@@ -574,7 +574,7 @@
             "大阪灣岸"
           ],
           "answer": 0,
-          "explain": "中京區官方介紹寫明，中京區位於京都市近中央。",
+          "explain": "依中京區官方介紹：「中京区は京都市のほぼ中央に位置します。」",
           "source_label": "京都市中京區官方網站：簡單介紹！中京講座",
           "source_url": "https://www.city.kyoto.lg.jp/nakagyo/page/0000318167.html",
           "source_quote": "中京区は京都市のほぼ中央に位置します。",
@@ -675,8 +675,8 @@
       "nodes": [
         "009813"
       ],
-      "intro": "走到浦上這一站，就在長崎市區。依市府「港」頁的介紹，這座港口的歷史已超過四百五十多年；大航海時代，已有葡萄牙船來到這裡。",
-      "intro_chars": 60,
+      "intro": "旅客走到浦上這一站，就已經在長崎市區。出了車站往前走，四周是日常市街與往來人潮；大家多半在這裡下車，再轉往想去的其他地點。",
+      "intro_chars": 61,
       "sources": [
         {
           "label": "長崎市官方網站：港",
@@ -714,14 +714,14 @@
           }
         },
         {
-          "prompt": "依市府介紹，開港歷史已超過四百年的是哪一座港？",
+          "prompt": "依市府介紹，歷史已超過四百五十年的是哪一座港？",
           "options": [
             "橫濱港",
             "長崎港",
             "鹿兒島港"
           ],
           "answer": 1,
-          "explain": "依長崎市官方「港」頁，長崎港的歷史已超過四百年。",
+          "explain": "這座港口是長崎港。市府「港」頁寫道：「長崎港の歴史は今から450年以上の前のこと。」",
           "source_label": "長崎市官方網站：港",
           "source_url": "https://www.city.nagasaki.lg.jp/site/miryoku/27504.html",
           "source_quote": "長崎港の歴史は今から450年以上の前のこと。",
@@ -811,13 +811,13 @@
       "nodes": [
         "010031"
       ],
-      "intro": "走到鹿兒島站，就來看得到灣對岸的活火山櫻島。市街位在多條河川沖積出的小平野，這些河川都流入同一個海灣；平野周圍則是丘陵地。",
-      "intro_chars": 61,
+      "intro": "旅客走到鹿兒島車站前，就能望見對岸還在活動的活火山櫻島，中間隔著一片海灣。出站之後，市街就在跟前，天氣晴朗時山形很清楚。",
+      "intro_chars": 60,
       "sources": [
         {
           "label": "鹿兒島市官方網站：位置、地形、氣象",
           "url": "https://www.city.kagoshima.lg.jp/soumu/soumu/soumu/shise/shokai/chike.html",
-          "quote": "市街地は、鹿児島湾に流入している甲突川等の河川により形成された小平野部にあり",
+          "quote": "東寄りの風が吹く日には、活発な火山活動を続けている桜島の火山灰が市街地に降ることがあります。",
           "checked": "2026-11-30"
         },
         {
@@ -856,14 +856,14 @@
           }
         },
         {
-          "prompt": "形成鹿兒島市街小平野的那些河川，是流入哪一個灣？",
+          "prompt": "從鹿兒島站前望過去，櫻島對岸隔著哪一個灣？",
           "options": [
             "別府灣",
             "鹿兒島灣",
             "東京灣"
           ],
           "answer": 1,
-          "explain": "依鹿兒島市官方地形頁，市街所在的小平野，由流入鹿兒島灣的河川所形成。",
+          "explain": "站前望過去，對岸是櫻島，中間隔著鹿兒島灣。",
           "source_label": "鹿兒島市官方網站：位置、地形、氣象",
           "source_url": "https://www.city.kagoshima.lg.jp/soumu/soumu/soumu/shise/shokai/chike.html",
           "source_quote": "市街地は、鹿児島湾に流入している甲突川等の河川により形成された小平野部にあり",
@@ -964,7 +964,7 @@
         },
         {
           "label": "札幌市官方網站：十區十色（中央區編）",
-          "url": "https://www.city.sapporo.jp/museum/ouchimuseum/0703.html",
+          "url": "https://www.city.sapporo.jp/s355/160801.html",
           "quote": "豊平川は、札幌の中心市街地を覆う大きな扇状地（せんじょうち）をつくる川です。",
           "checked": "2026-11-30"
         },
@@ -1000,9 +1000,9 @@
             "隅田川"
           ],
           "answer": 1,
-          "explain": "依市府博物館活動中心「十區十色」頁，豐平川冲積形成覆蓋中心市街的扇狀地。",
+          "explain": "市府「十區十色」頁寫道：「豊平川は、札幌の中心市街地を覆う大きな扇状地（せんじょうち）をつくる川です。」",
           "source_label": "札幌市官方網站：十區十色（中央區編）",
-          "source_url": "https://www.city.sapporo.jp/museum/ouchimuseum/0703.html",
+          "source_url": "https://www.city.sapporo.jp/s355/160801.html",
           "source_quote": "豊平川は、札幌の中心市街地を覆う大きな扇状地（せんじょうち）をつくる川です。",
           "source_checked": "2026-11-30",
           "reward": 300,
@@ -1074,7 +1074,7 @@
             "風之都"
           ],
           "answer": 1,
-          "explain": "仙台市官方多語概要寫道，這座城市以「杜之都」為人所知，指市區綠地與自然相調和的意象。",
+          "explain": "官方多語概要以「杜之都」稱呼這座城市。",
           "source_label": "仙台市官方網站：仙台市的概要（多語）",
           "source_url": "https://www.city.sendai.jp/koryu/foreignlanguage/jp/index.html",
           "source_quote": "大都市でありながら、自然と調和した「杜の都」として知られています。",
@@ -1096,7 +1096,7 @@
       "nodes": [
         "008029"
       ],
-      "intro": "旅客走進廣島車站一帶，就會見到太田川下游分成數條河道。廣島市是政令指定都市，市區在該縣西側，車站附近也能看到分出的水路。",
+      "intro": "旅客走進廣島市區，就會見到太田川下游分成數條河道。廣島市是政令指定都市，市區在該縣西側；沿河走一走，也能看到分出的水路。",
       "intro_chars": 60,
       "sources": [
         {
