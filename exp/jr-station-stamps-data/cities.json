@@ -46,7 +46,7 @@
           "explain": "依港區官方地勢頁，這個區外側對著東京灣。",
           "source_label": "港區官方網站：港區的地勢",
           "source_url": "https://www.city.minato.tokyo.jp/soumu/kuse/gaiyo/chise.html",
-          "source_quote": "東京湾に面しています。",
+          "source_quote": "港区は、東京都のほぼ南東部に位置し、東京湾に面しています。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-minato-01"
@@ -87,7 +87,7 @@
         {
           "label": "墨田區官方網站：區名由來",
           "url": "https://www.city.sumida.lg.jp/faq/kuseijoho/gyousei_zenpan/1460.html",
-          "quote": "“墨堤”の呼び名の「墨」からと、“隅田川”の名の「田」から",
+          "quote": "それは、昔から広く人々に親しまれてきた隅田川堤の通称“墨堤”の呼び名の「墨」からと、“隅田川”の名の「田」からの2字を選んで名付けられたものです。",
           "checked": "2026-11-30"
         },
         {
@@ -109,7 +109,7 @@
           "explain": "墨田這個區名裡的「田」，來自隅田川的名字；「墨」則來自河堤通稱墨堤。",
           "source_label": "墨田區官方網站：區名由來",
           "source_url": "https://www.city.sumida.lg.jp/faq/kuseijoho/gyousei_zenpan/1460.html",
-          "source_quote": "“墨堤”の呼び名の「墨」からと、“隅田川”の名の「田」から",
+          "source_quote": "それは、昔から広く人々に親しまれてきた隅田川堤の通称“墨堤”の呼び名の「墨」からと、“隅田川”の名の「田」からの2字を選んで名付けられたものです。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-sumida-01"
@@ -149,13 +149,19 @@
       "nodes": [
         "003828"
       ],
-      "intro": "從原宿車站的剪票口走出來，步行沒多遠就可以到明治神宮。同一區裡，明治神宮和代代木公園相鄰，是旅客一出站就能見到的開闊地。",
-      "intro_chars": 60,
+      "intro": "依明治神宮官方說明，從原宿車站步行約 1 分鐘，就可以到明治神宮。同一區裡，明治神宮和代代木公園相鄰。",
+      "intro_chars": 51,
       "sources": [
+        {
+          "label": "明治神宮官方網站：初詣",
+          "url": "https://www.meijijingu.or.jp/hatsumoude/",
+          "quote": "",
+          "checked": "2026-11-30"
+        },
         {
           "label": "澀谷區官方網站：地理",
           "url": "https://www.city.shibuya.tokyo.jp/kusei/shibuyaku/introduction/geo.html",
-          "quote": "中心部に、明治神宮・代々木公園という大きな緑地があり",
+          "quote": "中心部に、明治神宮・代々木公園という大きな緑地があり、新宿御苑の一部を加えると、全体の10分の1を緑地が占めています。",
           "checked": "2026-11-30"
         },
         {
@@ -193,7 +199,7 @@
           "explain": "依澀谷區官方公布的數字，這個區面積約 15.11 平方公里。",
           "source_label": "澀谷區官方網站：地理",
           "source_url": "https://www.city.shibuya.tokyo.jp/kusei/shibuyaku/introduction/geo.html",
-          "source_quote": "15.11平方キロメートル",
+          "source_quote": "面積 15.11平方キロメートル",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-shibuya-02"
@@ -240,7 +246,7 @@
           "explain": "依千代田區官方說明，皇居位於本區。",
           "source_label": "千代田區官方網站：區的位置、面積、人口",
           "source_url": "https://www.city.chiyoda.lg.jp/koho/kuse/gaiyo/yokoso/ichi.html",
-          "source_quote": "区の中央には、皇居のある「千代田区千代田」があり",
+          "source_quote": "区の中央には、皇居のある「千代田区千代田」があり、その面積は約1.42平方キロメートルで、区の約12パーセントを占めています。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-chiyoda-01"
@@ -281,7 +287,7 @@
         {
           "label": "橫濱市官方網站：橫濱市的足跡（簡年表）",
           "url": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/gaiyo/ayumi/chronological-table.html",
-          "quote": "明治22(1889)年4月 横浜に市制がしかれる",
+          "quote": "明治22(1889)年4月 横浜に市制がしかれる（人口116,193人・面積5．40 km2）。",
           "checked": "2026-11-30"
         },
         {
@@ -355,7 +361,7 @@
         {
           "label": "台東區官方網站：台東區的位置與面積",
           "url": "https://www.city.taito.lg.jp/kusei/shokai/abouttaito/tisei/ititomenseki.html",
-          "quote": "東京23区部の中心よりやや東側に位置し",
+          "quote": "台東区の位置は、東経139度46分47秒、北緯35度42分46.5秒（上野公園7番20号、国立科学博物館）で、東京23区部の中心よりやや東側に位置し、南は千代田区と神田川を隔てて中央区に接し、西は文京区、北は荒川区、東は隅田川を境にして姉妹区の墨田区に隣接しています。",
           "checked": "2026-11-30"
         },
         {
@@ -393,7 +399,7 @@
           "explain": "依台東區官方資料（該頁更新日為 2015 年 4 月 1 日），這個區面積約 10.11 平方公里，是東京 23 區裡面積最小的。",
           "source_label": "台東區官方網站：台東區的位置與面積",
           "source_url": "https://www.city.taito.lg.jp/kusei/shokai/abouttaito/tisei/ititomenseki.html",
-          "source_quote": "面積は、10.11平方キロメートルと23区で最も狭く",
+          "source_quote": "面積は、10.11平方キロメートルと23区で最も狭く、区部の1.6％、東京都全体の0.46％を占めています。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-taito-02"
@@ -418,7 +424,7 @@
         {
           "label": "京都市伏見區官方網站：伏見區的概要",
           "url": "https://www.city.kyoto.lg.jp/fushimi/page/0000013282.html",
-          "quote": "京都市の南東部に位置する伏見区は、昭和6年に伏見市、深草町、醍醐村など9市町村と京都市との合併・編入によって誕生し",
+          "quote": "京都市の南東部に位置する伏見区は、昭和6年に伏見市、深草町、醍醐村など9市町村と京都市との合併・編入によって誕生し、昭和25年に羽束師村、久我村を、昭和32年に淀町を編入し、現在に至っています。",
           "checked": "2026-11-30"
         },
         {
@@ -440,7 +446,7 @@
           "explain": "依伏見區官方概要，這個區在昭和 6 年（1931 年）設立。",
           "source_label": "京都市伏見區官方網站：伏見區的概要",
           "source_url": "https://www.city.kyoto.lg.jp/fushimi/page/0000013282.html",
-          "source_quote": "昭和6年に伏見市、深草町、醍醐村など9市町村と京都市との合併・編入によって誕生し",
+          "source_quote": "京都市の南東部に位置する伏見区は、昭和6年に伏見市、深草町、醍醐村など9市町村と京都市との合併・編入によって誕生し、昭和25年に羽束師村、久我村を、昭和32年に淀町を編入し、現在に至っています。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-fushimi-01"
@@ -456,7 +462,7 @@
           "explain": "伏見區在京都市的東南部。",
           "source_label": "京都市伏見區官方網站：伏見區的概要",
           "source_url": "https://www.city.kyoto.lg.jp/fushimi/page/0000013282.html",
-          "source_quote": "京都市の南東部に位置する伏見区は",
+          "source_quote": "京都市の南東部に位置する伏見区は、昭和6年に伏見市、深草町、醍醐村など9市町村と京都市との合併・編入によって誕生し、昭和25年に羽束師村、久我村を、昭和32年に淀町を編入し、現在に至っています。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-fushimi-02"
@@ -593,7 +599,7 @@
           "explain": "依中京區官方介紹，世界遺產元離宮二條城在這個區。",
           "source_label": "京都市中京區官方網站：簡單介紹！中京講座",
           "source_url": "https://www.city.kyoto.lg.jp/nakagyo/page/0000318167.html",
-          "source_quote": "世界遺産・元離宮二条城",
+          "source_quote": "官公庁、政治・経済団体、金融機関、オフィスなどが集中する経済の中心地である一方で、世界遺産・元離宮二条城などの文化財や昔から市民の生活を支えてきた商店街が数多く存在します。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-nakagyo-02"
@@ -640,7 +646,7 @@
           "explain": "依別府市官方概要，別府市位於大分縣東海岸一帶。",
           "source_label": "別府市官方網站：別府市的概要",
           "source_url": "https://www.city.beppu.oita.jp/sisei/sinogaiyou/detail2.html",
-          "source_quote": "大分県の東海岸のほぼ中央に位置し",
+          "source_quote": "別府市は、九州の北東部、瀬戸内海に面した大分県の東海岸のほぼ中央に位置し、阿蘇くじゅう国立公園に属する由布・鶴見岳の麓で裾野をなだらかに別府湾へと広げる扇状地特有の地形により、緑豊かな山々や高原と波静かな別府湾に囲まれた美しい景観を誇り、大地から立ちのぼる「湯けむり」は別府を象徴する風景として市民はもちろん観光客からも親しまれている歴史と文化あふれる国際観光温泉文化都市です。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-beppu-01"
@@ -656,7 +662,7 @@
           "explain": "依別府市官方概要，市區周圍有別府灣。",
           "source_label": "別府市官方網站：別府市的概要",
           "source_url": "https://www.city.beppu.oita.jp/sisei/sinogaiyou/detail2.html",
-          "source_quote": "波静かな別府湾に囲まれた美しい景観を誇り",
+          "source_quote": "別府市は、九州の北東部、瀬戸内海に面した大分県の東海岸のほぼ中央に位置し、阿蘇くじゅう国立公園に属する由布・鶴見岳の麓で裾野をなだらかに別府湾へと広げる扇状地特有の地形により、緑豊かな山々や高原と波静かな別府湾に囲まれた美しい景観を誇り、大地から立ちのぼる「湯けむり」は別府を象徴する風景として市民はもちろん観光客からも親しまれている歴史と文化あふれる国際観光温泉文化都市です。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-beppu-02"
@@ -675,8 +681,8 @@
       "nodes": [
         "009813"
       ],
-      "intro": "旅客走到浦上這一站，就已經在長崎市區。出了車站往前走，四周是日常市街與往來人潮；大家多半在這裡下車，再轉往想去的其他地點。",
-      "intro_chars": 61,
+      "intro": "旅客走到浦上這一站，就已經在長崎市區。依維基資料，這座城市在 1889 年 4 月 1 日施行市制。",
+      "intro_chars": 50,
       "sources": [
         {
           "label": "長崎市官方網站：港",
@@ -787,7 +793,7 @@
           "explain": "依北九州市官方「7 區的介紹」，本市於 1963 年 2 月 10 日由上述五市合併成立。維基資料「北九州市」項目（Q188806，不是小倉北區）屬性 P571 也是同一天。",
           "source_label": "北九州市官方網站：7 區的介紹",
           "source_url": "https://www.city.kitakyushu.lg.jp/category/90000752.html",
-          "source_quote": "1963年（昭和38年）2月10日に門司市、小倉市、若松市、八幡市、戸畑市の五市が合併し",
+          "source_quote": "北九州市は、1963年（昭和38年）2月10日に門司市、小倉市、若松市、八幡市、戸畑市の五市が合併し、九州初の政令指定都市として誕生しました。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-kokurakita-02",
@@ -811,8 +817,8 @@
       "nodes": [
         "010031"
       ],
-      "intro": "旅客走到鹿兒島車站前，就能望見對岸還在活動的活火山櫻島，中間隔著一片海灣。出站之後，市街就在跟前，天氣晴朗時山形很清楚。",
-      "intro_chars": 60,
+      "intro": "鹿兒島市有一座還在活動的活火山櫻島，與市區隔著海灣。依市府櫻島町頁，櫻島與市區相距約 3.8 公里。",
+      "intro_chars": 50,
       "sources": [
         {
           "label": "鹿兒島市官方網站：位置、地形、氣象",
@@ -823,7 +829,7 @@
         {
           "label": "鹿兒島市官方網站：櫻島町",
           "url": "https://www.city.kagoshima.lg.jp/kikakuzaisei/kikaku/seisaku-s/shise/shokai/box-02/sakurajima.html",
-          "quote": "",
+          "quote": "桜島は鹿児島県のほぼ中央に位置（東経130度38分、北緯31度36分）し、鹿児島湾の中部で鹿児島市の対岸3.8kmにある活火山「桜島」の西半分を占め、ほぼ全域が霧島屋久国立公園に指定されています。",
           "checked": "2026-11-30"
         },
         {
@@ -856,17 +862,17 @@
           }
         },
         {
-          "prompt": "從鹿兒島站前望過去，櫻島對岸隔著哪一個灣？",
+          "prompt": "活火山櫻島與鹿兒島市區隔著哪一個灣？",
           "options": [
             "別府灣",
             "鹿兒島灣",
             "東京灣"
           ],
           "answer": 1,
-          "explain": "站前望過去，對岸是櫻島，中間隔著鹿兒島灣。",
-          "source_label": "鹿兒島市官方網站：位置、地形、氣象",
-          "source_url": "https://www.city.kagoshima.lg.jp/soumu/soumu/soumu/shise/shokai/chike.html",
-          "source_quote": "市街地は、鹿児島湾に流入している甲突川等の河川により形成された小平野部にあり",
+          "explain": "櫻島是還在活動的活火山，與鹿兒島市區隔著鹿兒島灣，兩地相距約 3.8 公里。",
+          "source_label": "鹿兒島市官方網站：櫻島町",
+          "source_url": "https://www.city.kagoshima.lg.jp/kikakuzaisei/kikaku/seisaku-s/shise/shokai/box-02/sakurajima.html",
+          "source_quote": "桜島は鹿児島県のほぼ中央に位置（東経130度38分、北緯31度36分）し、鹿児島湾の中部で鹿児島市の対岸3.8kmにある活火山「桜島」の西半分を占め、ほぼ全域が霧島屋久国立公園に指定されています。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-kagoshima-02"
@@ -891,7 +897,7 @@
         {
           "label": "熊本市官方網站：熊本市的概要",
           "url": "https://www.city.kumamoto.jp/kiji00371347/index.html",
-          "quote": "熊本市は、九州の中央、熊本県のほぼ中央部に位置する。 有明海に面し",
+          "quote": "熊本市は、九州の中央、熊本県のほぼ中央部に位置する。有明海に面し、坪井川・白川・緑川の3水系の下流部に形成された熊本平野の大部分を占めている。",
           "checked": "2026-11-30"
         },
         {
@@ -959,7 +965,7 @@
         {
           "label": "札幌市官方網站：札幌市的概略",
           "url": "https://www.city.sapporo.jp/city/aramashi/",
-          "quote": "北海道・石狩平野の南西部に位置する札幌市は",
+          "quote": "北海道・石狩平野の南西部に位置する札幌市は、大正11年（1922年）8月1日の市制施行以来、近隣町村との度重なる合併・編入によって、市域を拡大してきました。",
           "checked": "2026-11-30"
         },
         {
@@ -987,7 +993,7 @@
           "explain": "依札幌市官方概略，札幌市位於北海道、石狩平野的西南部。",
           "source_label": "札幌市官方網站：札幌市的概略",
           "source_url": "https://www.city.sapporo.jp/city/aramashi/",
-          "source_quote": "北海道・石狩平野の南西部に位置する札幌市は",
+          "source_quote": "北海道・石狩平野の南西部に位置する札幌市は、大正11年（1922年）8月1日の市制施行以来、近隣町村との度重なる合併・編入によって、市域を拡大してきました。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-sapporo-01"
@@ -1028,7 +1034,7 @@
         {
           "label": "仙台市官方網站：仙台市是什麼樣的地方",
           "url": "https://www.city.sendai.jp/invest/profile/city.html",
-          "quote": "東北地方で唯一の政令指定都市である仙台市は、109万人の人口を擁し",
+          "quote": "東北地方で唯一の政令指定都市である仙台市は、109万人の人口を擁し、首都圏からの良好なアクセスもあいまって、周辺市町村を含めて約150万人の仙台都市圏を形成し、東北地方の商業の中心となっています。",
           "checked": "2026-11-30"
         },
         {
@@ -1102,7 +1108,7 @@
         {
           "label": "廣島市官方網站：廣島市的水產業的概要",
           "url": "https://www.city.hiroshima.lg.jp/business/sangyo/1021494/1026486/1017709.html",
-          "quote": "広島市街地で6本の河川に分流して、広島湾に注ぐ",
+          "quote": "広島市の内水面漁業の主な場である太田川は、その源を中国山地の冠山（廿日市市 標高1,339m）に発し、柴木川、筒賀川、滝山川、水内川、根谷川及び三篠川などが合流しながら南下し、広島市街地で6本の河川に分流して、広島湾に注ぐ1級河川です。",
           "checked": "2026-11-30"
         },
         {
@@ -1151,7 +1157,7 @@
           "explain": "依市勢要覽，市區面對廣島灣。依市府水產頁，太田川流到市區後分成數條河道，再注入廣島灣。",
           "source_label": "廣島市官方網站：廣島市的水產業的概要",
           "source_url": "https://www.city.hiroshima.lg.jp/business/sangyo/1021494/1026486/1017709.html",
-          "source_quote": "広島市街地で6本の河川に分流して、広島湾に注ぐ",
+          "source_quote": "広島市の内水面漁業の主な場である太田川は、その源を中国山地の冠山（廿日市市 標高1,339m）に発し、柴木川、筒賀川、滝山川、水内川、根谷川及び三篠川などが合流しながら南下し、広島市街地で6本の河川に分流して、広島湾に注ぐ1級河川です。",
           "source_checked": "2026-11-30",
           "reward": 300,
           "id": "city-hiroshima-02"

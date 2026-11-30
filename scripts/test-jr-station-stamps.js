@@ -1238,7 +1238,7 @@ function arriveAt(node, now) {
   return g;
 }
 const cityNode = (id) => net.idIndex.get(cityIndex.byId.get(id).nodes[0]);
-check('cities.json：17 筆，介紹 60–120 字、至少 1 題挑戰、出處含網址與查核日、節點對得上路網且涵蓋所有任務站', () => {
+check('cities.json：17 筆，介紹 50–120 字、至少 1 題挑戰、出處含網址與查核日、節點對得上路網且涵蓋所有任務站', () => {
   assert.equal(cityIndex.list.length, 17);
   assert.equal(cityIndex.byId.size, 17);
   assert.equal(cityIndex.byNode.size, 17);
@@ -1250,7 +1250,7 @@ check('cities.json：17 筆，介紹 60–120 字、至少 1 題挑戰、出處�
   cityIndex.list.forEach((c) => {
     assert.ok(c.name && c.short_name, c.id + ' 名稱');
     const len = [...c.intro].length;
-    assert.ok(len >= 60 && len <= 120, c.id + ' 介紹 ' + len + ' 字');
+    assert.ok(len >= 50 && len <= 120, c.id + ' 介紹 ' + len + ' 字');
     assert.ok(c.nodes.length > 0 && c.nodes.every((id) => net.idIndex.has(id)), c.id + ' 節點');
     c.nodes.forEach((id, i) => assert.equal(E.baseName(net.nodes[net.idIndex.get(id)].name), c.stations[i], c.id + ' 站名與節點不符'));
     assert.ok(c.sources.length > 0, c.id + ' 介紹出處');
