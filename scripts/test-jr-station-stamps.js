@@ -1191,7 +1191,7 @@ check('主題：漢字規則優先，沒命中時依站名雜湊穩定分配；�
 console.log('禁用字樣與任務檔');
 check('引擎、頁面、資料、README 不出現那兩個拉丁字母', () => {
   const banned = new RegExp('\\b' + String.fromCharCode(74, 82) + '\\b');
-  const files = ['exp/jr-station-stamps-data/engine.js', 'exp/jr-station-stamps-data/network.json', 'exp/jr-station-stamps-data/README.md', 'exp/jr-station-stamps-data/missions.json', 'exp/jr-station-stamps.html'];
+  const files = ['exp/jr-station-stamps-data/engine.js', 'exp/jr-station-stamps-data/network.json', 'exp/jr-station-stamps-data/README.md', 'exp/jr-station-stamps-data/missions.json', 'exp/jr-station-stamps-data/cities.json', 'exp/index.html', 'exp/jr-station-stamps.html'];
   files.forEach((rel) => {
     const abs = path.join(ROOT, rel);
     assert.ok(fs.existsSync(abs), '缺檔案 ' + rel);
@@ -1226,6 +1226,187 @@ check('missions.json 格式（' + path.relative(ROOT, missionsPath) + '）', () 
   console.log('    ' + list.length + ' 題、' + new Set(list.map((m) => m.bank)).size + ' 個題庫、地區 ' + [...new Set(list.map((m) => m.region))].join('、') + '、任務站 ' + missionIndex.nodeSet.size);
 });
 
+console.log('城市介紹與挑戰');
+const citiesJson = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'cities.json'), 'utf8'));
+const cityIndex = E.buildCityIndex(net, citiesJson);
+// 走一步就到 node 的對局（從鄰站出發），抵達後在冷卻中
+function arriveAt(node, now) {
+  const from = net.adj[node].map((x) => x[0])[0];
+  const end = net.mainNodes.find((v) => v !== from && v !== node && !cityIndex.byNode.has(v));
+  const g = E.newGame(net, { start: from, end, distKm: 200, storyPromise: false }, now, {});
+  moveTo(g, node, now);
+  return g;
+}
+const cityNode = (id) => net.idIndex.get(cityIndex.byId.get(id).nodes[0]);
+check('cities.json：17 筆，介紹 50–120 字、至少 1 題挑戰、出處含網址與查核日、節點對得上路網且涵蓋所有任務站', () => {
+  assert.equal(cityIndex.list.length, 17);
+  assert.equal(cityIndex.byId.size, 17);
+  assert.equal(cityIndex.byNode.size, 17);
+  assert.deepEqual([...cityIndex.byNode.keys()].sort(), [...E.buildMissionIndex(net, JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'missions.json'), 'utf8'))).nodeSet].sort());
+  const https = /^https:\/\/[^\s/]+\.[^\s/]+\/\S*$/;
+  const date = /^\d{4}-\d{2}-\d{2}$/;
+  const ids = new Set();
+  const prompts = new Set(missionIndex.list.map((m) => m.prompt));
+  cityIndex.list.forEach((c) => {
+    assert.ok(c.name && c.short_name, c.id + ' 名稱');
+    const len = [...c.intro].length;
+    assert.ok(len >= 50 && len <= 120, c.id + ' 介紹 ' + len + ' 字');
+    assert.ok(c.nodes.length > 0 && c.nodes.every((id) => net.idIndex.has(id)), c.id + ' 節點');
+    c.nodes.forEach((id, i) => assert.equal(E.baseName(net.nodes[net.idIndex.get(id)].name), c.stations[i], c.id + ' 站名與節點不符'));
+    assert.ok(c.sources.length > 0, c.id + ' 介紹出處');
+    c.sources.forEach((x) => assert.ok(x.label && https.test(x.url) && date.test(x.checked), c.id + ' 介紹出處 ' + x.url));
+    assert.ok(c.challenges.length >= 1, c.id + ' 挑戰');
+    c.challenges.forEach((q) => {
+      assert.ok(q.id && !ids.has(q.id), '挑戰識別碼 ' + q.id);
+      ids.add(q.id);
+      assert.ok(q.prompt && !prompts.has(q.prompt), q.id + ' 題幹');
+      prompts.add(q.prompt);
+      assert.ok(q.options.length === 3 && new Set(q.options).size === 3, q.id + ' 選項');
+      assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 3, q.id + ' 正解');
+      assert.equal(q.reward, 300, q.id + ' 報酬');
+      assert.ok(q.explain && q.source_label && https.test(q.source_url) && date.test(q.source_checked), q.id + ' 解說與出處');
+    });
+  });
+  assert.equal(cityIndex.challengeById.size, ids.size);
+});
+check('冷卻中可作答城市挑戰：答對加旅費、同題不能再領、第二題仍可作答；答錯不扣旅費也不能再領', () => {
+  const node = cityNode('city-minato');
+  const g = arriveAt(node, T0);
+  assert.equal(E.canRoll(g, T0 + 1), false, '應在冷卻中');
+  assert.equal(E.cityFor(g, cityIndex).id, 'city-minato');
+  const [q1, q2] = E.cityChallengesFor(g, cityIndex).map((x) => x.challenge);
+  assert.deepEqual(E.cityChallengesFor(g, cityIndex).map((x) => x.status), ['open', 'open']);
+  const money = g.money;
+  const cool = g.cooldownUntil;
+  const mission = g.earnedMission;
+  [-1, 3, 1.5, NaN, undefined, '1'].forEach((bad) => assert.equal(E.answerCityChallenge(g, cityIndex, q1.id, bad, T0 + 1).ok, false));
+  assert.deepEqual(E.answerCityChallenge(g, cityIndex, q1.id, q1.answer, T0 + 1), { ok: true, correct: true, reward: 300, answer: q1.answer, explain: q1.explain });
+  assert.equal(g.money, money + 300);
+  assert.equal(g.earnedCity, 300);
+  assert.equal(g.earnedMission, mission, '不混進見聞任務收入');
+  assert.equal(g.cooldownUntil, cool, '不影響冷卻');
+  assert.equal(E.answerCityChallenge(g, cityIndex, q1.id, q1.answer, T0 + 2).ok, false, '同題不能再領');
+  assert.equal(g.money, money + 300);
+  const wrong = E.answerCityChallenge(g, cityIndex, q2.id, (q2.answer + 1) % 3, T0 + 3);
+  assert.deepEqual([wrong.ok, wrong.correct, wrong.reward, wrong.answer], [true, false, 0, q2.answer]);
+  assert.equal(g.money, money + 300, '答錯不扣旅費');
+  assert.equal(E.answerCityChallenge(g, cityIndex, q2.id, q2.answer, T0 + 4).ok, false, '答錯後本局不能再領');
+  assert.deepEqual(E.cityChallengesFor(g, cityIndex).map((x) => x.status), ['correct', 'wrong']);
+  const s = E.summary(g, net);
+  assert.deepEqual([s.cityCorrect, s.cityTried, s.earnedCity], [1, 2, 300]);
+  // 存檔往返後仍合格、仍是已作答
+  const back = JSON.parse(JSON.stringify(g));
+  const v = E.validateGame(net, back);
+  assert.ok(v.ok, v.errors.join('；'));
+  assert.equal(E.answerCityChallenge(back, cityIndex, q1.id, q1.answer, T0 + 5).ok, false);
+});
+check('換站就換介紹與挑戰，別站的題不能答；走回來已完成的仍完成；新局清空；結束後不能再領', () => {
+  const node = cityNode('city-sapporo');
+  const g = arriveAt(node, T0);
+  const [q1, q2] = cityIndex.byId.get('city-sapporo').challenges;
+  assert.ok(E.answerCityChallenge(g, cityIndex, q1.id, q1.answer, T0).correct);
+  const other = cityIndex.byId.get('city-sendai').challenges[0];
+  assert.equal(E.answerCityChallenge(g, cityIndex, other.id, other.answer, T0).ok, false, '不在該站');
+  assert.equal(E.answerCityChallenge(g, cityIndex, '__proto__', 0, T0).ok, false);
+  const plain = net.adj[node].map((x) => x[0]).find((v) => !cityIndex.byNode.has(v));
+  moveTo(g, plain, T0 + 1);
+  assert.equal(E.cityFor(g, cityIndex), null);
+  assert.deepEqual(E.cityChallengesFor(g, cityIndex), []);
+  assert.equal(E.answerCityChallenge(g, cityIndex, q2.id, q2.answer, T0 + 1).ok, false, '已離開');
+  moveTo(g, cityNode('city-sendai'), T0 + 2);
+  assert.equal(E.cityFor(g, cityIndex).id, 'city-sendai');
+  moveTo(g, node, T0 + 3);
+  assert.deepEqual(E.cityChallengesFor(g, cityIndex).map((x) => x.status), ['correct', 'open']);
+  assert.equal(E.answerCityChallenge(g, cityIndex, q1.id, q1.answer, T0 + 3).ok, false);
+  const fresh = E.newGame(net, { start: node, end: plain, distKm: 1, storyPromise: false }, T0, {});
+  assert.deepEqual([fresh.cityAnswers, fresh.earnedCity], [{}, 0]);
+  const before = g.money;
+  E.endGame(g, T0 + 4);
+  assert.equal(E.answerCityChallenge(g, cityIndex, q2.id, q2.answer, T0 + 4).ok, false);
+  assert.equal(g.money, before);
+  // 旅費封頂
+  fresh.money = E.MAX_MONEY;
+  assert.ok(E.answerCityChallenge(fresh, cityIndex, q1.id, q1.answer, T0).correct);
+  assert.equal(fresh.money, E.MAX_MONEY);
+});
+check('舊存檔沒有城市欄位可載入、可作答；壞的城市欄位驗證不合格，但整理後只丟壞的部分、整局仍可玩', () => {
+  const g = arriveAt(cityNode('city-minato'), T0);
+  const [q1, q2] = cityIndex.byId.get('city-minato').challenges;
+  const old = JSON.parse(JSON.stringify(g));
+  delete old.cityAnswers;
+  delete old.earnedCity;
+  assert.ok(E.validateGame(net, old).ok);
+  assert.equal(E.summary(old, net).earnedCity, 0);
+  assert.deepEqual(E.cityChallengesFor(old, cityIndex).map((x) => x.status), ['open', 'open']);
+  assert.ok(E.answerCityChallenge(old, cityIndex, q1.id, q1.answer, T0).correct);
+  assert.ok(E.validateGame(net, old).ok);
+  assert.equal(old.earnedCity, 300);
+
+  E.answerCityChallenge(g, cityIndex, q1.id, q1.answer, T0);
+  const text = JSON.stringify(g);
+  const bad = (fn) => { const x = JSON.parse(text); fn(x); return x; };
+  const cases = {
+    'cityAnswers 是陣列': bad((x) => { x.cityAnswers = []; }),
+    'cityAnswers 是 null': bad((x) => { x.cityAnswers = null; }),
+    'cityAnswers 是字串': bad((x) => { x.cityAnswers = 'x'; }),
+    '一筆是 null': bad((x) => { x.cityAnswers[q2.id] = null; }),
+    '一筆缺欄': bad((x) => { x.cityAnswers[q2.id] = { correct: true }; }),
+    'reward 超過上限': bad((x) => { x.cityAnswers[q2.id] = { ...x.cityAnswers[q1.id], reward: 1e308 }; }),
+    'choice 越界': bad((x) => { x.cityAnswers[q2.id] = { ...x.cityAnswers[q1.id], choice: 99 }; }),
+    'constructor 鍵': bad((x) => { x.cityAnswers.constructor = { ...x.cityAnswers[q1.id] }; }),
+    '__proto__ 鍵': JSON.parse(text.replace('"cityAnswers":{', '"cityAnswers":{"__proto__":{"node":0,"t":0,"choice":0,"correct":true,"reward":1},')),
+    '鍵過長': bad((x) => { x.cityAnswers['k'.repeat(5000)] = { ...x.cityAnswers[q1.id] }; }),
+    'earnedCity 是字串': bad((x) => { x.earnedCity = '300'; }),
+    'earnedCity 負數': bad((x) => { x.earnedCity = -1; }),
+  };
+  Object.entries(cases).forEach(([label, x]) => {
+    assert.equal(E.validateGame(net, x).ok, false, label + ' 應不合格');
+    const money = x.money;
+    const kept = JSON.stringify(x.stamps);
+    assert.ok(E.repairCityFields(net, x) > 0, label);
+    const v = E.validateGame(net, x);
+    assert.ok(v.ok, label + '：' + v.errors.join('；'));
+    assert.equal(x.money, money);
+    assert.equal(JSON.stringify(x.stamps), kept);
+    if (!/^cityAnswers 是/.test(label)) assert.equal(E.cityChallengesFor(x, cityIndex)[0].status, 'correct', label + '：好的紀錄要留著');
+    assert.equal(E.cityChallengesFor(x, cityIndex)[1].status, 'open', label);
+  });
+  // 好的存檔整理後不變；整理不會放行其他欄位的壞資料
+  const good = JSON.parse(text);
+  assert.equal(E.repairCityFields(net, good), 0);
+  assert.equal(JSON.stringify(good), text);
+  const otherBad = bad((x) => { x.money = 'x'; });
+  E.repairCityFields(net, otherBad);
+  assert.equal(E.validateGame(net, otherBad).ok, false);
+  assert.equal(E.repairCityFields(net, null), 0);
+});
+check('改寫的 11 題不再問日期或世紀；同一站沒有兩題問同一項目的同一屬性', () => {
+  const rewritten = ['m006', 'm008', 'm014', 'm016', 'm018', 'm028', 'm030', 'm032', 'm034', 'm038', 'm040'];
+  const list = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'missions.json'), 'utf8')).missions;
+  const dateProps = new Set(['P571', 'P1619']);
+  rewritten.forEach((id) => {
+    const m = list.find((x) => x.id === id);
+    assert.ok(m, id);
+    assert.ok(!dateProps.has(m.wikidata.property), id + ' 仍用日期屬性 ' + m.wikidata.property);
+    assert.ok(!/世紀|哪一天|日期|幾月幾日|哪一年/.test(m.prompt), id + ' 題幹：' + m.prompt);
+    assert.equal(m.source_checked, '2026-11-30', id);
+    assert.equal(m.reason, undefined, id + ' 不帶改寫說明欄');
+    assert.ok(list.some((x) => x.id !== id && x.bank === m.bank), id + ' 應有同題庫的另一題');
+  });
+  const seen = new Map();
+  list.forEach((m) => m.nodes.forEach((node) => {
+    const k = node + '|' + m.wikidata.qid + '|' + m.wikidata.property;
+    assert.ok(!seen.has(k), m.id + ' 與 ' + seen.get(k) + ' 同站問同一事實');
+    seen.set(k, m.id);
+    // 啟用、開放與創建日期也視為同一類，不在同題庫重複
+    if (dateProps.has(m.wikidata.property)) {
+      const d = m.bank + '|date';
+      assert.ok(!seen.has(d), m.id + ' 與 ' + seen.get(d) + ' 同題庫都問日期');
+      seen.set(d, m.id);
+    }
+  }));
+});
+
 console.log('頁面靜態檢查');
 const html = fs.readFileSync(path.join(ROOT, 'exp/jr-station-stamps.html'), 'utf8');
 const pageText = html
@@ -1242,7 +1423,7 @@ check('頁面：語言、標題、viewport、Leaflet 1.7.1 含 integrity、載�
   assert.ok(/unpkg\.com\/leaflet@1\.7\.1\/dist\/leaflet\.css"\s+integrity="sha512-/.test(html));
   assert.ok(html.includes('src="jr-station-stamps-data/engine.js"'));
   assert.ok(html.includes('window.StampTripEngine'));
-  ['jr-station-stamps-data/network.json', 'jr-station-stamps-data/missions.json', '../data/static.json'].forEach((u) => assert.ok(html.includes("'" + u + "'"), u));
+  ['jr-station-stamps-data/network.json', 'jr-station-stamps-data/missions.json', 'jr-station-stamps-data/cities.json', '../data/static.json'].forEach((u) => assert.ok(html.includes("'" + u + "'"), u));
   ['listmap-jr-stamps-game-v1', 'listmap-jr-stamps-book-v1', 'listmap-jr-stamps-test-game-v1', 'listmap-jr-stamps-test-book-v1'].forEach((k) => assert.ok(html.includes("'" + k + "'"), k));
   assert.ok(!/fonts\.googleapis|googletagmanager|google-analytics|gtag\(/.test(html), '外部字型或追蹤');
   const ext = [...html.matchAll(/<(?:script|link)[^>]+(?:src|href)="(https?:[^"]+)"/g)].map((m) => m[1]);
@@ -1319,9 +1500,23 @@ check('餘額曲線：同局同小時只計末筆、結束後不補值、限 0..
   assert.equal(c.byElapsedHour[25], undefined, 'hours=26 且第 25 小時有樣本也不得形成 hour 25 格');
   assert.ok(!c.byElapsedHour.some((x) => x.hour > 24));
 });
+check('頁面：城市介紹區塊在擲骰面板內、冷卻文案提到當地介紹與城市挑戰、頁尾說明、載入存檔前先整理城市欄位', () => {
+  assert.ok(/<div id="roll-body"><\/div>\s*<div id="city-area"><\/div>/.test(html));
+  assert.ok(html.includes('可以先看看當地介紹、做城市挑戰'));
+  assert.ok(footText.includes('城市介紹與城市挑戰為 Listmap 自行撰寫，事實附出處與查核日。'));
+  assert.equal((html.match(/E\.repairCityFields\(net, g\);/g) || []).length, 2);
+  assert.ok(/#city-area, #city-area \* \{ overflow-wrap: anywhere;/.test(html));
+  const build = fs.readFileSync(path.join(ROOT, 'scripts/build-site.js'), 'utf8');
+  assert.ok(build.includes("'exp/jr-station-stamps-data/cities.json'"));
+});
+check('README 沒有指向儲存庫外的工作路徑，並說明 cities.json', () => {
+  const readme = fs.readFileSync(path.join(DATA_DIR, 'README.md'), 'utf8');
+  assert.ok(!/packages\/|\/workspace|impl\/evidence/.test(readme));
+  assert.ok(readme.includes('本資料夾另有 `cities.json`（車站所在城市或區的介紹與挑戰）'));
+});
 check('實驗目錄有卡片', () => {
   const idx = fs.readFileSync(path.join(ROOT, 'exp/index.html'), 'utf8');
-  assert.ok(/<li>\s*<a class="card" href="jr-station-stamps\.html">\s*<strong>背包客車站旅程<\/strong>\s*<span>[^<]+<\/span>\s*<\/a>\s*<\/li>/.test(idx));
+  assert.ok(/<li>\s*<a class="card" href="jr-station-stamps\.html">\s*<strong>背包客車站旅程（實驗）<\/strong>\s*<span>[^<]+<\/span>\s*<\/a>\s*<\/li>/.test(idx));
 });
 
 console.log('背包客車站旅程：' + passed + ' 項通過');

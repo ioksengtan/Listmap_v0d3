@@ -1,6 +1,6 @@
 # 背包客車站旅程（實驗）資料說明
 
-本資料夾是實驗頁 `exp/jr-station-stamps.html` 執行時讀取的車站、路網、任務題庫與遊戲引擎。
+本資料夾是實驗頁 `exp/jr-station-stamps.html` 執行時讀取的車站、路網、任務題庫、城市介紹與遊戲引擎。本資料夾另有 `cities.json`（車站所在城市或區的介紹與挑戰）。
 
 ## 來源與署名
 
@@ -26,7 +26,8 @@
 | 檔案 | 內容 | 大小 |
 |---|---|---|
 | `network.json` | 節點（車站群組，含營運公司）、邊（相鄰站）、線名 | 284,539 位元組（gzip 約 96.3 KB） |
-| `missions.json` | 任務題庫：35 題、19 個題庫、17 個車站群組，六個地區（出處見下節） | 24,263 位元組 |
+| `missions.json` | 任務題庫：35 題、19 個題庫、17 個車站群組，六個地區（出處見下節） | 24,596 位元組 |
+| `cities.json` | 車站所在城市或區的介紹與挑戰：17 筆、34 題（出處見「城市介紹與挑戰」） | 40,479 位元組 |
 | `engine.js` | 遊戲引擎（純函式；API 列在檔頭註解；瀏覽器全域名稱 `window.StampTripEngine`） | — |
 
 `network.json` 格式：
@@ -45,12 +46,22 @@
 
 ## 任務出處
 
-`missions.json` 由已逐題核對的任務輸入檔（`packages/game-jr-station-stamps/impl/evidence/missions-verified-input.json`，35 題）經 `scripts/build-jr-station-data.js --missions` 產生，站名解析為 N02-25 群組代碼。
+`missions.json` 的任務輸入檔是已逐題核對的 35 題，經 `scripts/build-jr-station-data.js --missions` 產生，站名解析為 N02-25 群組代碼。
 
-- 事實出處：維基資料（Wikidata）的結構化資料。Wikidata 主命名空間的結構化資料依 CC0 提供（https://www.wikidata.org/wiki/Wikidata:Licensing ）。
+- 2026-11-30 改寫其中 11 題（m006、m008、m014、m016、m018、m028、m030、m032、m034、m038、m040），避免與同站另一題問同一事實；改寫直接寫在 `missions.json`。若用改寫前的輸入檔重跑 `--missions`，這 11 題會被蓋回舊題。
+- 事實出處：維基資料（Wikidata）的結構化資料；m028 另以小倉城官方網站為出處連結。Wikidata 主命名空間的結構化資料依 CC0 提供（https://www.wikidata.org/wiki/Wikidata:Licensing ）。
 - 題目、選項與解說：Listmap 自行撰寫，不抄寫、不近義改寫維基百科正文。
-- 每題附 Wikidata 項目頁連結（`source_url`，例如 https://www.wikidata.org/wiki/Q183536 ）、所用屬性與值（`wikidata.qid`／`property`／`value`），以及查核日 2026-11-29（`source_checked`）。
+- 除 m028 外，每題附 Wikidata 項目頁連結（`source_url`，例如 https://www.wikidata.org/wiki/Q183536 ）、所用屬性與值（`wikidata.qid`／`property`／`value`），以及查核日（`source_checked`；改寫的 11 題為 2026-11-30，其餘為 2026-11-29）。
 - 測試要求每題都有完整 https 出處、查核日、合法正解索引、可解析的站，且 `wikidata.qid` 或 `source_quote` 至少一項非空。
+
+## 城市介紹與挑戰
+
+`cities.json` 有 17 筆，每筆對應一個任務車站所在的城市或區：一段介紹（本版實際 50 到 78 字）與兩題挑戰（答對各 300 旅費）。
+
+- 介紹、題目、選項與解說：Listmap 自行撰寫，不抄寫官方網站或維基百科正文。
+- 事實出處：各城市或區的官方網站與維基資料；每段介紹（`sources`）與每題挑戰（`source_url`）都附出處與查核日（2026-11-30）。
+- `nodes` 是 `network.json` 的群組代碼，只在 N02-25 版內有效。
+- 遊戲規則：冷卻中也可作答；每題每局只能作答一次，答對領一次旅費，答錯不扣旅費、本局不再給獎。
 
 ## 群組代碼與版本
 
@@ -89,8 +100,8 @@
 node scripts/build-jr-station-data.js --station <N02-25_Station.geojson> --section <N02-25_RailroadSection.geojson> [--missions <任務草稿.json>] [--report <報告.json>] [--prefectures <都道府縣界線.geojson>]
 ```
 
-- `--report` 寫出建置報告（端點配對率、3 條孤島連接段、公里異常邊、去前綴與重名清單、多公司共站），不含原始 GeoJSON。本版報告保存在 `packages/game-jr-station-stamps/impl/evidence/build-report.json`，年度更新時可對照。
+- `--report` 寫出建置報告（端點配對率、3 條孤島連接段、公里異常邊、去前綴與重名清單、多公司共站），不含原始 GeoJSON。建置報告可由 `--report` 在本機產出，不放進本資料夾；年度更新時可用來對照。
 
-- 給 `--missions` 時（正式檔用上面的已核對輸入檔），把任務草稿（每題的 `stations` 為 `{name, lat, lng}`）的站名解析成群組代碼（同名節點中取 3 公里內最近者），寫成 `missions.json`。沒給時不動既有的 `missions.json`。
+- 給 `--missions` 時，把任務草稿（每題的 `stations` 為 `{name, lat, lng}`）的站名解析成群組代碼（同名節點中取 3 公里內最近者），寫成 `missions.json`。沒給時不動既有的 `missions.json`。
 - 測試：`node scripts/test-jr-station-stamps.js [--missions <missions.json>]`
 - 模擬：`node scripts/simulate-jr-station-stamps.js --games 200 --pace 1 --seed 1 [--missions <missions.json>]`

@@ -38,6 +38,12 @@
  *   missionStatus(game, missionIndex)    → 'none'|'open'|'retry-after-move'|'done'
  *   answerMission(game, missionIndex, choiceIdx, now) → { ok, correct, reward, answer, explain, retryAfterMove }
  *                                            答錯不扣旅費、不給報酬；抵達另一站後才能再試同題庫；答對後同題庫整局只領一次
+ *   buildCityIndex(net, citiesJson)      → { list, byId, byNode: Map(節點索引 → 城市), challengeById: Map(挑戰識別碼 → { challenge, city }) }
+ *   cityFor(game, cityIndex)             → 目前這站所在的城市或區 | null
+ *   cityChallengesFor(game, cityIndex)   → [{ challenge, status:'open'|'correct'|'wrong', result }]（這站的挑戰與本局狀態）
+ *   answerCityChallenge(game, cityIndex, challengeId, choiceIdx, now) → { ok, correct, reward, answer, explain } | { ok:false, reason }
+ *                                            冷卻中也可作答；每題整局只作答一次：答對領一次旅費，答錯不扣、也不能再領
+ *   repairCityFields(net, game)          → 就地清掉不合格的城市欄位並補上缺欄（載入存檔時先呼叫，壞資料不影響其他進度）；回傳清掉的筆數
  *   validateGame(net, game) / validateBook(net, book) → { ok, errors }
  *   loadStored(storage, key, check, now) → { value, status, error?, backupKey? }（損毀時備份到 key-corrupt-<now>，最多一份）
  *   endGame(game, now)                   → game（提早結束）
@@ -437,6 +443,8 @@
       missionDraw: null,
       earnedBusk: 0,
       earnedMission: 0,
+      cityAnswers: {}, // 城市挑戰識別碼 → { node, t, choice, correct, reward }；有紀錄就代表本局已作答，不再給報酬
+      earnedCity: 0,
       spent: 0,
       distToEndKm: round1(dEnd[pair.start]),
       over: false,
@@ -846,6 +854,58 @@
     return { ok: true, correct: correct, reward: reward, answer: m.answer, explain: m.explain, retryAfterMove: !correct };
   }
 
+  // ---------- 城市介紹與挑戰 ----------
+  function buildCityIndex(net, json) {
+    var list = Array.isArray(json) ? json : (json && json.cities) || [];
+    var byId = new Map();
+    var byNode = new Map();
+    var challengeById = new Map();
+    list.forEach(function (c) {
+      byId.set(c.id, c);
+      (c.nodes || []).forEach(function (id) {
+        var i = net.idIndex.get(id);
+        if (i !== undefined) byNode.set(i, c);
+      });
+      (c.challenges || []).forEach(function (q) { challengeById.set(q.id, { challenge: q, city: c }); });
+    });
+    return { list: list, byId: byId, byNode: byNode, challengeById: challengeById };
+  }
+
+  function cityFor(game, cityIndex) {
+    return (cityIndex && cityIndex.byNode.get(game.cur)) || null;
+  }
+
+  /** 本局對某題城市挑戰的作答紀錄；沒作答過（或舊存檔沒有這個欄位）回傳 null。 */
+  function cityAnswerOf(game, id) {
+    var a = game.cityAnswers;
+    return isObj(a) && Object.prototype.hasOwnProperty.call(a, id) ? a[id] : null;
+  }
+
+  function cityChallengesFor(game, cityIndex) {
+    var city = cityFor(game, cityIndex);
+    return ((city && city.challenges) || []).map(function (q) {
+      var r = cityAnswerOf(game, q.id);
+      return { challenge: q, status: !r ? 'open' : r.correct ? 'correct' : 'wrong', result: r };
+    });
+  }
+
+  /** 回答城市挑戰。不看 canRoll，所以冷卻中也能作答；只能答目前這站的題目，每題整局只作答一次。 */
+  function answerCityChallenge(game, cityIndex, challengeId, choiceIdx, now) {
+    if (game.over) return { ok: false, reason: 'over' };
+    var hit = cityIndex && cityIndex.challengeById.get(challengeId);
+    if (!hit || cityFor(game, cityIndex) !== hit.city) return { ok: false, reason: 'nochallenge' };
+    if (cityAnswerOf(game, challengeId)) return { ok: false, reason: 'done' };
+    var q = hit.challenge;
+    if (!isIdx(q.options.length, choiceIdx)) return { ok: false, reason: 'badchoice' };
+    var correct = choiceIdx === q.answer;
+    var reward = correct ? q.reward : 0; // 答錯不扣既有旅費
+    game.money = capMoney(game.money + reward);
+    game.earnedCity = capMoney((game.earnedCity || 0) + reward);
+    if (!isObj(game.cityAnswers)) game.cityAnswers = {};
+    game.cityAnswers[challengeId] = { node: game.cur, t: now, choice: choiceIdx, correct: correct, reward: reward };
+    return { ok: true, correct: correct, reward: reward, answer: q.answer, explain: q.explain };
+  }
+
   function endGame(game, now) {
     if (!game.over) {
       game.over = true;
@@ -854,6 +914,10 @@
       game.candidates = null;
     }
     return game;
+  }
+
+  function cityRecords(game) {
+    return Object.keys(game.cityAnswers || {}).map(function (k) { return game.cityAnswers[k]; });
   }
 
   function summary(game, net) {
@@ -877,6 +941,9 @@
       money: game.money,
       earnedBusk: game.earnedBusk,
       earnedMission: game.earnedMission,
+      cityCorrect: cityRecords(game).filter(function (x) { return x.correct; }).length,
+      cityTried: cityRecords(game).length,
+      earnedCity: game.earnedCity || 0,
       spent: game.spent,
       gameHours: elapsed / game.hourMs, // 以遊戲小時計（pace=1 時等於真實小時）
       realMs: elapsed,
@@ -903,6 +970,32 @@
   function isTime(x) { return isFin(x) && Math.abs(x) <= MAX_TIME; }
   // 以題庫識別碼為鍵的物件（banks、wrong）不接受這些鍵，避免之後寫入時改到原型
   function isBadKey(k) { return k === '__proto__' || k === 'prototype' || k === 'constructor'; }
+
+  // 城市挑戰紀錄（cityAnswers）的一筆是否合格
+  function cityAnswerOk(n, key, x) {
+    return key.length > 0 && key.length <= MAX_STR && !isBadKey(key) && isObj(x) && isIdx(n, x.node) && isTime(x.t) &&
+      isIdx(10, x.choice) && isBool(x.correct) && inRange(x.reward, MAX_MONEY);
+  }
+
+  /**
+   * 就地整理城市欄位：舊存檔缺欄時補空，不合格的紀錄逐筆清掉，其他進度不動。
+   * 載入存檔時在 validateGame 之前呼叫，避免城市欄位壞掉就讓整局不能玩。回傳清掉的筆數。
+   */
+  function repairCityFields(net, g) {
+    if (!isObj(g)) return 0;
+    var fixed = 0;
+    if (g.cityAnswers === undefined) g.cityAnswers = {};
+    else if (!isObj(g.cityAnswers)) { g.cityAnswers = {}; fixed++; }
+    Object.keys(g.cityAnswers).forEach(function (k) {
+      if (!cityAnswerOk(net.nodes.length, k, g.cityAnswers[k])) { delete g.cityAnswers[k]; fixed++; }
+    });
+    if (g.earnedCity === undefined) g.earnedCity = 0;
+    else if (!inRange(g.earnedCity, MAX_MONEY)) {
+      g.earnedCity = capMoney(cityRecords(g).reduce(function (a, x) { return a + x.reward; }, 0));
+      fixed++;
+    }
+    return fixed;
+  }
 
   /**
    * 驗證對局存檔的結構與型別（必要欄位、陣列、節點索引範圍、有限數值、候選與戳章內容、字串長度）。
@@ -980,6 +1073,14 @@
       if (!isObj(x) || !isStr(x.qid) || !isStr(x.bank) || !isIdx(n, x.node) || !isTime(x.t) || !isBool(x.correct) || !inRange(x.reward, MAX_MONEY) ||
         !(x.choice === undefined || (typeof x.choice === 'number' && x.choice % 1 === 0 && x.choice >= 0 && x.choice < 10))) c.fail('missionLog[' + i + ']');
     });
+    // 城市欄位：舊存檔沒有這兩欄，缺欄視為空
+    if (g.earnedCity !== undefined && !inRange(g.earnedCity, MAX_MONEY)) c.fail('earnedCity');
+    if (g.cityAnswers !== undefined) {
+      if (!isObj(g.cityAnswers)) c.fail('cityAnswers');
+      else Object.keys(g.cityAnswers).forEach(function (k) {
+        if (!cityAnswerOk(n, k, g.cityAnswers[k])) c.fail('cityAnswers.' + k.slice(0, 20));
+      });
+    }
     var d = g.missionDraw;
     if (d !== null) {
       if (!isObj(d) || !isCount(d.step) || !isIdx(n, d.node) ||
@@ -1219,6 +1320,11 @@
     emptyBook: emptyBook,
     loadStored: loadStored,
     answerMission: answerMission,
+    buildCityIndex: buildCityIndex,
+    cityFor: cityFor,
+    cityChallengesFor: cityChallengesFor,
+    answerCityChallenge: answerCityChallenge,
+    repairCityFields: repairCityFields,
     endGame: endGame,
     summary: summary,
     regionOf: regionOf,
