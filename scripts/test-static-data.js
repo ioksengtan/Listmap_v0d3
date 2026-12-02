@@ -1702,6 +1702,7 @@ assert(coverCreditLines('100184', blogHtml)[0] === '照片：Suicasmo／Wikimedi
 assert(coverCreditLines('100189', blogHtml)[0] === '照片：Suicasmo／Wikimedia Commons／CC BY-SA 4.0（本站裁切）', '100189 cropped share image says 本站裁切 (CREDITS.md og row)');
 assert(coverCreditLines('100228', blogHtml)[0] === '照片：Soica2001／Wikimedia Commons／公有領域（本站裁切）', '100228 cropped share image says 本站裁切 (CREDITS.md og row)');
 assert(coverCreditLines('100248', blogHtml)[0] === '照片：Triglav／Wikimedia Commons／CC BY-SA 3.0（本站裁切）', '100248 cropped share image says 本站裁切 (CREDITS.md og row)');
+assert(coverCreditLines('100316', blogHtml)[0] === '照片：Qurren／Wikimedia Commons／CC BY-SA 4.0（本站裁切並加署名條）', '100316 share image says 本站裁切並加署名條 (CREDITS.md og row)');
 assert(coverCreditLines('1024', blogHtml)[0] === '照片：Jirka Matousek／Wikimedia Commons／CC BY 2.0', '1024 caption credit');
 assert(coverCreditLines('100085', blogHtml)[0] === '照片：Photos of Japan／Wikimedia Commons／CC0', '100085 credit comes from CREDITS.md');
 assert(coverCreditLines('100131', blogHtml)[0] === '照片：別府市（別府画像ライブラリー）', '100131 keeps the caption credit without inventing a license');

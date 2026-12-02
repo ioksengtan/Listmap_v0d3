@@ -10,7 +10,7 @@ The photos in this folder are third-party works from Wikimedia Commons. Except f
 | 215800-kawarayu-onsen-station-commons-mister0124.jpg | https://commons.wikimedia.org/wiki/File:JR_Agatsuma_Line_Kawarayu-Onsen_Station_building.jpg | CC BY-SA 4.0 | Mister0124 | 只縮圖 resized only（4304×2360 → 1600×877）；作品原題：JR Agatsuma Line Kawarayu-Onsen Station building |
 | 215802-agatsuma-gorge-mist-commons-pcs34560.jpg | https://commons.wikimedia.org/wiki/File:%E5%90%BE%E5%A6%BB%E6%B8%93%E8%B0%B7%E3%81%AE%E6%9C%9D%E9%9C%A7.JPG | 公眾領域 Public domain（作者 pcs34560 自行釋出，PD-self；自日文維基百科移入 Commons） | pcs34560 | 只縮圖 resized only（3648×5472 → 1067×1600）；作品原題：吾妻渓谷の朝霧 |
 | 215803-kawarayu-oyu-commons-qurren.jpg | https://commons.wikimedia.org/wiki/File:Kawarayu_Onsen_Oyu.jpg | CC BY-SA 4.0（原檔多重授權 GFDL 與 CC BY-SA 4.0/3.0/2.5/2.0/1.0，本站選用 CC BY-SA 4.0） | Qurren | 只縮圖 resized only（5472×3648 → 1600×1067）；作品原題：Kawarayu Onsen Oyu |
-| images/og/100316.jpg | https://commons.wikimedia.org/wiki/File:Yanba_Dam_2021-05_1.jpg | CC BY-SA 4.0 | Qurren | 本站裁切：由封面裁成 1200×630，下方加上署名條 cropped by this site from the cover to 1200×630 with an added credit strip |
+| images/og/100316.jpg | https://commons.wikimedia.org/wiki/File:Yanba_Dam_2021-05_1.jpg | CC BY-SA 4.0 | Qurren | 本站裁切並加署名條：由封面裁成 1200×630，下方加上署名條「照片：Qurren／Wikimedia Commons／CC BY-SA 4.0（本站裁切並加署名條）」；這張改作的分享圖同樣以 CC BY-SA 4.0 釋出 cropped by this site from the cover to 1200×630 with an added credit strip; the adapted image is also released under CC BY-SA 4.0 |
 
 License links: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
 
