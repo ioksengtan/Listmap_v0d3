@@ -201,6 +201,17 @@ function ogCroppedBySite(storyId) {
   });
 }
 
+/** Suffix on the burned-in photo credit. Stories whose CREDITS.md og row spells out
+ *  「（本站裁切並加署名條）」 get that wording; every other cropped story keeps 「（本站裁切）」. */
+const OG_CROP_AND_STRIP_SUFFIX = '（本站裁切並加署名條）';
+function ogCreditSuffix(storyId) {
+  const creditsPath = path.join(ROOT, SOURCE_DIR_REL, String(storyId), 'CREDITS.md');
+  if (fs.existsSync(creditsPath) && fs.readFileSync(creditsPath, 'utf8').indexOf(OG_CROP_AND_STRIP_SUFFIX) !== -1) {
+    return OG_CROP_AND_STRIP_SUFFIX;
+  }
+  return '（本站裁切）';
+}
+
 /** Lines burned into images/og/<id>.jpg: an optional third-party photo credit, then the site signature. */
 function coverCreditLines(storyId, blogHtml, srcPath) {
   const src = srcPath || pickSourceImage(storyId, blogHtml);
@@ -212,7 +223,7 @@ function coverCreditLines(storyId, blogHtml, srcPath) {
     if (!photo) photo = creditLineFromCredits(storyId, filename);
     if (!photo) photo = looseCreditFromPlain(caption);
   }
-  if (photo && ogCroppedBySite(storyId) && photo.indexOf('本站裁切') === -1) photo += '（本站裁切）';
+  if (photo && ogCroppedBySite(storyId) && photo.indexOf('本站裁切') === -1) photo += ogCreditSuffix(storyId);
   const lines = [];
   if (photo) lines.push(photo);
   lines.push(SITE_SIGNATURE);
