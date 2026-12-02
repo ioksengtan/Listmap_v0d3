@@ -256,7 +256,7 @@
           <li>每局抽一組起點與終點；擲骰會在付得起的下一站裡出三個候選，選一站前往、蓋一枚原創戳章。</li>
           <li>每走一步要等 1 小時真實時間；街頭表演每滿 1 小時自動得到 200 旅費，關掉頁面也會累積（一次最多補 12 小時）。</li>
           <li>有見聞任務的車站可以接任務、答一題選擇題，答對多得旅費（同一題庫每局只領一次）；答錯不扣旅費，走到下一站後可以再試。走到終點就完成旅程。</li>
-          <li>冷卻倒數時，每一站都可以讀「車站小檔案」、玩「路線小測驗」（每次到站 3 題，答對 40 旅費，整局最多 10 題給旅費）；部分車站另有所在城市或區的介紹與城市挑戰。每題只能作答一次，答錯不扣旅費。</li>
+          <li id="howto-quiz">冷卻倒數時，每一站都可以讀「車站小檔案」、玩「路線小測驗」；部分車站另有所在城市或區的介紹與城市挑戰。每題只能作答一次，答錯不扣旅費。</li>
           <li>取捨：選「比現在更近終點」的站最省時間；繞路的站可以換到見聞任務、附近故事或新的戳章，候選卡會寫出這一站實際有哪些好處。</li>
         </ol>
         <p class="note">旅費是遊戲點數，不是日圓也不是新台幣；車資是 Listmap 自訂公式，不是真實票價。</p>
@@ -319,10 +319,10 @@
     <footer class="foot" id="foot" role="contentinfo">
       <p>地圖圖磚：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者；地圖程式庫：<a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>。地圖上的國界或行政界線不代表 Listmap 的立場。</p>
       <p>本資料由 Listmap 依「国土数値情報（鉄道データ）2025年度版」（国土交通省，<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html</a> ）加工製作。原資料依創用 CC 姓名標示 4.0 國際（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/</a> ）提供；Listmap 已篩選日本旅客鐵道六家公司的車站、依群組代碼合併共站、由鐵道區間計算相鄰站與路徑公里，並以其他鐵道的連接段銜接孤島。本遊戲不是政府或各鐵路公司製作，沒有授權或背書關係，不作導航。依鐵道資料個別頁所列使用許諾條件（創用 CC 姓名標示 4.0 國際）；国土数値情報的總利用規約為 <a href="https://nlftp.mlit.go.jp/ksj/other/agreement.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/other/agreement.html</a> 。擷取日 2026-11-29。</p>
-      <p>重名車站括號內的都道府縣，依「国土数値情報（行政区域データ）」2026年版（国土交通省，<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html</a> ，創用 CC 姓名標示 4.0 國際）經 Listmap 簡化的界線判斷。</p>
+      <p>站所屬的都道府縣（重名車站括號內的都道府縣，以及車站小檔案與路線小測驗），依「国土数値情報（行政区域データ）」2026年版（国土交通省，<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html</a> ，創用 CC 姓名標示 4.0 國際）經 Listmap 簡化的界線判斷；簡化後的界線由 Listmap 製作，不是国土交通省發布的版本，不代表国土交通省背書。</p>
       <p>不是官方遊戲，與日本旅客鐵道各公司無關。旅費是遊戲點數，不是日圓也不是新台幣；車資是 Listmap 自訂公式，不是真實票價，不能拿來買票或規劃實際行程。</p>
       <p>車站與路線資料不使用 OpenStreetMap 資料庫；戳章為 Listmap 原創圖案。</p>
-      <p>任務題的事實主要出自維基資料（Wikidata）結構化資料（依 <a href="https://www.wikidata.org/wiki/Wikidata:Licensing" target="_blank" rel="noopener">CC0</a> 提供），題目與解說為 Listmap 自行撰寫，每題附出處與查核日。城市介紹與城市挑戰為 Listmap 自行撰寫，事實附出處與查核日。車站小檔案與路線小測驗由維基資料（CC0）的都道府縣資料、上述鐵道資料與行政區域界線自動整理，句子為 Listmap 自行撰寫；站所屬都道府縣以簡化界線判斷，靠近縣界的站不標示。附近故事只取 Listmap 可見度為公開的故事。說明見 <a href="jr-station-stamps-data/README.md">資料說明</a>。</p>
+      <p>任務題的事實主要出自維基資料（Wikidata）結構化資料（依 <a href="https://www.wikidata.org/wiki/Wikidata:Licensing" target="_blank" rel="noopener">CC0</a> 提供），題目與解說為 Listmap 自行撰寫，每題附出處與查核日。城市介紹與城市挑戰為 Listmap 自行撰寫，事實附出處與查核日。車站小檔案與路線小測驗由維基資料（CC0）的都道府縣廳所在地、國土地理院的都道府縣面積（出典：<a href="https://www.gsi.go.jp/KOKUJYOHO/MENCHO-title.htm" target="_blank" rel="noopener">国土地理院ウェブサイト</a>，令和8年全国都道府県市区町村別面積調，2026 年 7 月 1 日時點；依<a href="https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html" target="_blank" rel="noopener">国土地理院コンテンツ利用規約（公共資料利用規約第 1.0 版）</a>使用，面積四捨五入到整數，由 Listmap 加工，不是国土地理院製作）、上述鐵道資料與行政區域界線自動整理，句子為 Listmap 自行撰寫；站所屬都道府縣與都道府縣之間的陸地交界，都以上述經 Listmap 簡化的界線判斷，很靠近都道府縣界的站不標示所屬都道府縣。附近故事只取 Listmap 可見度為公開的故事。說明見 <a href="jr-station-stamps-data/README.md">資料說明</a>。</p>
       <p><a href="index.html">← 回實驗頁目錄</a> · <a href="../index.html">回 Listmap 首頁</a></p>
     </footer>
   </main>
@@ -371,6 +371,12 @@
   (function () {
     'use strict';
     var E = window.StampTripEngine;
+    // 「怎麼玩」裡的小測驗數字由引擎常數組字，日後調整不會漏改
+    (function () {
+      var li = document.getElementById('howto-quiz');
+      if (li && E) li.textContent = '冷卻倒數時，每一站都可以讀「車站小檔案」、玩「路線小測驗」（每次到站 ' + E.QUIZ_PER_STOP + ' 題，答對 ' + E.QUIZ_REWARD +
+        ' 旅費，整局最多 ' + E.QUIZ_PAID_MAX + ' 題給旅費）；部分車站另有所在城市或區的介紹與城市挑戰。每題只能作答一次，答錯不扣旅費。';
+    })();
     var $ = function (id) { return document.getElementById(id); };
 
     // ---- 網址參數 ----
@@ -963,7 +969,7 @@
       var cooling = E.cooldownLeft(game, t) > 0;
       var left = list.filter(function (q) { return q.status === 'open'; }).length;
       var paidLeft = E.quizPaidLeft(game);
-      var intro = '<p class="note">每次到站 3 題，答對一題得 ' + E.QUIZ_REWARD + ' 旅費；整局最多 ' + E.QUIZ_PAID_MAX + ' 題給旅費' +
+      var intro = '<p class="note">每次到站 ' + E.QUIZ_PER_STOP + ' 題，答對一題得 ' + E.QUIZ_REWARD + ' 旅費；整局最多 ' + E.QUIZ_PAID_MAX + ' 題給旅費' +
         (paidLeft > 0 ? '（還剩 ' + paidLeft + ' 題）' : '（已用完，之後答對只算練習）') + '。答錯不扣旅費，每題只能作答一次。</p>';
       var body = intro + list.map(quizItemHTML).join('');
       area.innerHTML = cooling

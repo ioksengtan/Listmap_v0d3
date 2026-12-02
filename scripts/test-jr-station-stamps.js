@@ -1428,10 +1428,53 @@ const RAW = (() => {
       adj0ByLine[x].get(ln).add(y);
     });
   });
+  // 每條線（任何旗標的邊）的所有端點；每站經過的所有線
+  const lineStations = new Map();
+  const linesAnyAt = Array.from({ length: n }, () => new Set());
+  json.edges.forEach(([a, b, , li]) => {
+    const ln = json.lines[li];
+    if (!lineStations.has(ln)) lineStations.set(ln, new Set());
+    lineStations.get(ln).add(a); lineStations.get(ln).add(b);
+    linesAnyAt[a].add(ln); linesAnyAt[b].add(ln);
+  });
   const prefs = prefJson.prefectures;
-  const pending = new Set(prefJson.meta.pending_pairs.map((x) => x.split('／').sort().join('|')));
-  return { n, nameIdx, lines0, adj0ByLine, adjAny, prefs, pending, byZh: new Map(prefs.map((p, i) => [p.zh, i])) };
+  return { n, nameIdx, lines0, adj0ByLine, adjAny, lineStations, linesAnyAt, prefs, byZh: new Map(prefs.map((p, i) => [p.zh, i])) };
 })();
+// 測試自己的大圓距離（不呼叫引擎）
+function rawKm(i, j) {
+  const r = Math.PI / 180;
+  const [la1, lo1] = [json.nodes[i][2], json.nodes[i][3]], [la2, lo2] = [json.nodes[j][2], json.nodes[j][3]];
+  const s = Math.sin(((la2 - la1) * r) / 2) ** 2 + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin(((lo2 - lo1) * r) / 2) ** 2;
+  return 2 * 6371.0088 * Math.asin(Math.min(1, Math.sqrt(s)));
+}
+const rawBase = (name) => name.replace(/（[^）]*）$/, '');
+// 測試自己由界線檔算的陸地相鄰（共用邊，座標取 0.0001 度）：「甲|乙」（中文名排序）
+const LAND = (() => {
+  const feats = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/boundaries/japan-prefectures.geojson'), 'utf8')).features;
+  const zh = feats.map((f) => prefJson.prefectures.find((p) => p.ja === f.properties.name).zh);
+  const k = (p) => Math.round(p[0] * 1e4) + ',' + Math.round(p[1] * 1e4);
+  const owners = new Map();
+  feats.forEach((f, pi) => {
+    const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    polys.forEach((poly) => poly.forEach((ring) => {
+      for (let i = 1; i < ring.length; i++) {
+        const a = k(ring[i - 1]), b = k(ring[i]);
+        if (a === b) continue;
+        const key = a < b ? a + '|' + b : b + '|' + a;
+        if (!owners.has(key)) owners.set(key, new Set());
+        owners.get(key).add(pi);
+      }
+    }));
+  });
+  const out = new Set();
+  owners.forEach((o) => {
+    const arr = [...o];
+    for (let i = 0; i < arr.length; i++) for (let j = i + 1; j < arr.length; j++) out.add([zh[arr[i]], zh[arr[j]]].sort().join('|'));
+  });
+  return out;
+})();
+const SEA6 = [['北海道', '青森縣'], ['兵庫縣', '德島縣'], ['岡山縣', '香川縣'], ['廣島縣', '愛媛縣'], ['山口縣', '福岡縣'], ['沖繩縣', '鹿兒島縣']].map((x) => x.sort().join('|'));
+const P_CODE = /\bP\d+\b/;
 const hanCount = (s) => (s.match(/[㐀-鿿]/g) || []).length;
 const storyHintFor = (i) => {
   let best = null;
@@ -1450,18 +1493,47 @@ check('資料檔：prefectures.json 47 筆、station-prefectures.json 與路網�
   assert.ok(bytes <= 40 * 1024, '兩檔合計 ' + bytes);
   [prefJson, stPrefJson].forEach((j) => assert.ok(!/[JＪ][RＲ]/.test(JSON.stringify(j))));
   assert.ok(fctx.prefOk);
-  // 北海道與愛知縣面積為 null；待確認配對不在乾淨相鄰清單、但在 P47 全部
+  // 面積：國土地理院；北海道為 null（不表態），愛知縣有數字
   assert.equal(prefJson.prefectures.find((p) => p.zh === '北海道').areaKm2, null);
-  assert.equal(prefJson.prefectures.find((p) => p.zh === '愛知縣').areaKm2, null);
-  [['北海道', '青森縣'], ['東京都', '千葉縣'], ['兵庫縣', '德島縣'], ['岡山縣', '香川縣'], ['廣島縣', '愛媛縣'], ['鹿兒島縣', '沖繩縣']].forEach(([a, b]) => {
-    const pa = prefJson.prefectures.find((p) => p.zh === a), pb = prefJson.prefectures.find((p) => p.zh === b);
-    assert.ok(!pa.neighbors.includes(b) && !pb.neighbors.includes(a), a + '／' + b + ' 不應在乾淨相鄰');
-    assert.ok(pa.neighborsAll.includes(b) && pb.neighborsAll.includes(a), a + '／' + b + ' 應在 P47 全部');
-  });
+  assert.equal(prefJson.prefectures.find((p) => p.zh === '愛知縣').areaKm2, 5173.26);
+  assert.equal(prefJson.prefectures.find((p) => p.zh === '東京都').areaKm2, 2199.94);
+  assert.equal(prefJson.prefectures.find((p) => p.zh === '東京都').areaRef, true);
+  assert.equal(prefJson.prefectures.find((p) => p.zh === '北海道').areaRef, false);
+  assert.ok(/国土地理院/.test(prefJson.meta.area_source) && prefJson.meta.area_as_of === '2026-07-01' && /kikakuchousei40182/.test(prefJson.meta.area_license_url));
+  assert.equal(prefJson.meta.pending_pairs, undefined, '人工排除欄位已刪');
+  assert.ok(/沒有取描述或維基百科條目文字/.test(prefJson.meta.query_scope) && /preferred/.test(prefJson.meta.query_scope));
   assert.equal(prefJson.prefectures.find((p) => p.zh === '東京都').capital.zh, '新宿區');
+  assert.equal(prefJson.prefectures.find((p) => p.zh === '東京都').office, '都廳');
+  assert.equal(prefJson.prefectures.find((p) => p.zh === '大阪府').office, '府廳');
+  assert.equal(prefJson.prefectures.find((p) => p.zh === '埼玉縣').capital.note, '日文正式名稱為さいたま市');
   assert.equal(stPrefJson.meta.margin_km, 3);
   assert.equal(stPrefJson.meta.excluded_total, stPrefJson.pref.filter((v) => v < 0).length);
-  console.log('    不標示都道府縣 ' + stPrefJson.meta.excluded_total + ' 站（界外 ' + stPrefJson.meta.excluded_outside + '、離縣界 <3 公里 ' + stPrefJson.meta.near_border_if_3km + '；<5 公里則為 ' + stPrefJson.meta.near_border_if_5km + '）');
+  console.log('    不標示都道府縣 ' + stPrefJson.meta.excluded_total + ' 站（界外 ' + stPrefJson.meta.excluded_outside + '、離都道府縣界 <3 公里 ' + stPrefJson.meta.near_border_if_3km + '；<5 公里則為 ' + stPrefJson.meta.near_border_if_5km + '）');
+});
+check('相鄰：只列陸地交界（界線檔共用邊），程式獨立重算一致；陸地相鄰＝維基資料 P47 減 6 組海上配對', () => {
+  const P = (zh) => prefJson.prefectures.find((p) => p.zh === zh);
+  assert.ok(P('東京都').neighbors.includes('千葉縣') && P('千葉縣').neighbors.includes('東京都'), '東京都／千葉縣');
+  assert.ok(!P('福岡縣').neighbors.includes('山口縣') && !P('山口縣').neighbors.includes('福岡縣'), '福岡縣／山口縣');
+  assert.ok(!P('岡山縣').neighbors.includes('香川縣') && !P('香川縣').neighbors.includes('岡山縣'), '岡山縣／香川縣');
+  assert.deepEqual(P('北海道').neighbors, []);
+  assert.deepEqual(P('沖繩縣').neighbors, []);
+  const nb = new Set(), all = new Set();
+  prefJson.prefectures.forEach((p) => {
+    p.neighbors.forEach((z) => nb.add([p.zh, z].sort().join('|')));
+    p.neighborsAll.forEach((z) => all.add([p.zh, z].sort().join('|')));
+    p.neighbors.forEach((z) => assert.ok(p.neighborsAll.includes(z)));
+    p.neighbors.forEach((z) => assert.ok(P(z).neighbors.includes(p.zh), '不對稱 ' + p.zh + '／' + z));
+  });
+  assert.equal(LAND.size, 86);
+  assert.deepEqual([...nb].sort(), [...LAND].sort(), '資料的陸地相鄰和測試由界線檔重算的不同');
+  // 兩個獨立來源互相核對：neighborsAll ＝ P47 ∪ 陸地；陸地沒有 P47 以外的配對，所以 neighborsAll 就是 P47
+  assert.deepEqual(prefJson.meta.land_minus_p47, []);
+  assert.deepEqual([...all].filter((k) => !SEA6.includes(k)).sort(), [...LAND].sort(), '陸地相鄰應等於 P47 減 6 組海上配對');
+  SEA6.forEach((k) => assert.ok(all.has(k) && !LAND.has(k), k));
+  assert.deepEqual(prefJson.meta.p47_minus_land.map((x) => x.pair.split('／').sort().join('|')).sort(), SEA6.slice().sort());
+});
+check('network.json 的 lines 沒有重複線名（題型 3、4 以線名當作同一條線；加入私鐵、地下鐵時要改）', () => {
+  assert.equal(new Set(json.lines).size, json.lines.length);
 });
 check('錨點站所屬都道府縣（用常識可核對）', () => {
   const anchors = {
@@ -1496,12 +1568,20 @@ check('全部 4321 站：小檔案至少 3 句、80 個漢字，沒有 undefined
       const body = d.text.split('「' + net.nodes[i].name + '」').join(''); // 站名本身可能帶線名括號（例如「東京（東海道線）」）
       RAW.lines0[i].forEach((ln) => assert.ok(!body.includes(ln), net.nodes[i].name + ' 小檔案寫出了線名 ' + ln));
       RAW.adjAny[i].forEach((v) => assert.ok(!d.text.includes('「' + json.nodes[v][1] + '」'), '寫出相鄰站名'));
-      if (c === fctx && stPrefJson.pref[i] < 0) { unknown++; assert.ok(d.text.includes('不標示所屬都道府縣')); }
+      assert.ok(!P_CODE.test(d.text), '小檔案有屬性代號：' + d.text);
+      assert.ok(!/(?<!都道府)縣界|簡化界線|行政廳|判定位在/.test(d.text), '舊用語：' + d.text);
+      if (c === fctx && stPrefJson.pref[i] < 0) { unknown++; assert.ok(d.text.includes('這份界線資料比較粗，為了不標錯，這裡不寫它屬於哪個都道府縣')); }
       if (c === fctx && stPrefJson.pref[i] >= 0) {
         const p = prefJson.prefectures[stPrefJson.pref[i]];
-        assert.ok(d.text.includes('行政廳所在地是' + p.capital.zh));
+        assert.ok(d.text.includes(p.zh + '的' + p.office + '所在地是' + p.capital.zh));
         if (p.areaKm2 === null) assert.ok(!d.text.includes('面積'), p.zh + ' 不寫面積');
-        RAW.prefs.forEach((o) => { if (RAW.pending.has([p.zh, o.zh].sort().join('|'))) assert.ok(!d.text.includes('、' + o.zh) && !d.text.includes('有' + o.zh), '寫出待確認相鄰 ' + p.zh + '／' + o.zh); });
+        else assert.ok(d.text.includes('依國土地理院 2026 年 7 月 1 日的面積調，' + p.zh + '面積約 ' + Math.round(p.areaKm2).toLocaleString('en-US') + ' 平方公里' + (p.areaRef ? '（部分邊界未定，官方列為參考值）' : '') + '。'));
+        const m = d.text.match(/和.+?有陸地交界的都道府縣有(.+?)。（依行政區域界線資料判斷；只隔海或靠橋相連的不算）/);
+        if (!p.neighbors.length) assert.ok(!m, p.zh + ' 沒有陸地相鄰，不寫');
+        else {
+          const listed = m[1].replace(/等 \d+ 個$/, '').split('、');
+          listed.forEach((z) => assert.ok(LAND.has([p.zh, z].sort().join('|')), '寫出非陸地相鄰 ' + p.zh + '／' + z));
+        }
       }
     }
   });
@@ -1515,25 +1595,32 @@ function verifyQuestion(q, node) {
   assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 3);
   let truth;
   if (q.type === 1) {
-    const m = q.prompt.match(/^依維基資料，(.+)的行政廳所在地是哪裡？$/);
+    const m = q.prompt.match(/^依維基資料，(.+)的([都道府縣])廳所在地是哪裡？$/);
     const v = stPrefJson.pref[node];
-    assert.ok(m && v >= 0 && prefJson.prefectures[v].zh === m[1], '行政廳題的都道府縣');
+    assert.ok(m && v >= 0 && prefJson.prefectures[v].zh === m[1] && m[1].endsWith(m[2]), '所在地題的都道府縣');
     truth = q.options.map((o) => o === prefJson.prefectures[v].capital.zh);
   } else if (q.type === 2) {
-    const m = q.prompt.match(/^依維基資料，下面哪一個都道府縣和(.+)相鄰？$/);
+    const m = q.prompt.match(/^下面哪一個都道府縣和(.+)有陸地交界？$/);
     const v = stPrefJson.pref[node];
     assert.ok(m && v >= 0 && prefJson.prefectures[v].zh === m[1], '相鄰縣題的都道府縣');
     const p = prefJson.prefectures[v];
-    truth = q.options.map((o) => p.neighborsAll.includes(o));
+    truth = q.options.map((o) => p.neighborsAll.includes(o)); // 干擾答案連隔海相鄰都不能是
     const right = q.options[truth.indexOf(true)];
-    assert.ok(!RAW.pending.has([p.zh, right].sort().join('|')), '待確認配對當了正解');
+    assert.ok(LAND.has([p.zh, right].sort().join('|')), '正解不是陸地相鄰');
     assert.ok(p.neighbors.includes(right));
     assert.ok(q.options.every((o) => RAW.byZh.has(o) && o !== p.zh));
   } else if (q.type === 3) {
     assert.ok(q.prompt.includes('「' + nm(node) + '」'));
+    assert.ok(q.prompt.includes('鐵道資料登載的路線名'));
     truth = q.options.map((o) => RAW.lines0[node].has(o));
-    // 干擾線也不能是連接段的線
+    // 干擾線也不能是連接段的線；整條線（任何旗標的邊的端點）離題目車站都要 ≥ 50 公里
     json.edges.forEach(([a, b, , li]) => { if (a === node || b === node) assert.ok(truth[q.options.indexOf(json.lines[li])] !== false); });
+    q.options.forEach((o, k) => {
+      if (truth[k]) return;
+      assert.ok(RAW.lineStations.has(o), '干擾線不在路網 ' + o);
+      RAW.lineStations.get(o).forEach((j) => assert.ok(rawKm(node, j) >= 50, nm(node) + ' 的干擾線 ' + o + ' 有站 ' + nm(j) + ' 在 ' + rawKm(node, j).toFixed(1) + ' 公里'));
+    });
+    assert.ok(q.explain.includes('50 公里內也都沒有車站'));
   } else if (q.type === 4) {
     const m = q.prompt.match(/^在這個遊戲的路網資料裡，(.+)上和「(.+)」相鄰的是哪一站？$/);
     assert.ok(m && m[2] === nm(node), '相鄰站題面');
@@ -1542,12 +1629,14 @@ function verifyQuestion(q, node) {
     const idx = q.options.map((o) => RAW.nameIdx.get(o));
     assert.ok(idx.every((i) => i !== undefined && i !== node));
     truth = idx.map((i) => onLine.has(i));
-    const adjNames = [...RAW.adjAny[node]].map((i) => E.baseName(nm(i)));
+    const adjNames = [...RAW.adjAny[node]].map((i) => rawBase(nm(i)));
     idx.forEach((i, k) => {
       if (truth[k]) return;
-      assert.ok(!RAW.adjAny[node].has(i), '干擾站與這站相鄰');
-      assert.ok(!adjNames.includes(E.baseName(nm(i))), '干擾站與相鄰站同名');
-      assert.ok(E.haversineKm(json.nodes[node][2], json.nodes[node][3], json.nodes[i][2], json.nodes[i][3]) <= 100, '干擾站超過 100 公里');
+      assert.ok(!RAW.adjAny[node].has(i), '(a) 干擾站與這站相鄰');
+      RAW.linesAnyAt[node].forEach((ln) => assert.ok(!RAW.lineStations.get(ln).has(i), '(b) 干擾站 ' + nm(i) + ' 在經過 ' + nm(node) + ' 的 ' + ln + ' 上'));
+      const d = rawKm(node, i);
+      assert.ok(d >= 10 && d <= 150, '(c) 干擾站距離 ' + d);
+      assert.ok(rawBase(nm(i)) !== rawBase(nm(node)) && !adjNames.includes(rawBase(nm(i))), '(d) 干擾站與本站或相鄰站同名');
     });
   } else if (q.type === 5) {
     const m = q.prompt.match(/^下面三站，哪一站在地圖上最靠([北南東西])？$/);
@@ -1565,12 +1654,23 @@ function verifyQuestion(q, node) {
     });
     const best = Math.max(...vals.map((v) => sign * v));
     truth = vals.map((v) => sign * v === best);
+  } else if (q.type === 6) {
+    assert.equal(q.prompt, '下面三站，哪一站離「' + nm(node) + '」的直線距離最近？');
+    const idx = q.options.map((o) => RAW.nameIdx.get(o));
+    assert.ok(idx.every((i) => i !== undefined && i !== node && !RAW.adjAny[node].has(i)));
+    const ds = idx.map((i) => rawKm(node, i));
+    const best = Math.min(...ds);
+    ds.forEach((d) => { if (d !== best) assert.ok(d >= 2 * best && d >= best + 30, '備援題距離差不夠'); });
+    truth = ds.map((d) => d === best);
   } else assert.fail('未知題型 ' + q.type);
   assert.equal(truth.filter(Boolean).length, 1, '正解不唯一：' + q.prompt + ' ' + q.options);
   assert.equal(truth.indexOf(true), q.answer, '引擎正解錯誤：' + q.prompt + ' ' + q.options);
   assert.ok(q.explain && !/undefined|NaN|[JＪ][RＲ]/.test(q.prompt + q.explain + q.options.join('')));
+  assert.ok(!P_CODE.test(q.prompt + q.explain + q.options.join('')), '題目有屬性代號：' + q.explain);
+  assert.ok(!/(?<!都道府)縣界|行政廳|維基資料/.test(q.type === 1 ? '' : q.prompt + q.explain), '舊用語或不該出現的來源：' + q.explain);
   assert.ok(q.sources.length && q.sources.every((x) => /^https:\/\//.test(x.url) && x.checked === '2026-12-03'));
-  if (q.type <= 2) assert.ok(q.sources.every((x) => x.url.startsWith('https://www.wikidata.org/wiki/Q')));
+  if (q.type === 1) assert.ok(q.sources.every((x) => x.url.startsWith('https://www.wikidata.org/wiki/Q')));
+  else if (q.type === 2) assert.ok(q.sources.every((x) => x.url.includes('KsjTmplt-N03-2026')));
   else assert.ok(q.sources.every((x) => x.url.includes('KsjTmplt-N02-2025')));
 }
 check('全部 4321 站 × 到站次數 0..5：3 題、題型不重複、3 個不重複選項、正解唯一且由獨立程式驗證', () => {
@@ -1593,15 +1693,58 @@ check('全部 4321 站 × 到站次數 0..5：3 題、題型不重複、3 個不
   }
   console.log('    題型分布 ' + JSON.stringify(typeCount));
 });
-check('資料載入失敗時：小測驗只出路網題（線名、相鄰站、方位），仍是 3 題', () => {
+check('資料載入失敗時：全部 4321 站小測驗只出路網題（線名、相鄰站、方位，不足時補直線距離題），仍是 3 題', () => {
   const noPref = E.buildFallbackContext(net, null, null);
   const g = E.newGame(net, { start: 0, end: 1, distKm: 200, storyPromise: false }, T0, {});
-  for (let i = 0; i < net.nodes.length; i += 7) {
+  let backup = 0;
+  for (let i = 0; i < net.nodes.length; i++) {
     g.cur = i;
     const qs = E.quizFor(g, noPref);
-    assert.deepEqual(qs.map((q) => q.type).sort(), [3, 4, 5]);
+    assert.equal(qs.length, 3, net.nodes[i].name);
+    assert.equal(new Set(qs.map((q) => q.type)).size, 3);
+    assert.ok(qs.every((q) => q.type >= 3));
+    if (qs.some((q) => q.type === 6)) backup++;
     qs.forEach((q) => verifyQuestion(q, i));
   }
+  console.log('    用到備援題型 6 的站：' + backup);
+});
+check('指名案例：新橋、東京（東海道線）、新宿、横浜、品川掃 60 次到站，錯誤選項不出現現實會停的線；新宿相鄰站題不出現中野', () => {
+  const banned = {
+    新橋: ['山手線', '横須賀線', '総武線'],
+    '東京（東海道線）': ['山手線', '中央線', '横須賀線', '総武線'],
+    新宿: ['総武線', '中央線', '山手線'],
+    横浜: ['横須賀線', '根岸線'],
+    品川: ['総武線', '横須賀線', '山手線'],
+  };
+  const seen = { 3: 0, 4: 0 };
+  Object.keys(banned).forEach((name) => {
+    const i = RAW.nameIdx.get(name);
+    assert.ok(i !== undefined, name);
+    for (let t = 0; t < 10; t++) {
+      const g = E.newGame(net, { start: 0, end: 1, distKm: 200, storyPromise: false }, T0 + t * 7919, {});
+      g.cur = i;
+      for (let s = 0; s < 6; s++) {
+        g.legs = new Array(s).fill(null);
+        E.quizFor(g, fctx).forEach((q) => {
+          verifyQuestion(q, i);
+          const wrong = q.options.filter((o, k) => k !== q.answer);
+          if (q.type === 3) { seen[3]++; wrong.forEach((o) => assert.ok(!banned[name].includes(o), name + ' 的錯誤選項出現 ' + o)); }
+          if (q.type === 4) { seen[4]++; if (name === '新宿') wrong.forEach((o) => assert.ok(rawBase(o) !== '中野', '新宿相鄰站題出現中野')); }
+        });
+      }
+    }
+  });
+  console.log('    檢查線名題 ' + seen[3] + ' 題、相鄰站題 ' + seen[4] + ' 題');
+  assert.ok(seen[3] > 20 && seen[4] > 20);
+});
+check('品川核對：資料裡品川的線與総武線、横須賀線最近車站距離', () => {
+  const i = RAW.nameIdx.get('品川');
+  assert.deepEqual([...RAW.linesAnyAt[i]].sort(), ['山手線', '東海道新幹線', '東海道線'].sort());
+  ['総武線', '横須賀線'].forEach((ln) => {
+    const d = Math.min(...[...RAW.lineStations.get(ln)].map((j) => rawKm(i, j)));
+    console.log('    品川到' + ln + '最近車站 ' + d.toFixed(1) + ' 公里');
+    assert.ok(d < 50, ln + ' 在 50 公里內有站，所以新規則不會拿它當錯誤選項');
+  });
 });
 check('決定性：同一局同一次停留兩次結果相同（重建索引也相同）；不同到站次數多數不同', () => {
   const g = E.newGame(net, { start: 0, end: 1, distKm: 200, storyPromise: false }, T0 + 12345, {});
@@ -1761,6 +1904,8 @@ check('頁尾（只看 <footer> 內）：圖磚署名、界線聲明、資料署
     '旅費是遊戲點數，不是日圓也不是新台幣；車資是 Listmap 自訂公式，不是真實票價',
     '不是官方遊戲',
     '與日本旅客鐵道各公司無關',
+    '站所屬的都道府縣（重名車站括號內的都道府縣，以及車站小檔案與路線小測驗），依「国土数値情報（行政区域データ）」2026年版（国土交通省，https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html ，創用 CC 姓名標示 4.0 國際）經 Listmap 簡化的界線判斷；簡化後的界線由 Listmap 製作，不是国土交通省發布的版本，不代表国土交通省背書。',
+    '面積四捨五入到整數，由 Listmap 加工，不是国土地理院製作',
   ];
   lines.forEach((l) => assert.ok(footText.includes(l), '頁尾缺字串：' + l.slice(0, 40)));
   assert.ok(/<a href="https:\/\/www\.openstreetmap\.org\/copyright"[^>]*>OpenStreetMap<\/a> 貢獻者/.test(footHtml), '圖磚署名');
@@ -1834,6 +1979,12 @@ check('頁面：每一站冷卻都有小檔案與小測驗；不再有「還沒�
   assert.equal((html.match(/E\.repairQuizFields\(net, g\);/g) || []).length, 2);
   assert.ok(html.includes('E.buildFallbackContext(net, prefJson, stationPrefJson)') && html.includes('E.dossierFor(') && html.includes('E.answerQuiz(') && html.includes('storyItemHTML(story, true)'));
   assert.ok(html.includes('本局小測驗旅費已達上限，這題只算練習，不再給旅費'));
+  // 怎麼玩第 4 點的數字由引擎常數組字，不寫死
+  const howto = html.match(/<li id="howto-quiz">([^<]*)<\/li>/);
+  assert.ok(howto && !/\d/.test(howto[1]), '怎麼玩第 4 點不應寫死數字');
+  assert.ok(html.includes("E.QUIZ_PER_STOP + ' 題，答對 ' + E.QUIZ_REWARD") && html.includes("E.QUIZ_PAID_MAX + ' 題給旅費"));
+  const foot = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
+  assert.ok(!/(?<!都道府)縣界|依維基資料.{0,10}相鄰|維基資料（CC0）的都道府縣資料/.test(foot), '頁尾舊說法');
   assert.ok(html.includes("'、小測驗 +' + fmtNum(s.earnedQuiz)"), '結算畫面列出小測驗收入');
   assert.ok(html.includes('<link rel="icon" href="../favicon.ico" sizes="any">'));
   const build = fs.readFileSync(path.join(ROOT, 'scripts/build-site.js'), 'utf8');
@@ -1927,6 +2078,8 @@ async function browserChecks() {
       assert.equal(await page.locator('#quiz-area .quiz-q').count(), 3);
       assert.equal(await page.locator('#quiz-area .quiz-q .opts[role="group"] button:enabled').count(), 9);
       assert.ok(await page.evaluate(() => window.stampTrip.prefOk()));
+      assert.ok(roll.includes('和京都府有陸地交界的都道府縣有') && !roll.includes('依維基資料，和'), '新的相鄰句');
+      assert.ok((await page.textContent('#howto-quiz')).includes('（每次到站 ' + E.QUIZ_PER_STOP + ' 題，答對 ' + E.QUIZ_REWARD + ' 旅費，整局最多 ' + E.QUIZ_PAID_MAX + ' 題給旅費）'), '怎麼玩由常數組字');
       assert.ok(await noHScroll(), '橫向捲動');
     });
     await pcheck('答一題：旅費 +40、回饋可見；重新整理後仍是已答對', async () => {

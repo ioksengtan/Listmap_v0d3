@@ -44,11 +44,11 @@
  *   answerCityChallenge(game, cityIndex, challengeId, choiceIdx, now) → { ok, correct, reward, answer, explain } | { ok:false, reason }
  *                                            冷卻中也可作答；每題整局只作答一次：答對領一次旅費，答錯不扣、也不能再領
  *   repairCityFields(net, game)          → 就地清掉不合格的城市欄位並補上缺欄（載入存檔時先呼叫，壞資料不影響其他進度）；回傳清掉的筆數
- *   冷卻保底（每一站都有）：常數 QUIZ_REWARD(40)、QUIZ_PER_STOP(3)、QUIZ_PAID_MAX(10，整局最多 400)、QUIZ_TYPES、DOSSIER_STORY_MAX_KM(300)
+ *   冷卻保底（每一站都有）：常數 QUIZ_REWARD(40)、QUIZ_PER_STOP(3)、QUIZ_PAID_MAX(10，整局最多 400)、QUIZ_TYPES、QUIZ_BACKUP_TYPES、QUIZ_LINE_FAR_KM(50)、QUIZ_NEIGHBOR_MIN_KM(10)／MAX_KM(150)、DOSSIER_STORY_MAX_KM(300)
  *   buildFallbackContext(net, prefecturesJson, stationPrefecturesJson) → ctx（任一檔為 null 或格式不符時 ctx.prefOk=false，只用路網資料）
  *   dossierFor(ctx, node, storyHint)     → 車站小檔案 { prefecture, sentences, text, sources, note }（storyHint：{ km } 最近公開故事，可為 null）
  *   quizFor(game, ctx)                   → 這次停留的路線小測驗 3 題 [{ id:'gq-<到站次數>-<題位>-<題型>', type, prompt, options, answer, explain, sources, status, result }]
- *                                            以 (startedAt, 到站次數, 題位) 雜湊決定題目與選項順序；題型 1 行政廳所在地、2 相鄰都道府縣、3 線名、4 相鄰站、5 方位
+ *                                            以 (startedAt, 到站次數, 題位) 雜湊決定題目與選項順序；題型 1 都道府縣廳所在地、2 陸地交界的都道府縣、3 線名、4 相鄰站、5 方位；前五型湊不滿 3 題時補 6 直線距離最近的站
  *   answerQuiz(game, ctx, id, choiceIdx, now) → { ok, correct, reward, capped, answer, explain } | { ok:false, reason }
  *                                            冷卻中也可作答；每題一次、只能答目前這次停留的題；整局第 11 題起答對只算練習（capped）
  *   quizPaidLeft(game)                   → 本局還有幾題能給旅費
@@ -919,16 +919,27 @@
 
   // ---------- 冷卻保底：車站小檔案與路線小測驗 ----------
   // 沒有城市介紹或見聞任務的車站，冷卻時也有東西可讀（小檔案）、可玩（小測驗）。
-  // 全部由結構化資料（維基資料都道府縣、国土数値情報路網與行政區域界線）推出，句子由 Listmap 自行撰寫。
+  // 全部由結構化資料（維基資料都道府縣廳所在地、國土地理院面積、国土数値情報路網與行政區域界線）推出，句子由 Listmap 自行撰寫。
   var QUIZ_REWARD = 40; // 答對一題的旅費
   var QUIZ_PER_STOP = 3; // 每次停留（到站）抽幾題
   var QUIZ_PAID_MAX = 10; // 整局最多幾題給旅費（合計最多 400）
-  var QUIZ_TYPES = [1, 2, 3, 4, 5]; // 1 行政廳所在地｜2 相鄰都道府縣｜3 線名｜4 相鄰站｜5 方位
+  var QUIZ_TYPES = [1, 2, 3, 4, 5]; // 1 都道府縣廳所在地｜2 陸地交界的都道府縣｜3 線名｜4 相鄰站｜5 方位
+  var QUIZ_BACKUP_TYPES = [6]; // 前五型湊不滿 QUIZ_PER_STOP 題時才出：6 直線距離最近的站
+  // 題型 3：錯誤選項的線，整條線（含連接段的端點）在題目車站這個距離內不得有任何車站。
+  // 路網資料的線名是鐵道資料登載的路線名，和車站實際掛的營運系統名（例如山手線、横須賀線、総武線快速）可能不同；
+  // 離得夠遠，才不會把現實裡其實會停這站的線當成錯誤選項。
+  var QUIZ_LINE_FAR_KM = 50;
+  // 題型 4：錯誤選項的站，和題目車站的直線距離範圍；另外不得在任何經過本站的線上（避開快車、特急的下一站）。
+  var QUIZ_NEIGHBOR_MIN_KM = 10;
+  var QUIZ_NEIGHBOR_MAX_KM = 150;
+  // 題型 6：正解站的距離範圍，以及錯誤選項至少要比正解遠多少（倍數與公里都要達到）
+  var QUIZ_NEAR_MIN_KM = 10, QUIZ_NEAR_MAX_KM = 100, QUIZ_NEAR_FAR_MAX_KM = 300, QUIZ_NEAR_RATIO = 2, QUIZ_NEAR_GAP_KM = 30;
   var DOSSIER_STORY_MAX_KM = 300;
   var FALLBACK_CHECKED = '2026-12-03';
-  var QUIZ_ID_RE = /^gq-(\d{1,7})-([0-2])-([1-5])$/;
+  var QUIZ_ID_RE = /^gq-(\d{1,7})-([0-2])-([1-6])$/;
   var SRC_N02 = { label: '国土数値情報 鉄道データ N02-2025（国土交通省；Listmap 加工的遊戲路網資料）', url: 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html', license: '創用 CC 姓名標示 4.0 國際', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' };
-  var SRC_N03 = { label: '国土数値情報 行政區域資料 N03-2026（国土交通省；Listmap 簡化的都道府縣界線，用來判斷站所屬都道府縣）', url: 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html', license: '創用 CC 姓名標示 4.0 國際', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' };
+  var SRC_N03 = { label: '国土数値情報 行政區域資料 N03-2026（国土交通省；經 Listmap 簡化的都道府縣界線，用來判斷站所屬都道府縣與陸地交界；簡化後的界線不是国土交通省發布的版本）', url: 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html', license: '創用 CC 姓名標示 4.0 國際', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' };
+  var SRC_GSI = { label: '出典：国土地理院ウェブサイト（令和8年全国都道府県市区町村別面積調，2026 年 7 月 1 日時點；https://www.gsi.go.jp/KOKUJYOHO/MENCHO/backnumber/R8_07_sanko.pdf ）。面積四捨五入到整數，由 Listmap 加工', url: 'https://www.gsi.go.jp/KOKUJYOHO/MENCHO-title.htm', license: '国土地理院コンテンツ利用規約（公共資料利用規約第 1.0 版）', licenseUrl: 'https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html' };
   var WIKIDATA_LICENSE_URL = 'https://www.wikidata.org/wiki/Wikidata:Licensing';
   var DIRS = { n: { name: '北', axis: 'lat', sign: 1 }, s: { name: '南', axis: 'lat', sign: -1 }, e: { name: '東', axis: 'lng', sign: 1 }, w: { name: '西', axis: 'lng', sign: -1 } };
 
@@ -941,7 +952,15 @@
   }
   function prefShapeOk(p) {
     return isObj(p) && /^Q\d+$/.test(p.qid) && isStr(p.zh, 10) && p.zh && isObj(p.capital) && /^Q\d+$/.test(p.capital.qid) && isStr(p.capital.zh, 20) && p.capital.zh &&
-      (p.areaKm2 === null || (isFin(p.areaKm2) && p.areaKm2 > 0)) && Array.isArray(p.neighbors) && Array.isArray(p.neighborsAll) && isStr(p.region, 20);
+      (p.capital.note === undefined || (isStr(p.capital.note, 60) && p.capital.note)) &&
+      (p.capital.noteSource === undefined || (isObj(p.capital.noteSource) && isStr(p.capital.noteSource.label, 60) && /^https:\/\//.test(p.capital.noteSource.url))) &&
+      /^[都道府縣]廳$/.test(p.office) && p.office.charAt(0) === p.zh.slice(-1) &&
+      (p.areaKm2 === null || (isFin(p.areaKm2) && p.areaKm2 > 0)) && isBool(p.areaRef) &&
+      Array.isArray(p.neighbors) && Array.isArray(p.neighborsAll) && isStr(p.region, 20);
+  }
+  /** 都道府縣廳所在地的顯示名；有補充說明（例如日文正式名稱）就接在括號裡。 */
+  function capitalText(p) {
+    return p.capital.zh + (p.capital.note ? '（' + p.capital.note + '）' : '');
   }
 
   /**
@@ -969,12 +988,15 @@
     // 只看一般邊（旗標 0），與 linesAtNode 一致；adjAll 含連接段，出相鄰站題時一併避開
     var lines0 = [], nbr0 = [], adjAll = [], linesAny = [];
     var lineNodes = new Map();
+    var lineNodesAny = new Map(); // 線名 → 這條線所有邊（含旗標 1 的連接段）的端點
     for (var i = 0; i < n; i++) {
       var ls = [], nb = [], aa = new Set(), la = new Set();
       net.adj[i].forEach(function (a) {
         var nm = net.lines[a[2]];
         aa.add(a[0]);
         la.add(nm);
+        if (!lineNodesAny.has(nm)) lineNodesAny.set(nm, new Set());
+        lineNodesAny.get(nm).add(i);
         if (a[3] === 1) return;
         if (ls.indexOf(nm) < 0) ls.push(nm);
         nb.push({ node: a[0], line: nm });
@@ -986,6 +1008,8 @@
       adjAll.push(aa);
       linesAny.push(la);
     }
+    // 線名在 network.json 的 lines 裡不重複（測試守門），所以同一個線名就是同一條線。
+    // 日後若加入私鐵、地下鐵，會出現不同業者的同名線（東西線、1号線、本線），題型 3、4 要改成以「業者＋線名」區分。
     var lineList = Array.from(lineNodes.keys());
     // 1 度見方的格子，找附近車站用
     var grid = new Map();
@@ -996,7 +1020,7 @@
     });
     return {
       net: net, prefOk: ok, prefs: prefs, stationPref: stationPref, prefCount: prefCount, zhIndex: zhIndex,
-      lines0: lines0, nbr0: nbr0, adjAll: adjAll, linesAny: linesAny, lineNodes: lineNodes, lineList: lineList, grid: grid,
+      lines0: lines0, nbr0: nbr0, adjAll: adjAll, linesAny: linesAny, lineNodes: lineNodes, lineNodesAny: lineNodesAny, lineList: lineList, grid: grid,
       cache: new Map(),
     };
   }
@@ -1038,21 +1062,25 @@
     var net = ctx.net, nd = net.nodes[node];
     var p = prefOfNode(ctx, node);
     var s = [];
-    var coord = '北緯 ' + nd.lat.toFixed(2) + ' 度、東經 ' + nd.lng.toFixed(2) + ' 度';
+    var coord = '座標約北緯 ' + nd.lat.toFixed(2) + ' 度、東經 ' + nd.lng.toFixed(2) + ' 度';
     var sources = [];
     if (p) {
-      s.push('「' + nd.name + '」這一站位在' + p.zh + '，大約在' + coord + '。');
-      s.push('依維基資料，' + p.zh + '的行政廳所在地是' + p.capital.zh + '。');
-      if (p.areaKm2 !== null) s.push('依維基資料，' + p.zh + '的面積約 ' + fmtInt(p.areaKm2) + ' 平方公里。');
-      if (p.neighbors.length) {
-        s.push('依維基資料，和' + p.zh + '相鄰的都道府縣有' + p.neighbors.slice(0, 6).join('、') + (p.neighbors.length > 6 ? '等 ' + p.neighbors.length + ' 個' : '') + '。');
+      s.push('「' + nd.name + '」這一站位在' + p.zh + '，' + coord + '。');
+      s.push('依維基資料，' + p.zh + '的' + p.office + '所在地是' + capitalText(p) + '。');
+      if (p.areaKm2 !== null) {
+        s.push('依國土地理院 2026 年 7 月 1 日的面積調，' + p.zh + '面積約 ' + fmtInt(p.areaKm2) + ' 平方公里' + (p.areaRef ? '（部分邊界未定，官方列為參考值）' : '') + '。');
       }
-      s.push('在這個遊戲的路網資料裡，判定位在' + p.zh + '、而且不靠近縣界的車站有 ' + ctx.prefCount[ctx.zhIndex.get(p.zh)] + ' 站。');
+      if (p.neighbors.length) {
+        s.push('和' + p.zh + '有陸地交界的都道府縣有' + p.neighbors.slice(0, 6).join('、') + (p.neighbors.length > 6 ? '等 ' + p.neighbors.length + ' 個' : '') +
+          '。（依行政區域界線資料判斷；只隔海或靠橋相連的不算）');
+      }
       sources.push(wikidataSrc(p.zh, p.qid), wikidataSrc(p.capital.zh, p.capital.qid));
+      if (p.capital.noteSource) sources.push(src({ label: p.capital.noteSource.label, url: p.capital.noteSource.url, license: '只用來核對事實，未引用原文', licenseUrl: '' }));
+      if (p.areaKm2 !== null) sources.push(src(SRC_GSI));
     } else {
-      s.push('「' + nd.name + '」這一站大約在' + coord + '。');
+      s.push('「' + nd.name + '」這一站' + coord + '。');
       s.push(ctx.prefOk
-        ? '這一站離都道府縣界很近，或落在簡化界線之外，小檔案不標示所屬都道府縣，以免判錯。'
+        ? '這一站很靠近都道府縣的交界，或在界線資料範圍外；這份界線資料比較粗，為了不標錯，這裡不寫它屬於哪個都道府縣。'
         : '都道府縣資料這次沒有載入，小檔案先只寫路網資料裡的內容。');
     }
     var nLines = ctx.lines0[node].length;
@@ -1100,8 +1128,27 @@
     return { options: opts, answer: opts.indexOf(correct) };
   }
 
+  /** 題型 3 用：每條線（含連接段的端點）離 node 最近的車站距離（公里）；只算到 capKm，超過記 Infinity。結果快取在 ctx。 */
+  function lineNearestKm(ctx, node) {
+    var key = 'lk|' + node;
+    if (ctx.cache.has(key)) return ctx.cache.get(key);
+    var net = ctx.net, nd = net.nodes[node], out = new Map();
+    ctx.lineNodesAny.forEach(function (set, nm) {
+      var best = Infinity;
+      set.forEach(function (j) {
+        if (best === 0) return;
+        var o = net.nodes[j];
+        var d = j === node ? 0 : haversineKm(nd.lat, nd.lng, o.lat, o.lng);
+        if (d < best) best = d;
+      });
+      out.set(nm, best);
+    });
+    ctx.cache.set(key, out);
+    return out;
+  }
+
   var QUIZ_GEN = {
-    // 1 行政廳所在地
+    // 1 都道府縣廳所在地
     1: function (ctx, node, rng) {
       var p = prefOfNode(ctx, node);
       if (!p) return null;
@@ -1112,14 +1159,15 @@
       if (!pick) return null;
       var o = makeOptions(p.capital.zh, pick.map(function (x) { return x.capital.zh; }), rng);
       return {
-        prompt: '依維基資料，' + p.zh + '的行政廳所在地是哪裡？',
+        prompt: '依維基資料，' + p.zh + '的' + p.office + '所在地是哪裡？',
         options: o.options, answer: o.answer,
-        explain: '依維基資料（屬性 P36），' + p.zh + '的行政廳所在地是' + p.capital.zh + '；' + pick.map(function (x) { return x.capital.zh + '是' + x.zh; }).join('、') + '的行政廳所在地。',
+        explain: '依維基資料記載的都道府縣廳所在地，' + p.zh + '的' + p.office + '所在地是' + capitalText(p) + '；' +
+          pick.map(function (x) { return capitalText(x) + '是' + x.zh + '的' + x.office + '所在地'; }).join('、') + '。',
         sources: [wikidataSrc(p.zh, p.qid), wikidataSrc(p.capital.zh, p.capital.qid)],
         pref: p.zh,
       };
     },
-    // 2 相鄰都道府縣（正解只取排除待確認配對後的相鄰縣；干擾答案避開 P47 全部）
+    // 2 陸地交界的都道府縣（正解只取陸地相鄰；干擾答案避開「維基資料 P47 ∪ 陸地相鄰」，連隔海相鄰的也不當錯誤選項）
     2: function (ctx, node, rng) {
       var p = prefOfNode(ctx, node);
       if (!p || !p.neighbors.length) return null;
@@ -1130,38 +1178,38 @@
       var pick = takeFromPools([same, rest], 2, rng);
       if (!pick) return null;
       var o = makeOptions(right, pick.map(function (x) { return x.zh; }), rng);
-      var rp = ctx.prefs[ctx.zhIndex.get(right)];
       return {
-        prompt: '依維基資料，下面哪一個都道府縣和' + p.zh + '相鄰？',
+        prompt: '下面哪一個都道府縣和' + p.zh + '有陸地交界？',
         options: o.options, answer: o.answer,
-        explain: '依維基資料（屬性 P47），' + p.zh + '和' + right + '相鄰；' + pick.map(function (x) { return x.zh; }).join('、') + '都不在' + p.zh + '的相鄰清單裡。',
-        sources: [wikidataSrc(p.zh, p.qid), wikidataSrc(rp.zh, rp.qid)],
+        explain: '依行政區域界線資料（N03-2026，經 Listmap 簡化），' + p.zh + '和' + right + '有陸地交界；' + pick.map(function (x) { return x.zh; }).join('、') + '都沒有和' + p.zh + '陸地交界。',
+        sources: [src(SRC_N03)],
         pref: p.zh,
       };
     },
-    // 3 線名
+    // 3 線名：錯誤選項的線，整條線在 QUIZ_LINE_FAR_KM 內沒有任何車站；挑不出兩條就不出這題
     3: function (ctx, node, rng) {
       var mine = ctx.lines0[node];
       if (!mine.length) return null;
       var right = mine[Math.floor(rng() * mine.length)];
-      var notHere = function (nm) { return !ctx.linesAny[node].has(nm); };
-      var near = [];
-      nearbyNodes(ctx, node, 0, 150).forEach(function (x) {
-        ctx.lines0[x.i].forEach(function (nm) { if (notHere(nm) && near.indexOf(nm) < 0) near.push(nm); });
-      });
-      var pick = takeFromPools([near.slice(0, 8), ctx.lineList.filter(notHere)], 2, rng);
+      var far = lineNearestKm(ctx, node);
+      var ok = function (nm) { return !ctx.linesAny[node].has(nm) && far.get(nm) >= QUIZ_LINE_FAR_KM; };
+      var cand = ctx.lineList.filter(ok);
+      // 先從比較近（看起來合理）的線挑，再從其餘的線挑
+      var near = cand.filter(function (nm) { return far.get(nm) <= 3 * QUIZ_LINE_FAR_KM; });
+      var pick = takeFromPools([near, cand], 2, rng);
       if (!pick) return null;
       var o = makeOptions(right, pick, rng);
       var name = ctx.net.nodes[node].name;
       return {
-        prompt: '在這個遊戲的路網資料裡，下面哪一條線有經過「' + name + '」？',
+        prompt: '在這個遊戲的路網資料裡（鐵道資料登載的路線名，和車站實際掛的營運系統名可能不同），下面哪一條線有經過「' + name + '」？',
         options: o.options, answer: o.answer,
-        explain: '在這個遊戲的路網資料裡，經過「' + name + '」的線有' + mine.join('、') + '；' + pick.join('、') + '沒有經過這一站。',
+        explain: '在這個遊戲的路網資料裡，經過「' + name + '」的線有' + mine.join('、') + '；' + pick.join('、') + '沒有經過這一站，離這一站 ' + QUIZ_LINE_FAR_KM + ' 公里內也都沒有車站。',
         sources: [src(SRC_N02)],
         line: right,
       };
     },
-    // 4 相鄰站
+    // 4 相鄰站：錯誤選項的站 (a) 和本站在任何線上都不相鄰 (b) 不在任何經過本站的線上
+    //   (c) 直線距離 QUIZ_NEIGHBOR_MIN_KM..QUIZ_NEIGHBOR_MAX_KM (d) 站名本體和本站、所有相鄰站都不同
     4: function (ctx, node, rng) {
       var nb = ctx.nbr0[node];
       if (!nb.length) return null;
@@ -1171,11 +1219,15 @@
       nb.forEach(function (x) { if (x.line === e.line && onLine.indexOf(x.node) < 0) onLine.push(x.node); });
       var avoid = new Set([baseName(net.nodes[node].name)]);
       ctx.adjAll[node].forEach(function (v) { avoid.add(baseName(net.nodes[v].name)); });
-      var ok = function (v) { return v !== node && !ctx.adjAll[node].has(v) && !avoid.has(baseName(net.nodes[v].name)); };
-      var near = nearbyNodes(ctx, node, 0, 100).map(function (x) { return x.i; }).filter(ok);
-      var line = ctx.lineNodes.get(e.line);
-      var sameLine = near.filter(function (v) { return line.has(v); });
-      var pick = takeFromPools([sameLine, near], 2, rng, function (v, got) {
+      var myLines = [];
+      ctx.linesAny[node].forEach(function (nm) { myLines.push(ctx.lineNodesAny.get(nm)); });
+      var ok = function (v) {
+        return v !== node && !ctx.adjAll[node].has(v) && !avoid.has(baseName(net.nodes[v].name)) &&
+          myLines.every(function (set) { return !set.has(v); });
+      };
+      var cand = nearbyNodes(ctx, node, QUIZ_NEIGHBOR_MIN_KM, QUIZ_NEIGHBOR_MAX_KM).filter(function (x) { return ok(x.i); });
+      var near = cand.filter(function (x) { return x.km <= 4 * QUIZ_NEIGHBOR_MIN_KM; }).map(function (x) { return x.i; });
+      var pick = takeFromPools([near, cand.map(function (x) { return x.i; })], 2, rng, function (v, got) {
         return got.every(function (g) { return baseName(net.nodes[g].name) !== baseName(net.nodes[v].name); });
       });
       if (!pick) return null;
@@ -1184,7 +1236,8 @@
       return {
         prompt: '在這個遊戲的路網資料裡，' + e.line + '上和「' + nm(node) + '」相鄰的是哪一站？',
         options: o.options, answer: o.answer,
-        explain: '在這個遊戲的路網資料裡，' + e.line + '上和「' + nm(node) + '」相鄰的站是' + onLine.map(nm).join('、') + '；' + pick.map(nm).join('、') + '和這一站在任何線上都不相鄰。',
+        explain: '在這個遊戲的路網資料裡，' + e.line + '上和「' + nm(node) + '」相鄰的站是' + onLine.map(nm).join('、') + '；' + pick.map(nm).join('、') +
+          '不在經過這一站的任何一條線上，和這一站直線距離 ' + QUIZ_NEIGHBOR_MIN_KM + ' 公里以上。',
         sources: [src(SRC_N02)],
         line: e.line,
         optionNodes: o.options.map(function (t) { return t === nm(e.node) ? e.node : pick[pick.map(nm).indexOf(t)]; }),
@@ -1223,6 +1276,40 @@
       }
       return null;
     },
+    // 6 直線距離最近的站（備援題：前五型湊不滿時才出）。正解在 QUIZ_NEAR_MIN_KM..QUIZ_NEAR_MAX_KM；
+    // 兩個錯誤選項都至少是正解距離的 QUIZ_NEAR_RATIO 倍、且多 QUIZ_NEAR_GAP_KM 公里，所以正解唯一；三站都不和本站相鄰。
+    6: function (ctx, node, rng) {
+      var net = ctx.net;
+      var me = baseName(net.nodes[node].name);
+      var all = nearbyNodes(ctx, node, QUIZ_NEAR_MIN_KM, QUIZ_NEAR_FAR_MAX_KM).filter(function (x) {
+        return !ctx.adjAll[node].has(x.i) && baseName(net.nodes[x.i].name) !== me;
+      });
+      var first = shuffle(all.filter(function (x) { return x.km <= QUIZ_NEAR_MAX_KM; }), rng);
+      for (var k = 0; k < first.length && k < 50; k++) {
+        var c = first[k];
+        var lim = Math.max(c.km * QUIZ_NEAR_RATIO, c.km + QUIZ_NEAR_GAP_KM);
+        var farList = all.filter(function (x) { return x.km >= lim && baseName(net.nodes[x.i].name) !== baseName(net.nodes[c.i].name); });
+        var pick = takeFromPools([farList.map(function (x) { return x.i; })], 2, rng, function (v, got) {
+          return got.every(function (g) { return baseName(net.nodes[g].name) !== baseName(net.nodes[v].name); });
+        });
+        if (!pick) continue;
+        var nm = function (i) { return net.nodes[i].name; };
+        var o = makeOptions(nm(c.i), pick.map(nm), rng);
+        var three = [c.i].concat(pick);
+        var optionNodes = o.options.map(function (t) { return three.filter(function (i) { return nm(i) === t; })[0]; });
+        var nd = net.nodes[node];
+        var kmOf = function (i) { return haversineKm(nd.lat, nd.lng, net.nodes[i].lat, net.nodes[i].lng); };
+        return {
+          prompt: '下面三站，哪一站離「' + nm(node) + '」的直線距離最近？',
+          options: o.options, answer: o.answer,
+          explain: '依這個遊戲的路網資料（站的座標）算直線距離：' + optionNodes.map(function (i) { return nm(i) + '約 ' + Math.round(kmOf(i)) + ' 公里'; }).join('，') +
+            '；所以最近的是' + nm(c.i) + '。',
+          sources: [src(SRC_N02)],
+          optionNodes: optionNodes,
+        };
+      }
+      return null;
+    },
   };
 
   /** 本次停留（到站次數 game.legs.length、目前站 game.cur）的題目，不含作答狀態；以 (startedAt, 到站次數, 題位) 決定。 */
@@ -1243,7 +1330,19 @@
       q.step = step;
       out.push(q);
     }
-    if (ctx.cache.size > 200) ctx.cache.clear();
+    // 前五型湊不滿時，用備援題型補（題位接著排，題型仍不重複）
+    for (var b = 0; b < QUIZ_BACKUP_TYPES.length && out.length < QUIZ_PER_STOP; b++) {
+      var bt = QUIZ_BACKUP_TYPES[b], bslot = out.length;
+      var bq = QUIZ_GEN[bt](ctx, game.cur, seededRng(game, [step, bslot, bt]));
+      if (!bq) continue;
+      bq.id = 'gq-' + step + '-' + bslot + '-' + bt;
+      bq.slot = bslot;
+      bq.type = bt;
+      bq.node = game.cur;
+      bq.step = step;
+      out.push(bq);
+    }
+    if (ctx.cache.size > 400) ctx.cache.clear();
     ctx.cache.set(key, out);
     return out;
   }
@@ -1420,7 +1519,7 @@
     var tOf = function (k) { var x = g.quizAnswers[k]; return isObj(x) && isTime(x.t) ? x.t : 0; };
     Object.keys(g.quizAnswers).sort(function (a, b) { return tOf(a) - tOf(b) || (a < b ? -1 : 1); }).forEach(function (k) {
       var x = g.quizAnswers[k];
-      var slot = k.replace(/-[1-5]$/, '');
+      var slot = k.replace(/-[1-6]$/, '');
       var bad = isBadKey(k) || !quizAnswerOk(net.nodes.length, k, x, legs) || slots.has(slot) || (x.reward > 0 && paid >= QUIZ_PAID_MAX);
       if (bad) { delete g.quizAnswers[k]; fixed++; return; }
       slots.add(slot);
@@ -1526,7 +1625,7 @@
         var legsN = legsCount(g), paidN = 0, slotSeen = new Set();
         Object.keys(g.quizAnswers).forEach(function (k) {
           if (!quizAnswerOk(n, k, g.quizAnswers[k], legsN)) { c.fail('quizAnswers.' + k.slice(0, 20)); return; }
-          var slot = k.replace(/-[1-5]$/, '');
+          var slot = k.replace(/-[1-6]$/, '');
           if (slotSeen.has(slot)) c.fail('quizAnswers 題位重複 ' + slot);
           slotSeen.add(slot);
           if (g.quizAnswers[k].reward > 0) paidN++;
@@ -1783,6 +1882,10 @@
     QUIZ_PER_STOP: QUIZ_PER_STOP,
     QUIZ_PAID_MAX: QUIZ_PAID_MAX,
     QUIZ_TYPES: QUIZ_TYPES,
+    QUIZ_BACKUP_TYPES: QUIZ_BACKUP_TYPES,
+    QUIZ_LINE_FAR_KM: QUIZ_LINE_FAR_KM,
+    QUIZ_NEIGHBOR_MIN_KM: QUIZ_NEIGHBOR_MIN_KM,
+    QUIZ_NEIGHBOR_MAX_KM: QUIZ_NEIGHBOR_MAX_KM,
     DOSSIER_STORY_MAX_KM: DOSSIER_STORY_MAX_KM,
     buildFallbackContext: buildFallbackContext,
     dossierFor: dossierFor,
