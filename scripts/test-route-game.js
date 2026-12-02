@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright-core');
+const { changedSinceBase } = require('./git-base-diff');
 
 const repo = path.resolve(__dirname, '..');
 const root = path.join(repo, '_site');
@@ -43,9 +43,8 @@ function staticChecks() {
     const visible = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '')
         .replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ');
     ['IATA', 'OSM', ' km', 'MVP'].forEach(a => assert(!visible.includes(a), 'visible text avoids abbreviation ' + a));
-    const tracked = execFileSync('git', ['diff', '--name-only', 'origin/master', '--', 'game.html', 'index.html'],
-        { cwd: repo, encoding: 'utf8' }).trim();
-    assert.equal(tracked, '', 'game.html and the homepage stay untouched');
+    const tracked = changedSinceBase(repo, ['game.html', 'index.html'], 'game.html 與首頁');
+    if (tracked !== null) assert.equal(tracked, '', 'game.html and the homepage stay untouched');
 }
 
 async function main() {

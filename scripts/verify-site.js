@@ -220,6 +220,20 @@ function checkNoPersonalName(listing) {
   });
 }
 
+/** 每個實驗頁都要有 <link rel="icon">，而且指向的檔案有建進網站（避免瀏覽器改要 exp/favicon.ico 得到 404）。 */
+function checkExpIcons(listing) {
+  const present = new Set(listing.files);
+  listing.files.filter((rel) => /^exp\/[^/]+\.html$/.test(rel)).forEach((rel) => {
+    const head = (stripHtmlComments(fs.readFileSync(path.join(SITE, rel), 'utf8')).match(/<head\b[\s\S]*?<\/head>/i) || [''])[0];
+    const links = head.match(/<link\b[^>]*>/gi) || [];
+    const icon = links.find((l) => /\brel\s*=\s*["'](?:shortcut\s+)?icon["']/i.test(l));
+    if (!icon) { fail(rel + ' has no <link rel="icon"> in <head>'); return; }
+    const href = (icon.match(/\bhref\s*=\s*["']([^"']+)["']/i) || [])[1];
+    const resolved = href && resolveRef(href, pageBaseUrl(rel));
+    if (!resolved || !present.has(resolved)) fail(rel + ' icon points to a file that is not published: ' + href);
+  });
+}
+
 function checkReferences(listing) {
   const present = new Set(listing.files);
   const htmlFiles = listing.files.filter((rel) => {
@@ -727,6 +741,7 @@ async function main() {
   checkForbidden(listing);
   checkNoPersonalName(listing);
   checkReferences(listing);
+  checkExpIcons(listing);
   if (failures.length) {
     failures.forEach((message) => console.error('FAIL ' + message));
     process.exit(1);

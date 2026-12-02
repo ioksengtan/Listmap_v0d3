@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>背包客車站旅程（實驗）</title>
+  <link rel="icon" href="../favicon.ico" sizes="any">
   <!--
     背包客車站旅程（實驗）。純靜態頁，沒有後端、沒有追蹤、沒有外部字型。
-    資料：jr-station-stamps-data/network.json（車站與路網）、missions.json（任務）、cities.json（城市介紹與挑戰）、engine.js（引擎，window.StampTripEngine）；
+    資料：jr-station-stamps-data/network.json（車站與路網）、missions.json（任務）、cities.json（城市介紹與挑戰）、prefectures.json 與 station-prefectures.json（車站小檔案與路線小測驗，載入失敗時退成只用路網資料）、engine.js（引擎，window.StampTripEngine）；
     附近故事：../data/static.json，只用可見度為 public 的故事。
     本機儲存：正式 listmap-jr-stamps-game-v1／listmap-jr-stamps-book-v1；?pace=N（N≠1）時改用 listmap-jr-stamps-test-game-v1／listmap-jr-stamps-test-book-v1。
     ?seed=<數字> 固定亂數。window.stampTrip 只提供唯讀查詢給端對端測試。
@@ -197,12 +198,13 @@
     .verdict.ok { color: var(--good); }
     .verdict.ng { color: var(--bad); }
     /* ---- 城市介紹與挑戰 ---- */
-    #city-area:not(:empty) { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
-    #city-area, #city-area * { overflow-wrap: anywhere; min-width: 0; }
-    #city-area, .city-ch { scroll-margin-top: calc(var(--map-h) + 10px); }
-    #city-area, .city-ch button { scroll-margin-bottom: calc(var(--bar-h) + 10px); }
-    #city-area summary { cursor: pointer; padding: 10px 0; min-height: 44px; }
-    #city-area summary:focus-visible { outline: 3px solid #1f4fa0; outline-offset: 2px; }
+    #city-area:not(:empty), #quiz-area:not(:empty) { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+    #city-area, #city-area *, #quiz-area, #quiz-area * { overflow-wrap: anywhere; min-width: 0; }
+    #city-area, #quiz-area, .city-ch { scroll-margin-top: calc(var(--map-h) + 10px); }
+    #city-area, #quiz-area, .city-ch button { scroll-margin-bottom: calc(var(--bar-h) + 10px); }
+    #city-area summary, #quiz-area summary { cursor: pointer; padding: 10px 0; min-height: 44px; }
+    #city-area summary:focus-visible, #quiz-area summary:focus-visible { outline: 3px solid #1f4fa0; outline-offset: 2px; }
+    .dossier p { margin: 0 0 6px; }
     .city-ch { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; }
     .city-ch p { margin: 0 0 6px; }
     .city-ch .btn-row { margin-top: 4px; }
@@ -254,7 +256,7 @@
           <li>每局抽一組起點與終點；擲骰會在付得起的下一站裡出三個候選，選一站前往、蓋一枚原創戳章。</li>
           <li>每走一步要等 1 小時真實時間；街頭表演每滿 1 小時自動得到 200 旅費，關掉頁面也會累積（一次最多補 12 小時）。</li>
           <li>有見聞任務的車站可以接任務、答一題選擇題，答對多得旅費（同一題庫每局只領一次）；答錯不扣旅費，走到下一站後可以再試。走到終點就完成旅程。</li>
-          <li>冷卻倒數時，部分車站可以看所在城市或區的介紹，做城市挑戰多得旅費；每題每局只能作答一次，答錯不扣旅費。</li>
+          <li id="howto-quiz">冷卻倒數時，每一站都可以讀「車站小檔案」、玩「路線小測驗」；部分車站另有所在城市或區的介紹與城市挑戰。每題只能作答一次，答錯不扣旅費。</li>
           <li>取捨：選「比現在更近終點」的站最省時間；繞路的站可以換到見聞任務、附近故事或新的戳章，候選卡會寫出這一站實際有哪些好處。</li>
         </ol>
         <p class="note">旅費是遊戲點數，不是日圓也不是新台幣；車資是 Listmap 自訂公式，不是真實票價。</p>
@@ -299,6 +301,7 @@
         <h2>下一站</h2>
         <div id="roll-body"></div>
         <div id="city-area"></div>
+        <div id="quiz-area"></div>
       </div>
 
       <div class="panel" id="station-panel">
@@ -316,10 +319,10 @@
     <footer class="foot" id="foot" role="contentinfo">
       <p>地圖圖磚：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者；地圖程式庫：<a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>。地圖上的國界或行政界線不代表 Listmap 的立場。</p>
       <p>本資料由 Listmap 依「国土数値情報（鉄道データ）2025年度版」（国土交通省，<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html</a> ）加工製作。原資料依創用 CC 姓名標示 4.0 國際（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/</a> ）提供；Listmap 已篩選日本旅客鐵道六家公司的車站、依群組代碼合併共站、由鐵道區間計算相鄰站與路徑公里，並以其他鐵道的連接段銜接孤島。本遊戲不是政府或各鐵路公司製作，沒有授權或背書關係，不作導航。依鐵道資料個別頁所列使用許諾條件（創用 CC 姓名標示 4.0 國際）；国土数値情報的總利用規約為 <a href="https://nlftp.mlit.go.jp/ksj/other/agreement.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/other/agreement.html</a> 。擷取日 2026-11-29。</p>
-      <p>重名車站括號內的都道府縣，依「国土数値情報（行政区域データ）」2026年版（国土交通省，<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html</a> ，創用 CC 姓名標示 4.0 國際）經 Listmap 簡化的界線判斷。</p>
+      <p>站所屬的都道府縣（重名車站括號內的都道府縣，以及車站小檔案與路線小測驗），依「国土数値情報（行政区域データ）」2026年版（国土交通省，<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html" target="_blank" rel="noopener">https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html</a> ，創用 CC 姓名標示 4.0 國際）經 Listmap 簡化的界線判斷；簡化後的界線由 Listmap 製作，不是国土交通省發布的版本，不代表国土交通省背書。</p>
       <p>不是官方遊戲，與日本旅客鐵道各公司無關。旅費是遊戲點數，不是日圓也不是新台幣；車資是 Listmap 自訂公式，不是真實票價，不能拿來買票或規劃實際行程。</p>
       <p>車站與路線資料不使用 OpenStreetMap 資料庫；戳章為 Listmap 原創圖案。</p>
-      <p>任務題的事實主要出自維基資料（Wikidata）結構化資料（依 <a href="https://www.wikidata.org/wiki/Wikidata:Licensing" target="_blank" rel="noopener">CC0</a> 提供），題目與解說為 Listmap 自行撰寫，每題附出處與查核日。城市介紹與城市挑戰為 Listmap 自行撰寫，事實附出處與查核日。附近故事只取 Listmap 可見度為公開的故事。說明見 <a href="jr-station-stamps-data/README.md">資料說明</a>。</p>
+      <p>任務題的事實主要出自維基資料（Wikidata）結構化資料（依 <a href="https://www.wikidata.org/wiki/Wikidata:Licensing" target="_blank" rel="noopener">CC0</a> 提供），題目與解說為 Listmap 自行撰寫，每題附出處與查核日。城市介紹與城市挑戰為 Listmap 自行撰寫，事實附出處與查核日。車站小檔案與路線小測驗由維基資料（CC0）的都道府縣廳所在地、國土地理院的都道府縣面積（出典：<a href="https://www.gsi.go.jp/KOKUJYOHO/MENCHO-title.htm" target="_blank" rel="noopener">国土地理院ウェブサイト</a>，令和8年全国都道府県市区町村別面積調，2026 年 7 月 1 日時點；依<a href="https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html" target="_blank" rel="noopener">国土地理院コンテンツ利用規約（公共資料利用規約第 1.0 版）</a>使用，面積四捨五入到整數，由 Listmap 加工，不是国土地理院製作）、上述鐵道資料與行政區域界線自動整理，句子為 Listmap 自行撰寫；站所屬都道府縣與都道府縣之間的陸地交界，都以上述經 Listmap 簡化的界線判斷，很靠近都道府縣界的站不標示所屬都道府縣。附近故事只取 Listmap 可見度為公開的故事。說明見 <a href="jr-station-stamps-data/README.md">資料說明</a>。</p>
       <p><a href="index.html">← 回實驗頁目錄</a> · <a href="../index.html">回 Listmap 首頁</a></p>
     </footer>
   </main>
@@ -368,6 +371,12 @@
   (function () {
     'use strict';
     var E = window.StampTripEngine;
+    // 「怎麼玩」裡的小測驗數字由引擎常數組字，日後調整不會漏改
+    (function () {
+      var li = document.getElementById('howto-quiz');
+      if (li && E) li.textContent = '冷卻倒數時，每一站都可以讀「車站小檔案」、玩「路線小測驗」（每次到站 ' + E.QUIZ_PER_STOP + ' 題，答對 ' + E.QUIZ_REWARD +
+        ' 旅費，整局最多 ' + E.QUIZ_PAID_MAX + ' 題給旅費）；部分車站另有所在城市或區的介紹與城市挑戰。每題只能作答一次，答錯不扣旅費。';
+    })();
     var $ = function (id) { return document.getElementById(id); };
 
     // ---- 網址參數 ----
@@ -400,6 +409,9 @@
     var justArrived = false;
     var missionOpen = false;
     var cityOpen = null;      // 打開中的城市挑戰識別碼（只在畫面上；答完後仍保留，讓回饋留在原處）
+    var fallbackCtx = null;   // 車站小檔案與路線小測驗的索引（E.buildFallbackContext）
+    var fallbackNote = '';    // 都道府縣資料載入失敗時的說明
+    var quizOpen = false;     // 非冷卻時小測驗是否展開（只在畫面上）
     var lastLive = '';
 
     // ---- 小工具 ----
@@ -468,7 +480,7 @@
     }
     function readGameStored(note) {
       if (!store || !net) return null;
-      var r = E.loadStored(store, KEY_GAME, function (g) { E.repairCityFields(net, g); return E.validateGame(net, g); }, now());
+      var r = E.loadStored(store, KEY_GAME, function (g) { E.repairCityFields(net, g); E.repairQuizFields(net, g); return E.validateGame(net, g); }, now());
       if (r.status === 'corrupt' && note) corruptNotes.push('對局');
       return r.value;
     }
@@ -690,6 +702,7 @@
       renderTimers(t);
       renderRoll(t);
       renderCity(t);
+      renderQuiz(t);
       renderStation();
     }
 
@@ -793,7 +806,7 @@
       var h2 = '';
       if (cd > 0) {
         h2 += '<p>剛走完一步，要等冷卻結束才能再擲骰（還要 <span id="roll-cd-text">' + esc(fmtText(cd)) + '</span>）。' +
-          (E.cityFor(game, cityIndex) ? '可以先看看當地介紹、做城市挑戰，也可以做任務或看看附近故事。' : '可以先做任務或看看附近故事。') + '</p>';
+          '可以先看看這站的介紹、玩路線小測驗，也可以做任務或看看附近故事。</p>';
         if (TEST) h2 += '<p class="note">' + esc(E.paceNote(PACE)) + '，所以這裡的冷卻只有實際 ' + E.realSecondsPerHour(PACE) + ' 秒。</p>';
       } else {
         h2 += '<p>擲骰會在 200 公里內、付得起的車站裡出三個候選。也可以先做任務或再等一下，讓旅費多一點、可去的站更遠。</p>';
@@ -825,6 +838,7 @@
       if ($('btn-city-jump')) $('btn-city-jump').onclick = function () {
         var d = document.querySelector('#city-area details.city-box');
         if (d) d.open = true;
+        if (!quizOpen && document.querySelector('#quiz-area details.quiz-box')) { quizOpen = true; renderQuiz(now()); }
         $('city-area').scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
         var head = document.querySelector('#city-area .city-name, #city-area summary');
         if (head) head.focus({ preventScroll: true });
@@ -840,8 +854,9 @@
     }
     // 車站面板裡的短提示：抵達後畫面停在車站面板，從這裡可以直接捲到當地介紹
     function cityJumpHTML() {
-      var city = game.over ? null : E.cityFor(game, cityIndex);
-      return city ? '<div class="btn-row"><button type="button" id="btn-city-jump">看' + esc(city.short_name) + '介紹與城市挑戰</button></div>' : '';
+      if (game.over) return '';
+      var city = E.cityFor(game, cityIndex);
+      return '<div class="btn-row"><button type="button" id="btn-city-jump">' + (city ? '看' + esc(city.short_name) + '介紹與城市挑戰' : '看車站小檔案與路線小測驗') + '</button></div>';
     }
     function sourceHTML(label, url, checked) {
       var text = esc(label || url);
@@ -876,7 +891,7 @@
       var city = game.over ? null : E.cityFor(game, cityIndex);
       var cooling = E.cooldownLeft(game, t) > 0;
       if (!city) {
-        area.innerHTML = cooling && !game.over && cityIndex.list.length ? '<p class="note">這一站還沒有城市介紹與挑戰。</p>' : '';
+        renderDossier(area, cooling);
         return;
       }
       var list = E.cityChallengesFor(game, cityIndex);
@@ -901,6 +916,92 @@
         });
       });
     }
+    // ---- 車站小檔案（沒有城市介紹的站）----
+    function nearestStory(i) {
+      return storiesNear(i, E.DOSSIER_STORY_MAX_KM)[0] || null;
+    }
+    function fallbackSourcesHTML(list) {
+      return '<ul>' + list.map(function (x) {
+        return '<li>' + sourceHTML(x.label, x.url, x.checked) + '；授權 ' +
+          (isHttps(x.licenseUrl) ? '<' + 'a href="' + esc(x.licenseUrl) + '" target="_blank" rel="noopener">' + esc(x.license) + '</a>' : esc(x.license)) + '</li>';
+      }).join('') + '</ul>';
+    }
+    function renderDossier(area, cooling) {
+      if (game.over || !fallbackCtx) { area.innerHTML = ''; return; }
+      var story = nearestStory(game.cur);
+      var d = E.dossierFor(fallbackCtx, game.cur, story ? { km: story.km } : null);
+      var body = '<div class="dossier">' + d.sentences.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') +
+        (story ? '<ul class="story-list">' + storyItemHTML(story, true) + '</ul>' : '') +
+        (fallbackNote ? '<p class="note">' + esc(fallbackNote) + '</p>' : '') +
+        '<details class="note"><summary>出處</summary><p>' + esc(d.note) + '</p>' + fallbackSourcesHTML(d.sources) + '</details></div>';
+      area.innerHTML = cooling
+        ? '<h3 class="city-name" tabindex="-1">車站小檔案：' + esc(nodeName(game.cur)) + '</h3>' + body
+        : '<details class="city-box"><summary><strong class="city-name">車站小檔案：' + esc(nodeName(game.cur)) + '</strong></summary>' + body + '</details>';
+    }
+
+    // ---- 路線小測驗（每一站都有）----
+    function quizItemHTML(q, k) {
+      var r = q.result;
+      var title = '<h4 style="margin:0 0 4px" id="quiz-t-' + k + '">第 ' + (k + 1) + ' 題' + (r ? (r.correct ? '（已答對）' : '（已作答）') : '') + '</h4>';
+      var h = '<div class="city-ch quiz-q" data-id="' + esc(q.id) + '" data-status="' + q.status + '">' + title + '<p id="quiz-p-' + k + '">' + esc(q.prompt) + '</p>';
+      if (q.status === 'locked') return h + '<p class="note">這一題位在這次停留已作答過。</p></div>';
+      h += '<div class="opts" role="group" aria-labelledby="quiz-t-' + k + ' quiz-p-' + k + '">';
+      q.options.forEach(function (o, i) {
+        var cls = '', mark = '';
+        if (r && i === q.answer) { cls = 'is-answer'; mark = '（正解 ✓）'; }
+        else if (r && !r.correct && r.choice === i) { cls = 'is-wrong'; mark = '（你的答案 ✗）'; }
+        h += '<button type="button" class="' + cls + '" data-k="' + i + '"' + (r ? ' disabled' : '') + '>' + String.fromCharCode(65 + i) + '. ' + esc(o) + mark + '</button>';
+      });
+      h += '</div>';
+      if (r) {
+        var msg = r.correct
+          ? (r.reward > 0 ? '答對了！得到 ' + fmtNum(r.reward) + ' 旅費。' : '答對了！本局小測驗旅費已達上限，這題只算練習，不再給旅費。')
+          : '答錯了。既有旅費不扣。';
+        h += '<p class="verdict ' + (r.correct ? 'ok' : 'ng') + '" role="status" tabindex="-1">' + msg + '</p><p>' + esc(q.explain) + '</p>';
+      }
+      return h + '<details class="note"><summary>出處</summary>' + fallbackSourcesHTML(q.sources) + '</details></div>';
+    }
+    function renderQuiz(t) {
+      var area = $('quiz-area');
+      if (game.over || !fallbackCtx) { area.innerHTML = ''; return; }
+      var list = E.quizFor(game, fallbackCtx);
+      if (!list.length) { area.innerHTML = ''; return; }
+      var cooling = E.cooldownLeft(game, t) > 0;
+      var left = list.filter(function (q) { return q.status === 'open'; }).length;
+      var paidLeft = E.quizPaidLeft(game);
+      var intro = '<p class="note">每次到站 ' + E.QUIZ_PER_STOP + ' 題，答對一題得 ' + E.QUIZ_REWARD + ' 旅費；整局最多 ' + E.QUIZ_PAID_MAX + ' 題給旅費' +
+        (paidLeft > 0 ? '（還剩 ' + paidLeft + ' 題）' : '（已用完，之後答對只算練習）') + '。答錯不扣旅費，每題只能作答一次。</p>';
+      var body = intro + list.map(quizItemHTML).join('');
+      area.innerHTML = cooling
+        ? '<h3 class="quiz-name" tabindex="-1">路線小測驗</h3>' + body
+        : '<details class="quiz-box"' + (quizOpen ? ' open' : '') + '><summary><strong class="quiz-name">路線小測驗</strong> <span class="note">' +
+          (left ? '還有 ' + left + ' 題' : '這站的小測驗都已作答') + '</span></summary>' + body + '</details>';
+      var box = area.querySelector('details.quiz-box');
+      if (box) box.addEventListener('toggle', function () { quizOpen = box.open; });
+      Array.prototype.forEach.call(area.querySelectorAll('.quiz-q'), function (el) {
+        var id = el.getAttribute('data-id');
+        Array.prototype.forEach.call(el.querySelectorAll('.opts button'), function (b) {
+          b.onclick = function () { answerQuizUI(id, Number(b.getAttribute('data-k'))); };
+        });
+      });
+    }
+    function answerQuizUI(id, k) {
+      if (!freshen()) return;
+      var t = now();
+      var r = E.answerQuiz(game, fallbackCtx, id, k, t);
+      if (!r.ok) { renderQuiz(t); return; }
+      quizOpen = true;
+      saveGame();
+      renderQuiz(t);
+      renderTimers(t);
+      var box = document.querySelector('.quiz-q[data-id="' + id + '"]');
+      if (box) {
+        box.scrollIntoView({ block: 'start', behavior: 'auto' });
+        var v = box.querySelector('.verdict');
+        if (v) v.focus({ preventScroll: true });
+      }
+    }
+
     // 重畫後捲到該題開頭（不被上方地圖與底部列擋住）並把焦點放到題內元素
     function showCityChallenge(id, sel) {
       var box = document.querySelector('.city-ch[data-id="' + id + '"]');
@@ -929,7 +1030,7 @@
       if (JSON.stringify(game.missionDraw) !== drawBefore) saveGame(); // 只在真的抽了新題時寫入
       if (!m) {
         var st = game.over ? 'done' : E.missionStatus(game, missionIndex);
-        if (!all.length) area.innerHTML = '<p class="note" style="margin-top:10px">這站的見聞還在收集中。</p>';
+        if (!all.length) area.innerHTML = '<p class="note" style="margin-top:10px">這站沒有見聞任務（見聞任務只在少數車站）。上面的小檔案與路線小測驗可以先看、先玩。</p>';
         else if (st === 'retry-after-move') area.innerHTML = '<p class="note" id="retry-note" style="margin-top:10px">這站的見聞剛才沒有核對成功。走到下一站後可以再試一次。</p>';
         else area.innerHTML = '<p class="note" style="margin-top:10px">這站的見聞本局已核對過，集冊人的題庫在這局不再給報酬。</p>';
         return;
@@ -1011,7 +1112,7 @@
       var t = now();
       E.tickGame(game, t, fg());
       var r = E.roll(net, game, ctx(), rng);
-      if (r.ok) { rollMsg = null; selected = null; mapFocus = null; cityOpen = null; saveGame(); live('擲出 ' + r.candidates.length + ' 個候選'); }
+      if (r.ok) { rollMsg = null; selected = null; mapFocus = null; cityOpen = null; quizOpen = false; saveGame(); live('擲出 ' + r.candidates.length + ' 個候選'); }
       else { rollMsg = r.reason === 'broke' || r.reason === 'noroute' ? r : null; }
       render();
       drawMap(true);
@@ -1030,6 +1131,7 @@
       rollMsg = null;
       missionOpen = false;
       cityOpen = null;
+      quizOpen = false;
       justArrived = true;
       saveGame();
       syncBook(game);
@@ -1080,7 +1182,8 @@
         '<li>蓋了 <strong>' + s.stampCount + '</strong> 枚戳章（走了 ' + s.steps + ' 步，約 ' + s.kmTravelled + ' 公里）</li>' +
         '<li>完成 <strong>' + s.missionsCorrect + '</strong> 題見聞任務（作答 ' + s.missionsTried + ' 題）</li>' +
         '<li>答對 <strong>' + s.cityCorrect + '</strong> 題城市挑戰（作答 ' + s.cityTried + ' 題）</li>' +
-        '<li>手頭旅費 <strong>' + fmtNum(s.money) + '</strong>（街頭表演 +' + fmtNum(s.earnedBusk) + '、任務 +' + fmtNum(s.earnedMission) + '、城市挑戰 +' + fmtNum(s.earnedCity) + '、車資 −' + fmtNum(s.spent) + '）</li>' +
+        '<li>答對 <strong>' + s.quizCorrect + '</strong> 題路線小測驗（作答 ' + s.quizTried + ' 題）</li>' +
+        '<li>手頭旅費 <strong>' + fmtNum(s.money) + '</strong>（街頭表演 +' + fmtNum(s.earnedBusk) + '、任務 +' + fmtNum(s.earnedMission) + '、城市挑戰 +' + fmtNum(s.earnedCity) + '、小測驗 +' + fmtNum(s.earnedQuiz) + '、車資 −' + fmtNum(s.spent) + '）</li>' +
         '<li>經過時間 ' + fmtDuration(s.realMs) + (TEST ? '（測試加速 ×' + PACE + '，相當於正式規則約 ' + (Math.round(s.gameHours * 10) / 10) + ' 小時）' : '') + '</li>' +
         '<li>剩餘公里 ' + s.remainingKm + '</li></ul>' +
         '<h3>路線</h3><ol class="route-list">' + game.route.map(function (i, k) {
@@ -1178,7 +1281,7 @@
       game.id = 'g' + t.toString(36) + Math.floor(rng() * 1e6).toString(36);
       game.sawStory = false;
       pendingPair = null;
-      selected = null; rollMsg = null; missionOpen = false; cityOpen = null; justArrived = true;
+      selected = null; rollMsg = null; missionOpen = false; cityOpen = null; quizOpen = false; justArrived = true;
       saveGame(true);
       syncBook(game);
       showPlay();
@@ -1211,7 +1314,7 @@
       var can = E.canRoll(game, t);
       if (prevCanRoll !== null && can !== prevCanRoll && !game.candidates) {
         renderRoll(t);
-        if (!can) renderCity(t);
+        if (!can) { renderCity(t); renderQuiz(t); }
       }
       prevCanRoll = can;
       renderTimers(t);
@@ -1251,6 +1354,7 @@
         var g = null;
         try { g = JSON.parse(ev.newValue); } catch (e) { return; }
         E.repairCityFields(net, g);
+        E.repairQuizFields(net, g);
         if (!E.validateGame(net, g).ok) return;
         if (game && g.id === game.id && (g.rev || 0) === (game.rev || 0)) return;
         adoptOther(g);
@@ -1265,8 +1369,10 @@
       $('btn-new').disabled = true;
     }
 
-    function prepare(networkJson, missionsJson, citiesJson, staticJson) {
+    function prepare(networkJson, missionsJson, citiesJson, staticJson, prefJson, stationPrefJson) {
       net = E.buildNet(networkJson);
+      fallbackCtx = E.buildFallbackContext(net, prefJson, stationPrefJson);
+      if (!fallbackCtx.prefOk) fallbackNote = '都道府縣資料這次沒有載入，小檔案與小測驗先只用路網資料；重新整理可以再試一次。';
       missionIndex = E.buildMissionIndex(net, missionsJson);
       cityIndex = E.buildCityIndex(net, citiesJson);
       var pub = new Set();
@@ -1289,9 +1395,12 @@
         get('jr-station-stamps-data/network.json', '車站資料'),
         get('jr-station-stamps-data/missions.json', '任務資料'),
         get('jr-station-stamps-data/cities.json', '城市資料'),
-        get('../data/static.json', '故事資料')
+        get('../data/static.json', '故事資料'),
+        // 小檔案與小測驗的都道府縣資料：載入失敗不讓整頁壞掉，退成只用路網資料
+        get('jr-station-stamps-data/prefectures.json', '都道府縣資料').catch(function () { return null; }),
+        get('jr-station-stamps-data/station-prefectures.json', '車站所屬都道府縣資料').catch(function () { return null; })
       ]).then(function (res) {
-        prepare(res[0], res[1], res[2], res[3]);
+        prepare(res[0], res[1], res[2], res[3], res[4], res[5]);
         game = readGameStored(true);
         loadBook(true); // 只為了提早檢查並隔離損毀的戳章冊
         settle('cover');
@@ -1315,7 +1424,8 @@
       state: function () { return game ? JSON.parse(JSON.stringify(game)) : null; },
       nodeName: function (i) { return net ? net.nodes[i].name : null; },
       notes: function () { return corruptNotes.slice(); },
-      book: function () { return loadBook(); }
+      book: function () { return loadBook(); },
+      prefOk: function () { return !!(fallbackCtx && fallbackCtx.prefOk); }
     });
 
     load();
