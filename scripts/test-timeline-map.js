@@ -5,8 +5,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright-core');
+const { changedSinceBase } = require('./git-base-diff');
 
 const repo = path.resolve(__dirname, '..');
 const root = path.join(repo, '_site');
@@ -216,10 +216,8 @@ function staticChecks() {
 
     // Only files the timeline page must never edit. The CSVs and stories/<id>.html are left out:
     // every new story appends CSV rows and compile-data regenerates all story pages.
-    const changed = execFileSync('git', ['diff', '--name-only', 'origin/master', '--',
-        'index.html', 'game.html', 'js/blog.js'],
-        { cwd: repo, encoding: 'utf8' }).trim();
-    assert.equal(changed, '', 'homepage, game.html and js/blog.js stay untouched');
+    const changed = changedSinceBase(repo, ['index.html', 'game.html', 'js/blog.js'], '首頁、game.html 與 js/blog.js');
+    if (changed !== null) assert.equal(changed, '', 'homepage, game.html and js/blog.js stay untouched');
 }
 
 async function main() {

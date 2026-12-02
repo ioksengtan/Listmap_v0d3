@@ -44,6 +44,15 @@
  *   answerCityChallenge(game, cityIndex, challengeId, choiceIdx, now) → { ok, correct, reward, answer, explain } | { ok:false, reason }
  *                                            冷卻中也可作答；每題整局只作答一次：答對領一次旅費，答錯不扣、也不能再領
  *   repairCityFields(net, game)          → 就地清掉不合格的城市欄位並補上缺欄（載入存檔時先呼叫，壞資料不影響其他進度）；回傳清掉的筆數
+ *   冷卻保底（每一站都有）：常數 QUIZ_REWARD(40)、QUIZ_PER_STOP(3)、QUIZ_PAID_MAX(10，整局最多 400)、QUIZ_TYPES、DOSSIER_STORY_MAX_KM(300)
+ *   buildFallbackContext(net, prefecturesJson, stationPrefecturesJson) → ctx（任一檔為 null 或格式不符時 ctx.prefOk=false，只用路網資料）
+ *   dossierFor(ctx, node, storyHint)     → 車站小檔案 { prefecture, sentences, text, sources, note }（storyHint：{ km } 最近公開故事，可為 null）
+ *   quizFor(game, ctx)                   → 這次停留的路線小測驗 3 題 [{ id:'gq-<到站次數>-<題位>-<題型>', type, prompt, options, answer, explain, sources, status, result }]
+ *                                            以 (startedAt, 到站次數, 題位) 雜湊決定題目與選項順序；題型 1 行政廳所在地、2 相鄰都道府縣、3 線名、4 相鄰站、5 方位
+ *   answerQuiz(game, ctx, id, choiceIdx, now) → { ok, correct, reward, capped, answer, explain } | { ok:false, reason }
+ *                                            冷卻中也可作答；每題一次、只能答目前這次停留的題；整局第 11 題起答對只算練習（capped）
+ *   quizPaidLeft(game)                   → 本局還有幾題能給旅費
+ *   repairQuizFields(net, game)          → 就地補上小測驗缺欄、清掉壞紀錄並重算 earnedQuiz；回傳清掉或改正的筆數
  *   validateGame(net, game) / validateBook(net, book) → { ok, errors }
  *   loadStored(storage, key, check, now) → { value, status, error?, backupKey? }（損毀時備份到 key-corrupt-<now>，最多一份）
  *   endGame(game, now)                   → game（提早結束）
@@ -445,6 +454,8 @@
       earnedMission: 0,
       cityAnswers: {}, // 城市挑戰識別碼 → { node, t, choice, correct, reward }；有紀錄就代表本局已作答，不再給報酬
       earnedCity: 0,
+      quizAnswers: {}, // 路線小測驗題目識別碼 → { node, t, choice, correct, reward }；每題一次
+      earnedQuiz: 0,
       spent: 0,
       distToEndKm: round1(dEnd[pair.start]),
       over: false,
@@ -906,6 +917,392 @@
     return { ok: true, correct: correct, reward: reward, answer: q.answer, explain: q.explain };
   }
 
+  // ---------- 冷卻保底：車站小檔案與路線小測驗 ----------
+  // 沒有城市介紹或見聞任務的車站，冷卻時也有東西可讀（小檔案）、可玩（小測驗）。
+  // 全部由結構化資料（維基資料都道府縣、国土数値情報路網與行政區域界線）推出，句子由 Listmap 自行撰寫。
+  var QUIZ_REWARD = 40; // 答對一題的旅費
+  var QUIZ_PER_STOP = 3; // 每次停留（到站）抽幾題
+  var QUIZ_PAID_MAX = 10; // 整局最多幾題給旅費（合計最多 400）
+  var QUIZ_TYPES = [1, 2, 3, 4, 5]; // 1 行政廳所在地｜2 相鄰都道府縣｜3 線名｜4 相鄰站｜5 方位
+  var DOSSIER_STORY_MAX_KM = 300;
+  var FALLBACK_CHECKED = '2026-12-03';
+  var QUIZ_ID_RE = /^gq-(\d{1,7})-([0-2])-([1-5])$/;
+  var SRC_N02 = { label: '国土数値情報 鉄道データ N02-2025（国土交通省；Listmap 加工的遊戲路網資料）', url: 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html', license: '創用 CC 姓名標示 4.0 國際', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' };
+  var SRC_N03 = { label: '国土数値情報 行政區域資料 N03-2026（国土交通省；Listmap 簡化的都道府縣界線，用來判斷站所屬都道府縣）', url: 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html', license: '創用 CC 姓名標示 4.0 國際', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' };
+  var WIKIDATA_LICENSE_URL = 'https://www.wikidata.org/wiki/Wikidata:Licensing';
+  var DIRS = { n: { name: '北', axis: 'lat', sign: 1 }, s: { name: '南', axis: 'lat', sign: -1 }, e: { name: '東', axis: 'lng', sign: 1 }, w: { name: '西', axis: 'lng', sign: -1 } };
+
+  function fmtInt(x) { return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function src(base, checked) {
+    return { label: base.label, url: base.url, license: base.license, licenseUrl: base.licenseUrl, checked: checked || FALLBACK_CHECKED };
+  }
+  function wikidataSrc(label, qid) {
+    return { label: '維基資料：' + label + '（' + qid + '）', url: 'https://www.wikidata.org/wiki/' + qid, license: 'CC0', licenseUrl: WIKIDATA_LICENSE_URL, checked: FALLBACK_CHECKED };
+  }
+  function prefShapeOk(p) {
+    return isObj(p) && /^Q\d+$/.test(p.qid) && isStr(p.zh, 10) && p.zh && isObj(p.capital) && /^Q\d+$/.test(p.capital.qid) && isStr(p.capital.zh, 20) && p.capital.zh &&
+      (p.areaKm2 === null || (isFin(p.areaKm2) && p.areaKm2 > 0)) && Array.isArray(p.neighbors) && Array.isArray(p.neighborsAll) && isStr(p.region, 20);
+  }
+
+  /**
+   * 準備小檔案與小測驗要用的索引。prefectures／stationPrefectures 載入失敗或格式不符時傳 null，
+   * 此時 prefOk 為 false：小檔案與小測驗只用路網資料（不出都道府縣題）。
+   */
+  function buildFallbackContext(net, prefJson, stationPrefJson) {
+    var n = net.nodes.length;
+    var prefs = null, stationPref = new Array(n).fill(-1);
+    var ok = !!(prefJson && Array.isArray(prefJson.prefectures) && prefJson.prefectures.length === 47 && prefJson.prefectures.every(prefShapeOk) &&
+      stationPrefJson && Array.isArray(stationPrefJson.pref) && stationPrefJson.pref.length === n);
+    var zhIndex = new Map();
+    if (ok) {
+      prefs = prefJson.prefectures;
+      prefs.forEach(function (p, i) { zhIndex.set(p.zh, i); });
+      ok = prefs.every(function (p) {
+        return p.neighbors.concat(p.neighborsAll).every(function (z) { return zhIndex.has(z); }) &&
+          p.neighbors.every(function (z) { return p.neighborsAll.indexOf(z) >= 0; });
+      });
+    }
+    if (ok) stationPref = stationPrefJson.pref.map(function (v) { return isIdx(47, v) ? v : -1; });
+    else prefs = null;
+    var prefCount = new Array(47).fill(0);
+    stationPref.forEach(function (v) { if (v >= 0) prefCount[v]++; });
+    // 只看一般邊（旗標 0），與 linesAtNode 一致；adjAll 含連接段，出相鄰站題時一併避開
+    var lines0 = [], nbr0 = [], adjAll = [], linesAny = [];
+    var lineNodes = new Map();
+    for (var i = 0; i < n; i++) {
+      var ls = [], nb = [], aa = new Set(), la = new Set();
+      net.adj[i].forEach(function (a) {
+        var nm = net.lines[a[2]];
+        aa.add(a[0]);
+        la.add(nm);
+        if (a[3] === 1) return;
+        if (ls.indexOf(nm) < 0) ls.push(nm);
+        nb.push({ node: a[0], line: nm });
+        if (!lineNodes.has(nm)) lineNodes.set(nm, new Set());
+        lineNodes.get(nm).add(i);
+      });
+      lines0.push(ls);
+      nbr0.push(nb);
+      adjAll.push(aa);
+      linesAny.push(la);
+    }
+    var lineList = Array.from(lineNodes.keys());
+    // 1 度見方的格子，找附近車站用
+    var grid = new Map();
+    net.nodes.forEach(function (nd) {
+      var k = Math.floor(nd.lat) + ':' + Math.floor(nd.lng);
+      if (!grid.has(k)) grid.set(k, []);
+      grid.get(k).push(nd.idx);
+    });
+    return {
+      net: net, prefOk: ok, prefs: prefs, stationPref: stationPref, prefCount: prefCount, zhIndex: zhIndex,
+      lines0: lines0, nbr0: nbr0, adjAll: adjAll, linesAny: linesAny, lineNodes: lineNodes, lineList: lineList, grid: grid,
+      cache: new Map(),
+    };
+  }
+
+  /** 離 node 在 [minKm, maxKm] 內的車站，依距離排序：[{ i, km }]。 */
+  function nearbyNodes(ctx, node, minKm, maxKm) {
+    var net = ctx.net, nd = net.nodes[node], out = [];
+    var dLat = Math.ceil(maxKm / 111) + 1;
+    var dLng = Math.ceil(maxKm / (111 * Math.max(0.2, Math.cos(nd.lat * Math.PI / 180)))) + 1;
+    var la = Math.floor(nd.lat), lo = Math.floor(nd.lng);
+    for (var y = la - dLat; y <= la + dLat; y++) {
+      for (var x = lo - dLng; x <= lo + dLng; x++) {
+        var cell = ctx.grid.get(y + ':' + x);
+        if (!cell) continue;
+        for (var k = 0; k < cell.length; k++) {
+          var j = cell[k];
+          if (j === node) continue;
+          var o = net.nodes[j];
+          var km = haversineKm(nd.lat, nd.lng, o.lat, o.lng);
+          if (km >= minKm && km <= maxKm) out.push({ i: j, km: km });
+        }
+      }
+    }
+    out.sort(function (a, b) { return a.km - b.km || a.i - b.i; });
+    return out;
+  }
+
+  function prefOfNode(ctx, node) {
+    var v = ctx.prefOk ? ctx.stationPref[node] : -1;
+    return v >= 0 ? ctx.prefs[v] : null;
+  }
+
+  /**
+   * 車站小檔案（保底文章）。storyHint：頁面算好的最近公開故事 { km }（300 公里內；沒有就傳 null）。
+   * 回傳 { prefecture, sentences: [句子], text, sources: [{ label, url, license, licenseUrl, checked }], note }。
+   * 不寫線名與相鄰站名（小測驗會考），只寫數字。
+   */
+  function dossierFor(ctx, node, storyHint) {
+    var net = ctx.net, nd = net.nodes[node];
+    var p = prefOfNode(ctx, node);
+    var s = [];
+    var coord = '北緯 ' + nd.lat.toFixed(2) + ' 度、東經 ' + nd.lng.toFixed(2) + ' 度';
+    var sources = [];
+    if (p) {
+      s.push('「' + nd.name + '」這一站位在' + p.zh + '，大約在' + coord + '。');
+      s.push('依維基資料，' + p.zh + '的行政廳所在地是' + p.capital.zh + '。');
+      if (p.areaKm2 !== null) s.push('依維基資料，' + p.zh + '的面積約 ' + fmtInt(p.areaKm2) + ' 平方公里。');
+      if (p.neighbors.length) {
+        s.push('依維基資料，和' + p.zh + '相鄰的都道府縣有' + p.neighbors.slice(0, 6).join('、') + (p.neighbors.length > 6 ? '等 ' + p.neighbors.length + ' 個' : '') + '。');
+      }
+      s.push('在這個遊戲的路網資料裡，判定位在' + p.zh + '、而且不靠近縣界的車站有 ' + ctx.prefCount[ctx.zhIndex.get(p.zh)] + ' 站。');
+      sources.push(wikidataSrc(p.zh, p.qid), wikidataSrc(p.capital.zh, p.capital.qid));
+    } else {
+      s.push('「' + nd.name + '」這一站大約在' + coord + '。');
+      s.push(ctx.prefOk
+        ? '這一站離都道府縣界很近，或落在簡化界線之外，小檔案不標示所屬都道府縣，以免判錯。'
+        : '都道府縣資料這次沒有載入，小檔案先只寫路網資料裡的內容。');
+    }
+    var nLines = ctx.lines0[node].length;
+    var nNbr = new Set(ctx.nbr0[node].map(function (x) { return x.node; })).size;
+    s.push('在這個遊戲的路網資料裡，有 ' + nLines + ' 條線經過這一站，連到 ' + nNbr + ' 個相鄰車站。');
+    if (storyHint && isFin(storyHint.km) && storyHint.km <= DOSSIER_STORY_MAX_KM) {
+      s.push('離這一站最近的 Listmap 公開故事，地標在約 ' + round1(storyHint.km) + ' 公里外，可以從下方連結打開。');
+    }
+    s.push('讀完可以玩下面的路線小測驗，題目都由這份小檔案與遊戲的路網資料出題。');
+    sources.push(src(SRC_N02));
+    if (ctx.prefOk) sources.push(src(SRC_N03));
+    return {
+      prefecture: p ? p.zh : null,
+      sentences: s,
+      text: s.join(''),
+      sources: sources,
+      note: '小檔案由資料自動整理，句子為 Listmap 自行撰寫。',
+    };
+  }
+
+  function seededRng(game, parts) {
+    return makeRng(hashStr(String(game.startedAt) + '|' + parts.join('|')) || 1);
+  }
+  function shuffle(arr, rng) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  /** 依序從各個池子補足 k 個不重複的值（每個池子先洗牌）。 */
+  function takeFromPools(pools, k, rng, ok) {
+    var out = [];
+    for (var p = 0; p < pools.length && out.length < k; p++) {
+      var pool = shuffle(pools[p], rng);
+      for (var i = 0; i < pool.length && out.length < k; i++) {
+        if (out.indexOf(pool[i]) < 0 && (!ok || ok(pool[i], out))) out.push(pool[i]);
+      }
+    }
+    return out.length === k ? out : null;
+  }
+  function makeOptions(correct, wrong, rng) {
+    var opts = shuffle([correct].concat(wrong), rng);
+    return { options: opts, answer: opts.indexOf(correct) };
+  }
+
+  var QUIZ_GEN = {
+    // 1 行政廳所在地
+    1: function (ctx, node, rng) {
+      var p = prefOfNode(ctx, node);
+      if (!p) return null;
+      var others = ctx.prefs.filter(function (x) { return x !== p && x.capital.qid !== p.capital.qid && x.capital.zh !== p.capital.zh; });
+      var same = others.filter(function (x) { return x.region === p.region; });
+      var rest = others.filter(function (x) { return x.region !== p.region; });
+      var pick = takeFromPools([same, rest], 2, rng, function (x, got) { return got.every(function (g) { return g.capital.zh !== x.capital.zh; }); });
+      if (!pick) return null;
+      var o = makeOptions(p.capital.zh, pick.map(function (x) { return x.capital.zh; }), rng);
+      return {
+        prompt: '依維基資料，' + p.zh + '的行政廳所在地是哪裡？',
+        options: o.options, answer: o.answer,
+        explain: '依維基資料（屬性 P36），' + p.zh + '的行政廳所在地是' + p.capital.zh + '；' + pick.map(function (x) { return x.capital.zh + '是' + x.zh; }).join('、') + '的行政廳所在地。',
+        sources: [wikidataSrc(p.zh, p.qid), wikidataSrc(p.capital.zh, p.capital.qid)],
+        pref: p.zh,
+      };
+    },
+    // 2 相鄰都道府縣（正解只取排除待確認配對後的相鄰縣；干擾答案避開 P47 全部）
+    2: function (ctx, node, rng) {
+      var p = prefOfNode(ctx, node);
+      if (!p || !p.neighbors.length) return null;
+      var right = p.neighbors[Math.floor(rng() * p.neighbors.length)];
+      var bad = ctx.prefs.filter(function (x) { return x !== p && p.neighborsAll.indexOf(x.zh) < 0; });
+      var same = bad.filter(function (x) { return x.region === p.region; });
+      var rest = bad.filter(function (x) { return x.region !== p.region; });
+      var pick = takeFromPools([same, rest], 2, rng);
+      if (!pick) return null;
+      var o = makeOptions(right, pick.map(function (x) { return x.zh; }), rng);
+      var rp = ctx.prefs[ctx.zhIndex.get(right)];
+      return {
+        prompt: '依維基資料，下面哪一個都道府縣和' + p.zh + '相鄰？',
+        options: o.options, answer: o.answer,
+        explain: '依維基資料（屬性 P47），' + p.zh + '和' + right + '相鄰；' + pick.map(function (x) { return x.zh; }).join('、') + '都不在' + p.zh + '的相鄰清單裡。',
+        sources: [wikidataSrc(p.zh, p.qid), wikidataSrc(rp.zh, rp.qid)],
+        pref: p.zh,
+      };
+    },
+    // 3 線名
+    3: function (ctx, node, rng) {
+      var mine = ctx.lines0[node];
+      if (!mine.length) return null;
+      var right = mine[Math.floor(rng() * mine.length)];
+      var notHere = function (nm) { return !ctx.linesAny[node].has(nm); };
+      var near = [];
+      nearbyNodes(ctx, node, 0, 150).forEach(function (x) {
+        ctx.lines0[x.i].forEach(function (nm) { if (notHere(nm) && near.indexOf(nm) < 0) near.push(nm); });
+      });
+      var pick = takeFromPools([near.slice(0, 8), ctx.lineList.filter(notHere)], 2, rng);
+      if (!pick) return null;
+      var o = makeOptions(right, pick, rng);
+      var name = ctx.net.nodes[node].name;
+      return {
+        prompt: '在這個遊戲的路網資料裡，下面哪一條線有經過「' + name + '」？',
+        options: o.options, answer: o.answer,
+        explain: '在這個遊戲的路網資料裡，經過「' + name + '」的線有' + mine.join('、') + '；' + pick.join('、') + '沒有經過這一站。',
+        sources: [src(SRC_N02)],
+        line: right,
+      };
+    },
+    // 4 相鄰站
+    4: function (ctx, node, rng) {
+      var nb = ctx.nbr0[node];
+      if (!nb.length) return null;
+      var net = ctx.net;
+      var e = nb[Math.floor(rng() * nb.length)];
+      var onLine = [];
+      nb.forEach(function (x) { if (x.line === e.line && onLine.indexOf(x.node) < 0) onLine.push(x.node); });
+      var avoid = new Set([baseName(net.nodes[node].name)]);
+      ctx.adjAll[node].forEach(function (v) { avoid.add(baseName(net.nodes[v].name)); });
+      var ok = function (v) { return v !== node && !ctx.adjAll[node].has(v) && !avoid.has(baseName(net.nodes[v].name)); };
+      var near = nearbyNodes(ctx, node, 0, 100).map(function (x) { return x.i; }).filter(ok);
+      var line = ctx.lineNodes.get(e.line);
+      var sameLine = near.filter(function (v) { return line.has(v); });
+      var pick = takeFromPools([sameLine, near], 2, rng, function (v, got) {
+        return got.every(function (g) { return baseName(net.nodes[g].name) !== baseName(net.nodes[v].name); });
+      });
+      if (!pick) return null;
+      var nm = function (v) { return net.nodes[v].name; };
+      var o = makeOptions(nm(e.node), pick.map(nm), rng);
+      return {
+        prompt: '在這個遊戲的路網資料裡，' + e.line + '上和「' + nm(node) + '」相鄰的是哪一站？',
+        options: o.options, answer: o.answer,
+        explain: '在這個遊戲的路網資料裡，' + e.line + '上和「' + nm(node) + '」相鄰的站是' + onLine.map(nm).join('、') + '；' + pick.map(nm).join('、') + '和這一站在任何線上都不相鄰。',
+        sources: [src(SRC_N02)],
+        line: e.line,
+        optionNodes: o.options.map(function (t) { return t === nm(e.node) ? e.node : pick[pick.map(nm).indexOf(t)]; }),
+      };
+    },
+    // 5 方位
+    5: function (ctx, node, rng) {
+      var net = ctx.net;
+      var cand = shuffle(nearbyNodes(ctx, node, 80, 400).map(function (x) { return x.i; }), rng).slice(0, 400);
+      var dirs = shuffle(['n', 's', 'e', 'w'], rng);
+      for (var d = 0; d < dirs.length; d++) {
+        var D = DIRS[dirs[d]];
+        var v = function (i) { return net.nodes[i][D.axis]; };
+        var far = function (i, got) { return got.every(function (g) { return Math.abs(v(i) - v(g)) >= 0.5; }); };
+        var three = [node];
+        for (var k = 0; k < cand.length && three.length < 3; k++) {
+          var c = cand[k];
+          var names = three.map(function (g) { return baseName(net.nodes[g].name); });
+          if (far(c, three) && names.indexOf(baseName(net.nodes[c].name)) < 0) three.push(c);
+        }
+        if (three.length < 3) continue;
+        var best = three.slice().sort(function (a, b) { return D.sign * (v(b) - v(a)); })[0];
+        var nm = function (i) { return net.nodes[i].name; };
+        var o = makeOptions(nm(best), three.filter(function (i) { return i !== best; }).map(nm), rng);
+        var optionNodes = o.options.map(function (t) { return three.filter(function (i) { return nm(i) === t; })[0]; });
+        var axisText = D.axis === 'lat' ? '北緯' : '東經';
+        return {
+          prompt: '下面三站，哪一站在地圖上最靠' + D.name + '？',
+          options: o.options, answer: o.answer,
+          explain: '依這個遊戲的路網資料（站的座標）：' + optionNodes.map(function (i) { return nm(i) + '約' + axisText + ' ' + v(i).toFixed(2) + ' 度'; }).join('，') +
+            '；所以最靠' + D.name + '的是' + nm(best) + '。',
+          sources: [src(SRC_N02)],
+          dir: dirs[d],
+          optionNodes: optionNodes,
+        };
+      }
+      return null;
+    },
+  };
+
+  /** 本次停留（到站次數 game.legs.length、目前站 game.cur）的題目，不含作答狀態；以 (startedAt, 到站次數, 題位) 決定。 */
+  function quizBase(game, ctx) {
+    var step = game.legs.length;
+    var key = game.startedAt + '|' + step + '|' + game.cur;
+    if (ctx.cache.has(key)) return ctx.cache.get(key);
+    var types = shuffle(QUIZ_TYPES, seededRng(game, [step, 'types']));
+    var out = [];
+    for (var t = 0; t < types.length && out.length < QUIZ_PER_STOP; t++) {
+      var slot = out.length;
+      var q = QUIZ_GEN[types[t]](ctx, game.cur, seededRng(game, [step, slot, types[t]]));
+      if (!q) continue;
+      q.id = 'gq-' + step + '-' + slot + '-' + types[t];
+      q.slot = slot;
+      q.type = types[t];
+      q.node = game.cur;
+      q.step = step;
+      out.push(q);
+    }
+    if (ctx.cache.size > 200) ctx.cache.clear();
+    ctx.cache.set(key, out);
+    return out;
+  }
+
+  function quizRecord(game, id) {
+    var a = game.quizAnswers;
+    return isObj(a) && Object.prototype.hasOwnProperty.call(a, id) ? a[id] : null;
+  }
+  function quizRecords(game) {
+    var a = isObj(game.quizAnswers) ? game.quizAnswers : {};
+    return Object.keys(a).map(function (k) { return a[k]; });
+  }
+  function quizPaidCount(game) {
+    return quizRecords(game).filter(function (x) { return x.reward > 0; }).length;
+  }
+  /** 這次停留同一題位是否已用別的題型作答過（資料檔載入狀態不同時題型可能換掉）。 */
+  function quizSlotUsed(game, step, slot) {
+    var prefix = 'gq-' + step + '-' + slot + '-';
+    return Object.keys(isObj(game.quizAnswers) ? game.quizAnswers : {}).some(function (k) { return k.indexOf(prefix) === 0; });
+  }
+
+  /**
+   * 目前這站這次停留的路線小測驗（3 題、題型不重複）。
+   * 每題：{ id, slot, type, node, step, prompt, options[3], answer, explain, sources, status:'open'|'correct'|'wrong'|'locked', result }
+   */
+  function quizFor(game, ctx) {
+    if (!ctx || game.over) return [];
+    return quizBase(game, ctx).map(function (q) {
+      var r = quizRecord(game, q.id);
+      var status = r ? (r.correct ? 'correct' : 'wrong') : quizSlotUsed(game, q.step, q.slot) ? 'locked' : 'open';
+      return Object.assign({}, q, { status: status, result: r });
+    });
+  }
+
+  /** 小測驗旅費的剩餘額度（題數）。 */
+  function quizPaidLeft(game) {
+    return Math.max(0, QUIZ_PAID_MAX - quizPaidCount(game));
+  }
+
+  /**
+   * 回答路線小測驗。冷卻中與非冷卻都能答；只能答目前這站這次停留的題，每題一次。
+   * 答對給 QUIZ_REWARD；整局已有 QUIZ_PAID_MAX 題給過旅費時，答對只算練習（capped: true、reward 0）。答錯不扣旅費。
+   */
+  function answerQuiz(game, ctx, id, choiceIdx, now) {
+    if (game.over) return { ok: false, reason: 'over' };
+    var q = quizFor(game, ctx).filter(function (x) { return x.id === id; })[0];
+    if (!q) return { ok: false, reason: 'noquiz' };
+    if (q.status !== 'open') return { ok: false, reason: 'done' };
+    if (!isIdx(q.options.length, choiceIdx)) return { ok: false, reason: 'badchoice' };
+    var correct = choiceIdx === q.answer;
+    var capped = correct && quizPaidCount(game) >= QUIZ_PAID_MAX;
+    var reward = correct && !capped ? QUIZ_REWARD : 0;
+    game.money = capMoney(game.money + reward);
+    game.earnedQuiz = capMoney((game.earnedQuiz || 0) + reward);
+    if (!isObj(game.quizAnswers)) game.quizAnswers = {};
+    game.quizAnswers[id] = { node: game.cur, t: now, choice: choiceIdx, correct: correct, reward: reward };
+    return { ok: true, correct: correct, reward: reward, capped: capped, answer: q.answer, explain: q.explain };
+  }
+
   function endGame(game, now) {
     if (!game.over) {
       game.over = true;
@@ -944,6 +1341,9 @@
       cityCorrect: cityRecords(game).filter(function (x) { return x.correct; }).length,
       cityTried: cityRecords(game).length,
       earnedCity: game.earnedCity || 0,
+      quizCorrect: quizRecords(game).filter(function (x) { return x.correct; }).length,
+      quizTried: quizRecords(game).length,
+      earnedQuiz: game.earnedQuiz || 0,
       spent: game.spent,
       gameHours: elapsed / game.hourMs, // 以遊戲小時計（pace=1 時等於真實小時）
       realMs: elapsed,
@@ -993,6 +1393,43 @@
     else if (!inRange(g.earnedCity, MAX_MONEY)) {
       g.earnedCity = capMoney(cityRecords(g).reduce(function (a, x) { return a + x.reward; }, 0));
       fixed++;
+    }
+    return fixed;
+  }
+
+  // 路線小測驗紀錄（quizAnswers）的一筆是否合格；legs 為對局的到站次數上限
+  function quizAnswerOk(n, key, x, legs) {
+    var m = QUIZ_ID_RE.exec(key);
+    return !!m && Number(m[1]) <= legs && isObj(x) && isIdx(n, x.node) && isTime(x.t) && isIdx(3, x.choice) && isBool(x.correct) &&
+      (x.reward === 0 || (x.reward === QUIZ_REWARD && x.correct));
+  }
+  function legsCount(g) { return Array.isArray(g.legs) ? g.legs.length : MAX_COUNT; }
+
+  /**
+   * 就地整理小測驗欄位：舊存檔缺欄時補空；不合格的紀錄、同一題位的重複紀錄、超過給旅費上限的紀錄逐筆清掉；
+   * earnedQuiz 改成紀錄的旅費合計。載入存檔時在 validateGame 之前呼叫。回傳清掉或改正的筆數。
+   */
+  function repairQuizFields(net, g) {
+    if (!isObj(g)) return 0;
+    var fixed = 0;
+    if (g.quizAnswers === undefined) g.quizAnswers = {};
+    else if (!isObj(g.quizAnswers)) { g.quizAnswers = {}; fixed++; }
+    var legs = legsCount(g);
+    var slots = new Set();
+    var paid = 0;
+    var tOf = function (k) { var x = g.quizAnswers[k]; return isObj(x) && isTime(x.t) ? x.t : 0; };
+    Object.keys(g.quizAnswers).sort(function (a, b) { return tOf(a) - tOf(b) || (a < b ? -1 : 1); }).forEach(function (k) {
+      var x = g.quizAnswers[k];
+      var slot = k.replace(/-[1-5]$/, '');
+      var bad = isBadKey(k) || !quizAnswerOk(net.nodes.length, k, x, legs) || slots.has(slot) || (x.reward > 0 && paid >= QUIZ_PAID_MAX);
+      if (bad) { delete g.quizAnswers[k]; fixed++; return; }
+      slots.add(slot);
+      if (x.reward > 0) paid++;
+    });
+    var sum = paid * QUIZ_REWARD;
+    if (g.earnedQuiz !== sum) {
+      if (g.earnedQuiz !== undefined) fixed++;
+      g.earnedQuiz = sum;
     }
     return fixed;
   }
@@ -1080,6 +1517,23 @@
       else Object.keys(g.cityAnswers).forEach(function (k) {
         if (!cityAnswerOk(n, k, g.cityAnswers[k])) c.fail('cityAnswers.' + k.slice(0, 20));
       });
+    }
+    // 小測驗欄位：舊存檔沒有這兩欄，缺欄視為空
+    if (g.earnedQuiz !== undefined && !inRange(g.earnedQuiz, QUIZ_REWARD * QUIZ_PAID_MAX)) c.fail('earnedQuiz');
+    if (g.quizAnswers !== undefined) {
+      if (!isObj(g.quizAnswers)) c.fail('quizAnswers');
+      else {
+        var legsN = legsCount(g), paidN = 0, slotSeen = new Set();
+        Object.keys(g.quizAnswers).forEach(function (k) {
+          if (!quizAnswerOk(n, k, g.quizAnswers[k], legsN)) { c.fail('quizAnswers.' + k.slice(0, 20)); return; }
+          var slot = k.replace(/-[1-5]$/, '');
+          if (slotSeen.has(slot)) c.fail('quizAnswers 題位重複 ' + slot);
+          slotSeen.add(slot);
+          if (g.quizAnswers[k].reward > 0) paidN++;
+        });
+        if (paidN > QUIZ_PAID_MAX) c.fail('quizAnswers 給旅費題數');
+        if (g.earnedQuiz !== undefined && g.earnedQuiz !== paidN * QUIZ_REWARD) c.fail('earnedQuiz≠紀錄合計');
+      }
     }
     var d = g.missionDraw;
     if (d !== null) {
@@ -1325,6 +1779,17 @@
     cityChallengesFor: cityChallengesFor,
     answerCityChallenge: answerCityChallenge,
     repairCityFields: repairCityFields,
+    QUIZ_REWARD: QUIZ_REWARD,
+    QUIZ_PER_STOP: QUIZ_PER_STOP,
+    QUIZ_PAID_MAX: QUIZ_PAID_MAX,
+    QUIZ_TYPES: QUIZ_TYPES,
+    DOSSIER_STORY_MAX_KM: DOSSIER_STORY_MAX_KM,
+    buildFallbackContext: buildFallbackContext,
+    dossierFor: dossierFor,
+    quizFor: quizFor,
+    quizPaidLeft: quizPaidLeft,
+    answerQuiz: answerQuiz,
+    repairQuizFields: repairQuizFields,
     endGame: endGame,
     summary: summary,
     regionOf: regionOf,

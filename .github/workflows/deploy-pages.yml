@@ -20,6 +20,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # 測試會跑 git diff origin/master；預設淺複製沒有這個 ref
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v4
