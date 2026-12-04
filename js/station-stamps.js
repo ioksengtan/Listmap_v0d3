@@ -74,7 +74,7 @@
       const marker = L.marker(station.coord, {
         title: station.name_zh + '站',
         icon: L.divIcon({
-          className: 'sb-pin-wrap sb-pin-wrap--labeled stamps-marker' + (offset[station.slug] || ''),
+          className: 'sb-pin-wrap sb-pin-wrap--labeled stamps-marker stamps-label-' + station.slug + (offset[station.slug] || ''),
           html: icon,
           iconSize: [0, 0],
           iconAnchor: [0, 0],
@@ -116,6 +116,12 @@
     }
 
     const markers = stations.map(makeMarker);
+    // Zoomed far out, nearby stations (Tokyo, Kansai, Kyushu) would hide each
+    // other's labels; css spreads them only while the map is at this scale.
+    const WIDE_ZOOM = 9;
+    const syncLabelSpread = () => map.getContainer().classList.toggle('stamps-map--wide', map.getZoom() <= WIDE_ZOOM);
+    map.on('zoomend', syncLabelSpread);
+    syncLabelSpread();
     prev.addEventListener('click', () => flip(current - 1));
     next.addEventListener('click', () => flip(current + 1));
     byId('enlarge').addEventListener('click', () => showLarge(stations[current]));

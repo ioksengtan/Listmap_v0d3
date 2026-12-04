@@ -81,3 +81,28 @@
 #stamps-dialog img { display: block; max-width: 100%; max-height: 76vh; object-fit: contain; }
 
 .stamps-marker:focus-visible .sb-label { outline: 2px solid #7a4a16; outline-offset: 2px; }
+
+/* Far-out view: fan out the labels of nearby stations so each pin stays tappable. */
+.stamps-map--wide .stamps-marker .sb-label { left: 14px; font-size: 11px; line-height: 16px; padding-inline: 6px; }
+.stamps-map--wide .stamps-label-ueno .sb-label,
+.stamps-map--wide .stamps-label-kinshicho .sb-label,
+.stamps-map--wide .stamps-label-tokyo .sb-label,
+.stamps-map--wide .stamps-label-harajuku .sb-label,
+.stamps-map--wide .stamps-label-hamamatsucho .sb-label,
+.stamps-map--wide .stamps-label-yokohama .sb-label { left: 36px; }
+.stamps-map--wide .stamps-label-ueno .sb-label { top: -50px; }
+.stamps-map--wide .stamps-label-kinshicho .sb-label { top: -31px; }
+.stamps-map--wide .stamps-label-tokyo .sb-label { top: -12px; }
+.stamps-map--wide .stamps-label-harajuku .sb-label { top: 7px; }
+.stamps-map--wide .stamps-label-hamamatsucho .sb-label { top: 26px; }
+.stamps-map--wide .stamps-label-yokohama .sb-label { top: 48px; }
+.stamps-map--wide .stamps-label-nijo .sb-label { top: -38px; }
+.stamps-map--wide .stamps-label-inari .sb-label { top: -18px; }
+.stamps-map--wide .stamps-label-osakajokoen .sb-label { top: 12px; }
+.stamps-map--wide .stamps-label-hiroshima .sb-label { top: -4px; }
+.stamps-map--wide .stamps-label-nishikokura .sb-label { left: -14px; top: -22px; transform: translateX(-100%); }
+.stamps-map--wide .stamps-label-urakami .sb-label { left: -14px; top: -2px; transform: translateX(-100%); }
+.stamps-map--wide .stamps-label-beppu .sb-label { top: -46px; }
+.stamps-map--wide .stamps-label-kumamoto .sb-label { top: -4px; }
+.stamps-map--wide .stamps-label-kagoshima .sb-label { top: 16px; }
+.stamps-map--wide .stamps-label-sendai .sb-label { top: -42px; }
