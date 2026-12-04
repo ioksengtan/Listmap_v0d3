@@ -1,0 +1,236 @@
+/* 行旅闖關：手機直式優先的版面。 */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; overflow-x: hidden; }
+body {
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  background: #f3efe6;
+  color: #2b2620;
+  -webkit-text-size-adjust: 100%;
+}
+button { font: inherit; }
+a { color: #1f5f8b; }
+
+.xl-app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 560px;
+  margin: 0 auto;
+  background: #fbf8f1;
+  overflow: hidden;
+}
+
+.xl-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #2f4a3a;
+  color: #fff;
+  flex: 0 0 auto;
+}
+.xl-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.xl-title h1 { font-size: 18px; margin: 0; white-space: nowrap; }
+.xl-badge { font-size: 11px; background: #e3b04b; color: #2b2620; border-radius: 9px; padding: 1px 7px; white-space: nowrap; }
+.xl-status { font-size: 13px; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+
+.xl-map-wrap { position: relative; flex: 1 1 auto; min-height: 170px; }
+.xl-map { position: absolute; inset: 0; background: #dfe6da; }
+.xl-map-tools { position: absolute; top: 8px; right: 8px; z-index: 500; display: flex; flex-direction: column; gap: 6px; }
+.xl-tool {
+  min-width: 52px; min-height: 40px; border: 0; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.94); color: #2b2620; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  font-size: 14px; cursor: pointer;
+}
+.xl-tool:focus-visible, .xl-btn:focus-visible, .xl-opt:focus-visible, .xl-stop:focus-visible { outline: 3px solid #e3b04b; outline-offset: 2px; }
+.xl-toast {
+  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 600;
+  max-width: calc(100% - 24px); padding: 8px 14px; border-radius: 18px;
+  background: rgba(30, 30, 30, 0.86); color: #fff; font-size: 14px; text-align: center;
+}
+
+.xl-sheet {
+  flex: 0 1 auto;
+  max-height: 60vh;
+  max-height: 60dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #fbf8f1;
+  border-top: 2px solid #d8cfbd;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+}
+.xl-panel { display: flex; flex-direction: column; gap: 10px; }
+.xl-panel h2 { margin: 0; font-size: 18px; }
+.xl-panel p { margin: 0; line-height: 1.55; overflow-wrap: anywhere; }
+.xl-loading { color: #6c6255; }
+.xl-muted { color: #6c6255; font-size: 13px; }
+.xl-foot { margin-top: 14px; font-size: 11px; line-height: 1.5; color: #7a705f; overflow-wrap: anywhere; }
+
+/* 大按鈕：至少 56px 高，方便單手點按。 */
+.xl-btn {
+  display: block; width: 100%; min-height: 56px; border: 0; border-radius: 14px;
+  background: #2f4a3a; color: #fff; font-size: 18px; font-weight: 600; cursor: pointer;
+  padding: 10px 14px;
+}
+.xl-btn.xl-secondary { background: #e7dfcf; color: #2b2620; }
+.xl-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.xl-row { display: flex; gap: 8px; }
+.xl-row > * { flex: 1 1 0; min-width: 0; }
+
+/* 卡片 */
+.xl-card {
+  display: flex; gap: 12px; align-items: stretch;
+  border-radius: 14px; padding: 10px; border: 3px solid;
+  animation: xl-flip 0.45s ease-out;
+}
+.xl-card.is-challenge { background: #f3f5e9; border-color: #5f7f4a; }
+.xl-card.is-penalty { background: #fbebe6; border-color: #b8443a; }
+.xl-card-open {
+  flex: 0 0 132px; width: 132px; padding: 0; border: 0; background: none; cursor: zoom-in;
+  border-radius: 12px; align-self: flex-start;
+}
+.xl-card-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.xl-card-kind { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
+.is-challenge .xl-card-kind { color: #4f6b3c; }
+.is-penalty .xl-card-kind { color: #a3352b; }
+.xl-card-title { font-size: 20px; font-weight: 700; }
+@keyframes xl-flip { from { transform: rotateY(80deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .xl-card { animation: none; } }
+
+.xl-deck { display: flex; gap: 10px; align-items: center; }
+.xl-deck-art { flex: 0 0 40px; width: 40px; height: 56px; }
+.xl-deck-art img, .xl-deck-art svg { width: 40px; height: 56px; display: block; }
+
+/* 卡面：200×280 的框（1 倍圖座標），插畫與文字以百分比與容器寬度單位定位，大小卡共用。 */
+.xl-cf {
+  position: relative; display: block; width: 100%; aspect-ratio: 200 / 280;
+  container-type: inline-size; color: #2b2620; text-align: center; line-height: 1.25;
+}
+.xl-cf > img, .xl-cf > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* 卡面插畫圖原本印有卡名與規則：只露出插畫區 (25, 56)～(174, 147)。 */
+.xl-cf > .xl-cf-art { clip-path: inset(20% 13% 47.5% 12.5%); }
+.xl-cf-text {
+  position: absolute; left: 11%; top: 59.3%; width: 78%; height: 32.8%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6cqw;
+  overflow: hidden; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+.xl-cf-title {
+  font-family: "Noto Serif TC", "Noto Serif CJK TC", serif; font-size: 10cqw; font-weight: 700;
+  padding-bottom: 1cqw; margin-bottom: 0.5cqw; border-bottom: 0.6cqw solid currentColor; max-width: 100%;
+}
+.xl-cf.is-challenge .xl-cf-title { border-bottom-color: #5f7f4a; }
+.xl-cf.is-penalty .xl-cf-title { border-bottom-color: #b8443a; }
+.xl-cf-rule { font-size: 6.2cqw; line-height: 1.3; overflow-wrap: anywhere; }
+.xl-cf-label { font-size: 5.6cqw; font-weight: 700; }
+.xl-cf.is-challenge .xl-cf-label { color: #6d8a3d; }
+.xl-cf.is-penalty .xl-cf-label { color: #c0392b; }
+
+/* 效果標籤 */
+.xl-effects { display: flex; flex-wrap: wrap; gap: 6px; }
+.xl-chip { font-size: 12px; padding: 3px 8px; border-radius: 10px; background: #e7dfcf; overflow-wrap: anywhere; }
+.xl-chip.is-good { background: #dcefd8; }
+.xl-chip.is-bad { background: #efdcf2; }
+
+/* 題目框 */
+.xl-quiz { border-radius: 14px; border: 2px solid #c9bda6; background: #fff; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.xl-quiz.is-challenge { border-color: #d98a1c; }
+.xl-quiz-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #6c6255; }
+.xl-question { font-size: 17px; line-height: 1.6; overflow-wrap: anywhere; }
+.xl-options { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.xl-opt {
+  min-height: 56px; border-radius: 12px; border: 2px solid #c9bda6; background: #fbf8f1;
+  font-size: 16px; text-align: left; padding: 8px 12px; cursor: pointer; color: #2b2620;
+  overflow-wrap: anywhere;
+}
+.xl-opt .xl-key { display: inline-block; min-width: 1.6em; color: #8a7d68; font-size: 13px; }
+.xl-opt.is-picked { background: #2f4a3a; color: #fff; border-color: #2f4a3a; }
+.xl-opt.is-picked .xl-key { color: #e3b04b; }
+.xl-opt.is-out { opacity: 0.35; text-decoration: line-through; }
+.xl-hint { font-size: 14px; background: #fff7d6; border-radius: 10px; padding: 8px 10px; }
+.xl-feedback { font-size: 14px; border-radius: 10px; padding: 8px 10px; }
+.xl-feedback.is-good { background: #dcefd8; }
+.xl-feedback.is-bad { background: #f6dcd6; }
+
+/* 交通卡 */
+.xl-ticket { display: flex; gap: 10px; align-items: center; border-radius: 12px; background: #e6f0f6; border: 2px dashed #1f5f8b; padding: 8px 10px; }
+.xl-ticket-art { flex: 0 0 96px; width: 96px; height: 54px; }
+/* 正式交通卡 240×150：站名排在 (23, 59)～(216, 108)。 */
+.xl-ticketface { flex: 0 0 160px; width: 160px; position: relative; aspect-ratio: 240 / 150; container-type: inline-size; }
+.xl-ticketface img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.xl-ticketface-name {
+  position: absolute; left: 9.6%; top: 39.3%; width: 80.4%; height: 32.7%;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  font-size: 7.5cqw; font-weight: 700; line-height: 1.2; color: #2b2620; overflow-wrap: anywhere;
+}
+.xl-ticket-art img, .xl-ticket-art svg { width: 96px; height: 54px; display: block; }
+.xl-ticket-text { min-width: 0; overflow-wrap: anywhere; }
+
+/* 站點清單 */
+.xl-stops { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.xl-stop {
+  width: 100%; min-height: 48px; border-radius: 10px; border: 2px solid #c9bda6; background: #fff;
+  font-size: 14px; text-align: left; padding: 6px 8px; cursor: pointer; color: #2b2620; overflow-wrap: anywhere;
+}
+.xl-stop.is-here { border-color: #c0392b; }
+.xl-stop.is-cleared { background: #eef5ea; }
+.xl-stop.is-target { border-color: #1f5f8b; background: #e6f0f6; font-weight: 700; }
+.xl-stop small { display: block; color: #6c6255; font-size: 11px; font-weight: 400; }
+
+/* 結算 */
+.xl-result { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.xl-result div { background: #fff; border-radius: 10px; padding: 8px; text-align: center; }
+.xl-result b { display: block; font-size: 22px; }
+.xl-frame { border: 3px double #2f4a3a; border-radius: 16px; padding: 12px; background: #fffdf7; display: flex; flex-direction: column; gap: 10px; }
+
+/* 地圖上的圖示 */
+.xl-pin { background: transparent; border: 0; }
+.xl-pin svg, .xl-pin img { width: 100%; height: 100%; display: block; }
+.xl-pin-art { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; }
+.xl-pin-art.is-current { box-shadow: 0 0 0 3px #c0392b; }
+.xl-pin-art.is-target { box-shadow: 0 0 0 3px #1f5f8b, 0 0 0 6px rgba(227, 176, 75, 0.9); }
+.xl-pin-num {
+  position: absolute; left: -3px; top: -3px; min-width: 18px; height: 18px; border-radius: 9px; padding: 0 4px;
+  background: #2f4a3a; color: #fff; font-size: 12px; line-height: 18px; text-align: center; font-weight: 700;
+}
+.xl-pin-art.is-current .xl-pin-num { background: #c0392b; }
+.xl-pin-art.is-target .xl-pin-num { background: #1f5f8b; }
+.xl-player svg, .xl-player img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+.xl-player img { filter: none; image-rendering: auto; }
+.leaflet-tooltip.xl-label { font-size: 12px; padding: 2px 6px; border-radius: 8px; }
+
+/* 沒有 Leaflet 時的簡易地點圖 */
+.xl-fallback-map { width: 100%; height: 100%; display: block; background: #e4ebe0; }
+.xl-fallback-map .xl-node { cursor: pointer; }
+.xl-fallback-note { position: absolute; left: 8px; bottom: 8px; z-index: 500; font-size: 11px; background: rgba(255, 255, 255, 0.85); padding: 2px 6px; border-radius: 6px; }
+
+/* 疊層：卡片大圖、規則說明 */
+.xl-modal {
+  position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center;
+  padding: 12px; background: rgba(20, 18, 14, 0.72); overflow: hidden;
+}
+.xl-modal[hidden] { display: none; }
+.xl-modal-box {
+  width: 100%; max-width: 420px; max-height: 100%; display: flex; flex-direction: column; gap: 10px;
+  background: #fbf8f1; border-radius: 16px; padding: 12px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+.xl-close { flex: 0 0 auto; min-height: 56px; }
+.xl-zoom-box { max-width: 380px; overflow-y: auto; }
+.xl-zoom-title { margin: 0; font-size: 17px; text-align: center; }
+.xl-zoom-body { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; }
+/* 大圖寬度：不超過畫面寬，也讓卡片＋說明＋關閉鈕擠得進一個畫面高。 */
+.xl-zoom-card { width: min(100%, 340px, calc((100dvh - 250px) * 200 / 280)); min-width: 160px; }
+.xl-zoom-rule { margin: 0; font-size: 14px; line-height: 1.55; color: #4a4237; overflow-wrap: anywhere; }
+.xl-rules-box { height: 100%; max-height: 100%; }
+.xl-rules-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 2px; line-height: 1.6; font-size: 15px; overflow-wrap: anywhere; }
+.xl-rules-scroll:focus-visible { outline: 3px solid #e3b04b; outline-offset: -3px; }
+.xl-rules-scroll h2 { font-size: 20px; margin: 4px 0 6px; }
+.xl-rules-scroll h3 { font-size: 17px; margin: 14px 0 4px; color: #2f4a3a; }
+.xl-rules-scroll h4 { font-size: 15px; margin: 10px 0 2px; }
+.xl-rules-scroll p { margin: 4px 0; }
+.xl-rules-scroll ul, .xl-rules-scroll ol { margin: 4px 0; padding-left: 1.3em; }
+.xl-rules-scroll li { margin: 2px 0; }
+.xl-rules-title { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; }
+.xl-rules-reward { color: #3f7a4f; font-size: 14px; }
