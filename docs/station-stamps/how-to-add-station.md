@@ -29,3 +29,16 @@
    node scripts/verify-site.js
    python3 -m http.server --directory _site 8000
    ```
+
+## 替換既有車站戳章圖
+
+1. 在內容庫確認新 PNG 的檔名與既有車站的 `slug` 一致。以 `packages/game-jr-station-stamps/impl/v7-final-three/` 為例，三張圖分別是 `ueno.png`、`tokyo.png`、`inari.png`。
+2. 在 Listmap 倉庫根目錄重跑產圖腳本，把 `/path/to/listmap-content` 換成內容庫的實際路徑。腳本會覆寫各站原有的大圖與縮圖 WebP。
+
+   ```sh
+   v7_dir=/path/to/listmap-content/packages/game-jr-station-stamps/impl/v7-final-three
+   python3 scripts/build-station-stamp-images.py "$v7_dir/ueno.png" "$v7_dir/tokyo.png" "$v7_dir/inari.png"
+   ```
+
+3. 沿用既有 `slug` 時，`image.large` 和 `image.thumb` 的路徑維持原值。如果印面有變動，視需要在 `data/station-stamps.json` 更新 `alt` 和 `blurb`，讓替代文字和介紹符合新圖。
+4. 重跑上節的測試與建置流程，在發佈版逐站確認釘點縮圖、翻頁大圖和放大檢視。提交產出的 WebP 和必要的 JSON 更新即可，無需修改程式。

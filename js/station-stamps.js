@@ -12,6 +12,10 @@
     const prev = byId('prev');
     const next = byId('next');
     const dialog = byId('dialog');
+    const disclaimer = byId('disclaimer').textContent;
+    for (const note of document.querySelectorAll('.stamps-disclaimer')) {
+      note.textContent = disclaimer;
+    }
     const gameLink = book.querySelector('.sb-storylink');
     const coords = stations.map((station) => station.coord);
     let current = 0;
@@ -35,6 +39,9 @@
       name.textContent = station.name_zh + '站';
       const blurb = document.createElement('p');
       blurb.textContent = station.blurb;
+      const note = document.createElement('p');
+      note.className = 'sb-ai-note';
+      note.textContent = disclaimer;
 
       const actions = document.createElement('div');
       actions.className = 'sb-pop__actions';
@@ -47,7 +54,7 @@
       link.className = 'sb-btn sb-btn--ghost';
       link.textContent = '前往遊戲';
       actions.append(enlarge, link);
-      popup.append(thumb, name, blurb, actions);
+      popup.append(thumb, name, blurb, note, actions);
       return popup;
     }
 

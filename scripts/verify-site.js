@@ -678,12 +678,29 @@ async function smoke(port) {
       const byId = (suffix) => document.getElementById('stamps-' + suffix);
       const first = await wait(() => pins().length === ${stations.length} && loaded(byId('image')));
       if (!first) return { first, pins: pins().length };
+      const disclaimer = '不是官方遊戲，與日本旅客鐵道各公司無關。';
+      const showsDisclaimer = (section) => {
+        const note = section.querySelector('.sb-ai-note');
+        return note && note.innerText.trim() === disclaimer && note.getClientRects().length > 0;
+      };
+      const dialog = byId('dialog');
+      for (const pin of pins()) {
+        const station = pin.getAttribute('aria-label');
+        pin.querySelector('.sb-label').click();
+        const popup = [...document.querySelectorAll('.stamps-pop')].find(
+          (entry) => entry.querySelector('h3')?.textContent === station
+        );
+        const thumb = await wait(() => loaded(popup?.querySelector('img')));
+        if (!thumb || !showsDisclaimer(popup) || !showsDisclaimer(byId('book'))) {
+          return { first, station, thumb, disclaimer: 'popup or collection' };
+        }
+        popup.querySelector('button').click();
+        const large = await wait(() => dialog.open && byId('dialog-title').textContent === station + '戳章' &&
+          loaded(dialog.querySelector('img')));
+        if (!large || !showsDisclaimer(dialog)) return { first, station, large, disclaimer: 'dialog' };
+        dialog.close();
+      }
       pins()[0].querySelector('.sb-label').click();
-      const thumb = await wait(() => loaded(document.querySelector('.stamps-pop img')));
-      if (!thumb) return { first, thumb };
-      document.querySelector('.stamps-pop button').click();
-      const large = await wait(() => byId('dialog').open && loaded(byId('dialog').querySelector('img')));
-      byId('dialog').close();
       byId('next').click();
       const next = await wait(() => {
         const map = byId('map').getBoundingClientRect();
@@ -693,9 +710,9 @@ async function smoke(port) {
           loaded(byId('image')) && Math.abs(pin.x - (map.x + map.width / 2)) < 3 &&
           Math.abs(pin.y - (map.y + map.height / 2)) < 3;
       });
-      return { first, thumb, large, next };
+      return { first, disclosures: pins().length, next };
     })()`, (value) => {
-      const ok = value && value.first && value.thumb && value.large && value.next;
+      const ok = value && value.first && value.disclosures === stations.length && value.next;
       return {
         problems: ok ? [] : ['station stamps did not render and sync with the map: ' + JSON.stringify(value)],
         okLog: 'smoke station stamps ok ' + JSON.stringify(value),
