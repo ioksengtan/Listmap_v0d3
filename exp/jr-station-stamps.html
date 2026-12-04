@@ -193,7 +193,8 @@
       display: block; padding: 0; margin: 0 auto; border: none; background: none; border-radius: 12px;
       min-height: 0; min-width: 0; line-height: 0; cursor: zoom-in;
     }
-    button.stamp-btn svg { display: block; }
+    button.stamp-btn svg, button.stamp-btn img.stamp-thumb { display: block; }
+    button.stamp-btn img.stamp-thumb { border-radius: 50%; }
     .stamp-pop svg { animation: stamp-in 0.55s cubic-bezier(.2, 1.6, .4, 1) both; }
     @keyframes stamp-in { 0% { transform: scale(1.8); opacity: 0; } 60% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .stamp-pop svg { animation: none; } }
@@ -688,17 +689,35 @@
         (d && Array.isArray(d.stations) ? d.stations : []).forEach(function (st) {
           var large = st && st.image && st.image.large;
           if (typeof large !== 'string' || !/^images\/station-stamps\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(large)) return;
+          var thumb = st.image.thumb;
+          if (typeof thumb !== 'string' || !/^images\/station-stamps\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(thumb)) thumb = null;
           var names = Array.isArray(st.game_names) && st.game_names.length ? st.game_names : [st.name_zh];
           names.forEach(function (n) {
-            if (typeof n === 'string' && n && !stampArt.has(n)) stampArt.set(n, { src: '../' + large, alt: typeof st.alt === 'string' ? st.alt : '' });
+            if (typeof n === 'string' && n && !stampArt.has(n)) stampArt.set(n, { src: '../' + large, thumb: thumb ? '../' + thumb : null, alt: typeof st.alt === 'string' ? st.alt : '' });
           });
         });
+        upgradeStampThumbs(document);
       }).catch(function () { /* 找不到或讀取失敗：靜默退回 SVG 戳章 */ });
+    }
+    // 有原創圖的站：140 像素戳章改用資料裡的 240 像素 WebP 縮圖（只依賴資料，不寫死站名）；沒有圖或資料讀不到就維持 SVG
+    function stampThumbHTML(nd, size) {
+      var art = stampArt.get(nd.name);
+      if (art && art.thumb) return '<' + 'img class="stamp-thumb" s' + 'rc="' + esc(art.thumb) + '" width="' + size + '" height="' + size + '" alt="' + esc(nd.name) + '的原創戳章" decoding="async">';
+      return stampSVG(nd, size);
+    }
+    function upgradeStampThumbs(root) {
+      root.querySelectorAll('button.stamp-btn').forEach(function (b) {
+        var art = stampArt.get(b.getAttribute('data-name'));
+        if (!art || !art.thumb || b.querySelector('img.stamp-thumb')) return;
+        var svg = b.querySelector('svg'); if (!svg) return;
+        var size = Math.round(Number(svg.getAttribute('width')) || 140);
+        svg.outerHTML = stampThumbHTML({ name: b.getAttribute('data-name') }, size);
+      });
     }
     function stampButtonHTML(nd, size) {
       return '<button type="button" class="stamp-btn" aria-haspopup="dialog" aria-label="看大圖：' + esc(nd.name) + '的戳章"' +
         ' data-id="' + esc(nd.id) + '" data-name="' + esc(nd.name) + '" data-lat="' + esc(nd.lat) + '" data-lng="' + esc(nd.lng) + '">' +
-        stampSVG(nd, size) + '</button>';
+        stampThumbHTML(nd, size) + '</button>';
     }
     var viewerReturn = null;
     function openStampViewer(btn) {

@@ -2157,7 +2157,7 @@ async function browserChecks() {
     await open(gameAt('上野'));
     await page.waitForFunction(() => window.stampTrip.stampArtNames().includes('上野'));
     await pcheck('上野車站畫面：戳章約 140 像素、下方有免責聲明，390 寬不橫向捲動', async () => {
-      const w = await stampWidths('#stamp-here .stamp-btn svg');
+      const w = await stampWidths('#stamp-here .stamp-btn > img.stamp-thumb');
       assert.equal(w.length, 1);
       assert.ok(w[0] >= 130 && w[0] <= 150, '車站畫面戳章寬 ' + w[0]);
       const note = page.locator('#stamp-here .stamp-col').getByText(DISCLAIMER);
@@ -2166,8 +2166,15 @@ async function browserChecks() {
       const nb = await note.boundingBox();
       assert.ok(nb.y >= sb.y + sb.height - 1, '免責聲明要在戳章下方');
       assert.ok(await fitsIn390(), '車站畫面 scrollWidth > 390');
-      await page.locator('#stamp-here').scrollIntoViewIfNeeded();
-      await shot('mobile-390-station.png');
+      assert.equal(await page.getAttribute('#stamp-here .stamp-btn > img.stamp-thumb', 'src'), '../' + stampData.stations.find((x) => x.slug === 'ueno').image.thumb, '上野車站畫面用 WebP 縮圖');
+      assert.equal(await page.locator('#stamp-here .stamp-btn svg').count(), 0);
+      if (SHOTS) {
+        await page.waitForFunction(() => { const i = document.querySelector('#stamp-here img.stamp-thumb'); return i && i.complete && i.naturalWidth > 0; });
+        // 地圖固定在上方：把戳章捲到地圖下方完整露出
+        await page.evaluate(() => { const b = document.querySelector('#stamp-here .stamp-btn').getBoundingClientRect(); const m = document.getElementById('map'); const mb = m ? m.getBoundingClientRect().bottom : 0; window.scrollBy(0, b.top - Math.max(mb, 0) - 70); });
+        await page.waitForTimeout(300);
+        await shot('mobile-390-station.png');
+      }
     });
     await pcheck('上野車站畫面：點戳章開大圖（WebP）、Esc 關閉並回到戳章；Enter 也能開、點背景與關閉按鈕都能關', async () => {
       const ueno = stampData.stations.find((st) => st.slug === 'ueno');
@@ -2211,8 +2218,19 @@ async function browserChecks() {
       await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), ['listmap-jr-stamps-test-book-v1', book]);
       await page.click('#btn-book');
       await page.locator('#book-dialog').waitFor({ state: 'visible' });
-      const w = await stampWidths('#book-grid .stamp-btn svg');
+      const w = await stampWidths('#book-grid .stamp-btn > :is(svg, img.stamp-thumb)');
       assert.equal(w.length, 3);
+      // 有原創圖的站縮圖是資料裡的 240 像素 WebP，沒圖的站是 SVG
+      for (const [nm, slug] of [['上野', 'ueno'], ['東京（東海道線）', 'tokyo']]) {
+        const st = stampData.stations.find((x) => x.slug === slug);
+        const b = '#book-grid .stamp-btn[data-name="' + nm + '"]';
+        assert.equal(await page.locator(b + ' svg').count(), 0, nm + ' 不應是 SVG');
+        assert.equal(await page.getAttribute(b + ' img.stamp-thumb', 'src'), '../' + st.image.thumb);
+        assert.ok(/\.webp$/.test(st.image.thumb));
+        assert.ok(await page.$eval(b + ' img.stamp-thumb', (i) => i.complete && i.naturalWidth === 240), nm + ' 縮圖要載入 240 像素 WebP');
+      }
+      assert.equal(await page.locator('#book-grid .stamp-btn[data-name="梅迫"] svg').count(), 1, '沒圖的站是 SVG');
+      assert.equal(await page.locator('#book-grid .stamp-btn[data-name="梅迫"] img').count(), 0);
       w.forEach((x) => assert.ok(x >= 130 && x <= 150, '戳章冊戳章寬 ' + x));
       const tops = await page.$$eval('#book-grid li', (els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
       assert.equal(tops[0], tops[1], '一列兩個');
@@ -2239,6 +2257,8 @@ async function browserChecks() {
       await page.route(/data\/station-stamps\.json/, (r) => r.fulfill({ status: 404, body: 'no' }));
       await open(gameAt('上野'));
       assert.deepEqual(await page.evaluate(() => window.stampTrip.stampArtNames()), []);
+      assert.equal(await page.locator('#stamp-here .stamp-btn svg').count(), 1, '資料讀不到時車站畫面縮圖退回 SVG');
+      assert.equal(await page.locator('#stamp-here .stamp-btn img').count(), 0);
       assert.equal(await viewStamp('#stamp-here .stamp-btn'), null);
       assert.equal(await page.locator('#stamp-viewer svg').count(), 1);
       await page.keyboard.press('Escape');
