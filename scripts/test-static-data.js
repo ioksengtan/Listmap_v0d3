@@ -2506,14 +2506,14 @@ marathonMap.flyScrollyStep({ view: 'all' });
 assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'return to overview clears the route');
 
 // ---- 城市繪本集 (storybook.html / data/storybook-cities.json) ----
-// 九座城市；每城都有 WebP 大圖／縮圖與 CREDITS.md，倉庫不放 PNG。
+// 十一座城市；每城都有 WebP 大圖／縮圖與 CREDITS.md，倉庫不放 PNG。
 // 台北、高雄、河內、雷克雅維克的城市釘點 coord 必須等於該城第一個已查證主地標
 // （真實座標，不再靠 PIN_SPREAD 只錯開圖示）。
 {
   const sb = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'storybook-cities.json'), 'utf8'));
   const slugs = sb.cities.map((c) => c.slug);
-  assert(slugs.join(',') === 'london,taipei,kaohsiung,lisbon,mexico-city,marrakech,buenos-aires,hanoi,reykjavik',
-    'storybook has the nine cities in order, got ' + slugs.join(','));
+  assert(slugs.join(',') === 'london,taipei,kaohsiung,lisbon,mexico-city,marrakech,buenos-aires,hanoi,reykjavik,sydney,jaipur',
+    'storybook has the eleven cities in order, got ' + slugs.join(','));
   const keyShape = Object.keys(sb.cities[0]).join(',');
   sb.cities.forEach((c) => {
     assert(Object.keys(c).join(',') === keyShape, 'storybook ' + c.slug + ' uses the shared field shape');
@@ -2540,7 +2540,7 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
     });
   });
   const bySlug = Object.fromEntries(sb.cities.map((c) => [c.slug, c]));
-  ['taipei', 'kaohsiung', 'hanoi', 'reykjavik'].forEach((slug) => {
+  ['taipei', 'kaohsiung', 'hanoi', 'reykjavik', 'sydney', 'jaipur'].forEach((slug) => {
     const c = bySlug[slug];
     const lm = c.main_landmarks[0];
     assert(c.coord.lat === lm.lat && c.coord.lng === lm.lng,
@@ -2551,7 +2551,11 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
   assert(bySlug.hanoi.coord.lat === 21.0279 && bySlug.hanoi.coord.lng === 105.8523, 'storybook hanoi pin at Turtle Tower');
   assert(bySlug.reykjavik.coord.lat === 64.1417 && bySlug.reykjavik.coord.lng === -21.9266, 'storybook reykjavik pin at Hallgrímskirkja');
   assert(bySlug.hanoi.version === 'v2' && bySlug.reykjavik.version === 'v1', 'storybook hanoi v2 / reykjavik v1');
-  assert(bySlug.hanoi.drawn_date === '2026-11-27' && bySlug.reykjavik.drawn_date === '2026-11-27', 'storybook new cities drawn 2026-11-27');
+  assert(bySlug.hanoi.drawn_date === '2026-11-27' && bySlug.reykjavik.drawn_date === '2026-11-27', 'storybook hanoi and reykjavik drawn 2026-11-27');
+  assert(bySlug.sydney.coord.lat === -33.8568 && bySlug.sydney.coord.lng === 151.2153, 'storybook sydney pin at Sydney Opera House');
+  assert(bySlug.jaipur.coord.lat === 26.9239 && bySlug.jaipur.coord.lng === 75.8267, 'storybook jaipur pin at Hawa Mahal');
+  assert(bySlug.sydney.version === 'v1' && bySlug.jaipur.version === 'v1', 'storybook sydney v1 / jaipur v1');
+  assert(bySlug.sydney.drawn_date === '2026-12-04' && bySlug.jaipur.drawn_date === '2026-12-04', 'storybook sydney and jaipur drawn 2026-12-04');
 
   const sbJs = fs.readFileSync(path.join(ROOT, 'js', 'storybook.js'), 'utf8');
   assert(sbJs.indexOf('PIN_SPREAD') === -1, 'storybook.js no longer fakes pin positions with PIN_SPREAD');
@@ -2560,8 +2564,8 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
   assert(/map\.on\('zoomend', refreshMarkers\)/.test(sbJs), 'storybook.js switches labels on zoom');
   assert(/addEventListener\('resize'[\s\S]*fitAllPins\(\)/.test(sbJs), 'storybook.js refits all pins on resize');
   const sbHtmlText = fs.readFileSync(path.join(ROOT, 'storybook.html'), 'utf8');
-  assert(sbHtmlText.indexOf('七座城市') === -1 && sbHtmlText.indexOf('九座城市') !== -1, 'storybook.html says 九座城市');
-  assert(sbHtmlText.indexOf('河內') !== -1 && sbHtmlText.indexOf('雷克雅維克') !== -1, 'storybook.html meta lists 河內、雷克雅維克');
+  assert(sbHtmlText.indexOf('七座城市') === -1 && sbHtmlText.indexOf('九座城市') === -1 && sbHtmlText.indexOf('十一座城市') !== -1, 'storybook.html says 十一座城市');
+  assert(sbHtmlText.indexOf('雪梨') !== -1 && sbHtmlText.indexOf('齋浦爾') !== -1, 'storybook.html meta lists 雪梨、齋浦爾');
   assert(sbHtmlText.indexOf('手繪插畫') === -1, 'storybook.html uses 手繪風插畫, not 手繪插畫');
   const verifySiteJs = fs.readFileSync(path.join(ROOT, 'scripts', 'verify-site.js'), 'utf8');
   assert(verifySiteJs.indexOf('lat: ' + bySlug.taipei.coord.lat + ', lng: ' + bySlug.taipei.coord.lng) !== -1,

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "illustrator": "OpenAI Codex",
   "ai_disclaimer": "人工智慧繪製插畫，非實地寫生",
-  "source_note": "地標名稱與座標查證見 research/city-storybook-2026-11-20/fact-check.md（查閱日 2026-11-20）。台北、高雄、河內、雷克雅維克的城市釘點 coord 取該城第一個主地標（台北101、高雄85大樓、還劍湖龜塔、哈爾格林姆教堂）經維基百科查證的座標（查閱日 2026-11-27），與 main_landmarks 的 source 相同。欲換圖時，重跑 scripts/build-storybook-images.py 後，只需更新本檔的 version 與 image 路徑。",
+  "source_note": "地標名稱與座標查證見 research/city-storybook-2026-11-20/fact-check.md（查閱日 2026-11-20）。台北、高雄、河內、雷克雅維克的城市釘點 coord 取該城第一個主地標（台北101、高雄85大樓、還劍湖龜塔、哈爾格林姆教堂）經維基百科查證的座標（查閱日 2026-11-27），與 main_landmarks 的 source 相同。雪梨、齋浦爾的城市釘點 coord 取該城第一個主地標（雪梨歌劇院、風之宮）經維基百科查證的座標（查閱日 2026-12-04），與 main_landmarks 的 source 相同。欲換圖時，重跑 scripts/build-storybook-images.py 後，只需更新本檔的 version 與 image 路徑。",
   "cities": [
     {
       "slug": "london",
@@ -271,6 +271,64 @@
         { "name_zh": "埃斯亞山", "name_orig": "Esja", "confirmed": true, "note": "遠景，畫中次要地標，本頁不給座標" },
         { "name_zh": "黃色市區公車", "name_orig": "Strætó city bus", "confirmed": true, "note": "街景意象，非特定座標" },
         { "name_zh": "冰島毛衣", "name_orig": "lopapeysa", "confirmed": true, "note": "街景意象，非特定座標" }
+      ]
+    },
+    {
+      "slug": "sydney",
+      "name_zh": "雪梨",
+      "name_en": "Sydney",
+      "country": "澳洲",
+      "coord": { "lat": -33.8568, "lng": 151.2153 },
+      "blurb": "歌劇院的貝殼屋頂對著港口，雙層渡輪從大橋下靠岸。",
+      "drawn_date": "2026-12-04",
+      "version": "v1",
+      "image": {
+        "large": "images/storybook/sydney/sydney.webp",
+        "thumb": "images/storybook/sydney/sydney-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的雪梨街景插畫：貝殼狀屋頂的雪梨歌劇院、後方的雪梨港灣大橋與水面小島上的丹尼森堡，港邊有雙層港灣渡輪，岸上有咖啡座、衝浪板與繫纜的人。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "",
+      "main_landmarks": [
+        { "name_zh": "雪梨歌劇院", "name_orig": "Sydney Opera House", "lat": -33.8568, "lng": 151.2153, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Sydney_Opera_House" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "雪梨港灣大橋", "name_orig": "Sydney Harbour Bridge", "confirmed": true, "note": "畫中次要地標，本頁不給座標" },
+        { "name_zh": "丹尼森堡", "name_orig": "Fort Denison", "confirmed": true, "note": "遠景，畫中次要地標，本頁不給座標" },
+        { "name_zh": "雙層港灣渡輪", "name_orig": "double-decker harbour ferry", "confirmed": true, "note": "街景意象，非特定座標" }
+      ]
+    },
+    {
+      "slug": "jaipur",
+      "name_zh": "齋浦爾",
+      "name_en": "Jaipur",
+      "country": "印度",
+      "coord": { "lat": 26.9239, "lng": 75.8267 },
+      "blurb": "風之宮的窗格一層層疊上去，機動三輪車從街口轉出來。",
+      "drawn_date": "2026-12-04",
+      "version": "v1",
+      "image": {
+        "large": "images/storybook/jaipur/jaipur.webp",
+        "thumb": "images/storybook/jaipur/jaipur-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的齋浦爾街景插畫：窗格密布的風之宮、右側簡塔曼塔天文台的大日晷與遠方山上的琥珀堡，街上有機動三輪車、市集攤位與手鐲架。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "",
+      "main_landmarks": [
+        { "name_zh": "風之宮", "name_orig": "Hawa Mahal", "lat": 26.9239, "lng": 75.8267, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Hawa_Mahal" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "簡塔曼塔天文台大日晷", "name_orig": "Samrat Yantra, Jantar Mantar", "confirmed": true, "note": "畫中次要地標，本頁不給座標" },
+        { "name_zh": "琥珀堡", "name_orig": "Amber Fort / Amer Fort", "confirmed": true, "note": "遠景，畫中次要地標，本頁不給座標" },
+        { "name_zh": "機動三輪車", "name_orig": "auto-rickshaw", "confirmed": true, "note": "街景意象，非特定座標" }
       ]
     }
   ]
