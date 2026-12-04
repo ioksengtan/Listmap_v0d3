@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "batch_note": "每週一批，每批七枚；本檔為累積清單，新增一鄉鎮就在 towns 加一筆。",
+  "ai_disclaimer": "人工智慧生成的原創人孔蓋圖樣，非實地拍攝，不是任何真實人孔蓋的描摹，圖中沒有市徽、官方標誌或文字。",
+  "source_note": "鄉鎮中心座標取自維基資料（Wikidata）屬性 P625（座標），查閱日 2026-12-05；千代田區 Q214051、橫濱市 Q38283、京都市 Q34600、大阪市 Q35765、札幌市 Q37951、廣島市 Q34664、鹿兒島市 Q15674。對應車站取自背包客車站旅程資料（exp/jr-station-stamps-data/network.json）的站名。欲換圖時，重跑 scripts/build-manhole-images.py 後，只需更新本檔的 version 與 image 路徑。",
+  "towns": [
+    {
+      "slug": "chiyoda",
+      "name_zh": "千代田區",
+      "name_en": "Chiyoda",
+      "kind": "特別區",
+      "prefecture": "東京都",
+      "country": "日本",
+      "coord": {
+        "lat": 35.693944,
+        "lng": 139.753611
+      },
+      "batch": "2026-W49",
+      "finish": "iron-gray",
+      "finish_zh": "素面鐵灰",
+      "theme_zh": "雙拱石橋、護城河水紋與放射狀松枝",
+      "design_concept_zh": "千代田區有皇居，四周環繞護城河與石橋，園裡的松樹更是日本人熟悉的長青象徵。我們把石橋與水紋收進正中央，再讓八枝松枝像車輪輻條一樣向外放射，做成對稱的家紋構圖。外圈用同向的人字防滑紋，呼應人孔蓋的實用性。選素面鐵灰，是想呈現官廳街冷靜沉穩的氣質。刻意不畫實際橋梁的寫實肖像，也不使用任何官方標誌。",
+      "drawn_date": "2026-12-05",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/chiyoda/chiyoda.webp",
+        "thumb": "images/manhole-covers/chiyoda/chiyoda-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、素面鐵灰，中央是雙拱石橋與水紋，八枝松枝向外放射，外圈為人字防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": [
+        "東京"
+      ]
+    },
+    {
+      "slug": "yokohama",
+      "name_zh": "橫濱市",
+      "name_en": "Yokohama",
+      "kind": "市",
+      "prefecture": "神奈川縣",
+      "country": "日本",
+      "coord": {
+        "lat": 35.450333,
+        "lng": 139.634222
+      },
+      "batch": "2026-W49",
+      "finish": "color",
+      "finish_zh": "彩色平塗",
+      "theme_zh": "燈塔、紅磚拱形塊面與港灣水波",
+      "design_concept_zh": "橫濱是日本代表性的港都，燈塔、紅磚建築與海鷗都是大家對港邊的印象。我們把燈塔放在正中央，八片紅磚拱形塊面繞成一圈，外面再包一層層港灣水波，構成向中心收攏的放射圖樣。外圈是一圈弧形波紋。選彩色平塗並以金屬線分隔，像景泰藍一樣，讓紅磚與海水的顏色在鑄鐵上更跳。刻意不畫任何真實倉庫的樣貌，不用官方標誌。",
+      "drawn_date": "2026-12-05",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/yokohama/yokohama.webp",
+        "thumb": "images/manhole-covers/yokohama/yokohama-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、彩色平塗，中央是燈塔，八片紅磚拱形塊面環繞，外有藍青色港灣水波與海鷗，四周是地磚。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": [
+        "横浜"
+      ]
+    },
+    {
+      "slug": "kyoto",
+      "name_zh": "京都市",
+      "name_en": "Kyoto",
+      "kind": "市",
+      "prefecture": "京都府",
+      "country": "日本",
+      "coord": {
+        "lat": 35.011611,
+        "lng": 135.768111
+      },
+      "batch": "2026-W49",
+      "finish": "rust",
+      "finish_zh": "鏽褐素面",
+      "theme_zh": "幾何寶塔與一圈楓葉",
+      "design_concept_zh": "京都以古寺與秋天的紅葉聞名。我們以簡化的幾何塔居中，象徵古都的寺塔天際線，再讓一圈楓葉等距環繞，像家紋一樣向外輻射。外圈用菱形格紋當防滑紋，也帶一點傳統木格的味道。選鏽褐素面，是想讓人聯想古寺木色與落葉的色調，帶點歲月感。塔不指定是哪一座寺，也不使用任何官方標誌。",
+      "drawn_date": "2026-12-05",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/kyoto/kyoto.webp",
+        "thumb": "images/manhole-covers/kyoto/kyoto-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、鏽褐素面，中央是簡化的多層寶塔，一圈楓葉等距環繞，外圈為菱形格紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": [
+        "稲荷",
+        "二条"
+      ]
+    },
+    {
+      "slug": "osaka",
+      "name_zh": "大阪市",
+      "name_en": "Osaka",
+      "kind": "市",
+      "prefecture": "大阪府",
+      "country": "日本",
+      "coord": {
+        "lat": 34.69375,
+        "lng": 135.502111
+      },
+      "batch": "2026-W49",
+      "finish": "color",
+      "finish_zh": "彩色平塗",
+      "theme_zh": "運河漩渦水紋與一圈拱橋形塊面",
+      "design_concept_zh": "大阪有「水都」之稱，市區河川縱橫、橋梁眾多。我們以運河的漩渦水紋居中，四周用拱橋形的塊面環成一圈，做成對稱的放射構圖，外圈則是交錯的幾何紋。選彩色平塗並以金屬線分隔，用藍、青與米白表現水光與石橋的質感。我們刻意不畫大阪城，也不用市區常見的官方標誌，讓畫面只講「水與橋」這個主題。",
+      "drawn_date": "2026-12-05",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/osaka/osaka.webp",
+        "thumb": "images/manhole-covers/osaka/osaka-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、彩色平塗，中央是藍青色運河漩渦水紋，一圈米白色拱橋形塊面環繞，外圈為交錯幾何紋，四周是地磚。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": [
+        "大阪城公園"
+      ]
+    },
+    {
+      "slug": "sapporo",
+      "name_zh": "札幌市",
+      "name_en": "Sapporo",
+      "kind": "市",
+      "prefecture": "北海道",
+      "country": "日本",
+      "coord": {
+        "lat": 43.061944,
+        "lng": 141.354444
+      },
+      "batch": "2026-W49",
+      "finish": "iron-gray",
+      "finish_zh": "素面鐵灰",
+      "theme_zh": "山形與一圈六出雪晶",
+      "design_concept_zh": "札幌的冬天以雪聞名，每年的雪祭也是大家熟悉的城市印象。我們以簡化的山形居中，四周一圈大小略有不同的六出雪晶，像家紋一樣等距排開，象徵北國的寒冷與純淨。外圈是同方向的人字防滑紋，帶有行進感。選素面鐵灰，是因為灰色的金屬很像積雪的天空。雪晶只用自然的六出形，不仿任何官方標章。",
+      "drawn_date": "2026-12-05",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/sapporo/sapporo.webp",
+        "thumb": "images/manhole-covers/sapporo/sapporo-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、素面鐵灰，中央是簡化的山形，一圈六出雪晶等距環繞，外圈為人字防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": [
+        "札幌"
+      ]
+    },
+    {
+      "slug": "hiroshima",
+      "name_zh": "廣島市",
+      "name_en": "Hiroshima",
+      "kind": "市",
+      "prefecture": "廣島縣",
+      "country": "日本",
+      "coord": {
+        "lat": 34.38525,
+        "lng": 132.455306
+      },
+      "batch": "2026-W49",
+      "finish": "color",
+      "finish_zh": "彩色平塗",
+      "theme_zh": "三尾鯉魚、楓葉與河流漩渦",
+      "design_concept_zh": "廣島市位在河口三角洲上，市區被河川切成一塊塊，廣島城也別名「鯉城」。我們讓三尾鯉魚首尾相追，繞著中央的漩渦水紋游動，再用幾片楓葉點出秋色，是環狀旋轉的對稱構圖。外圈是連續的幾何格紋。選彩色平塗並以金屬線分隔，讓紅、琥珀與青藍像琺瑯一樣在鑄鐵上發亮。刻意不使用紀念設施與任何官方或球團標誌。",
+      "drawn_date": "2026-12-05",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/hiroshima/hiroshima.webp",
+        "thumb": "images/manhole-covers/hiroshima/hiroshima-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、彩色平塗，三尾鯉魚首尾相追環繞中央漩渦水紋，點綴楓葉，外圈為連續幾何格紋，四周是地磚。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": [
+        "広島"
+      ]
+    },
+    {
+      "slug": "kagoshima",
+      "name_zh": "鹿兒島市",
+      "name_en": "Kagoshima",
+      "kind": "市",
+      "prefecture": "鹿兒島縣",
+      "country": "日本",
+      "coord": {
+        "lat": 31.596806,
+        "lng": 130.557139
+      },
+      "batch": "2026-W49",
+      "finish": "rust",
+      "finish_zh": "鏽褐素面",
+      "theme_zh": "火山、火山口與灣波小島",
+      "design_concept_zh": "鹿兒島市隔著錦江灣，正對著冒煙的櫻島火山，這是當地最有辨識度的風景。我們把火山與火山口放在正中央，下方以一圈海灣波浪和幾座小島托住，排成對稱的家紋式構圖。外圈是交錯的菱形格紋當防滑紋。選鏽褐素面，是想讓人聯想火山灰土的顏色，也讓鑄鐵本身的鏽蝕成為質感。不使用官方標誌，也不畫任何寫實的地標。",
+      "drawn_date": "2026-12-05",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/kagoshima/kagoshima.webp",
+        "thumb": "images/manhole-covers/kagoshima/kagoshima-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、鏽褐素面，中央是火山與火山口，下方以灣波與小島托住，外圈為交錯菱形格紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": [
+        "鹿児島"
+      ]
+    }
+  ]
+}

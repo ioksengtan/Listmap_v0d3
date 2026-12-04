@@ -1,0 +1,268 @@
+/* 人孔蓋收集 manhole.html — 日本地圖釘點 + 卡片清單。自成一格，不沿用 index.css 的
+   body flex / #map 規則，避免版面衝突。手機（768px 以下）地圖在上、內容在下，不橫向捲動。 */
+
+* { box-sizing: border-box; }
+
+html, body { max-width: 100%; }
+body {
+  margin: 0;
+  font-family: 'Source Sans 3', 'Noto Sans TC', system-ui, sans-serif;
+  color: #1f2326;
+  background: #eceff1;
+  overflow-x: hidden;
+}
+
+.mh-wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 16px 48px;
+  overflow-wrap: anywhere;
+}
+
+.mh-intro { text-align: center; margin: 8px 0 18px; }
+.mh-kicker {
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-size: .78rem;
+  color: #607d8b;
+  margin: 0 0 4px;
+}
+.mh-intro h1 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.6rem, 6vw, 2.4rem);
+  margin: 0 0 8px;
+}
+.mh-lead { margin: 0 auto; max-width: 42rem; color: #4a545a; }
+.mh-ai-note {
+  display: inline-block;
+  margin: 10px 0 0;
+  padding: 3px 12px;
+  font-size: .8rem;
+  color: #37474f;
+  background: #cfd8dc;
+  border-radius: 999px;
+}
+.mh-count { margin: 8px 0 0; font-size: .9rem; color: #546e7a; min-height: 1.4em; }
+
+.mh-section-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.2rem;
+  margin: 28px 0 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.mh-section-title small { font-family: inherit; color: #78909c; font-size: .85rem; font-weight: 400; }
+
+/* ---- Map ---- */
+#manhole-map {
+  width: 100%;
+  height: 56vh;
+  min-height: 320px;
+  border-radius: 14px;
+  border: 1px solid #b0bec5;
+  overflow: hidden;
+  background: #e3ecef;
+}
+
+/* 釘點：圓形的人孔蓋縮圖，外圈像鑄鐵邊框——刻意不同於故事地圖的藍色水滴
+   與城市繪本集的方形暖色釘點。 */
+.mh-pin {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  padding: 3px;
+  background: linear-gradient(145deg, #78909c, #37474f);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(20, 30, 36, .45);
+  transition: transform .12s ease;
+}
+.mh-pin img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.mh-pin:hover { transform: scale(1.12); }
+
+.mh-pin-wrap--current { z-index: 1000 !important; }
+.mh-pin-wrap--current .mh-pin {
+  transform: scale(1.2);
+  box-shadow: 0 0 0 3px rgba(255, 143, 0, .6), 0 3px 8px rgba(20, 30, 36, .5);
+}
+
+/* 釘點的點擊範圍跟著圖示本體走：外框不吃 pointer events，避免相鄰鄉鎮的外框互相攔截點擊。 */
+.leaflet-marker-icon.mh-pin-wrap { pointer-events: none; }
+.mh-pin-wrap .mh-pin,
+.mh-pin-wrap .mh-label { pointer-events: auto; }
+
+/* 低倍縮放：真實座標上的小圓點＋短引線＋中文名標籤（js/manhole.js 的 labelIcon）。 */
+.mh-pin-wrap--labeled { overflow: visible; }
+.mh-pin.mh-pin--dot {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  background: #37474f;
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 0 1px rgba(55, 71, 79, .6), 0 1px 3px rgba(20, 30, 36, .4);
+  z-index: 2;
+}
+.mh-pin.mh-pin--dot:hover { transform: scale(1.4); }
+.mh-leader {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+.mh-leader line { stroke: #455a64; stroke-width: 1.5; stroke-linecap: round; }
+.mh-label {
+  position: absolute;
+  z-index: 3;
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .95);
+  border: 1px solid #90a4ae;
+  color: #263238;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(20, 30, 36, .25);
+}
+.mh-label:hover { background: #eceff1; }
+.mh-label--e { transform: translate(0, -50%); }
+.mh-label--w { transform: translate(-100%, -50%); }
+.mh-label--n { transform: translate(-50%, -100%); }
+.mh-label--s { transform: translate(-50%, 0); }
+.mh-pin-wrap--current.mh-pin-wrap--labeled .mh-pin--dot { transform: scale(1.5); }
+.mh-pin-wrap--current .mh-label { background: #ffe0b2; border-color: #fb8c00; }
+
+/* 彈出層 */
+.leaflet-popup-content .mh-pop { width: 100%; }
+.mh-pop__head { display: flex; gap: 10px; align-items: flex-start; }
+.mh-pop__head img {
+  flex: 0 0 96px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #cfd8dc;
+}
+.mh-pop h3 { margin: 4px 0 2px; font-size: 1rem; font-family: 'Fraunces', Georgia, serif; }
+.mh-pop h4 { margin: 8px 0 2px; font-size: .86rem; color: #37474f; }
+.mh-pop p { margin: 0 0 6px; font-size: .84rem; color: #37474f; line-height: 1.5; }
+.mh-pop .mh-pop__en { color: #78909c; font-size: .78rem; margin: 0 0 4px; }
+.mh-pop .mh-pop__finish { font-size: .78rem; color: #455a64; font-weight: 600; margin: 0; }
+.mh-pop .mh-pop__ai { font-size: .72rem; color: #78909c; margin: 0 0 8px; }
+.mh-pop__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.mh-btn {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: .82rem;
+  border: 1px solid #455a64;
+  background: #455a64;
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+}
+.mh-btn:hover { background: #37474f; }
+
+/* ---- 卡片清單 ---- */
+.mh-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+.mh-card {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #cfd8dc;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(20, 30, 36, .08);
+}
+.mh-card__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: #cfd8dc;
+  cursor: zoom-in;
+}
+.mh-card__body { padding: 12px 14px 14px; }
+.mh-card h3 { font-family: 'Fraunces', Georgia, serif; font-size: 1.15rem; margin: 0; }
+.mh-card h4 { font-size: .9rem; color: #37474f; margin: 10px 0 2px; }
+.mh-card .mh-en { color: #78909c; font-size: .82rem; }
+.mh-meta { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 6px 0 4px; font-size: .84rem; color: #546e7a; }
+.mh-chip {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: .76rem;
+  background: #eceff1;
+  color: #37474f;
+  border: 1px solid #b0bec5;
+}
+.mh-chip--iron-gray { background: #cfd8dc; }
+.mh-chip--color { background: #e1f5fe; border-color: #81d4fa; }
+.mh-chip--rust { background: #efebe9; border-color: #bcaaa4; }
+.mh-chip--batch { background: #fff; }
+.mh-theme { margin: 4px 0; font-size: .9rem; color: #263238; }
+.mh-concept { margin: 0 0 6px; font-size: .9rem; line-height: 1.7; color: #37474f; }
+.mh-stations { margin: 4px 0; font-size: .8rem; color: #607d8b; }
+.mh-ai { font-size: .72rem; color: #78909c; margin: 6px 0 8px; }
+.mh-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.mh-hint { text-align: center; color: #78909c; font-size: .78rem; margin-top: 20px; }
+
+/* ---- Lightbox ---- */
+.mh-lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 16, 20, .88);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 2000;
+}
+.mh-lightbox.is-open { display: flex; }
+.mh-lightbox img { max-width: 100%; max-height: 86vh; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+.mh-lightbox__cap {
+  position: absolute;
+  bottom: 14px;
+  left: 0; right: 0;
+  text-align: center;
+  color: #eceff1;
+  font-size: .82rem;
+  padding: 0 12px;
+}
+.mh-lightbox__close {
+  position: absolute;
+  top: 14px; right: 16px;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,.14);
+  color: #fff;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  #manhole-map { height: 60vh; }
+  .mh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1000px) {
+  .mh-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

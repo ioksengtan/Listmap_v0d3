@@ -18,6 +18,7 @@ const ROOT_HTML = [
   'about.html',
   'blog.html',
   'storybook.html',
+  'manhole.html',
   'game.html',
   'gomoku.html',
   'landmark-guesser.html',
@@ -27,7 +28,7 @@ const ROOT_HTML = [
 const ROOT_META = ['sitemap.xml', 'robots.txt', 'favicon.ico'];
 
 /** Stylesheets referenced by those pages (link rel=stylesheet). */
-const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css', 'css/header.css', 'css/storybook.css'];
+const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css', 'css/header.css', 'css/storybook.css', 'css/manhole.css'];
 
 /**
  * Scripts referenced by index, about, blog, story pages, and the games.
@@ -45,6 +46,7 @@ const JS_FILES = [
   'js/map.js',
   'js/markdown.js',
   'js/storybook.js',
+  'js/manhole.js',
   'js/mdpp.js',
   'js/mdppParser.js',
   'js/static-data.js',
@@ -88,6 +90,7 @@ const EXP_FILES = [
 const DATA_FILES = [
   'data/static.json',
   'data/storybook-cities.json',
+  'data/manhole-covers.json',
   'data/site-config.json',
   'data/story-i18n.json',
   'data/regions/tokyo_metro.geojson',

@@ -29,4 +29,19 @@ function changedSinceBase(repo, files, label) {
   return execFileSync('git', ['diff', '--name-only', BASE, '--'].concat(files), { cwd: repo, encoding: 'utf8' }).trim();
 }
 
-module.exports = { changedSinceBase, BASE };
+/** 同 changedSinceBase，但忽略選單新增導覽連結（nav.* 的 data-i18n 連結與其 li 外框）造成的差異，
+ *  讓「不應被改到」的檢查不擋住新增選單項目；其他任何改動仍會被列出。 */
+function changedSinceBaseIgnoringNav(repo, files, label) {
+  const names = changedSinceBase(repo, files, label);
+  if (names === null || names === '') return names;
+  const kept = [];
+  names.split('\n').forEach((file) => {
+    const diff = execFileSync('git', ['diff', '-U0', BASE, '--', file], { cwd: repo, encoding: 'utf8' });
+    const lines = diff.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l));
+    const navOnly = lines.every((l) => /^\+\s*<\/?li[ >]/.test(l) || /^\+\s*<a [^>]*data-i18n="nav\.[A-Za-z]+"[^>]*>[^<]*<\/a>(<\/li>)?\s*$/.test(l));
+    if (!navOnly) kept.push(file);
+  });
+  return kept.join('\n');
+}
+
+module.exports = { changedSinceBase, changedSinceBaseIgnoringNav, BASE };
