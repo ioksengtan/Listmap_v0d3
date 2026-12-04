@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright-core');
-const { changedSinceBase } = require('./git-base-diff');
+const { assertNavigationMatchesBase, matchesWithStationStampsLink } = require('./git-base-diff');
 
 const repo = path.resolve(__dirname, '..');
 const root = path.join(repo, '_site');
@@ -43,12 +43,17 @@ function staticChecks() {
     const visible = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '')
         .replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ');
     ['IATA', 'OSM', ' km', 'MVP'].forEach(a => assert(!visible.includes(a), 'visible text avoids abbreviation ' + a));
-    // Enforce the experiment's change scope when the experiment itself changes.
-    const experimentChanges = changedSinceBase(repo, ['exp/route-game.html', 'exp/route-game-data'], '最短路線實驗');
-    if (experimentChanges) {
-        const tracked = changedSinceBase(repo, ['game.html', 'index.html'], 'game.html 與首頁');
-        assert.equal(tracked, '', 'route game changes leave game.html and the homepage untouched');
-    }
+    const storybook = '  <li class="nav-item">\n    <a href="storybook.html">城市繪本集</a>\n  </li>\n';
+    const link = '  <li class="nav-item"><a class="nav-link" href="station-stamps.html" data-i18n="nav.stationStamps">車站戳章集</a></li>\n';
+    const base = storybook + '</ul>\n';
+    const withLink = storybook + link + '</ul>\n';
+    assert.ok(matchesWithStationStampsLink(base, base), 'unchanged navigation matches');
+    assert.ok(matchesWithStationStampsLink(base, withLink), 'one station stamps link matches');
+    assert.ok(!matchesWithStationStampsLink(base, withLink + ' '), 'an extra space fails');
+    assert.ok(!matchesWithStationStampsLink(base, withLink.replace('車站戳章集', '車站印章集')), 'a changed link label fails');
+    assert.ok(!matchesWithStationStampsLink(base, storybook + link + link + '</ul>\n'), 'a duplicate link fails');
+    assert.ok(!matchesWithStationStampsLink(base, link + base), 'a misplaced link fails');
+    assertNavigationMatchesBase(repo, ['game.html', 'index.html'], 'game.html 與首頁');
 }
 
 async function main() {
