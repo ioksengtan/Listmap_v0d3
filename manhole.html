@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+   <head>
+      <meta charset="utf-8">
+      <!-- Google tag (gtag.js) -->
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-T97FXT0K1E"></script>
+      <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-T97FXT0K1E');
+      </script>
+      <title>人孔蓋收集 · Listmap</title>
+      <meta name="description" content="人孔蓋收集：用地圖釘點收集日本各市町村的原創人孔蓋圖樣，每枚都附設計理念——千代田區、橫濱市、京都市、大阪市、札幌市、廣島市、鹿兒島市。皆為人工智慧生成的原創圖樣，不是真實人孔蓋。">
+      <link rel="canonical" href="https://ioksengtan.github.io/Listmap_v0d3/manhole.html">
+      <meta property="og:type" content="website">
+      <meta property="og:site_name" content="Listmap">
+      <meta property="og:locale" content="zh_TW">
+      <meta property="og:title" content="人孔蓋收集 · Listmap">
+      <meta property="og:description" content="用地圖釘點收集日本各市町村的原創人孔蓋圖樣，每枚附設計理念。人工智慧生成的原創圖樣，不是真實人孔蓋。">
+      <meta property="og:url" content="https://ioksengtan.github.io/Listmap_v0d3/manhole.html">
+      <meta property="og:image" content="https://ioksengtan.github.io/Listmap_v0d3/img/og-home.png">
+      <meta name="twitter:card" content="summary_large_image">
+      <meta name="twitter:title" content="人孔蓋收集 · Listmap">
+      <meta name="twitter:description" content="用地圖釘點收集日本各市町村的原創人孔蓋圖樣，每枚附設計理念。人工智慧生成的原創圖樣，不是真實人孔蓋。">
+      <meta name="twitter:image" content="https://ioksengtan.github.io/Listmap_v0d3/img/og-home.png">
+      <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+      <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
+         integrity="sha512-xodZBNTC5n17Xt2atTPuE1HxjVMSvLVW9ocqUKLsCC5CXdbqCmblAshOMAS6/keqq/sMZMZ19scR4PsZChSR7A=="
+         crossorigin=""/>
+      <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"
+         integrity="sha512-XQoYMqMTK8LvdxXYG3nZ448hOEQiglfqkJs1NOQV44cWnUrBc8PkAOcXy20w0vlaXaVUearIOBhiXZ5V3ynxwA=="
+         crossorigin=""></script>
+      <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+      <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-+0n0xVW2eSR5OomGNYDnhzAbDsOXxcvSN1TPprVMTNDbiYZCxYbOOl7+AMvyTG2x" crossorigin="anonymous">
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+      <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
+      <link rel="stylesheet" href="css/header.css">
+      <link rel="stylesheet" href="css/manhole.css">
+      <script src="js/map-core.js"></script>
+      <script src="js/manhole.js"></script>
+   </head>
+   <body>
+      <!-- 共用頁首 -->
+      <header class="listmap-shared-header" data-lmsh-variant="map-stories">
+         <div class="listmap-shared-header__inner">
+            <a class="listmap-shared-header__brand" href="https://ioksengtan.github.io/Listmap_v0d3/">Listmap</a>
+            <nav class="listmap-shared-header__nav" aria-label="Listmap 產品">
+               <ul class="listmap-shared-header__list">
+                  <li><a class="listmap-shared-header__tab is-active" href="https://ioksengtan.github.io/Listmap_v0d3/" aria-current="page">地圖故事</a></li>
+                  <li><a class="listmap-shared-header__tab" href="https://ioksengtan.github.io/season_rail/">賽季軌道</a></li>
+               </ul>
+            </nav>
+         </div>
+      </header>
+      <nav class="navbar navbar-expand-lg navbar-light bg-light">
+         <div class="container-fluid">
+            <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="切換導覽">
+            <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+               <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                  <li class="nav-item"><a class="nav-link" href="index.html">探索</a></li>
+                  <li class="nav-item"><a class="nav-link" href="blog.html">故事</a></li>
+                  <li class="nav-item"><a class="nav-link" href="storybook.html" data-i18n="nav.cityStorybooks">城市繪本集</a></li>
+                  <li class="nav-item"><a class="nav-link active" aria-current="page" href="manhole.html" data-i18n="nav.manholeCovers">人孔蓋收集</a></li>
+                  <li class="nav-item"><a class="nav-link" href="station-stamps.html" data-i18n="nav.stationStamps">車站戳章集</a></li>
+                  <li class="nav-item dropdown">
+                     <a class="nav-link dropdown-toggle" href="#" id="navGames" role="button" data-bs-toggle="dropdown" aria-expanded="false">遊戲</a>
+                     <ul class="dropdown-menu" aria-labelledby="navGames">
+                        <li><a class="dropdown-item" href="game.html">燕雲十六州・圍棋版</a></li>
+                        <li><a class="dropdown-item" href="gomoku.html">燕雲十六州・五子棋版</a></li>
+                        <li><a class="dropdown-item" href="landmark-guesser.html">地標猜謎</a></li>
+                        <li><a class="dropdown-item" href="route-challenge.html">最短路線挑戰</a></li>
+                     </ul>
+                  </li>
+                  <li class="nav-item"><a class="nav-link" href="about.html">關於</a></li>
+               </ul>
+            </div>
+         </div>
+      </nav>
+
+      <main class="mh-wrap">
+         <section class="mh-intro">
+            <p class="mh-kicker">Listmap</p>
+            <h1>人孔蓋收集</h1>
+            <p class="mh-lead">日本有許多市町村把自己的故事鑄在人孔蓋上。這裡用同樣的概念，替每個鄉鎮設計一枚原創圖樣：做完一個，就在地圖上標一個釘點。</p>
+            <p class="mh-ai-note">人工智慧生成的原創圖樣，不是真實人孔蓋</p>
+            <p class="mh-count" id="mh-count" aria-live="polite"></p>
+         </section>
+
+         <h2 class="mh-section-title">地圖看收集 <small>點釘點看縮圖與設計理念，放大地圖會看到人孔蓋縮圖</small></h2>
+         <div id="manhole-map" role="application" aria-label="人孔蓋收集地圖"></div>
+
+         <h2 class="mh-section-title">全部人孔蓋 <small>每枚都有設計理念，按「在地圖上看」會飛到該鄉鎮</small></h2>
+         <div class="mh-grid" id="mh-grid"></div>
+
+         <p class="mh-hint">圖樣皆為人工智慧生成的原創設計，不是任何真實人孔蓋的描摹，也不含市徽、官方標誌或文字。鄉鎮中心座標出自維基資料（Wikidata）。</p>
+      </main>
+
+      <!-- 放大看大圖 -->
+      <div class="mh-lightbox" id="mh-lightbox" role="dialog" aria-modal="true" aria-label="放大檢視人孔蓋圖樣">
+         <button type="button" class="mh-lightbox__close" aria-label="關閉">×</button>
+         <img alt="">
+         <div class="mh-lightbox__cap"></div>
+      </div>
+
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-gtEjrD/SeCtmISkJkNUaaKMoLD0//ElJ19smozuHV6z3Iehds+3Ulb9Bn9Plx0x4" crossorigin="anonymous"></script>
+   </body>
+</html>

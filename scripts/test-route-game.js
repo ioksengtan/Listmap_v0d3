@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright-core');
-const { assertNavigationMatchesBase, matchesWithStationStampsLink } = require('./git-base-diff');
+const { assertNavigationMatchesBase, matchesAllowedNavigation } = require('./git-base-diff');
 
 const repo = path.resolve(__dirname, '..');
 const root = path.join(repo, '_site');
@@ -44,15 +44,20 @@ function staticChecks() {
         .replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ');
     ['IATA', 'OSM', ' km', 'MVP'].forEach(a => assert(!visible.includes(a), 'visible text avoids abbreviation ' + a));
     const storybook = '  <li class="nav-item">\n    <a href="storybook.html">城市繪本集</a>\n  </li>\n';
-    const link = '  <li class="nav-item"><a class="nav-link" href="station-stamps.html" data-i18n="nav.stationStamps">車站戳章集</a></li>\n';
-    const base = storybook + '</ul>\n';
-    const withLink = storybook + link + '</ul>\n';
-    assert.ok(matchesWithStationStampsLink(base, base), 'unchanged navigation matches');
-    assert.ok(matchesWithStationStampsLink(base, withLink), 'one station stamps link matches');
-    assert.ok(!matchesWithStationStampsLink(base, withLink + ' '), 'an extra space fails');
-    assert.ok(!matchesWithStationStampsLink(base, withLink.replace('車站戳章集', '車站印章集')), 'a changed link label fails');
-    assert.ok(!matchesWithStationStampsLink(base, storybook + link + link + '</ul>\n'), 'a duplicate link fails');
-    assert.ok(!matchesWithStationStampsLink(base, link + base), 'a misplaced link fails');
+    const manhole = '  <li class="nav-item">\n    <a class="nav-link" href="manhole.html" data-i18n="nav.manholeCovers">人孔蓋收集</a>\n  </li>\n';
+    const stamps = '  <li class="nav-item"><a class="nav-link" href="station-stamps.html" data-i18n="nav.stationStamps">車站戳章集</a></li>\n';
+    const base = storybook + manhole + '</ul>\n';
+    const withStamps = storybook + manhole + stamps + '</ul>\n';
+    assert.ok(matchesAllowedNavigation(base, base), 'unchanged navigation matches');
+    assert.ok(matchesAllowedNavigation(base, withStamps), 'one station stamps link after the manhole link matches');
+    assert.ok(matchesAllowedNavigation(storybook + '</ul>\n', storybook + manhole + stamps + '</ul>\n'), 'manhole then station stamps links added to an older base match');
+    assert.ok(!matchesAllowedNavigation(base, withStamps + ' '), 'an extra space fails');
+    assert.ok(!matchesAllowedNavigation(base, withStamps.replace('車站戳章集', '車站印章集')), 'a changed link label fails');
+    assert.ok(!matchesAllowedNavigation(base, storybook + manhole + stamps + stamps + '</ul>\n'), 'a duplicate link fails');
+    assert.ok(!matchesAllowedNavigation(base, stamps + base), 'a misplaced link fails');
+    assert.ok(!matchesAllowedNavigation(base, storybook + stamps + manhole + '</ul>\n'), 'station stamps link before the manhole link fails');
+    assert.ok(!matchesAllowedNavigation(base, storybook + '</ul>\n'), 'removing the manhole link fails');
+    assert.ok(!matchesAllowedNavigation(base, withStamps.replace('人孔蓋收集', '人孔蓋')), 'a changed manhole label fails');
     assertNavigationMatchesBase(repo, ['game.html', 'index.html'], 'game.html 與首頁');
 }
 

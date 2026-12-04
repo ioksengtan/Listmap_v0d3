@@ -238,7 +238,7 @@ function checkReferences(listing) {
   const present = new Set(listing.files);
   const htmlFiles = listing.files.filter((rel) => {
     if (!rel.endsWith('.html')) return false;
-    if (rel === 'index.html' || rel === 'blog.html' || rel === 'about.html' || rel === 'storybook.html' || rel === 'station-stamps.html') return true;
+    if (rel === 'index.html' || rel === 'blog.html' || rel === 'about.html' || rel === 'storybook.html' || rel === 'manhole.html' || rel === 'station-stamps.html') return true;
     if (rel.startsWith('stories/')) return true;
     if (rel.startsWith('exp/') && rel.endsWith('.html')) return true;
     if (rel === 'game.html' || rel === 'gomoku.html' || rel === 'landmark-guesser.html' || rel === 'route-challenge.html') return true;
@@ -617,6 +617,43 @@ async function smoke(port) {
       if (!value || value.pins !== value.dataCount) problems.push('storybook pin count != city count: ' + JSON.stringify(value));
       if (!value || !value.imgLoaded) problems.push('storybook first illustration did not load: ' + JSON.stringify(value));
       return { problems: problems, okLog: 'smoke storybook ok ' + JSON.stringify(value) };
+    });
+
+    // manhole.html: the map must init, one pin per town in data/manhole-covers.json,
+    // one card per town (each with a 設計理念 paragraph), the first card image must load,
+    // and the page must not scroll sideways.
+    await smokeCheck('manhole', '/manhole.html', `(() => new Promise((resolve) => {
+      const started = Date.now();
+      function tick() {
+        const dbg = window.ManholeDebug || {};
+        const map = !!document.querySelector('.leaflet-container');
+        const pins = document.querySelectorAll('#manhole-map .mh-pin').length;
+        const cards = document.querySelectorAll('#mh-grid .mh-card').length;
+        const concepts = Array.from(document.querySelectorAll('#mh-grid .mh-concept')).filter((el) => el.textContent.trim().length >= 80).length;
+        const firstImg = document.querySelector('#mh-grid img');
+        const imgLoaded = !!(firstImg && firstImg.complete && firstImg.naturalWidth > 0);
+        const resources = performance.getEntriesByType('resource').map((r) => r.name);
+        const dataJson = resources.some((name) => name.indexOf('data/manhole-covers.json') !== -1);
+        const ready = map && dbg.dataCount > 0 && pins === dbg.dataCount && cards === dbg.dataCount && imgLoaded && dataJson;
+        if (ready || Date.now() - started > 15000) {
+          const de = document.documentElement;
+          resolve({ dataCount: dbg.dataCount || 0, pins: pins, cards: cards, concepts: concepts, map: map, imgLoaded: imgLoaded, dataJson: dataJson, noSideScroll: de.scrollWidth <= de.clientWidth + 1 });
+          return;
+        }
+        setTimeout(tick, 150);
+      }
+      tick();
+    }))()`, (value) => {
+      const problems = [];
+      if (!value || !value.map) problems.push('manhole map did not initialize: ' + JSON.stringify(value));
+      if (!value || !value.dataJson) problems.push('manhole did not load data/manhole-covers.json: ' + JSON.stringify(value));
+      if (!value || value.dataCount < 1) problems.push('manhole has no town data: ' + JSON.stringify(value));
+      if (!value || value.pins !== value.dataCount) problems.push('manhole pin count != town count: ' + JSON.stringify(value));
+      if (!value || value.cards !== value.dataCount) problems.push('manhole card count != town count: ' + JSON.stringify(value));
+      if (!value || value.concepts !== value.dataCount) problems.push('manhole cards are missing a 設計理念 paragraph: ' + JSON.stringify(value));
+      if (!value || !value.imgLoaded) problems.push('manhole first cover image did not load: ' + JSON.stringify(value));
+      if (!value || !value.noSideScroll) problems.push('manhole page scrolls sideways: ' + JSON.stringify(value));
+      return { problems: problems, okLog: 'smoke manhole ok ' + JSON.stringify(value) };
     });
 
     // Flipbook → map sync: on load the map is the world overview (low zoom);
