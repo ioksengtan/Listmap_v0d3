@@ -238,12 +238,26 @@ function checkReferences(listing) {
   const present = new Set(listing.files);
   const htmlFiles = listing.files.filter((rel) => {
     if (!rel.endsWith('.html')) return false;
-    if (rel === 'index.html' || rel === 'blog.html' || rel === 'about.html' || rel === 'storybook.html') return true;
+    if (rel === 'index.html' || rel === 'blog.html' || rel === 'about.html' || rel === 'storybook.html' || rel === 'station-stamps.html') return true;
     if (rel.startsWith('stories/')) return true;
     if (rel.startsWith('exp/') && rel.endsWith('.html')) return true;
     if (rel === 'game.html' || rel === 'gomoku.html' || rel === 'landmark-guesser.html' || rel === 'route-challenge.html') return true;
     return false;
   });
+
+  const stationData = 'data/station-stamps.json';
+  if (!present.has(stationData)) {
+    fail('missing published file ' + stationData);
+  } else {
+    const { stations } = JSON.parse(fs.readFileSync(path.join(SITE, stationData), 'utf8'));
+    const stampImages = new Set(stations.flatMap(({ image }) => [image.large, image.thumb]));
+    for (const rel of stampImages) {
+      if (!present.has(rel)) fail(stationData + ' references missing ' + rel);
+    }
+    for (const rel of listing.files.filter((file) => file.startsWith('images/station-stamps/'))) {
+      if (!stampImages.has(rel)) fail('unlisted station stamp image published: ' + rel);
+    }
+  }
 
   function requirePath(from, ref, baseUrl) {
     const resolved = resolveRef(ref, baseUrl);
@@ -650,6 +664,42 @@ async function smoke(port) {
         problems.push('storybook flip did not fly map to the second city: ' + JSON.stringify(value));
       }
       return { problems: problems, okLog: 'smoke storybook flip ok ' + JSON.stringify(value) };
+    });
+
+    const { stations } = JSON.parse(fs.readFileSync(path.join(SITE, 'data/station-stamps.json'), 'utf8'));
+    await smokeCheck('station stamps', '/station-stamps.html', `(async () => {
+      const wait = async (predicate) => {
+        const deadline = Date.now() + 4000;
+        while (!predicate() && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 100));
+        return Boolean(predicate());
+      };
+      const loaded = (img) => img && img.complete && img.naturalWidth > 0;
+      const pins = () => [...document.querySelectorAll('#stamps-map .stamps-marker')];
+      const byId = (suffix) => document.getElementById('stamps-' + suffix);
+      const first = await wait(() => pins().length === ${stations.length} && loaded(byId('image')));
+      if (!first) return { first, pins: pins().length };
+      pins()[0].querySelector('.sb-label').click();
+      const thumb = await wait(() => loaded(document.querySelector('.stamps-pop img')));
+      if (!thumb) return { first, thumb };
+      document.querySelector('.stamps-pop button').click();
+      const large = await wait(() => byId('dialog').open && loaded(byId('dialog').querySelector('img')));
+      byId('dialog').close();
+      byId('next').click();
+      const next = await wait(() => {
+        const map = byId('map').getBoundingClientRect();
+        const pin = pins()[1].getBoundingClientRect();
+        return pins()[1].getAttribute('aria-current') === 'true' &&
+          byId('image').getAttribute('src') === ${JSON.stringify(stations[1].image.large)} &&
+          loaded(byId('image')) && Math.abs(pin.x - (map.x + map.width / 2)) < 3 &&
+          Math.abs(pin.y - (map.y + map.height / 2)) < 3;
+      });
+      return { first, thumb, large, next };
+    })()`, (value) => {
+      const ok = value && value.first && value.thumb && value.large && value.next;
+      return {
+        problems: ok ? [] : ['station stamps did not render and sync with the map: ' + JSON.stringify(value)],
+        okLog: 'smoke station stamps ok ' + JSON.stringify(value),
+      };
     });
 
     for (const id of SMOKE_STORIES) {

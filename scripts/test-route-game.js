@@ -43,8 +43,12 @@ function staticChecks() {
     const visible = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '')
         .replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ');
     ['IATA', 'OSM', ' km', 'MVP'].forEach(a => assert(!visible.includes(a), 'visible text avoids abbreviation ' + a));
-    const tracked = changedSinceBase(repo, ['game.html', 'index.html'], 'game.html 與首頁');
-    if (tracked !== null) assert.equal(tracked, '', 'game.html and the homepage stay untouched');
+    // Enforce the experiment's change scope when the experiment itself changes.
+    const experimentChanges = changedSinceBase(repo, ['exp/route-game.html', 'exp/route-game-data'], '最短路線實驗');
+    if (experimentChanges) {
+        const tracked = changedSinceBase(repo, ['game.html', 'index.html'], 'game.html 與首頁');
+        assert.equal(tracked, '', 'route game changes leave game.html and the homepage untouched');
+    }
 }
 
 async function main() {

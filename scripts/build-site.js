@@ -18,6 +18,7 @@ const ROOT_HTML = [
   'about.html',
   'blog.html',
   'storybook.html',
+  'station-stamps.html',
   'game.html',
   'gomoku.html',
   'landmark-guesser.html',
@@ -27,7 +28,7 @@ const ROOT_HTML = [
 const ROOT_META = ['sitemap.xml', 'robots.txt', 'favicon.ico'];
 
 /** Stylesheets referenced by those pages (link rel=stylesheet). */
-const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css', 'css/header.css', 'css/storybook.css'];
+const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css', 'css/header.css', 'css/storybook.css', 'css/station-stamps.css'];
 
 /**
  * Scripts referenced by index, about, blog, story pages, and the games.
@@ -45,6 +46,8 @@ const JS_FILES = [
   'js/map.js',
   'js/markdown.js',
   'js/storybook.js',
+  'js/collection-data.js',
+  'js/station-stamps.js',
   'js/mdpp.js',
   'js/mdppParser.js',
   'js/static-data.js',
@@ -88,6 +91,7 @@ const EXP_FILES = [
 const DATA_FILES = [
   'data/static.json',
   'data/storybook-cities.json',
+  'data/station-stamps.json',
   'data/site-config.json',
   'data/story-i18n.json',
   'data/regions/tokyo_metro.geojson',
@@ -231,6 +235,7 @@ function copyTree(relDir) {
     fs.readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
       const absEntry = path.join(dir, entry.name);
       if (entry.isDirectory()) {
+        if (dir === abs && relDir === 'images' && entry.name === 'station-stamps') return;
         walk(absEntry);
         return;
       }
@@ -308,6 +313,12 @@ function assemble() {
 
   const imageFiles = copyTree('images');
   copied.push.apply(copied, imageFiles);
+  const { stations } = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/station-stamps.json'), 'utf8'));
+  stations.forEach(({ slug }) => {
+    if (!/^[a-z0-9-]+$/.test(slug)) throw new Error('invalid station slug: ' + slug);
+    take('images/station-stamps/' + slug + '/' + slug + '.webp');
+    take('images/station-stamps/' + slug + '/' + slug + '-thumb.webp');
+  });
 
   const i18nDropped = filterStoryI18n(storyIds);
 
@@ -335,7 +346,7 @@ function assemble() {
     storyI18nKeysDropped: i18nDropped,
     storyPages: storyPages.length,
     storyJson: storyJson.length,
-    imageFiles: imageFiles.length,
+    imageFiles: copied.filter((rel) => rel.startsWith('images/')).length,
   };
   console.log(JSON.stringify(summary, null, 2));
   return summary;

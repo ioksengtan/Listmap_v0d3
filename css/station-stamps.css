@@ -1,0 +1,83 @@
+.stamps-layout {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .stamps-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+
+#stamps-map {
+  height: clamp(340px, 55vh, 520px);
+  border: 1px solid #e3d4b4;
+  border-radius: 14px;
+  background: #eef3f6;
+}
+
+#stamps-overview { margin-top: 8px; }
+.stamps-layout .sb-btn { min-height: 44px; }
+.stamps-layout .sb-btn:disabled { opacity: .5; cursor: default; }
+
+.stamps-book {
+  padding: 16px;
+  border: 1px solid #e3d4b4;
+  border-radius: 14px;
+  background: #fff;
+}
+
+#stamps-enlarge {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  border-radius: 10px;
+  background: #fff;
+  cursor: zoom-in;
+}
+
+#stamps-image {
+  display: block;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #fff;
+  box-shadow: none;
+}
+
+#stamps-name { margin: 0; font-size: 1.35rem; }
+#stamps-region { margin: 4px 0; color: #635a4e; }
+
+.stamps-marker .sb-label { left: 8px; }
+.stamps-marker--above .sb-label { top: -10px; }
+.stamps-marker--below .sb-label { top: 10px; }
+.stamps-marker .sb-label {
+  font-size: 12px;
+  line-height: 18px;
+  padding-inline: 8px;
+}
+.stamps-marker[aria-current="true"] .sb-label {
+  color: #fff;
+  background: #7a4a16;
+}
+
+.leaflet-popup-content .stamps-pop { width: 178px; }
+.stamps-pop img { width: 128px; height: 128px; margin: 0 auto; object-fit: contain; }
+.stamps-pop .sb-pop__actions { gap: 4px; }
+.stamps-pop .sb-btn--ghost { color: #884512; }
+
+#stamps-dialog {
+  width: max-content;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+  padding: 16px;
+  border: 1px solid #e3d4b4;
+  border-radius: 14px;
+  color: inherit;
+}
+#stamps-dialog::backdrop { background: rgba(20, 14, 6, .82); }
+#stamps-dialog form { text-align: right; }
+#stamps-dialog h2 { font-size: 1.2rem; margin: 0 0 8px; }
+#stamps-dialog img { display: block; max-width: 100%; max-height: 76vh; object-fit: contain; }
+
+.stamps-marker:focus-visible .sb-label { outline: 2px solid #7a4a16; outline-offset: 2px; }

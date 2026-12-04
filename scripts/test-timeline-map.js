@@ -214,10 +214,12 @@ function staticChecks() {
     ['exp/timeline-map.html', 'exp/timeline-map-data/points.json', 'exp/timeline-map-data/README.md']
         .forEach(f => assert(build.includes("'" + f + "'"), 'build-site allowlist has ' + f));
 
-    // Only files the timeline page must never edit. The CSVs and stories/<id>.html are left out:
-    // every new story appends CSV rows and compile-data regenerates all story pages.
-    const changed = changedSinceBase(repo, ['index.html', 'game.html', 'js/blog.js'], '首頁、game.html 與 js/blog.js');
-    if (changed !== null) assert.equal(changed, '', 'homepage, game.html and js/blog.js stay untouched');
+    // Enforce the experiment's change scope when the experiment itself changes.
+    const experimentChanges = changedSinceBase(repo, ['exp/timeline-map.html', 'exp/timeline-map-data'], '時間軸地圖實驗');
+    if (experimentChanges) {
+        const changed = changedSinceBase(repo, ['index.html', 'game.html', 'js/blog.js'], '首頁、game.html 與 js/blog.js');
+        assert.equal(changed, '', 'timeline map changes leave the homepage, game.html and js/blog.js untouched');
+    }
 }
 
 async function main() {

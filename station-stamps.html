@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+   <head>
+      <meta charset="utf-8">
+      <title>車站戳章集 · Listmap</title>
+      <meta name="description" content="在地圖上翻看上野、東京與京都伏見稲荷三站的原創戳章。">
+      <link rel="canonical" href="https://ioksengtan.github.io/Listmap_v0d3/station-stamps.html">
+      <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+      <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
+         integrity="sha512-xodZBNTC5n17Xt2atTPuE1HxjVMSvLVW9ocqUKLsCC5CXdbqCmblAshOMAS6/keqq/sMZMZ19scR4PsZChSR7A=="
+         crossorigin=""/>
+      <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"
+         integrity="sha512-XQoYMqMTK8LvdxXYG3nZ448hOEQiglfqkJs1NOQV44cWnUrBc8PkAOcXy20w0vlaXaVUearIOBhiXZ5V3ynxwA=="
+         crossorigin=""></script>
+      <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-+0n0xVW2eSR5OomGNYDnhzAbDsOXxcvSN1TPprVMTNDbiYZCxYbOOl7+AMvyTG2x" crossorigin="anonymous">
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+      <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
+      <link rel="stylesheet" href="css/header.css">
+      <link rel="stylesheet" href="css/storybook.css">
+      <script src="js/map-core.js"></script>
+      <script src="js/collection-data.js"></script>
+      <link rel="stylesheet" href="css/station-stamps.css">
+      <script defer src="js/station-stamps.js"></script>
+   </head>
+   <body>
+      <!-- 共用頁首 -->
+      <header class="listmap-shared-header" data-lmsh-variant="map-stories">
+         <div class="listmap-shared-header__inner">
+            <a class="listmap-shared-header__brand" href="https://ioksengtan.github.io/Listmap_v0d3/">Listmap</a>
+            <nav class="listmap-shared-header__nav" aria-label="Listmap 產品">
+               <ul class="listmap-shared-header__list">
+                  <li><a class="listmap-shared-header__tab is-active" href="https://ioksengtan.github.io/Listmap_v0d3/" aria-current="page">地圖故事</a></li>
+                  <li><a class="listmap-shared-header__tab" href="https://ioksengtan.github.io/season_rail/">賽季軌道</a></li>
+               </ul>
+            </nav>
+         </div>
+      </header>
+      <nav class="navbar navbar-expand-lg navbar-light bg-light">
+         <div class="container-fluid">
+            <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="切換導覽">
+            <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+               <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                  <li class="nav-item"><a class="nav-link" href="index.html">探索</a></li>
+                  <li class="nav-item"><a class="nav-link" href="blog.html">故事</a></li>
+                  <li class="nav-item"><a class="nav-link" href="storybook.html" data-i18n="nav.cityStorybooks">城市繪本集</a></li>
+                  <li class="nav-item"><a class="nav-link active" aria-current="page" href="station-stamps.html" data-i18n="nav.stationStamps">車站戳章集</a></li>
+                  <li class="nav-item dropdown">
+                     <a class="nav-link dropdown-toggle" href="#" id="navGames" role="button" data-bs-toggle="dropdown" aria-expanded="false">遊戲</a>
+                     <ul class="dropdown-menu" aria-labelledby="navGames">
+                        <li><a class="dropdown-item" href="game.html">燕雲十六州・圍棋版</a></li>
+                        <li><a class="dropdown-item" href="gomoku.html">燕雲十六州・五子棋版</a></li>
+                        <li><a class="dropdown-item" href="landmark-guesser.html">地標猜謎</a></li>
+                        <li><a class="dropdown-item" href="route-challenge.html">最短路線挑戰</a></li>
+                     </ul>
+                  </li>
+                  <li class="nav-item"><a class="nav-link" href="about.html">關於</a></li>
+               </ul>
+            </div>
+         </div>
+      </nav>
+
+      <main class="sb-wrap">
+         <header class="sb-intro">
+            <h1>車站戳章集</h1>
+            <p class="sb-lead">點地圖釘點，或翻到下一站，看看各站的原創戳章。</p>
+            <p class="sb-ai-note">不是官方遊戲，與日本旅客鐵道各公司無關。</p>
+         </header>
+
+         <p id="stamps-status" role="status">正在載入車站戳章…</p>
+         <div class="stamps-layout">
+            <section aria-label="車站地圖">
+               <div id="stamps-map"></div>
+               <button type="button" id="stamps-overview" class="sb-btn sb-btn--ghost" disabled>查看全部車站</button>
+            </section>
+            <section id="stamps-book" class="stamps-book" aria-label="翻頁看戳章" hidden>
+               <figure class="sb-figure">
+                  <button type="button" id="stamps-enlarge" aria-label="放大目前車站戳章"><img id="stamps-image" alt=""></button>
+                  <figcaption>
+                     <h2 id="stamps-name" aria-live="polite"></h2>
+                     <p id="stamps-region" class="sb-en"></p>
+                     <p id="stamps-blurb" class="sb-blurb"></p>
+                     <a class="sb-storylink" href="https://ioksengtan.github.io/Listmap_v0d3/exp/jr-station-stamps.html">前往車站戳章遊戲 →</a>
+                  </figcaption>
+               </figure>
+               <div class="sb-controls">
+                  <button type="button" class="sb-btn sb-btn--ghost" id="stamps-prev">上一站</button>
+                  <span class="sb-counter" id="stamps-counter"></span>
+                  <button type="button" class="sb-btn sb-btn--ghost" id="stamps-next">下一站</button>
+               </div>
+            </section>
+         </div>
+
+         <dialog id="stamps-dialog" aria-labelledby="stamps-dialog-title">
+            <form method="dialog"><button type="submit" class="sb-btn sb-btn--ghost" aria-label="關閉大圖">關閉</button></form>
+            <h2 id="stamps-dialog-title"></h2>
+            <img alt="">
+         </dialog>
+      </main>
+
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-gtEjrD/SeCtmISkJkNUaaKMoLD0//ElJ19smozuHV6z3Iehds+3Ulb9Bn9Plx0x4" crossorigin="anonymous"></script>
+   </body>
+</html>
