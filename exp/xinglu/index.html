@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>行旅闖關（實驗版）｜Listmap</title>
+  <meta name="description" content="在 Listmap 故事《東京沒那麼觀光的15個地方》的七個地點之間走地圖、抽卡、答題闖關的手機網頁小遊戲（實驗版）。">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" integrity="sha512-xodZBNTC5n17Xt2atTPuE1HxjVMSvLVW9ocqUKLsCC5CXdbqCmblAshOMAS6/keqq/sMZMZ19scR4PsZChSR7A==" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js" integrity="sha512-XQoYMqMTK8LvdxXYG3nZ448hOEQiglfqkJs1NOQV44cWnUrBc8PkAOcXy20w0vlaXaVUearIOBhiXZ5V3ynxwA==" crossorigin=""></script>
+  <script src="../../js/map-core.js"></script>
+  <link rel="stylesheet" href="xinglu.css">
+</head>
+<body>
+  <div class="xl-app" id="xl-app">
+    <header class="xl-top">
+      <div class="xl-title">
+        <h1>行旅闖關</h1>
+        <span class="xl-badge">實驗版</span>
+      </div>
+      <div class="xl-status" id="xl-status" aria-live="polite">載入中…</div>
+    </header>
+
+    <div class="xl-map-wrap">
+      <div id="xl-map" class="xl-map" role="application" aria-label="東京七站地點圖"></div>
+      <div class="xl-map-tools">
+        <button type="button" id="xl-btn-overview" class="xl-tool" title="總覽全部站點（M）">總覽</button>
+        <button type="button" id="xl-btn-follow" class="xl-tool" title="鏡頭回到玩家">跟隨</button>
+        <button type="button" id="xl-btn-rules" class="xl-tool" aria-haspopup="dialog">規則說明</button>
+      </div>
+      <div class="xl-toast" id="xl-toast" role="status" hidden></div>
+    </div>
+
+    <section class="xl-sheet" id="xl-sheet" aria-live="polite">
+      <div class="xl-panel" id="xl-panel">
+        <p class="xl-loading">正在讀取 Listmap 的地點資料…</p>
+      </div>
+      <footer class="xl-foot">
+        題目取材自 Listmap 故事<a href="../../stories/100223.html">《東京沒那麼觀光的15個地方》</a>的正文與地標欄位；座標是原文作者依地區大略標示。
+        底圖 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者。
+        鍵盤：數字鍵選答案、H 提示、Enter 繼續、M 總覽。
+      </footer>
+    </section>
+
+  </div>
+
+  <!-- 卡片大圖：點背景、關閉鈕或 Esc 關閉 -->
+  <div class="xl-modal" id="xl-zoom" hidden>
+    <div class="xl-modal-box xl-zoom-box" role="dialog" aria-modal="true" aria-labelledby="xl-zoom-title">
+      <h2 class="xl-zoom-title" id="xl-zoom-title">抽到的卡片</h2>
+      <div class="xl-zoom-body" id="xl-zoom-body"></div>
+      <button type="button" class="xl-btn xl-close" data-close="1">關閉大圖</button>
+    </div>
+  </div>
+
+  <!-- 規則說明：純文字，內容由 xinglu.js 依規則核心產生 -->
+  <div class="xl-modal" id="xl-rules" hidden>
+    <div class="xl-modal-box xl-rules-box" role="dialog" aria-modal="true" aria-labelledby="xl-rules-heading">
+      <div class="xl-rules-scroll" id="xl-rules-body" tabindex="0"></div>
+      <button type="button" class="xl-btn xl-close" data-close="1">關閉規則說明</button>
+    </div>
+  </div>
+
+  <script src="xinglu-core.js"></script>
+  <script src="xinglu.js"></script>
+</body>
+</html>

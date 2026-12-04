@@ -1,0 +1,399 @@
+{
+  "note": "行旅闖關第 1 版美術清單。每個項目都有 1 倍圖（file）與 2 倍圖（file2x，檔名多 @2x），size 是 1 倍圖的寬高（像素）；2 倍圖寬高剛好是兩倍。路徑相對於本資料夾。程式一般以 srcset（1x、2x）讓瀏覽器依螢幕像素密度選用，點開的卡片大圖固定用 2 倍圖。圖片載入失敗時程式靜默改用內建的程式繪圖。",
+  "cardRegions": {
+    "note": "卡片座標以 1 倍圖（200×280）左上角為原點：插畫區與文字區。",
+    "illustration": [
+      25,
+      56,
+      174,
+      147
+    ],
+    "text": [
+      22,
+      166,
+      178,
+      258
+    ]
+  },
+  "cardFaces": {
+    "note": "遊戲的卡片編號對應到哪一張卡面插畫。卡面圖原本印的卡名與規則不用（程式只取插畫區），卡名與規則一律由程式依 xinglu-core.js 排字。",
+    "map": {
+      "challenge-no-hint": "card-art-challenge-03",
+      "challenge-no-mistake": "card-art-challenge-06",
+      "challenge-article-number": "card-art-challenge-01",
+      "challenge-pair-order": "card-art-challenge-02",
+      "challenge-keyword": "card-art-challenge-05",
+      "challenge-north-south": "card-art-challenge-04",
+      "challenge-nearest": "card-art-challenge-08",
+      "challenge-perfect": "card-art-challenge-07",
+      "penalty-no-hint": "card-art-penalty-01",
+      "penalty-extra-question": "card-art-penalty-02",
+      "penalty-hide-names": "card-art-penalty-03",
+      "penalty-more-options": "card-art-penalty-05",
+      "penalty-next-no-hint": "card-art-penalty-04",
+      "penalty-next-extra": "card-art-penalty-06"
+    }
+  },
+  "assets": {
+    "title": {
+      "file": "title/title.png",
+      "file2x": "title/title@2x.png",
+      "size": [
+        360,
+        200
+      ]
+    },
+    "card-back": {
+      "file": "cards/card-back.png",
+      "file2x": "cards/card-back@2x.png",
+      "size": [
+        200,
+        280
+      ]
+    },
+    "card-frame-challenge": {
+      "file": "cards/challenge-frame.png",
+      "file2x": "cards/challenge-frame@2x.png",
+      "size": [
+        200,
+        280
+      ]
+    },
+    "card-frame-penalty": {
+      "file": "cards/penalty-frame.png",
+      "file2x": "cards/penalty-frame@2x.png",
+      "size": [
+        200,
+        280
+      ]
+    },
+    "card-art-challenge-01": {
+      "file": "cards/challenge-01.png",
+      "file2x": "cards/challenge-01@2x.png",
+      "size": [
+        200,
+        280
+      ]
+    },
+    "card-art-challenge-02": {
+      "file": "cards/challenge-02.png",
+      "file2x": "cards/challenge-02@2x.png",
+      "size": [
+        200,
+        280
+      ]
+    },
+    "card-art-challenge-03": {
+      "file": "cards/challenge-03.png",
+      "file2x": "cards/challenge-03@2x.png",
+      "size": [
+        200,
+        280
+      ]
+    },
+    "card-art-challenge-04": {
+      "file": "cards/challenge-04.png",
+      "file2x": "cards/challenge-04@2x.png",
+      "size": [
+        200,
+        280
+      ]
+    },
+    "card-art-challenge-05": {
+      "file": "cards/challenge-05.png",
+      "file2x": "cards/challenge-05@2x.png",
+      "size": [
+        200,
+        280
+      ]
+    },
+    "card-art-challenge-06": {
+      "file": "cards/challenge-06.png",
+      "file2x": "cards/challenge-06@2x.png",
+      "size": [
+        200,
+        280
+      ]
+    },
+    "card-art-challenge-07": {
+      "file": "cards/challenge-07.png",
+      "file2x": "cards/challenge-07@2x.png",
+      "size": [
+        200,
+        280
+      ]
+    },
+    "card-art-challenge-08": {
+      "file": "cards/challenge-08.png",
+      "file2x": "cards/challenge-08@2x.png",
+      "size": [
+        200,
+        280
+      ]
+    },
+    "card-art-penalty-01": {
+      "file": "cards/penalty-01.png",
+      "file2x": "cards/penalty-01@2x.png",
+      "size": [
+        200,
+        280
+      ]
+    },
+    "card-art-penalty-02": {
+      "file": "cards/penalty-02.png",
+      "file2x": "cards/penalty-02@2x.png",
+      "size": [
+        200,
+        280
+      ]
+    },
+    "card-art-penalty-03": {
+      "file": "cards/penalty-03.png",
+      "file2x": "cards/penalty-03@2x.png",
+      "size": [
+        200,
+        280
+      ]
+    },
+    "card-art-penalty-04": {
+      "file": "cards/penalty-04.png",
+      "file2x": "cards/penalty-04@2x.png",
+      "size": [
+        200,
+        280
+      ]
+    },
+    "card-art-penalty-05": {
+      "file": "cards/penalty-05.png",
+      "file2x": "cards/penalty-05@2x.png",
+      "size": [
+        200,
+        280
+      ]
+    },
+    "card-art-penalty-06": {
+      "file": "cards/penalty-06.png",
+      "file2x": "cards/penalty-06@2x.png",
+      "size": [
+        200,
+        280
+      ]
+    },
+    "transit-card": {
+      "file": "cards/transit-card.png",
+      "file2x": "cards/transit-card@2x.png",
+      "size": [
+        240,
+        150
+      ]
+    },
+    "player-down-1": {
+      "file": "sprites/player-down-1.png",
+      "file2x": "sprites/player-down-1@2x.png",
+      "size": [
+        48,
+        48
+      ]
+    },
+    "player-down-2": {
+      "file": "sprites/player-down-2.png",
+      "file2x": "sprites/player-down-2@2x.png",
+      "size": [
+        48,
+        48
+      ]
+    },
+    "player-down-3": {
+      "file": "sprites/player-down-3.png",
+      "file2x": "sprites/player-down-3@2x.png",
+      "size": [
+        48,
+        48
+      ]
+    },
+    "player-left-1": {
+      "file": "sprites/player-left-1.png",
+      "file2x": "sprites/player-left-1@2x.png",
+      "size": [
+        48,
+        48
+      ]
+    },
+    "player-left-2": {
+      "file": "sprites/player-left-2.png",
+      "file2x": "sprites/player-left-2@2x.png",
+      "size": [
+        48,
+        48
+      ]
+    },
+    "player-left-3": {
+      "file": "sprites/player-left-3.png",
+      "file2x": "sprites/player-left-3@2x.png",
+      "size": [
+        48,
+        48
+      ]
+    },
+    "player-right-1": {
+      "file": "sprites/player-right-1.png",
+      "file2x": "sprites/player-right-1@2x.png",
+      "size": [
+        48,
+        48
+      ]
+    },
+    "player-right-2": {
+      "file": "sprites/player-right-2.png",
+      "file2x": "sprites/player-right-2@2x.png",
+      "size": [
+        48,
+        48
+      ]
+    },
+    "player-right-3": {
+      "file": "sprites/player-right-3.png",
+      "file2x": "sprites/player-right-3@2x.png",
+      "size": [
+        48,
+        48
+      ]
+    },
+    "player-up-1": {
+      "file": "sprites/player-up-1.png",
+      "file2x": "sprites/player-up-1@2x.png",
+      "size": [
+        48,
+        48
+      ]
+    },
+    "player-up-2": {
+      "file": "sprites/player-up-2.png",
+      "file2x": "sprites/player-up-2@2x.png",
+      "size": [
+        48,
+        48
+      ]
+    },
+    "player-up-3": {
+      "file": "sprites/player-up-3.png",
+      "file2x": "sprites/player-up-3@2x.png",
+      "size": [
+        48,
+        48
+      ]
+    },
+    "station-211150-cleared": {
+      "file": "stations/station-211150-nezu-shrine-cleared.png",
+      "file2x": "stations/station-211150-nezu-shrine-cleared@2x.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "station-211150-locked": {
+      "file": "stations/station-211150-nezu-shrine-locked.png",
+      "file2x": "stations/station-211150-nezu-shrine-locked@2x.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "station-211151-cleared": {
+      "file": "stations/station-211151-yanaka-ginza-cleared.png",
+      "file2x": "stations/station-211151-yanaka-ginza-cleared@2x.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "station-211151-locked": {
+      "file": "stations/station-211151-yanaka-ginza-locked.png",
+      "file2x": "stations/station-211151-yanaka-ginza-locked@2x.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "station-211152-cleared": {
+      "file": "stations/station-211152-sugamo-jizo-cleared.png",
+      "file2x": "stations/station-211152-sugamo-jizo-cleared@2x.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "station-211152-locked": {
+      "file": "stations/station-211152-sugamo-jizo-locked.png",
+      "file2x": "stations/station-211152-sugamo-jizo-locked@2x.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "station-211158-cleared": {
+      "file": "stations/station-211158-togoshi-ginza-cleared.png",
+      "file2x": "stations/station-211158-togoshi-ginza-cleared@2x.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "station-211158-locked": {
+      "file": "stations/station-211158-togoshi-ginza-locked.png",
+      "file2x": "stations/station-211158-togoshi-ginza-locked@2x.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "station-211159-cleared": {
+      "file": "stations/station-211159-kagurazaka-cleared.png",
+      "file2x": "stations/station-211159-kagurazaka-cleared@2x.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "station-211159-locked": {
+      "file": "stations/station-211159-kagurazaka-locked.png",
+      "file2x": "stations/station-211159-kagurazaka-locked@2x.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "station-211161-cleared": {
+      "file": "stations/station-211161-kiyosumi-shirakawa-cleared.png",
+      "file2x": "stations/station-211161-kiyosumi-shirakawa-cleared@2x.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "station-211161-locked": {
+      "file": "stations/station-211161-kiyosumi-shirakawa-locked.png",
+      "file2x": "stations/station-211161-kiyosumi-shirakawa-locked@2x.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "station-211164-cleared": {
+      "file": "stations/station-211164-tsukishima-cleared.png",
+      "file2x": "stations/station-211164-tsukishima-cleared@2x.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "station-211164-locked": {
+      "file": "stations/station-211164-tsukishima-locked.png",
+      "file2x": "stations/station-211164-tsukishima-locked@2x.png",
+      "size": [
+        64,
+        64
+      ]
+    }
+  }
+}
