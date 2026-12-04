@@ -2369,7 +2369,7 @@ assert(destAlreadyPresent(path.join(ROOT, generatedOgRel('1032'))), 'S1032 crop 
 const rewritten = compileStoryPages(payload.stories, payload.landmarks, { routes: payload.routes });
 assert(rewritten.join(',') === shareableIds.join(','), 'compileStoryPages should emit exactly the public share set');
 const sitemapAfter = compileSitemap(payload.stories);
-assert(sitemapAfter.urlCount === 5 + expectedShareIds.length, 'sitemap url count is static pages + public stories');
+assert(sitemapAfter.urlCount === 6 + expectedShareIds.length, 'sitemap url count is static pages + public stories');
 
 const footprintHtml = fs.readFileSync(path.join(ROOT, 'exp', 'footprint-map.html'), 'utf8');
 const boundaryReadme = fs.readFileSync(path.join(ROOT, 'data', 'boundaries', 'README.md'), 'utf8');
