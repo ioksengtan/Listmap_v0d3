@@ -13,8 +13,10 @@
     const next = byId('next');
     const dialog = byId('dialog');
     const disclaimer = byId('disclaimer').textContent;
+    const artworkCredit = book.querySelector('.stamps-disclaimer').textContent;
+    const stampNotice = disclaimer + ' ' + artworkCredit;
     for (const note of document.querySelectorAll('.stamps-disclaimer')) {
-      note.textContent = disclaimer;
+      note.textContent = stampNotice;
     }
     const gameLink = book.querySelector('.sb-storylink');
     const coords = stations.map((station) => station.coord);
@@ -40,8 +42,8 @@
       const blurb = document.createElement('p');
       blurb.textContent = station.blurb;
       const note = document.createElement('p');
-      note.className = 'sb-ai-note';
-      note.textContent = disclaimer;
+      note.className = 'sb-ai-note stamps-disclaimer';
+      note.textContent = stampNotice;
 
       const actions = document.createElement('div');
       actions.className = 'sb-pop__actions';

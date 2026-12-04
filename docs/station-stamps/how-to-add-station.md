@@ -1,6 +1,6 @@
 # 新增車站戳章
 
-1. 在倉庫外準備一張定稿 PNG，檔名用小寫英數與連字號，例如 `example.png`。戳章圖稿請避開鐵路公司標誌、路線名稱、吉祥物及私人資料。首批圖稿取自內容庫的 `packages/game-jr-station-stamps/impl/v6-final-three/`。
+1. 在倉庫外準備一張定稿 PNG，檔名用小寫英數與連字號，例如 `example.png`。戳章圖稿請避開鐵路公司標誌、路線名稱、吉祥物及私人資料。首批圖稿取自內容庫的 `packages/game-jr-station-stamps/impl/v7-final-three/`。
 2. 在本倉庫根目錄用 Python 3 和 Pillow 產圖。可一次傳入多張 PNG。只提交輸出的 WebP。大圖最長邊上限為 800 像素，縮圖上限為 240 像素。
 
    ```sh

@@ -679,9 +679,11 @@ async function smoke(port) {
       const first = await wait(() => pins().length === ${stations.length} && loaded(byId('image')));
       if (!first) return { first, pins: pins().length };
       const disclaimer = '不是官方遊戲，與日本旅客鐵道各公司無關。';
-      const showsDisclaimer = (section) => {
-        const note = section.querySelector('.sb-ai-note');
-        return note && note.innerText.trim() === disclaimer && note.getClientRects().length > 0;
+      const artworkCredit = '戳章為 Listmap 原創圖稿。';
+      const showsNotices = (section) => {
+        const note = section?.querySelector('.stamps-disclaimer');
+        return note && note.getClientRects().length > 0 &&
+          note.innerText.includes(disclaimer) && note.innerText.includes(artworkCredit);
       };
       const dialog = byId('dialog');
       for (const pin of pins()) {
@@ -691,13 +693,13 @@ async function smoke(port) {
           (entry) => entry.querySelector('h3')?.textContent === station
         );
         const thumb = await wait(() => loaded(popup?.querySelector('img')));
-        if (!thumb || !showsDisclaimer(popup) || !showsDisclaimer(byId('book'))) {
-          return { first, station, thumb, disclaimer: 'popup or collection' };
+        if (!thumb || !showsNotices(popup) || !showsNotices(byId('book'))) {
+          return { first, station, thumb, notices: 'popup or collection' };
         }
         popup.querySelector('button').click();
         const large = await wait(() => dialog.open && byId('dialog-title').textContent === station + '戳章' &&
           loaded(dialog.querySelector('img')));
-        if (!large || !showsDisclaimer(dialog)) return { first, station, large, disclaimer: 'dialog' };
+        if (!large || !showsNotices(dialog)) return { first, station, large, notices: 'dialog' };
         dialog.close();
       }
       pins()[0].querySelector('.sb-label').click();
