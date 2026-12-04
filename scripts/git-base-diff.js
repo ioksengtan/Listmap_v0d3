@@ -4,6 +4,9 @@
 //   - 在持續整合（CI 或 GITHUB_ACTIONS 環境變數有值）裡：直接失敗並說明原因，不讓檢查被靜默跳過。
 //   - 在本機：印出略過原因後回傳 null，呼叫端略過這一項檢查。
 const { execFileSync } = require('node:child_process');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const BASE = 'origin/master';
 
@@ -16,32 +19,61 @@ function hasRef(repo, ref) {
   }
 }
 
-/** 回傳相對於 origin/master 有改動的檔名字串（以換行分隔、已 trim）；本機缺 ref 時回傳 null。 */
-function changedSinceBase(repo, files, label) {
+function canCompareToBase(repo, label) {
   if (!hasRef(repo, BASE)) {
     const why = '找不到 ' + BASE + '（多半是淺複製或沒有遠端）；無法比對「' + label + '」是否被改到。';
     if (process.env.CI || process.env.GITHUB_ACTIONS) {
       throw new Error(why + '持續整合請在 actions/checkout 設定 fetch-depth: 0。');
     }
     console.warn('  略過：' + why + '本機可先執行 git fetch origin master 再跑一次。');
-    return null;
+    return false;
   }
+  return true;
+}
+
+/** 回傳相對於 origin/master 有改動的檔名字串（以換行分隔、已 trim）；本機缺 ref 時回傳 null。 */
+function changedSinceBase(repo, files, label) {
+  if (!canCompareToBase(repo, label)) return null;
   return execFileSync('git', ['diff', '--name-only', BASE, '--'].concat(files), { cwd: repo, encoding: 'utf8' }).trim();
 }
 
-/** 同 changedSinceBase，但忽略選單新增導覽連結（nav.* 的 data-i18n 連結與其 li 外框）造成的差異，
- *  讓「不應被改到」的檢查不擋住新增選單項目；其他任何改動仍會被列出。 */
-function changedSinceBaseIgnoringNav(repo, files, label) {
-  const names = changedSinceBase(repo, files, label);
-  if (names === null || names === '') return names;
-  const kept = [];
-  names.split('\n').forEach((file) => {
-    const diff = execFileSync('git', ['diff', '-U0', BASE, '--', file], { cwd: repo, encoding: 'utf8' });
-    const lines = diff.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l));
-    const navOnly = lines.every((l) => /^\+\s*<\/?li[ >]/.test(l) || /^\+\s*<a [^>]*data-i18n="nav\.[A-Za-z]+"[^>]*>[^<]*<\/a>(<\/li>)?\s*$/.test(l));
-    if (!navOnly) kept.push(file);
-  });
-  return kept.join('\n');
+// 導覽放行清單：只有下面三種新增行可以和 origin/master 不同，其餘必須逐字相同。
+//   1. 「人孔蓋收集」導覽項目，必須緊接在「城市繪本集」導覽項目後面（人孔蓋收集頁在 master 上線後，這一項已在 master）。
+//   2. 「車站戳章集」導覽項目，必須緊接在「人孔蓋收集」導覽項目後面。
+//   3. 首頁瀏覽動作列裡的「人孔蓋收集」按鈕（只出現在 index.html）。
+// 每一項在同一個檔案最多出現一次，也不可以比 master 少；文字、順序、重複、位置任何一項不符就失敗。
+const NAV_MANHOLE = '[ \\t]*<li class="nav-item">\\s*<a class="nav-link" href="manhole\\.html" data-i18n="nav\\.manholeCovers">人孔蓋收集</a>\\s*</li>[ \\t]*\\n';
+const NAV_STATION = '[ \\t]*<li class="nav-item">\\s*<a class="nav-link" href="station-stamps\\.html" data-i18n="nav\\.stationStamps">車站戳章集</a>\\s*</li>[ \\t]*\\n';
+const NAV_STORYBOOK = '<a [^>]*href="storybook\\.html"[^>]*>[^<]*</a>\\s*</li>\\s*\\n';
+const VISITOR_MANHOLE = '[ \\t]*<a class="visitor-action visitor-action-secondary" href="manhole\\.html" data-i18n="nav\\.manholeCovers">人孔蓋收集</a>[ \\t]*\\n';
+const ALLOWED_LINES = [NAV_MANHOLE, NAV_STATION, VISITOR_MANHOLE];
+
+function countOf(text, source) {
+  return (text.match(new RegExp(source, 'g')) || []).length;
 }
 
-module.exports = { changedSinceBase, changedSinceBaseIgnoringNav, BASE };
+function matchesAllowedNavigation(base, current) {
+  for (const source of ALLOWED_LINES) {
+    const inCurrent = countOf(current, source);
+    if (inCurrent > 1 || inCurrent < countOf(base, source)) return false;
+  }
+  // 位置：車站戳章集緊接在人孔蓋收集之後；人孔蓋收集緊接在城市繪本集之後。
+  const tight = (first, second) => new RegExp(first + second).test(current);
+  if (countOf(current, NAV_STATION) === 1 && !tight(NAV_MANHOLE, NAV_STATION)) return false;
+  if (countOf(current, NAV_MANHOLE) === 1 && !tight(NAV_STORYBOOK, NAV_MANHOLE)) return false;
+  const strip = (text) => ALLOWED_LINES.reduce((acc, source) => acc.replace(new RegExp(source, 'g'), ''), text);
+  return strip(current) === strip(base);
+}
+
+function assertNavigationMatchesBase(repo, files, label) {
+  if (!canCompareToBase(repo, label)) return;
+  const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+  for (const file of files) {
+    const base = execFileSync('git', ['show', BASE + ':' + file], { cwd: repo });
+    const current = fs.readFileSync(path.join(repo, file));
+    assert.ok(matchesAllowedNavigation(decoder.decode(base), decoder.decode(current)),
+      file + ' must match ' + BASE + ' except for the allowed navigation lines (人孔蓋收集 after 城市繪本集, 車站戳章集 after 人孔蓋收集)');
+  }
+}
+
+module.exports = { changedSinceBase, BASE, assertNavigationMatchesBase, matchesAllowedNavigation };

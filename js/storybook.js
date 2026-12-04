@@ -17,32 +17,6 @@
       .replace(/"/g, '&quot;');
   }
 
-  /* Fetch JSON with retries — same resilience idea as PR #254's CDN retry:
-     one transient network blip should not leave the page blank. */
-  function fetchJsonWithRetry(url, attempts) {
-    attempts = attempts || 3;
-    return new Promise(function (resolve, reject) {
-      var tries = 0;
-      function go() {
-        tries += 1;
-        fetch(url, { cache: 'no-store' })
-          .then(function (res) {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
-          })
-          .then(resolve)
-          .catch(function (err) {
-            if (tries < attempts) {
-              setTimeout(go, 300 * tries);
-            } else {
-              reject(err);
-            }
-          });
-      }
-      go();
-    });
-  }
-
   /* ---------- Lightbox ---------- */
   var lightbox, lightboxImg, lightboxCap;
   function ensureLightbox() {
@@ -345,7 +319,7 @@
   /* ---------- boot ---------- */
   function boot() {
     ensureLightbox();
-    fetchJsonWithRetry(DATA_URL, 3).then(function (data) {
+    window.ListmapCollectionData.fetchJsonWithRetry(DATA_URL).then(function (data) {
       var cities = (data && data.cities) || [];
       var mapApi = buildMap(cities);
       buildBook(cities, mapApi);

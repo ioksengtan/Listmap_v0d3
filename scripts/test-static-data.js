@@ -2369,7 +2369,7 @@ assert(destAlreadyPresent(path.join(ROOT, generatedOgRel('1032'))), 'S1032 crop 
 const rewritten = compileStoryPages(payload.stories, payload.landmarks, { routes: payload.routes });
 assert(rewritten.join(',') === shareableIds.join(','), 'compileStoryPages should emit exactly the public share set');
 const sitemapAfter = compileSitemap(payload.stories);
-assert(sitemapAfter.urlCount === 5 + expectedShareIds.length, 'sitemap url count is static pages + public stories');
+assert(sitemapAfter.urlCount === 6 + expectedShareIds.length, 'sitemap url count is static pages + public stories');
 
 const footprintHtml = fs.readFileSync(path.join(ROOT, 'exp', 'footprint-map.html'), 'utf8');
 const boundaryReadme = fs.readFileSync(path.join(ROOT, 'data', 'boundaries', 'README.md'), 'utf8');
@@ -2590,6 +2590,46 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
   const verifySiteJs = fs.readFileSync(path.join(ROOT, 'scripts', 'verify-site.js'), 'utf8');
   assert(verifySiteJs.indexOf('lat: ' + bySlug.taipei.coord.lat + ', lng: ' + bySlug.taipei.coord.lng) !== -1,
     'verify-site storybook flip target matches the Taipei pin coord');
+}
+
+// ---- 車站戳章集 ----
+{
+  const { stations } = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/station-stamps.json'), 'utf8'));
+  const slugs = stations.map((station) => station.slug);
+  assert(new Set(slugs).size === slugs.length, 'station stamp slugs are unique');
+  for (const slug of ['ueno', 'tokyo', 'inari']) {
+    assert(slugs.includes(slug), 'station stamp collection includes ' + slug);
+  }
+  for (const station of stations) {
+    const { slug, coord, image } = station;
+    assert(/^[a-z0-9-]+$/.test(slug), 'valid station stamp slug ' + slug);
+    for (const field of ['name_zh', 'region', 'blurb', 'alt']) {
+      assert(typeof station[field] === 'string' && station[field].trim(), slug + ' has ' + field);
+    }
+    assert(Number.isFinite(coord.lat) && Math.abs(coord.lat) <= 90 &&
+      Number.isFinite(coord.lng) && Math.abs(coord.lng) <= 180, slug + ' has valid station coordinates');
+    assert(/^https:\/\//.test(station.coord_source), slug + ' has a coordinate source');
+    const base = 'images/station-stamps/' + slug + '/' + slug;
+    assert(image.large === base + '.webp' && image.thumb === base + '-thumb.webp', slug + ' uses the WebP path convention');
+    for (const rel of [image.large, image.thumb]) {
+      const bytes = fs.readFileSync(path.join(ROOT, rel));
+      assert(bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP', rel + ' is WebP');
+    }
+    assert(fs.readdirSync(path.join(ROOT, path.dirname(base))).every((file) => !/\.png$/i.test(file)), slug + ' folder has no PNG');
+  }
+
+  const html = fs.readFileSync(path.join(ROOT, 'station-stamps.html'), 'utf8');
+  assert(html.includes('不是官方遊戲，與日本旅客鐵道各公司無關。'), 'station stamps disclose unofficial status');
+  assert(html.includes('https://ioksengtan.github.io/Listmap_v0d3/exp/jr-station-stamps.html'), 'station stamps link to the game');
+  for (const page of [indexHtml, blogHtml, aboutHtml, storybookHtml, gomokuHtml, page100026, html]) {
+    assert(page.includes('href="station-stamps.html" data-i18n="nav.stationStamps"'), 'station stamps are in the public nav');
+  }
+  assert(sitemapXml.includes('https://ioksengtan.github.io/Listmap_v0d3/station-stamps.html'), 'sitemap lists station stamps');
+  // 導覽順序：城市繪本集、人孔蓋收集、車站戳章集；人孔蓋收集頁與車站戳章集頁的導覽列兩個入口都在。
+  for (const page of [indexHtml, blogHtml, aboutHtml, storybookHtml, gomokuHtml, page100026, html, manholeHtml]) {
+    const order = ['nav.cityStorybooks', 'nav.manholeCovers', 'nav.stationStamps'].map((key) => page.indexOf('data-i18n="' + key + '"'));
+    assert(order.every((position) => position >= 0) && order[0] < order[1] && order[1] < order[2], 'nav order is storybooks, manhole covers, station stamps');
+  }
 }
 
 // ---- 人孔蓋收集 (manhole.html / data/manhole-covers.json) ----

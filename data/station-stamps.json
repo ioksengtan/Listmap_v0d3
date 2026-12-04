@@ -1,0 +1,52 @@
+{
+  "stations": [
+    {
+      "slug": "ueno",
+      "name_zh": "上野",
+      "region": "東京・台東",
+      "coord": {
+        "lat": 35.713433,
+        "lng": 139.776725
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q801551",
+      "blurb": "從上野站往公園走，戳章上的櫻花和蓮葉把不忍池的兩個季節印在一起。",
+      "alt": "綠色上野站戳章，圖案是櫻花、蓮葉和不忍池。",
+      "image": {
+        "large": "images/station-stamps/ueno/ueno.webp",
+        "thumb": "images/station-stamps/ueno/ueno-thumb.webp"
+      }
+    },
+    {
+      "slug": "tokyo",
+      "name_zh": "東京",
+      "region": "東京・千代田",
+      "coord": {
+        "lat": 35.681236,
+        "lng": 139.767125
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q124211552",
+      "blurb": "從丸之內廣場回望東京站，紅磚站房的拱窗一扇扇排進印面的圓框裡。",
+      "alt": "紅色東京站戳章，圖案是丸之內紅磚站房。",
+      "image": {
+        "large": "images/station-stamps/tokyo/tokyo.webp",
+        "thumb": "images/station-stamps/tokyo/tokyo-thumb.webp"
+      }
+    },
+    {
+      "slug": "inari",
+      "name_zh": "稲荷",
+      "region": "京都・伏見",
+      "coord": {
+        "lat": 34.966833,
+        "lng": 135.77085
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q510674",
+      "blurb": "走出京都伏見的稲荷站就能望見鳥居，戳章把那一路往山裡延伸的朱紅印了下來。",
+      "alt": "朱紅色稲荷站戳章，圖案是成列的鳥居和狐狸石像。",
+      "image": {
+        "large": "images/station-stamps/inari/inari.webp",
+        "thumb": "images/station-stamps/inari/inari-thumb.webp"
+      }
+    }
+  ]
+}
