@@ -3,6 +3,9 @@
     {
       "slug": "ueno",
       "name_zh": "上野",
+      "game_names": [
+        "上野"
+      ],
       "region": "東京・台東",
       "coord": {
         "lat": 35.713433,
@@ -19,6 +22,10 @@
     {
       "slug": "tokyo",
       "name_zh": "東京",
+      "game_names": [
+        "東京（東海道線）",
+        "東京（京葉線）"
+      ],
       "region": "東京・千代田",
       "coord": {
         "lat": 35.681236,
@@ -35,6 +42,9 @@
     {
       "slug": "inari",
       "name_zh": "稲荷",
+      "game_names": [
+        "稲荷"
+      ],
       "region": "京都・伏見",
       "coord": {
         "lat": 34.966833,

@@ -13,6 +13,7 @@
    | --- | --- |
    | `slug` | 與 PNG 檔名相同的唯一代號，例如 `example` |
    | `name_zh` | 站名，畫面會自動加上「站」 |
+| `game_names` | 選用。「背包客車站旅程（實驗）」路網裡對應的站名陣列（`exp/jr-station-stamps-data/network.json` 節點第 2 欄，重名站含括號，例如 `["東京（東海道線）", "東京（京葉線）"]`）。遊戲點開戳章大圖時，站名在這裡（未填時比對 `name_zh`）就顯示 `image.large`，否則顯示遊戲原創 SVG 戳章 |
    | `region` | 所在城市與行政區 |
    | `coord.lat`、`coord.lng` | 查核後的車站緯度、經度，使用十進位數字 |
    | `coord_source` | 車站座標來源網址 |
