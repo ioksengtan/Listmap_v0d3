@@ -1876,6 +1876,25 @@ assertCityStorybookNav(aboutHtml, 'about.html');
 assertCityStorybookNav(indexHtml, 'index.html');
 assertCityStorybookNav(gomokuHtml, 'gomoku.html');
 assertCityStorybookNav(page100026, 'stories/100026.html');
+// 人孔蓋收集 (manhole.html) sits right after 城市繪本集 and before the 遊戲 dropdown.
+function assertManholeNav(html, label) {
+  const cityPos = html.indexOf('href="storybook.html" data-i18n="nav.cityStorybooks"');
+  const manholePos = html.indexOf('href="manhole.html" data-i18n="nav.manholeCovers"');
+  const gamesPos = html.indexOf('id="navGames"');
+  assert(manholePos !== -1, label + ': 人孔蓋收集 nav link with href="manhole.html" data-i18n="nav.manholeCovers"');
+  assert(manholePos > cityPos, label + ': 人孔蓋收集 appears after 城市繪本集 in the nav');
+  assert(gamesPos !== -1 && manholePos < gamesPos, label + ': 人孔蓋收集 sits before the 遊戲 dropdown');
+  assert(html.indexOf('href="../manhole.html"') === -1, label + ': nav must not use ../manhole.html (base-relative only)');
+}
+const manholeHtml = fs.readFileSync(path.join(ROOT, 'manhole.html'), 'utf8');
+assertManholeNav(blogHtml, 'blog.html');
+assertManholeNav(aboutHtml, 'about.html');
+assertManholeNav(indexHtml, 'index.html');
+assertManholeNav(gomokuHtml, 'gomoku.html');
+assertManholeNav(page100026, 'stories/100026.html');
+assertManholeNav(storybookHtml, 'storybook.html');
+assert(/<a class="nav-link active" aria-current="page" href="manhole.html" data-i18n="nav.manholeCovers">人孔蓋收集<\/a>/.test(manholeHtml),
+  'manhole.html keeps its own 人孔蓋收集 entry active + aria-current + data-i18n');
 // storybook.html marks its own entry active but still tags it for i18n.
 assert(/<a class="nav-link active" aria-current="page" href="storybook.html" data-i18n="nav.cityStorybooks">城市繪本集<\/a>/.test(storybookHtml),
   'storybook.html keeps its own 城市繪本集 entry active + aria-current + data-i18n');
@@ -2294,6 +2313,7 @@ assert(sitemapXml.indexOf('https://ioksengtan.github.io/Listmap_v0d3/index.html'
 assert(sitemapXml.indexOf('https://ioksengtan.github.io/Listmap_v0d3/about.html') !== -1, 'sitemap lists about');
 assert(sitemapXml.indexOf('https://ioksengtan.github.io/Listmap_v0d3/blog.html') !== -1, 'sitemap lists blog');
 assert(sitemapXml.indexOf('https://ioksengtan.github.io/Listmap_v0d3/storybook.html') !== -1, 'sitemap lists storybook');
+assert(sitemapXml.indexOf('https://ioksengtan.github.io/Listmap_v0d3/manhole.html') !== -1, 'sitemap lists manhole');
 assert(sitemapXml.indexOf('https://ioksengtan.github.io/Listmap_v0d3/stories/1032.html') !== -1, 'sitemap lists S1032');
 assert(sitemapXml.indexOf('https://ioksengtan.github.io/Listmap_v0d3/stories/100086.html') !== -1, 'sitemap lists S100086');
 assert(sitemapXml.indexOf('https://ioksengtan.github.io/Listmap_v0d3/stories/100088.html') !== -1, 'sitemap lists S100088');
@@ -2349,7 +2369,7 @@ assert(destAlreadyPresent(path.join(ROOT, generatedOgRel('1032'))), 'S1032 crop 
 const rewritten = compileStoryPages(payload.stories, payload.landmarks, { routes: payload.routes });
 assert(rewritten.join(',') === shareableIds.join(','), 'compileStoryPages should emit exactly the public share set');
 const sitemapAfter = compileSitemap(payload.stories);
-assert(sitemapAfter.urlCount === 4 + expectedShareIds.length, 'sitemap url count is static pages + public stories');
+assert(sitemapAfter.urlCount === 5 + expectedShareIds.length, 'sitemap url count is static pages + public stories');
 
 const footprintHtml = fs.readFileSync(path.join(ROOT, 'exp', 'footprint-map.html'), 'utf8');
 const boundaryReadme = fs.readFileSync(path.join(ROOT, 'data', 'boundaries', 'README.md'), 'utf8');
@@ -2570,6 +2590,72 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
   const verifySiteJs = fs.readFileSync(path.join(ROOT, 'scripts', 'verify-site.js'), 'utf8');
   assert(verifySiteJs.indexOf('lat: ' + bySlug.taipei.coord.lat + ', lng: ' + bySlug.taipei.coord.lng) !== -1,
     'verify-site storybook flip target matches the Taipei pin coord');
+}
+
+// ---- 人孔蓋收集 (manhole.html / data/manhole-covers.json) ----
+// 第一批（2026-W49）七個鄉鎮；每個都有 WebP 大圖／縮圖與 CREDITS.md，倉庫不放 JPEG／PNG。
+// 每枚都要有設計理念（design_concept_zh，約 80 到 150 字），頁面不放任何文字或市徽的宣稱。
+{
+  const mh = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'manhole-covers.json'), 'utf8'));
+  assert(mh.schema_version === 1, 'manhole schema_version 1');
+  const slugs = mh.towns.map((t) => t.slug);
+  assert(slugs.join(',') === 'chiyoda,yokohama,kyoto,osaka,sapporo,hiroshima,kagoshima',
+    'manhole has the seven first-batch towns in order, got ' + slugs.join(','));
+  assert(new Set(slugs).size === slugs.length, 'manhole slugs are unique');
+  const keyShape = Object.keys(mh.towns[0]).join(',');
+  const AI = '人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋';
+  mh.towns.forEach((t) => {
+    assert(Object.keys(t).join(',') === keyShape, 'manhole ' + t.slug + ' uses the shared field shape');
+    assert(t.country === '日本' && /^(市|町|村|特別區)$/.test(t.kind), 'manhole ' + t.slug + ' is a municipality-level unit');
+    assert(t.batch === '2026-W49', 'manhole ' + t.slug + ' batch 2026-W49');
+    assert(['iron-gray', 'color', 'rust'].indexOf(t.finish) !== -1, 'manhole ' + t.slug + ' finish is one of the three');
+    assert(typeof t.coord.lat === 'number' && typeof t.coord.lng === 'number'
+      && t.coord.lat > 24 && t.coord.lat < 46 && t.coord.lng > 122 && t.coord.lng < 146, 'manhole ' + t.slug + ' coord is inside Japan');
+    assert(t.ai_note === AI, 'manhole ' + t.slug + ' ai_note');
+    assert(typeof t.design_concept_zh === 'string'
+      && t.design_concept_zh.length >= 80 && t.design_concept_zh.length <= 160, 'manhole ' + t.slug + ' design_concept_zh is 80-160 chars, got ' + (t.design_concept_zh || '').length);
+    assert(/[\u4e00-\u9fff]/.test(t.design_concept_zh) && !/[A-Za-z0-9]/.test(t.design_concept_zh), 'manhole ' + t.slug + ' design_concept_zh is Chinese prose with no Latin letters or digits');
+    assert(t.alt && t.theme_zh && t.name_zh && t.name_en && t.prefecture, 'manhole ' + t.slug + ' has alt, theme, names and prefecture');
+    assert(t.image.large === 'images/manhole-covers/' + t.slug + '/' + t.slug + '.webp', 'manhole ' + t.slug + ' large path');
+    assert(t.image.thumb === 'images/manhole-covers/' + t.slug + '/' + t.slug + '-thumb.webp', 'manhole ' + t.slug + ' thumb path');
+    const dir = path.join(ROOT, 'images', 'manhole-covers', t.slug);
+    const large = path.join(ROOT, t.image.large);
+    const thumb = path.join(ROOT, t.image.thumb);
+    assert(fs.existsSync(large) && fs.statSync(large).size <= 500 * 1024, 'manhole ' + t.slug + ' large WebP exists and <= 500 KB');
+    assert(fs.existsSync(thumb) && fs.statSync(thumb).size <= 50 * 1024, 'manhole ' + t.slug + ' thumb WebP exists and <= 50 KB');
+    assert(fs.readFileSync(large).slice(8, 12).toString('latin1') === 'WEBP', 'manhole ' + t.slug + ' large is WebP');
+    assert(fs.readdirSync(dir).every((f) => !/\.(png|jpe?g)$/i.test(f)), 'manhole ' + t.slug + ' folder has no PNG or JPEG');
+    const credits = fs.readFileSync(path.join(dir, 'CREDITS.md'), 'utf8');
+    assert(credits.indexOf('人工智慧生成') !== -1 && credits.indexOf('不是任何真實人孔蓋的描摹') !== -1
+      && credits.indexOf('沒有市徽、官方標誌或任何文字') !== -1, 'manhole ' + t.slug + ' CREDITS says AI-generated, not a real cover, no emblem');
+    assert(credits.indexOf('© 版權所有') === -1, 'manhole ' + t.slug + ' CREDITS has no copyright claim');
+  });
+  const mBy = {};
+  mh.towns.forEach((t) => { mBy[t.slug] = t; });
+  assert(mBy.chiyoda.coord.lat === 35.693944 && mBy.chiyoda.coord.lng === 139.753611, 'manhole chiyoda pin at the ward centre (Wikidata Q214051)');
+  assert(mBy.kagoshima.coord.lat === 31.596806 && mBy.kagoshima.coord.lng === 130.557139, 'manhole kagoshima pin at the city centre (Wikidata Q15674)');
+  assert(mBy.chiyoda.prefecture === '東京都' && mBy.kyoto.prefecture === '京都府' && mBy.osaka.prefecture === '大阪府', 'manhole prefectures');
+  assert(mBy.chiyoda.finish === 'iron-gray' && mBy.yokohama.finish === 'color' && mBy.kyoto.finish === 'rust', 'manhole finishes are mixed');
+  const finishes = mh.towns.reduce((acc, t) => { acc[t.finish] = (acc[t.finish] || 0) + 1; return acc; }, {});
+  assert(finishes['iron-gray'] === 2 && finishes.color === 3 && finishes.rust === 2, 'manhole finishes split 2 iron-gray / 3 color / 2 rust');
+
+  const mhJs = fs.readFileSync(path.join(ROOT, 'js', 'manhole.js'), 'utf8');
+  assert(/ListmapMapCore\.createMap\('manhole-map'/.test(mhJs), 'manhole.js uses ListmapMapCore');
+  assert(mhJs.indexOf('mh-leader') !== -1 && mhJs.indexOf('mh-label') !== -1, 'manhole.js renders leader line + label at low zoom');
+  assert(/map\.on\('zoomend', refreshMarkers\)/.test(mhJs), 'manhole.js switches labels on zoom');
+  assert(/addEventListener\('resize'[\s\S]*fitAllPins\(\)/.test(mhJs), 'manhole.js refits all pins on resize');
+  assert(mhJs.indexOf('design_concept_zh') !== -1 && mhJs.indexOf('設計理念') !== -1, 'manhole.js shows 設計理念 in popup and cards');
+  assert((mhJs.match(/town\.design_concept_zh/g) || []).length >= 2, 'manhole.js renders design_concept_zh in both popup and card');
+  assert(!/stories\//.test(mhJs), 'manhole.js does not link to story pages');
+  const mhCss = fs.readFileSync(path.join(ROOT, 'css', 'manhole.css'), 'utf8');
+  assert(/@media \(min-width: 768px\)/.test(mhCss) && /\.mh-grid \{\s*display: grid;\s*grid-template-columns: 1fr;/.test(mhCss),
+    'manhole.css is one column below 768px (map on top, content below)');
+  assert(/overflow-x: hidden/.test(mhCss), 'manhole.css guards against horizontal scroll');
+  assert(manholeHtml.indexOf('id="manhole-map"') < manholeHtml.indexOf('id="mh-grid"'), 'manhole.html puts the map before the cards');
+  assert(manholeHtml.indexOf('rel="canonical" href="https://ioksengtan.github.io/Listmap_v0d3/manhole.html"') !== -1, 'manhole.html canonical');
+  assert(manholeHtml.indexOf('人工智慧生成的原創圖樣，不是真實人孔蓋') !== -1, 'manhole.html states the covers are AI-made originals');
+  const mhVerify = fs.readFileSync(path.join(ROOT, 'scripts', 'verify-site.js'), 'utf8');
+  assert(mhVerify.indexOf('/manhole.html') !== -1 && mhVerify.indexOf('data/manhole-covers.json') !== -1, 'verify-site smoke-checks manhole.html');
 }
 
 console.log('OK: static data compile + Pages wiring checks passed');
