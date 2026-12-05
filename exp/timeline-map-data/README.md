@@ -44,7 +44,7 @@
 Not used, on purpose:
 
 - No founding year for Dihua Street or Dadaocheng Wharf. None could be verified; the page does not infer one from Qing or Japanese-era place names or port history.
-- A later year mentioned in story 100154 about land acquisition on Dihua Street could not be re-verified against the sources above in this round, so it is left out.
+- 1988 年（民國 77 年）8 月徵收開闢與暫停拓寬，已對上都市計畫說明書「計畫緣起」；故事頁地標 216452 有寫。The August 1988 (Republic of China year 77) land-acquisition and widening-pause events have been checked against the “計畫緣起” section of the urban-plan document; landmark 216452 on story 100329 records them.
 
 Coordinates are the ones already published with story 100154 (OpenStreetMap objects noted there).
 

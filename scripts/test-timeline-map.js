@@ -53,8 +53,10 @@ function staticChecks() {
     const data = JSON.parse(json);
 
     // Experiment directory card: links the page and says it is not a half-day route.
-    const card = index.match(/<a class="card" href="timeline-map\.html">[\s\S]*?<\/a>/);
-    assert(card, 'exp/index.html links to timeline-map.html');
+    const card = index.match(/<div class="card">[\s\S]*?<\/div>/);
+    assert(card, 'exp/index.html still has the timeline-map directory card');
+    assert(card[0].includes('href="timeline-map.html"'), 'directory card still links the experiment backup');
+    assert(card[0].includes('href="../stories/100329.html"') && card[0].includes('已搬到故事'), 'directory card puts 已搬到 first and links the official story');
     assert(card[0].includes('不是半日路線'), 'directory card says this is not a half-day route');
     assert(card[0].includes('捲動段落或拖時間軸，看大稻埕這幾個點如何出現、拆除或被保存'), 'directory card subtitle from the spec');
     assert(html.includes('不是半日步行路線'), 'page says up front it is not a half-day route');
@@ -77,11 +79,16 @@ function staticChecks() {
     assert(html.includes('href="timeline-map-data/README.md"'), 'footer links the data notes');
     assert(!/\.leaflet-control-attribution\s*\{[^}]*display:\s*none/.test(html), 'attribution control is not hidden');
 
-    // Years: the unverified one is never used; wharf and street get no founding year.
-    [['page', html], ['points.json', json], ['README', readme]].forEach(([label, text]) => {
+    // The experiment page and its points.json still omit 1988 (the narrative years stay 1977 then 2000).
+    // The data notes now record that 1988 was checked against the plan document and is written on story 100329.
+    [['page', html], ['points.json', json]].forEach(([label, text]) => {
         assert(!text.includes('1988'), label + ' does not use 1988');
         assert(!/民國\s*77/.test(text), label + ' does not use the equivalent Republic-era year');
     });
+    assert(readme.includes('1988') && readme.includes('216452') && /民國\s*77/.test(readme),
+        'README records that 1988 is on landmark 216452');
+    assert(!readme.toLowerCase().includes('left out') && !readme.includes('故意'),
+        'README no longer says the year was left out on purpose');
     assert(!/(碼頭|迪化街)[^。]{0,12}(創建|創立|建於|興建於)[^。]{0,6}\d{3,4}/.test(html), 'no founding year for the wharf or the street');
     assert(!html.includes('1985 年新建築出現'), 'does not say the new building "appeared" as if the old one came back');
     // Temple sentence: attributed to the temple, paraphrased (not the temple's own wording).

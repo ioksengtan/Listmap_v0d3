@@ -123,7 +123,7 @@ function checkFormat() {
     });
 }
 
-// ---------------------------------------------------------------- story 100329 moved without rewriting
+// ---------------------------------------------------------------- story 100329 (review wording)
 function checkMovedStory() {
     const stories = csv('data/stories.csv');
     const row = stories.find(s => s.story_id === STORY);
@@ -131,49 +131,55 @@ function checkMovedStory() {
     assert.equal(row.title, '大稻埕沿時間', 'title without （實驗）');
     assert.equal(row.visibility, 'public');
     assert.equal(row.created_at, '2026-12-05');
-    assert.equal(row.tags, '台北,大稻埕,時間軸');
+    assert.equal(row.tags, '想去,台北,大稻埕,時間軸');
     assert(row.thumbnail.startsWith('images/stories/100329/') && fs.existsSync(path.join(repo, row.thumbnail)), 'thumbnail exists');
 
-    // Landmarks: 100154's reviewed text minus the half-day-route sentences only.
+    // Landmarks: same name / coordinates / link as 100154; route-only sentences stay removed;
+    // honesty line restored; 216451 / 216452 / 216453 follow the review wording.
     const landmarks = csv('data/landmarks.csv');
-    const removed = {
-        '207700': ['路線第一站。', '想去，還沒去過。'],
-        '207701': ['路線第二站。', '從永樂市場直線約 88 公尺（用座標算，不是步行路線）。', '想去，還沒去過。'],
-        '207702': ['路線第三站。', '從霞海城隍廟直線約 174 公尺。', '想去，還沒去過。'],
-        '207703': ['路線第四站。', '；從迪化街與民生西路口直線約 335 公尺（用座標算，不是步行路線）。', '想去，還沒去過。'],
-    };
     Object.entries(LANDMARK_MAP).forEach(([oldId, newId]) => {
         const a = landmarks.find(l => l.landmark_id === oldId);
         const b = landmarks.find(l => l.landmark_id === newId);
         assert(b && b.story_id === STORY, 'landmark ' + newId + ' belongs to 100329');
         ['name', 'lat', 'lng', 'link'].forEach(k => assert.equal(b[k], a[k], newId + ' ' + k + ' copied from ' + oldId));
-        let expected = a.content;
-        removed[oldId].forEach(sentence => {
-            assert(expected.includes(sentence), oldId + ' had: ' + sentence);
-            expected = expected.replace(sentence, sentence.startsWith('；') ? '。' : '');
-        });
-        assert.equal(b.content, expected, newId + ' content is 100154\'s minus the route sentences');
-        assert(!/路線第.站|想去，還沒去過|直線約 \d+ 公尺/.test(b.content), newId + ' has no route sentence left');
+        assert(b.content.endsWith('想去，還沒去過。'), newId + ' ends with the honesty line');
+        assert(!/路線第.站|直線約 \d+ 公尺/.test(b.content), newId + ' has no half-day-route sentence');
     });
+    const c451 = landmarks.find(l => l.landmark_id === '216451').content;
+    assert(c451.includes('官網寫，「一直保持初建時的格局，並未隨著香火興盛而擴建」'), '216451 quotes the temple history sentence');
+    assert(c451.includes('http://www.tpecitygod.org/culture-and-history-01.html'), '216451 cites the temple history page');
+    assert(c451.includes('https://web.archive.org/web/20210924221810/http://www.tpecitygod.org/culture-and-history-01.html'), '216451 cites the 2021-09-24 snapshot');
+    const c452 = landmarks.find(l => l.landmark_id === '216452').content;
+    assert(c452.includes('街屋樣式隨興築時代不同：閩南式與仿洋樓式較集中在北段，洋樓式、巴洛克式和近代建築較常見於南段與中段（臺北旅遊網《台北畫刊》2018 年 10 月號／民國 107 年 10 月，陳宛妤）。'), '216452 building-style sentence');
+    assert(c452.includes('1988 年（民國 77 年）8 月辦理第一期公共設施保留地徵收開闢、街屋面臨拆除時，文化界和輿論希望暫停。'), '216452 keeps August 1988 with the plan-document wording');
+    assert(c452.includes('據上述《台北畫刊》2018 年 10 月一文，自 2000 年計畫實施以來，已有近 300 棟街屋逐步修復。'), '216452 restoration sentence has the 2018 cutoff');
+    assert(!c452.includes('之後已有近 300') && !c452.includes('之後近 300'), '216452 does not use an un-dated 之後已有近 300');
+    const c453 = landmarks.find(l => l.landmark_id === '216453').content;
+    assert(c453.includes('水利工程處新聞稿亦使用「大稻埕碼頭貨櫃市集」一名'), '216453 keeps the press-release name claim');
+    assert(c453.includes('https://heo.gov.taipei/News_Content.aspx?n=1FE45A3FEA3D194E&s=B1E802BC2A87FACF&sms=72544237BBE4C5F6'), '216453 cites the 110-11-12 press release');
 
-    // Section text equals the experiment page's reviewed text, section by section.
     const expHtml = read('exp/timeline-map.html');
     const section = extractSection(read('blog.html'), STORY);
     const steps = html => (html.match(/<div class="story-step"[\s\S]*?(?=<div class="story-step"|<\/main>|<div class="story-timeline-foot")/g) || []);
-    const expSteps = steps(expHtml.slice(expHtml.indexOf('<main')));
     const ourSteps = steps(section);
     assert.equal(ourSteps.length, 8, 'eight sections');
-    assert.equal(expSteps.length, ourSteps.length, 'same number of sections as the experiment');
-    expSteps.forEach((s, i) => assert.equal(stripTags(ourSteps[i]), stripTags(s), 'section ' + YEARS[i] + ' text unchanged'));
     const imgs = html => [...html.matchAll(/<img src="[^"]*\/([^"/]+)"[^>]*alt="([^"]*)"/g)].map(m => m[1] + '|' + m[2]);
-    assert.deepEqual(imgs(section), imgs(expHtml), 'same images and alt text');
+    assert.deepEqual(imgs(section), imgs(expHtml), 'same images and alt text as the experiment page');
     const lead = html => stripTags((html.match(/<p class="lead">[\s\S]*?<\/p>/) || [''])[0]);
-    assert.equal(lead(section), lead(expHtml), 'lead unchanged');
-    // Footer: the same list items; only the experiment note and the back link are gone.
-    const items = html => (html.match(/<li>[\s\S]*?<\/li>/g) || []).map(stripTags);
-    const expFoot = expHtml.slice(expHtml.indexOf('<footer class="foot"'));
-    const ourFoot = section.slice(section.indexOf('<div class="story-timeline-foot"'));
-    assert.deepEqual(items(ourFoot), items(expFoot), 'footer source list unchanged');
+    assert(lead(section).includes('想照路線走一個下午，請看《台北大稻埕半日：永樂市場看布，走迪化街到碼頭看河》'), 'lead names the half-day story without calling it 正式故事');
+    assert(!lead(section).includes('正式故事'), 'lead has no 正式故事');
+    assert(section.includes('這一頁用的是同一組大稻埕的四個地方'), 'start section uses 同一組');
+    assert(section.includes('這幾個地方，作者想去、還沒去過。'), 'start section has the honesty line');
+    assert(section.includes('往下捲，地圖會跟著這一段的年份，只著重那個時候已經存在、還沒消失的點。若打開上方的「時間軸模式」，也可以拖時間軸來看'), 'start section explains the timeline without assuming it is visible');
+    assert(section.includes('所以在「開始」這一段，地圖上還沒有任何點。'), 'start section names the 開始 step');
+    assert(section.includes('在時間軸模式裡，時間軸旁有「固定視角」'), 'fixed-view sentence is scoped to timeline mode');
+    assert(section.includes('想照空間順序一個下午走完，請看') && !section.includes('請看正式故事'), 'present section drops 正式故事');
+    assert(section.includes('臺北旅遊網《台北畫刊》2018 年 10 月號（民國 107 年 10 月）陳宛妤一文提到，自 2000 年計畫實施以來，已有近 300 棟街屋逐步修復；這是該文 2018 年 10 月的數字。'), '2000 section has the 2018 cutoff and 逐步修復');
+    assert(!section.includes('陸續進行'), '2000 section no longer says 陸續進行');
+    assert(section.includes('1988 年（民國 77 年）8 月徵收開闢與暫停拓寬（該檔「計畫緣起」）'), 'footer lists the plan document for 1988');
+    assert(section.includes('近 300 棟街屋逐步修復（該文 2018 年 10 月的數字）'), 'footer pictorial item has the 2018 cutoff');
+    assert(section.includes('地圖圖磚來自 OpenStreetMap，圖上的界線不代表 Listmap 的立場。本頁不畫國界或疆域。'), 'footer keeps the boundary stance without 本實驗');
+    assert(!section.includes('正式故事') && !section.includes('本實驗'), 'story section has no leftover 正式故事 or 本實驗');
     assert(!section.includes('正式故事頁目前還沒有依年代顯示地點的功能') && !section.includes('回實驗頁目錄'), 'experiment-only footer lines removed');
     assert(!section.includes('實驗頁') && !section.includes('（實驗）') && !section.includes('Listmap 實驗'), 'no experiment banner, kicker or title');
     assert(section.includes('Listmap · 時間軸敘事'), 'kicker without 實驗');
@@ -192,7 +198,7 @@ function checkMovedStory() {
     // The experiment page stays and points to the new story; the directory says it moved.
     assert(expHtml.includes('href="../stories/100329.html"'), 'experiment page links to the story page');
     assert(expHtml.includes('src="../js/story-timeline-core.js"'), 'experiment page uses the shared module');
-    assert(read('exp/index.html').includes('已搬到正式故事《大稻埕沿時間》'), 'experiment directory says it moved');
+    assert(read('exp/index.html').includes('已搬到故事') && read('exp/index.html').includes('href="../stories/100329.html"') && read('exp/index.html').includes('href="timeline-map.html"'), 'experiment directory puts 已搬到 first and links to the story and the backup');
     assert(read('exp/timeline-map-data/README.md').includes('已搬到主站'), 'experiment README says it moved');
 }
 
