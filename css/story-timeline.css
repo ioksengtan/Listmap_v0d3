@@ -1,0 +1,193 @@
+/* Timeline mode on story pages (js/story-timeline.js). Loaded only by stories/<id>.html whose story
+   has data/timelines/<id>.json. Colours and control styles come from exp/timeline-map.html.
+   The map / text split is not touched: it stays the story-page proportion (css/blog.css, the same
+   as css/map-split.css). */
+
+.story-timeline,
+.story-timeline-article {
+  --tl-ink: #1d1a16;
+  --tl-muted: #6b6258;
+  --tl-paper: #f7f1e6;
+  --tl-line: #e4d8c4;
+  --tl-card: #fffdf8;
+  --tl-accent: #8a3b12;
+  --tl-present: #8a3b12;
+  --tl-rebuilding: #7d7468;
+  --tl-reopened: #2a7a72;
+  --tl-planned: #c26a1b;
+  --tl-preserved: #5b4a8b;
+}
+
+/* ---- Control bar (top of the text column) ---- */
+.story-timeline {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  background: var(--tl-paper);
+  border-bottom: 1px solid var(--tl-line);
+  padding: 6px 12px;
+  max-width: 100%;
+  overflow: hidden;
+}
+.story-timeline[data-mode="on"] {
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  box-shadow: 0 2px 6px rgba(60, 40, 20, 0.08);
+}
+.story-timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.story-timeline-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--tl-accent);
+  border-radius: 22px;
+  background: var(--tl-card);
+  color: var(--tl-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.story-timeline-btn::before {
+  content: "";
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid currentColor;
+  flex: none;
+}
+.story-timeline-btn[aria-pressed="true"] { background: var(--tl-accent); color: #fff8ee; }
+.story-timeline-btn[aria-pressed="true"]::before { background: currentColor; }
+.story-timeline-btn:focus-visible { outline: 3px solid #e0a46b; outline-offset: 2px; }
+.story-timeline-year {
+  font-family: "Iwanami", "Noto Serif TC", Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--tl-ink);
+  white-space: nowrap;
+}
+.story-timeline-hint { font-size: 12px; color: var(--tl-muted); flex: 1; min-width: 0; }
+.story-timeline-fixed { margin-left: auto; }
+
+.story-timeline-scale { padding: 0 14px; }
+#story-timeline-range {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 2px 0 0;
+  accent-color: var(--tl-accent);
+  cursor: pointer;
+}
+.story-timeline-ticks {
+  position: relative;
+  height: 44px;
+}
+.story-timeline-ticks button {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  min-width: 36px;
+  height: 44px;
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--tl-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.story-timeline-ticks button[aria-current="true"] { color: var(--tl-accent); font-weight: 700; }
+.story-timeline-ticks button:focus-visible { outline: 3px solid #e0a46b; outline-offset: -3px; }
+
+.story-timeline-points {
+  list-style: none;
+  margin: 0 0 2px;
+  padding: 0;
+  font-size: 12px;
+  color: #3f392f;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  min-height: 18px;
+}
+.story-timeline-points li { display: inline-flex; align-items: center; gap: 4px; }
+.story-timeline-points li::before {
+  content: "";
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--tl-present);
+  flex: none;
+}
+.story-timeline-points li[data-status="rebuilding"]::before { background: transparent; border: 2px dashed var(--tl-rebuilding); }
+.story-timeline-points li[data-status="reopened"]::before { background: var(--tl-reopened); }
+.story-timeline-points li.empty::before { display: none; }
+.story-timeline-points li[data-range]::before { width: 16px; height: 4px; border-radius: 2px; background: var(--tl-planned); }
+.story-timeline-points li[data-range][data-status="preserved"]::before { background: var(--tl-preserved); }
+
+@media (max-width: 767.98px) {
+  .story-timeline-hint { display: none; }
+}
+
+/* ---- Article (both modes) ---- */
+.story-timeline-article .story-timeline-kicker {
+  width: 80%;
+  margin: 12px auto 4px;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--tl-muted);
+}
+.story-timeline-article .step-year {
+  display: block;
+  width: 80%;
+  margin: 0 auto 2px;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--tl-accent);
+  font-weight: 700;
+}
+.story-timeline-article figure { width: 80%; margin: 10px auto 20px; }
+#geostory_blog .story-timeline-article figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  border-radius: 6px;
+  background: #e9e2d4;
+}
+.story-timeline-article .caption {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--tl-muted);
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+#geostory_blog .story-timeline-article p.note { font-size: 13px; color: var(--tl-muted); }
+.story-timeline-article .story-timeline-foot {
+  width: 80%;
+  margin: 8px auto 32px;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--tl-muted);
+  overflow-wrap: anywhere;
+}
+.story-timeline-article .story-timeline-foot h4 { font-size: 14px; color: var(--tl-ink); margin: 18px 0 6px; }
+.story-timeline-article .story-timeline-foot ul { margin: 0 0 8px; padding-left: 18px; }
+.story-timeline-article .story-timeline-foot li { margin-bottom: 4px; }
+.story-timeline-article .story-timeline-foot a { color: var(--tl-muted); }
+
+/* ---- Timeline mode on: room to scroll each section under the bar ---- */
+body.story-timeline-on .story-timeline-article .story-step[data-step-year] { margin-bottom: 28vh; }
+body.story-timeline-on .story-timeline-article .story-step[data-step-year="present"] { margin-bottom: 24px; }
+body.story-timeline-on .leaflet-tooltip { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12px; }
+@media (min-width: 768px) {
+  body.story-timeline-on .story-timeline-article .story-step[data-step-year] { margin-bottom: 40vh; }
+  body.story-timeline-on .story-timeline-article .story-step[data-step-year="present"] { margin-bottom: 24px; }
+}

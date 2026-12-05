@@ -30,7 +30,7 @@ const ROOT_HTML = [
 const ROOT_META = ['sitemap.xml', 'robots.txt', 'favicon.ico'];
 
 /** Stylesheets referenced by those pages (link rel=stylesheet). */
-const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css', 'css/header.css', 'css/map-split.css', 'css/storybook.css', 'css/manhole.css', 'css/station-stamps.css', 'css/daily-five.css'];
+const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css', 'css/header.css', 'css/map-split.css', 'css/storybook.css', 'css/manhole.css', 'css/station-stamps.css', 'css/daily-five.css', 'css/story-timeline.css'];
 
 /**
  * Scripts referenced by index, about, blog, story pages, and the games.
@@ -55,6 +55,9 @@ const JS_FILES = [
   'js/mdpp.js',
   'js/mdppParser.js',
   'js/static-data.js',
+  'js/story-timeline-core.js',
+  'js/story-timeline.js',
+  'js/story-timeline-hub.js',
   'js/ui_engine.js',
   'js/variable_engine.js',
 ];
@@ -208,6 +211,7 @@ const DATA_FILES = [
   'data/areas/100265-boston-marathon.geojson',
   'data/areas/100265-london-marathon-red.geojson',
   'data/areas/README.md',
+  'data/timelines/README.md',
 ];
 
 /** Share images and site icons: story fallback, homepage/blog preview, favicon, home-screen icon. */
