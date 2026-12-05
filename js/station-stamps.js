@@ -119,7 +119,12 @@
     // Zoomed far out, nearby stations (Tokyo, Kansai, Kyushu) would hide each
     // other's labels; css spreads them only while the map is at this scale.
     const WIDE_ZOOM = 9;
-    const syncLabelSpread = () => map.getContainer().classList.toggle('stamps-map--wide', map.getZoom() <= WIDE_ZOOM);
+    const syncLabelSpread = () => {
+      const zoom = map.getZoom();
+      const classes = map.getContainer().classList;
+      classes.toggle('stamps-map--wide', zoom <= WIDE_ZOOM);
+      classes.toggle('stamps-map--zoom-5', zoom === 5);
+    };
     map.on('zoomend', syncLabelSpread);
     syncLabelSpread();
     prev.addEventListener('click', () => flip(current - 1));

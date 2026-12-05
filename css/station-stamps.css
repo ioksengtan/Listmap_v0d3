@@ -106,3 +106,6 @@
 .stamps-map--wide .stamps-label-kumamoto .sb-label { top: -4px; }
 .stamps-map--wide .stamps-label-kagoshima .sb-label { top: 16px; }
 .stamps-map--wide .stamps-label-sendai .sb-label { top: -42px; }
+
+/* Clear Hiroshima's pin and label at zoom 5. */
+.stamps-map--zoom-5 .stamps-label-beppu .sb-label { top: -76px; }
