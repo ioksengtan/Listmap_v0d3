@@ -2154,6 +2154,12 @@ async function browserChecks() {
       });
       assert.deepEqual(stampData.stations.find((st) => st.slug === 'tokyo').game_names, ['東京（東海道線）', '東京（京葉線）']);
     });
+    await pcheck('資料：車站戳章的地區與座標來源採統一格式', async () => {
+      for (const station of stampData.stations) {
+        assert.match(station.region, /^[^・]+・[^・]+[市区]$/, station.slug);
+        assert.match(station.coord_source, /^https:\/\/www\.wikidata\.org\/wiki\/Q[1-9]\d*$/, station.slug);
+      }
+    });
     await open(gameAt('上野'));
     await page.waitForFunction(() => window.stampTrip.stampArtNames().includes('上野'));
     await pcheck('上野車站畫面：戳章約 140 像素、下方有免責聲明，390 寬不橫向捲動', async () => {

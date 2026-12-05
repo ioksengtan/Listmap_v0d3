@@ -1,0 +1,289 @@
+#!/usr/bin/env node
+'use strict';
+
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
+const fs = require('node:fs');
+const http = require('node:http');
+const os = require('node:os');
+const path = require('node:path');
+const { chromium } = require('playwright-core');
+const { SITE, ROOT_HTML, CSS_FILES, JS_FILES } = require('./build-site');
+const { assertNavigationMatchesBase, changedSinceBase } = require('./git-base-diff');
+const { DIR, buildIndex, validateAll } = require('./daily-five');
+
+const repo = path.resolve(__dirname, '..');
+const latest = '2026-12-05';
+const previous = '2026-12-04';
+const leafletDist = 'https://unpkg.com/leaflet@1.7.1/dist/';
+const tilePattern = 'https://tile.openstreetmap.org/**';
+const transparentTile = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=',
+  'base64'
+);
+const mime = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css',
+  '.js': 'application/javascript',
+  '.json': 'application/json',
+  '.png': 'image/png',
+};
+
+function staticChecks() {
+  const errors = validateAll();
+  assert.equal(errors.length, 0, errors.join('\n'));
+  const index = JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8'));
+  assert.deepEqual(index, buildIndex());
+
+  for (const [file, allowlist] of [
+    ['daily-five.html', ROOT_HTML],
+    ['css/daily-five.css', CSS_FILES],
+    ['js/daily-five.js', JS_FILES],
+  ]) {
+    assert(allowlist.includes(file), file + ' is in the build allowlist');
+    assert(fs.existsSync(path.join(repo, file)), file + ' exists');
+    assert(fs.existsSync(path.join(SITE, file)), file + ' is published (run npm run build:site)');
+  }
+  const published = fs.readdirSync(path.join(SITE, 'data', 'daily-five')).sort();
+  assert.deepEqual(published, ['index.json', ...index.dates.map(date => date + '.json')].sort());
+  for (const file of published) {
+    assert.deepEqual(fs.readFileSync(path.join(SITE, 'data', 'daily-five', file)), fs.readFileSync(path.join(DIR, file)));
+  }
+
+  const html = fs.readFileSync(path.join(repo, 'daily-five.html'), 'utf8');
+  for (const id of ['df-prev', 'df-next', 'df-date-select', 'df-date-heading', 'df-notice', 'df-map', 'df-list']) {
+    assert(html.includes('id="' + id + '"'), 'missing #' + id);
+  }
+  for (const copy of [
+    '每天選五件全世界最重要的事，標在事件發生的地點',
+    '選題標準', '全球影響或跨國', '同一天的類別盡量分散',
+    '著作權與來源說明', '摘要為自行撰寫，不轉載新聞原文與照片', '點來源連結看原文',
+    '政治敏感事件只寫事實、不評論', '不替任何一方背書', '會同時寫另一方的回應',
+    '資料每日更新，這頁的資料也可能因後續報導而修正',
+  ]) {
+    assert(html.includes(copy), 'missing page text: ' + copy);
+  }
+  const js = fs.readFileSync(path.join(repo, 'js/daily-five.js'), 'utf8');
+  assert(!/\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b/.test(js), 'daily data must be rendered as text');
+  assertNavigationMatchesBase(repo, ['index.html', 'game.html', 'blog.html'], '每日五件導覽');
+  const sharedDiff = changedSinceBase(repo, ['css/header.css'], '共用頁首樣式');
+  if (sharedDiff !== null) assert.equal(sharedDiff, '');
+  console.log('Daily Five static checks passed');
+  return html;
+}
+
+async function startServer() {
+  const server = http.createServer((req, res) => {
+    const file = path.resolve(SITE, '.' + new URL(req.url, 'http://127.0.0.1').pathname);
+    if (!file.startsWith(SITE + path.sep)) return res.writeHead(403).end();
+    fs.readFile(file, (error, bytes) => {
+      if (error) return res.writeHead(404).end();
+      res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' });
+      res.end(bytes);
+    });
+  });
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  return { server, base: 'http://127.0.0.1:' + server.address().port };
+}
+
+// Other map tests load Leaflet from unpkg. Cache those exact bytes for offline runs.
+function loadLeaflet(html) {
+  const cache = process.env.DAILY_FIVE_LEAFLET_DIR ||
+    path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'listmap', 'leaflet-1.7.1');
+  return new Map(['leaflet.css', 'leaflet.js'].map(name => {
+    const url = leafletDist + name;
+    const sri = html.split(url)[1]?.match(/integrity="sha512-([^"]+)"/)?.[1];
+    assert(sri, 'missing Leaflet integrity: ' + name);
+    const matches = bytes => createHash('sha512').update(bytes).digest('base64') === sri;
+    const file = path.join(cache, name);
+    let bytes = fs.existsSync(file) ? fs.readFileSync(file) : null;
+    if (!bytes || !matches(bytes)) {
+      bytes = execFileSync('curl', ['-fsSL', '--max-time', '20', url]);
+      assert(matches(bytes), 'Leaflet integrity mismatch: ' + name);
+      fs.mkdirSync(cache, { recursive: true });
+      fs.writeFileSync(file, bytes);
+    }
+    return [url, { body: bytes, contentType: mime[path.extname(name)], headers: { 'access-control-allow-origin': '*' } }];
+  }));
+}
+
+async function routeLeaflet(page, assets) {
+  await page.route(leafletDist + '*', route => {
+    const asset = assets.get(route.request().url());
+    return asset ? route.fulfill(asset) : route.abort();
+  });
+}
+
+async function browserChecks(browser, base, assets) {
+  const captures = [];
+  for (const width of [390, 1280]) {
+    const mobile = width === 390;
+    const page = await browser.newPage({
+      viewport: { width, height: 844 }, locale: 'zh-TW', hasTouch: mobile, isMobile: mobile,
+    });
+    try {
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await routeLeaflet(page, assets);
+      await page.route(tilePattern, route => route.fulfill({ contentType: 'image/png', body: transparentTile }));
+      await page.route(/https:\/\/(?:www\.googletagmanager\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//,
+        route => route.abort());
+
+      async function checkDate(date) {
+        await page.locator('body[data-ready="true"][data-date="' + date + '"]').waitFor();
+        assert.equal(new URL(page.url()).searchParams.get('date'), date);
+        const items = page.locator('#df-list > li');
+        assert.equal(await items.count(), 5);
+        assert.equal(await page.locator('#df-map .df-pin').count(), 5);
+        assert.deepEqual(await page.locator('#df-map .df-pin').allTextContents(), ['1', '2', '3', '4', '5']);
+        const data = JSON.parse(fs.readFileSync(path.join(DIR, date + '.json'), 'utf8'));
+        assert.deepEqual(await items.locator('.df-item__title').allTextContents(), data.items.map(i => i.title));
+        const links = await items.locator('.df-source a').evaluateAll(nodes => nodes.map(a => ({
+          href: a.href, target: a.target, rel: Array.from(a.relList),
+        })));
+        assert.equal(links.length, data.items.flatMap(i => i.sources).length);
+        assert(links.every(a => a.href.startsWith('https://') && a.target === '_blank' &&
+          a.rel.includes('noopener') && a.rel.includes('noreferrer')));
+        const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+        assert(scrollWidth <= width, 'horizontal overflow: ' + scrollWidth + ' at ' + width);
+        captures.push(width + 'px/' + date + '=' + scrollWidth + 'px');
+      }
+
+      await page.goto(base + '/daily-five.html?date=' + latest);
+      await checkDate(latest);
+      assert(await page.locator('.leaflet-control-attribution').isVisible());
+      assert.match(await page.locator('.leaflet-control-attribution').innerText(), /© OpenStreetMap contributors/);
+      if (mobile) {
+        assert.equal(await page.evaluate(() => window.dailyFive.scrollWheelZoomEnabled()), false);
+        const mobileZoom = await page.evaluate(() => window.dailyFive.center().zoom);
+        const mobileScroll = await page.evaluate(() => window.scrollY);
+        await page.locator('#df-map').hover();
+        await page.mouse.wheel(0, 600);
+        await page.waitForFunction(previous => window.scrollY > previous + 10, mobileScroll);
+        assert.equal(await page.evaluate(() => window.dailyFive.center().zoom), mobileZoom);
+
+        assert(await page.locator('#df-next').isDisabled());
+        for (const id of ['df-prev', 'df-next']) {
+          assert((await page.locator('#' + id).boundingBox()).height >= 44);
+        }
+        await page.locator('.df-item__main').first().click();
+        await page.waitForFunction(() => {
+          const { lat, lng } = window.dailyFive.center();
+          return !window.dailyFive.flying() && Math.abs(lat - 33.78) < .005 && Math.abs(lng + 112.16) < .005;
+        });
+        assert.equal(await page.locator('.df-item.is-active').getAttribute('data-rank'), '1');
+        assert.equal(await page.locator('.df-popup__title').textContent(),
+          await page.locator('.df-item__title').first().textContent());
+
+        await page.locator('#df-prev').click();
+        await checkDate(previous);
+        assert(await page.locator('#df-prev').isDisabled());
+        assert.equal(await page.locator('.df-item.is-active').count(), 0);
+        await page.locator('#df-date-select').selectOption(latest);
+        await checkDate(latest);
+
+        for (const invalid of ['2099-01-01', 'abc']) {
+          await page.goto(base + '/daily-five.html?date=' + invalid);
+          await checkDate(latest);
+          assert.match(await page.locator('#df-notice').innerText(), /先顯示最新一天/);
+        }
+      } else {
+        await page.locator('#df-map .df-pin-wrap').first().click();
+        await page.locator('.df-popup__title').waitFor();
+        assert.equal(await page.locator('.df-item.is-active').getAttribute('data-rank'), '1');
+
+        await page.goto(base + '/daily-five.html');
+        await checkDate(latest);
+        await page.locator('.df-item__main').first().press('Space');
+        await page.locator('.df-popup__title').waitFor();
+        assert.equal(await page.locator('.df-item.is-active').getAttribute('data-rank'), '1');
+
+        // Prevent the new tab from loading an external source while testing bubbling.
+        const source = page.locator('.df-item').nth(1).locator('.df-source a').first();
+        await source.evaluate(link => link.addEventListener('click', event => event.preventDefault(), { once: true }));
+        await source.click();
+        assert.equal(await page.locator('.df-item.is-active').getAttribute('data-rank'), '1');
+
+        // Fresh page for wheel zoom and reading-follow, so earlier clicks do not interfere.
+        await page.goto(base + '/daily-five.html?date=' + latest);
+        await checkDate(latest);
+        assert.equal(await page.evaluate(() => window.dailyFive.scrollWheelZoomEnabled()), true);
+
+        const zoomBeforeWheel = await page.evaluate(() => window.dailyFive.center().zoom);
+        await page.locator('#df-map').hover();
+        await page.mouse.wheel(0, -600);
+        await page.waitForFunction(previous => {
+          const center = window.dailyFive.center();
+          return center && Math.abs(center.zoom - previous) > 0.25;
+        }, zoomBeforeWheel);
+        const zoomAfterMapWheel = await page.evaluate(() => window.dailyFive.center().zoom);
+
+        const scrollBefore = await page.evaluate(() => window.scrollY);
+        await page.locator('#df-list').hover();
+        await page.mouse.wheel(0, 800);
+        await page.waitForFunction(previous => window.scrollY > previous + 20, scrollBefore);
+        assert.equal(await page.evaluate(() => window.dailyFive.center().zoom), zoomAfterMapWheel);
+
+        // Reset to the overview so follow starts from the loaded zoom.
+        await page.goto(base + '/daily-five.html?date=' + latest);
+        await checkDate(latest);
+        const zoomBeforeFollow = await page.evaluate(() => window.dailyFive.center().zoom);
+        const third = JSON.parse(fs.readFileSync(path.join(DIR, latest + '.json'), 'utf8')).items
+          .find(item => item.rank === 3);
+        await page.locator('.df-item[data-rank="3"]').evaluate(node => {
+          const line = window.innerHeight * 0.35;
+          window.scrollTo(0, window.scrollY + node.getBoundingClientRect().top - line);
+        });
+        await page.waitForFunction(() => window.dailyFive.active() === 3 && !window.dailyFive.flying());
+        const followed = await page.evaluate(place => ({
+          center: window.dailyFive.center(),
+          offset: window.dailyFive.pointOffset(place.lat, place.lng),
+        }), third.place);
+        assert.equal(followed.center.zoom, zoomBeforeFollow);
+        // 總覽縮放下地圖中心會對齊到像素，經緯度可能有小於 1 度的誤差；改看地標與地圖中心的像素距離。
+        const pixel = Math.hypot(followed.offset.x, followed.offset.y);
+        assert(pixel < 40, 'follow pixel offset ' + pixel + ' center=' + JSON.stringify(followed.center));
+        assert.equal(await page.locator('.df-item.is-active').getAttribute('data-rank'), '3');
+        assert.equal(await page.locator('#df-map .df-pin-wrap.is-active .df-pin').textContent(), '3');
+
+        await page.locator('#df-map .df-pin-wrap').first().click();
+        await page.waitForFunction(() => window.dailyFive.active() === 1 && !window.dailyFive.flying());
+        assert.equal(await page.locator('.df-item.is-active').getAttribute('data-rank'), '1');
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  }
+  console.log('Daily Five Chromium checks passed (' + [...new Set(captures)].join(', ') + ')');
+}
+
+async function main() {
+  const assets = loadLeaflet(staticChecks());
+  const executablePath = process.env.CHROMIUM_PATH || chromium.executablePath();
+  assert(fs.existsSync(executablePath), 'Chromium binary unavailable at ' + executablePath);
+  const { server, base } = await startServer();
+  try {
+    const browser = await chromium.launch({ executablePath });
+    try {
+      await browserChecks(browser, base, assets);
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    server.close();
+  }
+}
+
+if (require.main === module) {
+  main().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { startServer, loadLeaflet, routeLeaflet };

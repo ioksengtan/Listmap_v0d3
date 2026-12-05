@@ -1,15 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
    <head>
+      <script data-goatcounter="https://ioksengtan.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
       <meta charset="utf-8">
-      <!-- Google tag (gtag.js) -->
-      <script async src="https://www.googletagmanager.com/gtag/js?id=G-T97FXT0K1E"></script>
-      <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-T97FXT0K1E');
-      </script>
       <title>人孔蓋收集 · Listmap</title>
       <meta name="description" content="人孔蓋收集：用地圖釘點收集日本各市町村的原創人孔蓋圖樣，每枚都附設計理念——千代田區、橫濱市、京都市、大阪市、札幌市、廣島市、鹿兒島市。皆為人工智慧生成的原創圖樣，不是真實人孔蓋。">
       <link rel="canonical" href="https://ioksengtan.github.io/Listmap_v0d3/manhole.html">
@@ -40,11 +33,12 @@
       <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
       <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
       <link rel="stylesheet" href="css/header.css">
+      <link rel="stylesheet" href="css/map-split.css">
       <link rel="stylesheet" href="css/manhole.css">
       <script src="js/map-core.js"></script>
       <script src="js/manhole.js"></script>
    </head>
-   <body>
+   <body class="lm-map-split-page">
       <!-- 共用頁首 -->
       <header class="listmap-shared-header" data-lmsh-variant="map-stories">
          <div class="listmap-shared-header__inner">
@@ -84,22 +78,23 @@
          </div>
       </nav>
 
-      <main class="mh-wrap">
-         <section class="mh-intro">
-            <p class="mh-kicker">Listmap</p>
-            <h1>人孔蓋收集</h1>
-            <p class="mh-lead">日本有許多市町村把自己的故事鑄在人孔蓋上。這裡用同樣的概念，替每個鄉鎮設計一枚原創圖樣：做完一個，就在地圖上標一個釘點。</p>
-            <p class="mh-ai-note">人工智慧生成的原創圖樣，不是真實人孔蓋</p>
-            <p class="mh-count" id="mh-count" aria-live="polite"></p>
+      <main class="lm-map-split">
+         <section class="lm-map-split__map">
+            <div id="manhole-map" role="application" aria-label="人孔蓋收集地圖"></div>
          </section>
-
-         <h2 class="mh-section-title">地圖看收集 <small>點釘點看縮圖與設計理念，放大地圖會看到人孔蓋縮圖</small></h2>
-         <div id="manhole-map" role="application" aria-label="人孔蓋收集地圖"></div>
-
-         <h2 class="mh-section-title">全部人孔蓋 <small>每枚都有設計理念，按「在地圖上看」會飛到該鄉鎮</small></h2>
-         <div class="mh-grid" id="mh-grid"></div>
-
-         <p class="mh-hint">圖樣皆為人工智慧生成的原創設計，不是任何真實人孔蓋的描摹，也不含市徽、官方標誌或文字。鄉鎮中心座標出自維基資料（Wikidata）。</p>
+         <section class="lm-map-split__content mh-panel">
+            <header class="mh-intro">
+               <p class="mh-kicker">Listmap</p>
+               <h1>人孔蓋收集</h1>
+               <p class="mh-lead">日本有許多市町村把自己的故事鑄在人孔蓋上。這裡用同樣的概念，替每個鄉鎮設計一枚原創圖樣：做完一個，就在地圖上標一個釘點。</p>
+               <p class="mh-ai-note">人工智慧生成的原創圖樣，不是真實人孔蓋</p>
+               <p class="mh-count" id="mh-count" aria-live="polite"></p>
+            </header>
+            <h2 class="mh-section-title">地圖看收集 <small>點釘點看縮圖與設計理念，放大地圖會看到人孔蓋縮圖</small></h2>
+            <h2 class="mh-section-title">全部人孔蓋 <small>每枚都有設計理念，按「在地圖上看」會飛到該鄉鎮</small></h2>
+            <div class="mh-grid" id="mh-grid"></div>
+            <p class="mh-hint">圖樣皆為人工智慧生成的原創設計，不是任何真實人孔蓋的描摹，也不含市徽、官方標誌或文字。鄉鎮中心座標出自維基資料（Wikidata）。</p>
+         </section>
       </main>
 
       <!-- 放大看大圖 -->

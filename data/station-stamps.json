@@ -6,7 +6,7 @@
       "game_names": [
         "上野"
       ],
-      "region": "東京・台東",
+      "region": "東京・台東区",
       "coord": {
         "lat": 35.713433,
         "lng": 139.776725
@@ -26,7 +26,7 @@
         "東京（東海道線）",
         "東京（京葉線）"
       ],
-      "region": "東京・千代田",
+      "region": "東京・千代田区",
       "coord": {
         "lat": 35.681236,
         "lng": 139.767125
@@ -45,7 +45,7 @@
       "game_names": [
         "稲荷"
       ],
-      "region": "京都・伏見",
+      "region": "京都・京都市伏見区",
       "coord": {
         "lat": 34.966833,
         "lng": 135.77085
@@ -56,6 +56,272 @@
       "image": {
         "large": "images/station-stamps/inari/inari.webp",
         "thumb": "images/station-stamps/inari/inari-thumb.webp"
+      }
+    },
+    {
+      "slug": "hamamatsucho",
+      "name_zh": "浜松町",
+      "game_names": [
+        "浜松町"
+      ],
+      "region": "東京・港区",
+      "coord": {
+        "lat": 35.6554,
+        "lng": 139.7571
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q800873",
+      "blurb": "從浜松町往東京鐵塔的方向步行約 15 分鐘；戳章畫的是東京鐵塔、一座寺院風格的山門和銀杏葉，山門是示意畫，不是某一座寺院的實景。",
+      "alt": "柿色浜松町站戳章，圖案是東京鐵塔、示意山門和銀杏葉。",
+      "image": {
+        "large": "images/station-stamps/hamamatsucho/hamamatsucho.webp",
+        "thumb": "images/station-stamps/hamamatsucho/hamamatsucho-thumb.webp"
+      }
+    },
+    {
+      "slug": "kinshicho",
+      "name_zh": "錦糸町",
+      "game_names": [
+        "錦糸町"
+      ],
+      "region": "東京・墨田区",
+      "coord": {
+        "lat": 35.6967,
+        "lng": 139.8146
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q801017",
+      "blurb": "從錦糸町沿北斎通り往西走約 5 分鐘，路口就看得到晴空塔；戳章畫的是晴空塔、一座拱橋、屋形船和櫻花枝，水岸是示意畫，不是站前實景。",
+      "alt": "藍色錦糸町站戳章，圖案是晴空塔、拱橋、屋形船和櫻花。",
+      "image": {
+        "large": "images/station-stamps/kinshicho/kinshicho.webp",
+        "thumb": "images/station-stamps/kinshicho/kinshicho-thumb.webp"
+      }
+    },
+    {
+      "slug": "harajuku",
+      "name_zh": "原宿",
+      "game_names": [
+        "原宿"
+      ],
+      "region": "東京・渋谷区",
+      "coord": {
+        "lat": 35.6713,
+        "lng": 139.7027
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q800894",
+      "blurb": "從原宿往明治神宮走，戳章印的是穿過素木大鳥居、通向森林深處的碎石參道。",
+      "alt": "苔綠色原宿站戳章，圖案是素木大鳥居和兩旁高大樹林的參道。",
+      "image": {
+        "large": "images/station-stamps/harajuku/harajuku.webp",
+        "thumb": "images/station-stamps/harajuku/harajuku-thumb.webp"
+      }
+    },
+    {
+      "slug": "yokohama",
+      "name_zh": "横浜",
+      "game_names": [
+        "横浜"
+      ],
+      "region": "神奈川・横浜市西区",
+      "coord": {
+        "lat": 35.4655,
+        "lng": 139.6222
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q801658",
+      "blurb": "戳章畫的是横浜港區的景色：橫濱地標塔、摩天輪、紅磚倉庫和一艘老式帆船收進同一個圓框；畫面是把幾處地標集中的示意，帆船不是特定的船。",
+      "alt": "藍色横浜站戳章，圖案是港區的高樓、摩天輪、紅磚倉庫和帆船。",
+      "image": {
+        "large": "images/station-stamps/yokohama/yokohama.webp",
+        "thumb": "images/station-stamps/yokohama/yokohama-thumb.webp"
+      }
+    },
+    {
+      "slug": "osakajokoen",
+      "name_zh": "大阪城公園",
+      "game_names": [
+        "大阪城公園"
+      ],
+      "region": "大阪・大阪市中央区",
+      "coord": {
+        "lat": 34.6879,
+        "lng": 135.5344
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q1131304",
+      "blurb": "大阪城公園裡，天守立在高高的石垣上，護城河映著它的倒影，戳章也把兩旁的櫻花枝框了進來。",
+      "alt": "紫色大阪城公園站戳章，圖案是天守、石垣、護城河和櫻花。",
+      "image": {
+        "large": "images/station-stamps/osakajokoen/osakajokoen.webp",
+        "thumb": "images/station-stamps/osakajokoen/osakajokoen-thumb.webp"
+      }
+    },
+    {
+      "slug": "nijo",
+      "name_zh": "二条",
+      "game_names": [
+        "二条"
+      ],
+      "region": "京都・京都市中京区",
+      "coord": {
+        "lat": 35.0112,
+        "lng": 135.7418
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q1130699",
+      "blurb": "從二条站走去二条城，戳章印的是屋簷彎出曲線的大門，兩旁還有修剪過的松樹。",
+      "alt": "金茶色二条站戳章，圖案是屋簷彎曲的城門、御殿的屋頂和松樹。",
+      "image": {
+        "large": "images/station-stamps/nijo/nijo.webp",
+        "thumb": "images/station-stamps/nijo/nijo-thumb.webp"
+      }
+    },
+    {
+      "slug": "beppu",
+      "name_zh": "別府",
+      "game_names": [
+        "別府"
+      ],
+      "region": "大分・別府市",
+      "coord": {
+        "lat": 33.2795,
+        "lng": 131.5003
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q4890935",
+      "blurb": "別府的湯煙從屋頂和煙囪一柱柱升起，戳章把山、海和鐵塔一起罩在這片白煙後面。",
+      "alt": "水藍色別府站戳章，圖案是溫泉湯煙、鐵塔、山和海灣。",
+      "image": {
+        "large": "images/station-stamps/beppu/beppu.webp",
+        "thumb": "images/station-stamps/beppu/beppu-thumb.webp"
+      }
+    },
+    {
+      "slug": "urakami",
+      "name_zh": "浦上",
+      "game_names": [
+        "浦上"
+      ],
+      "region": "長崎・長崎市",
+      "coord": {
+        "lat": 32.7654,
+        "lng": 129.8633
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q5356132",
+      "blurb": "長崎的和平公園離浦上站步行約 15 分鐘，是為追悼原子彈爆炸的死難者、祈求和平而設；戳章以園中的噴泉、紙鶴和鴿子為靈感，畫的是示意圖，不是園內實景。",
+      "alt": "灰藍色浦上站戳章，圖案是公園的噴泉、紙鶴和鴿子（示意畫）。",
+      "image": {
+        "large": "images/station-stamps/urakami/urakami.webp",
+        "thumb": "images/station-stamps/urakami/urakami-thumb.webp"
+      }
+    },
+    {
+      "slug": "nishikokura",
+      "name_zh": "西小倉",
+      "game_names": [
+        "西小倉"
+      ],
+      "region": "福岡・北九州市小倉北区",
+      "coord": {
+        "lat": 33.8886,
+        "lng": 130.8741
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q5360805",
+      "blurb": "從西小倉站步行約 10 分鐘就到小倉城；戳章畫的是石垣上的天守，護城河邊一側垂柳、一側開著櫻花，天守是簡化的畫法，沒有畫出真正天守最上層外挑的「唐造り」特徵。",
+      "alt": "西小倉站戳章，圖案是簡化的小倉城天守、石垣、護城河、垂柳和櫻花。",
+      "image": {
+        "large": "images/station-stamps/nishikokura/nishikokura.webp",
+        "thumb": "images/station-stamps/nishikokura/nishikokura-thumb.webp"
+      }
+    },
+    {
+      "slug": "kagoshima",
+      "name_zh": "鹿児島",
+      "game_names": [
+        "鹿児島"
+      ],
+      "region": "鹿児島・鹿児島市",
+      "coord": {
+        "lat": 31.6023,
+        "lng": 130.5644
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q874167",
+      "blurb": "鹿児島灣對岸的櫻島冒著煙，戳章把火山、海邊的水族館和躍出水面的海豚印在一起。",
+      "alt": "青碧色鹿児島站戳章，圖案是冒煙的櫻島、海邊的水族館、海豚和棕櫚樹。",
+      "image": {
+        "large": "images/station-stamps/kagoshima/kagoshima.webp",
+        "thumb": "images/station-stamps/kagoshima/kagoshima-thumb.webp"
+      }
+    },
+    {
+      "slug": "kumamoto",
+      "name_zh": "熊本",
+      "game_names": [
+        "熊本"
+      ],
+      "region": "熊本・熊本市西区",
+      "coord": {
+        "lat": 32.7897,
+        "lng": 130.6887
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q969324",
+      "blurb": "戳章畫的是熊本城的天守和石垣，前景是一排町家風格的屋頂；這是示意畫，不是現況實景。",
+      "alt": "栗色熊本站戳章，圖案是天守、石垣和一排町家風格的街屋。",
+      "image": {
+        "large": "images/station-stamps/kumamoto/kumamoto.webp",
+        "thumb": "images/station-stamps/kumamoto/kumamoto-thumb.webp"
+      }
+    },
+    {
+      "slug": "sapporo",
+      "name_zh": "札幌",
+      "game_names": [
+        "札幌"
+      ],
+      "region": "北海道・札幌市北区",
+      "coord": {
+        "lat": 43.0684,
+        "lng": 141.35
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q801404",
+      "blurb": "札幌的時計台是白色木造的老建築，戳章把它、遠處的電視塔和滿開的花叢印在一起。",
+      "alt": "牡丹色札幌站戳章，圖案是木造的時計台、遠處的電視塔和花叢。",
+      "image": {
+        "large": "images/station-stamps/sapporo/sapporo.webp",
+        "thumb": "images/station-stamps/sapporo/sapporo-thumb.webp"
+      }
+    },
+    {
+      "slug": "sendai",
+      "name_zh": "仙台",
+      "game_names": [
+        "仙台"
+      ],
+      "region": "宮城・仙台市青葉区",
+      "coord": {
+        "lat": 38.2603,
+        "lng": 140.8828
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q801429",
+      "blurb": "戳章畫的是仙台的櫸樹林蔭道和玻璃立面的媒體中心（せんだいメディアテーク），透出樓內彎曲的鋼管柱；建築比例是示意，不是實景。",
+      "alt": "若竹綠色仙台站戳章，圖案是櫸樹林蔭道和透出彎曲管柱的玻璃建築。",
+      "image": {
+        "large": "images/station-stamps/sendai/sendai.webp",
+        "thumb": "images/station-stamps/sendai/sendai-thumb.webp"
+      }
+    },
+    {
+      "slug": "hiroshima",
+      "name_zh": "広島",
+      "game_names": [
+        "広島"
+      ],
+      "region": "広島・広島市南区",
+      "coord": {
+        "lat": 34.3976,
+        "lng": 132.4757
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q576459",
+      "blurb": "広島的和平紀念公園，是為追悼原子彈爆炸的死難者、祈求和平而設；戳章以公園裡的和平紀念資料館本館、噴泉和紙鶴為靈感，畫的是示意圖，不是園內實景。",
+      "alt": "鳩羽色広島站戳章，圖案是列柱建築、噴水池、紙鶴和飛起的鴿子（示意畫）。",
+      "image": {
+        "large": "images/station-stamps/hiroshima/hiroshima.webp",
+        "thumb": "images/station-stamps/hiroshima/hiroshima-thumb.webp"
       }
     }
   ]

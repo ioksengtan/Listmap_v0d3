@@ -266,3 +266,37 @@ body {
 @media (min-width: 1000px) {
   .mh-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* 分割版面：內文欄在地圖右側（手機在下方），對齊 blog.html 比例。 */
+body.lm-map-split-page .mh-panel {
+  padding: 12px 16px 16px;
+}
+body.lm-map-split-page .mh-intro {
+  text-align: left;
+  margin: 0 0 10px;
+}
+body.lm-map-split-page .mh-intro h1 {
+  font-size: 1.4rem;
+  margin: 0 0 6px;
+}
+body.lm-map-split-page .mh-lead {
+  margin: 0;
+  font-size: .92rem;
+}
+body.lm-map-split-page .mh-section-title {
+  margin: 10px 0 8px;
+  font-size: 1.05rem;
+}
+body.lm-map-split-page .mh-grid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+@media (min-width: 768px) {
+  body.lm-map-split-page .mh-grid {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+}
+@media (min-width: 1000px) {
+  body.lm-map-split-page .mh-grid {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+}

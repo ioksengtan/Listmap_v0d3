@@ -1,15 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
    <head>
+      <script data-goatcounter="https://ioksengtan.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
       <meta charset="utf-8">
-      <!-- Google tag (gtag.js) -->
-      <script async src="https://www.googletagmanager.com/gtag/js?id=G-T97FXT0K1E"></script>
-      <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-T97FXT0K1E');
-      </script>
       <title>城市繪本集 · Listmap</title>
       <meta name="description" content="城市繪本集：用世界地圖釘點與翻頁繪本，看十一座城市的手繪風插畫——倫敦、台北、高雄、里斯本、墨西哥城、馬拉喀什、布宜諾斯艾利斯、河內、雷克雅維克、雪梨、齋浦爾。皆為人工智慧繪製插畫，非實地寫生。">
       <link rel="canonical" href="https://ioksengtan.github.io/Listmap_v0d3/storybook.html">
@@ -40,12 +33,13 @@
       <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
       <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
       <link rel="stylesheet" href="css/header.css">
+      <link rel="stylesheet" href="css/map-split.css">
       <link rel="stylesheet" href="css/storybook.css">
       <script src="js/map-core.js"></script>
       <script src="js/collection-data.js"></script>
       <script src="js/storybook.js"></script>
    </head>
-   <body>
+   <body class="lm-map-split-page">
       <!-- 共用頁首 -->
       <header class="listmap-shared-header" data-lmsh-variant="map-stories">
          <div class="listmap-shared-header__inner">
@@ -85,29 +79,31 @@
          </div>
       </nav>
 
-      <main class="sb-wrap">
-         <section class="sb-intro">
-            <p class="sb-kicker">Listmap</p>
-            <h1>城市繪本集</h1>
-            <p class="sb-lead">在地圖上點一座城市看它的插畫，或往下翻一頁一頁的繪本。每張都是手繪風格的城市街景。</p>
-            <p class="sb-ai-note">人工智慧繪製插畫，非實地寫生</p>
+      <main class="lm-map-split">
+         <section class="lm-map-split__map">
+            <div id="storybook-map" role="application" aria-label="城市繪本世界地圖"></div>
          </section>
-
-         <h2 class="sb-section-title">地圖看城市 <small>點釘點看縮圖與短文，再放大看大圖</small></h2>
-         <div id="storybook-map" role="application" aria-label="城市繪本世界地圖"></div>
-
-         <h2 class="sb-section-title">翻頁看繪本 <small>電腦用鍵盤左右鍵，手機左右滑動</small></h2>
-         <div class="sb-book">
-            <div class="sb-viewport" id="sb-viewport">
-               <div class="sb-track" id="sb-track"></div>
+         <section class="lm-map-split__content sb-panel">
+            <header class="sb-intro">
+               <p class="sb-kicker">Listmap</p>
+               <h1>城市繪本集</h1>
+               <p class="sb-lead">在地圖上點一座城市看它的插畫，或往下翻一頁一頁的繪本。每張都是手繪風格的城市街景。</p>
+               <p class="sb-ai-note">人工智慧繪製插畫，非實地寫生</p>
+            </header>
+            <h2 class="sb-section-title">地圖看城市 <small>點釘點看縮圖與短文，再放大看大圖</small></h2>
+            <h2 class="sb-section-title">翻頁看繪本 <small>電腦用鍵盤左右鍵，手機左右滑動</small></h2>
+            <div class="sb-book">
+               <div class="sb-viewport" id="sb-viewport">
+                  <div class="sb-track" id="sb-track"></div>
+               </div>
+               <div class="sb-controls">
+                  <button type="button" class="sb-nav" id="sb-prev" aria-label="上一頁">‹</button>
+                  <span class="sb-counter" id="sb-counter">–</span>
+                  <button type="button" class="sb-nav" id="sb-next" aria-label="下一頁">›</button>
+               </div>
+               <p class="sb-hint">每一頁都是人工智慧繪製插畫，非實地寫生。</p>
             </div>
-            <div class="sb-controls">
-               <button type="button" class="sb-nav" id="sb-prev" aria-label="上一頁">‹</button>
-               <span class="sb-counter" id="sb-counter">–</span>
-               <button type="button" class="sb-nav" id="sb-next" aria-label="下一頁">›</button>
-            </div>
-            <p class="sb-hint">每一頁都是人工智慧繪製插畫，非實地寫生。</p>
-         </div>
+         </section>
       </main>
 
       <!-- 放大看大圖 -->

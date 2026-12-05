@@ -46,6 +46,7 @@
   /* ---------- Map ---------- */
   function buildMap(cities) {
     var map = window.ListmapMapCore.createMap('storybook-map', { center: [20, 5], zoom: 2 });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { map.invalidateSize(); }); });
     // 允許 1/4 級縮放：fitBounds 在 390px 窄螢幕才挑得到剛好框住全部城市的倍率，
     // 不會因整數縮放放不下而跳到世界圖重複的 zoom 0。
     map.options.zoomSnap = 0.25;
@@ -156,8 +157,8 @@
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
-        if (hasFlown) map.invalidateSize();
-        else fitAllPins();
+        map.invalidateSize();
+        if (!hasFlown) fitAllPins();
       }, 150);
     });
 

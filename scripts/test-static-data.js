@@ -1652,10 +1652,10 @@ assert(indexHtml.includes('data-lang="en"'), 'homepage language switcher');
 assert(indexJs.includes('ListmapI18n'), 'index.js uses ListmapI18n');
 assert(indexJs.includes('invalidateSize'), 'homepage language switch invalidateSize');
 
-const GA_MEASUREMENT_ID = 'G-T97FXT0K1E';
+const GOATCOUNTER_SNIPPET = '<script data-goatcounter="https://ioksengtan.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>';
 [['index.html', indexHtml], ['blog.html', blogHtml], ['about.html', aboutHtml]].forEach(([name, html]) => {
-  assert(html.includes('googletagmanager.com/gtag/js?id=' + GA_MEASUREMENT_ID), name + ' loads gtag.js with the GA4 measurement id');
-  assert(html.includes("gtag('config', '" + GA_MEASUREMENT_ID + "')"), name + ' configures gtag with the GA4 measurement id');
+  assert(html.includes(GOATCOUNTER_SNIPPET), name + ' includes the official GoatCounter snippet verbatim');
+  assert(!/googletagmanager|google-analytics|gtag\(/.test(html), name + ' must not load Google Analytics (cookie-less GoatCounter only)');
 });
 
 const {

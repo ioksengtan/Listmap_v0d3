@@ -1,0 +1,226 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #f3f6f4;
+  color: #172c24;
+  font: 16px/1.65 "Source Sans 3", "Noto Sans TC", system-ui, sans-serif;
+}
+
+.df-wrap {
+  width: min(100%, 1240px);
+  margin: 0 auto;
+  padding: 28px clamp(16px, 4vw, 48px) 48px;
+  overflow-wrap: anywhere;
+}
+
+.df-intro h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 5vw, 3rem);
+  line-height: 1.2;
+}
+
+.df-lead {
+  max-width: 42rem;
+  margin: 10px 0 18px;
+  color: #455b51;
+}
+
+.df-datebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.df-btn,
+.df-datebar select {
+  min-height: 44px;
+  padding: 5px 10px;
+  border: 1px solid #a6b9af;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f5f4a;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.df-datebar select { max-width: 100%; }
+.df-btn:disabled,
+.df-datebar select:disabled {
+  border-color: #cdd8d1;
+  background: #e8eeea;
+  color: #52665c;
+  cursor: default;
+}
+.df-btn:not(:disabled):hover { background: #deede5; }
+
+.df-wrap :focus-visible {
+  outline: 3px solid #0b6e99;
+  outline-offset: 2px;
+}
+
+.df-date-heading { margin: 12px 0; font-weight: 700; }
+
+.df-notice {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid #a16207;
+  background: #fcf2dd;
+}
+
+.df-layout {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+#df-map {
+  height: 40vh;
+  min-height: 230px;
+  overflow: hidden;
+  border: 1px solid #a6b9af;
+  border-radius: 12px;
+  background: #dce5e0;
+}
+
+.df-pin,
+.df-item__num {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+}
+
+.df-pin {
+  width: 28px;
+  height: 28px;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 5px #172c2470;
+  font-size: 14px;
+}
+
+.df-pin-wrap.is-active .df-pin { outline: 3px solid #172c24; }
+
+.df-popup__rank,
+.df-popup__title { display: block; }
+.df-popup__title { font-size: 14px; }
+
+.df-list,
+.df-sources__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.df-list { display: grid; gap: 12px; }
+
+.df-item {
+  min-width: 0;
+  border: 1px solid #cbd8d0;
+  border-left: 4px solid var(--df-cat);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.df-item:hover { background: #f7faf8; }
+.df-item.is-active {
+  background: #e5f2eb;
+  outline: 1px solid #398064;
+}
+
+.df-item__main {
+  display: block;
+  width: 100%;
+  padding: 14px 16px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  font: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.df-item__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.df-item__cat { color: var(--df-cat); font-weight: 700; }
+
+.df-item__title {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.df-item__summary,
+.df-item__meta { display: block; }
+.df-item__summary { margin-bottom: 8px; }
+
+.df-item__meta,
+.df-sources {
+  color: #455b51;
+  font-size: .92rem;
+}
+
+.df-item__label {
+  margin-right: .55em;
+  color: #172c24;
+  font-weight: 700;
+}
+
+.df-sources { padding: 0 16px 13px; }
+.df-sources__list { margin-top: 3px; }
+.df-source + .df-source { margin-top: 3px; }
+.df-source__type {
+  margin-right: .55em;
+  padding: 0 .4em;
+  border-radius: 4px;
+  background: #e8eeea;
+}
+
+.df-wrap a { color: #1f5f4a; text-underline-offset: 3px; }
+
+.df-footer {
+  display: grid;
+  gap: 16px 24px;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid #a6b9af;
+  color: #455b51;
+  font-size: .95rem;
+}
+
+.df-footer h2 { margin: 0 0 3px; color: #172c24; font-size: 1rem; }
+.df-footer p { margin: 0; }
+
+.df-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 800px) {
+  .df-layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; }
+  .df-map-col { position: sticky; top: 16px; }
+  #df-map { height: clamp(400px, 66vh, 650px); }
+  .df-footer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -1,0 +1,179 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-05-1",
+      "category": "technology",
+      "title": "台積電鳳凰城第五期擴建動土，公司說美國投資承諾仍為 2,650 億美元",
+      "summary": "台積電在 12 月 4 日（美國當地時間）於亞利桑那州鳳凰城北部，為第五期工程舉行動土典禮，並宣布南方廠區的整體規劃。台積電新聞稿稱這是規模達數千億美元、美國史上最大的外國直接投資案；美國總統與蘋果執行董事長、超微、博通、高通的高階主管出席。美聯社報導，美國總統在台上說台積電將投資 3,650 億美元，公司隨後澄清美國投資承諾仍是夏季公布的 2,650 億美元，並未增加。",
+      "place": {
+        "name": "美國亞利桑那州鳳凰城・台積電亞利桑那廠區",
+        "lat": 33.78,
+        "lng": -112.16,
+        "precision": "site"
+      },
+      "eventDate": "2026-12-04",
+      "eventDateNote": "典禮在美國當地時間 12 月 4 日舉行，台北時間 12 月 5 日清晨有報導",
+      "sources": [
+        {
+          "name": "台積電新聞稿：TSMC Celebrates Continued U.S. Expansion",
+          "url": "https://pr.tsmc.com/english/news/3358",
+          "type": "official"
+        },
+        {
+          "name": "美聯社",
+          "url": "https://apnews.com/article/trump-tsmc-arizona-jensen-huang-nvidia-66ca03be56e2b6c5606e1bb82b4d3b06",
+          "type": "wire"
+        },
+        {
+          "name": "中央通訊社（聯合新聞網）",
+          "url": "https://udn.com/news/story/6811/9921567",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-05-2",
+      "category": "economy",
+      "title": "世界經濟論壇董事會一致決議向拉加德提出主席職位",
+      "summary": "舉辦達沃斯年會的世界經濟論壇，12 月 4 日宣布董事會一致決議，向現任歐洲中央銀行總裁拉加德提出董事會主席職位，預計 3 月下半月就任，確切日期未定，並須經歐洲中央銀行倫理委員會評估。據美聯社報導，拉加德在內部備忘錄說還待管理委員會核准；歐洲中央銀行 10 月 29 日已公布她將在 2027 年 2 月 7 日卸任，美聯社寫這比原定任期提早約九個月。",
+      "place": {
+        "name": "瑞士日內瓦州科洛尼・世界經濟論壇總部",
+        "lat": 46.2252,
+        "lng": 6.1919,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-04",
+      "sources": [
+        {
+          "name": "世界經濟論壇新聞稿",
+          "url": "https://www.weforum.org/media/christine-lagarde-wef-chair-world-economic-forum",
+          "type": "official"
+        },
+        {
+          "name": "歐洲中央銀行新聞稿：拉加德將於 2027 年 2 月 7 日卸任",
+          "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr261029~abbb6dc64b.en.html",
+          "type": "official"
+        },
+        {
+          "name": "美聯社",
+          "url": "https://apnews.com/article/christine-lagarde-world-economic-forum-switzerland-ecb-fb46298e6778b85c45fcd6315525a5d5",
+          "type": "wire"
+        },
+        {
+          "name": "海峽時報當日重點摘要",
+          "url": "https://www.straitstimes.com/world/while-you-were-sleeping-5-stories-you-might-have-missed-dec-5-2026",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-05-3",
+      "category": "security",
+      "title": "巴基斯坦雷科迪克銅金礦營地遭武裝攻擊，包括外國人在內多人被挾持",
+      "summary": "俾路支省政府 12 月 5 日表示，武裝分子攻擊查蓋縣雷科迪克銅金礦的營地，挾持數人，包括外國人，安全部隊正在行動。武裝組織「俾路支解放陣線」聲稱發動這次攻擊，並稱已殺害逾 50 人；一名未具名軍方官員向路透社說沒有平民或外國人傷亡、被挾持者三到四人，雙方說法均未獨立查證。礦業公司巴里克證實攻擊發生；澳洲外交貿易部向法新社說，至少兩名澳洲人被挾持。",
+      "place": {
+        "name": "巴基斯坦俾路支省查蓋縣・雷科迪克（Reko Diq）銅金礦區",
+        "lat": 28.9708,
+        "lng": 62.4333,
+        "precision": "region"
+      },
+      "eventDate": "2026-12-05",
+      "eventDateNote": "資訊截至台北時間 2026 年 12 月 5 日 13:12，局勢仍在變化",
+      "sources": [
+        {
+          "name": "巴里克礦業公司聲明（2026-12-04，多倫多）",
+          "url": "https://www.barrick.com/English/news/news-details/2026/barrick-confirms-security-incident-at-reko-diq-project-in-pakistan/default.aspx",
+          "type": "official"
+        },
+        {
+          "name": "法新社（轉載於阿拉伯新聞）",
+          "url": "https://www.arabnews.com/world/militants-take-hostages-in-pakistan-mining-camp-attack-3015292",
+          "type": "wire"
+        },
+        {
+          "name": "巴基斯坦新聞報（The News）",
+          "url": "https://www.thenews.pk/story/1452585-militants-storm-reko-diq-mining-camp-in-balochistan-take-foreign-nationals-hostage",
+          "type": "media"
+        },
+        {
+          "name": "印度新聞十八頻道（News18）",
+          "url": "https://www.news18.com/world/pakistan-reko-diq-attack-mining-camp-attack-death-toll-hostages-baloch-militants-claim-responsibility-ws-l-10453629.html",
+          "type": "media"
+        },
+        {
+          "name": "法新社（轉載於澳洲特殊廣播服務）",
+          "url": "https://www.sbs.com.au/news/article/australians-hostage-mining-site-pakistan/ito8connq",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-05-4",
+      "category": "security",
+      "title": "烏克蘭官員說俄軍彈道飛彈攻擊基輔，至少兩人死亡",
+      "summary": "據基輔市官員與烏克蘭緊急服務單位說法，俄軍 12 月 4 日晚間以彈道飛彈攻擊基輔，至少兩人死亡，東岸第聶伯區多處民宅受損；基輔市長說當晚全市累計 17 人受傷（路透社稍早報導為 11 至 12 人）。路透社指出，烏克蘭與俄羅斯都說自己不攻擊民用目標；截至台北時間 2026 年 12 月 5 日 13:12，未查到俄方針對這次攻擊的專門說明。",
+      "place": {
+        "name": "烏克蘭基輔・東岸第聶伯區（Dniprovskyi）",
+        "lat": 50.4564,
+        "lng": 30.5837,
+        "precision": "district"
+      },
+      "eventDate": "2026-12-04",
+      "eventDateNote": "資訊截至台北時間 2026 年 12 月 5 日 13:12；受傷人數依基輔獨立報當日清晨更新版",
+      "sources": [
+        {
+          "name": "基輔獨立報",
+          "url": "https://kyivindependent.com/ballistic-missiles-slam-kyiv-after-air-raid-alarms-sound/",
+          "type": "media"
+        },
+        {
+          "name": "烏克蘭真理報",
+          "url": "https://www.pravda.com.ua/eng/news/2026/12/04/8066136/",
+          "type": "media"
+        },
+        {
+          "name": "路透社（轉載於雅虎英國）",
+          "url": "https://uk.news.yahoo.com/russian-attack-capital-ballistic-missiles-194424380.html",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-05-5",
+      "category": "diplomacy",
+      "title": "伊朗總統在經濟合作組織峰會上表示仍願與美國對話",
+      "summary": "伊朗總統佩澤希齊揚 12 月 4 日在德黑蘭出席第 18 屆經濟合作組織峰會。據他在會上的說法，伊朗仍願意與美國展開對話，並堅持以和平方式處理衝突，同時保留自衛權利；他也說，過去談判期間伊朗曾三度遭到攻擊；同一場峰會上，巴基斯坦總理再度呼籲美國與伊朗到伊斯蘭瑪巴德談判。福斯新聞報導，美國總統同日對重啟談判持保留態度。",
+      "place": {
+        "name": "伊朗德黑蘭（地點標在首都，代表伊朗政府的表態）",
+        "lat": 35.6893,
+        "lng": 51.3896,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-04",
+      "sources": [
+        {
+          "name": "路透社（轉載於 Investing.com）",
+          "url": "https://www.investing.com/news/commodities-news/iranian-president-says-iran-is-ready-for-dialogue-with-us-5067672",
+          "type": "wire"
+        },
+        {
+          "name": "路透社（轉載於印度電訊報）",
+          "url": "https://www.telegraphindia.com/world/iran-ready-for-dialogue-with-us-as-pakistan-offers-to-host-fresh-talks-in-islamabad/cid/2192787",
+          "type": "wire"
+        },
+        {
+          "name": "福斯新聞",
+          "url": "https://www.foxnews.com/politics/iranian-president-says-tehran-welcomes-us-talks-wants-peaceful-resolution-months-fighting",
+          "type": "media"
+        }
+      ]
+    }
+  ]
+}

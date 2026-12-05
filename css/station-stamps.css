@@ -1,34 +1,73 @@
-.stamps-layout {
-  display: grid;
-  gap: 20px;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-}
-
-@media (min-width: 768px) {
-  .stamps-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-}
-
 #stamps-map {
-  height: clamp(340px, 55vh, 520px);
-  border: 1px solid #e3d4b4;
-  border-radius: 14px;
   background: #eef3f6;
 }
 
-#stamps-overview { margin-top: 8px; }
-.stamps-layout .sb-btn { min-height: 44px; }
-.stamps-layout .sb-btn:disabled { opacity: .5; cursor: default; }
+.stamps-panel {
+  padding: 10px 14px 12px;
+}
+
+.stamps-intro {
+  text-align: left;
+  margin: 0 0 8px;
+  flex-shrink: 0;
+}
+.stamps-intro h1 {
+  font-size: 1.25rem;
+  margin: 0 0 4px;
+}
+.stamps-intro .sb-lead {
+  margin: 0;
+  font-size: .92rem;
+}
+.stamps-intro .sb-ai-note {
+  margin-top: 6px;
+}
+
+#stamps-status { margin: 0 0 8px; flex-shrink: 0; }
+
+.lm-map-split__map-btn.sb-btn { min-height: 44px; }
+.lm-map-split__map-btn.sb-btn:disabled { opacity: .5; cursor: default; }
+.stamps-panel .sb-btn { min-height: 44px; }
+.stamps-panel .sb-btn:disabled { opacity: .5; cursor: default; }
 
 .stamps-book {
-  padding: 16px;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 8px;
   border: 1px solid #e3d4b4;
   border-radius: 14px;
   background: #fff;
+  overflow: hidden;
+}
+
+.stamps-book .sb-figure {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.stamps-book .sb-figure figcaption {
+  flex-shrink: 0;
+  margin-top: 6px;
+}
+
+.stamps-book .sb-controls {
+  flex-shrink: 0;
+  margin-top: 8px;
 }
 
 #stamps-enlarge {
-  display: block;
+  flex: 1 1 auto;
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   border: 0;
   padding: 0;
@@ -39,14 +78,21 @@
 
 #stamps-image {
   display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
   aspect-ratio: 1;
   object-fit: contain;
   background: #fff;
   box-shadow: none;
 }
 
-#stamps-name { margin: 0; font-size: 1.35rem; }
-#stamps-region { margin: 4px 0; color: #635a4e; }
+#stamps-name { margin: 0; font-size: 1.15rem; }
+#stamps-region { margin: 2px 0; color: #635a4e; }
+.stamps-book .sb-blurb { margin: 4px auto; }
+.stamps-book .sb-ai-note { margin-top: 4px; }
+.stamps-book .sb-storylink { margin-top: 4px; }
 
 .stamps-marker .sb-label { left: 8px; }
 .stamps-marker--above .sb-label { top: -10px; }
@@ -81,3 +127,47 @@
 #stamps-dialog img { display: block; max-width: 100%; max-height: 76vh; object-fit: contain; }
 
 .stamps-marker:focus-visible .sb-label { outline: 2px solid #7a4a16; outline-offset: 2px; }
+
+/* Far-out view: fan out the labels of nearby stations so each pin stays tappable. */
+.stamps-map--wide .stamps-marker .sb-label { left: 14px; font-size: 11px; line-height: 16px; padding-inline: 6px; }
+.stamps-map--wide .stamps-label-ueno .sb-label,
+.stamps-map--wide .stamps-label-kinshicho .sb-label,
+.stamps-map--wide .stamps-label-tokyo .sb-label,
+.stamps-map--wide .stamps-label-harajuku .sb-label,
+.stamps-map--wide .stamps-label-hamamatsucho .sb-label,
+.stamps-map--wide .stamps-label-yokohama .sb-label { left: 36px; }
+.stamps-map--wide .stamps-label-ueno .sb-label { top: -50px; }
+.stamps-map--wide .stamps-label-kinshicho .sb-label { top: -31px; }
+.stamps-map--wide .stamps-label-tokyo .sb-label { top: -12px; }
+.stamps-map--wide .stamps-label-harajuku .sb-label { top: 7px; }
+.stamps-map--wide .stamps-label-hamamatsucho .sb-label { top: 26px; }
+.stamps-map--wide .stamps-label-yokohama .sb-label { top: 48px; }
+.stamps-map--wide .stamps-label-nijo .sb-label { top: -38px; }
+.stamps-map--wide .stamps-label-inari .sb-label { top: -18px; }
+.stamps-map--wide .stamps-label-osakajokoen .sb-label { top: 12px; }
+.stamps-map--wide .stamps-label-hiroshima .sb-label { top: -4px; }
+.stamps-map--wide .stamps-label-nishikokura .sb-label { left: -14px; top: -22px; transform: translateX(-100%); }
+.stamps-map--wide .stamps-label-urakami .sb-label { left: -14px; top: -2px; transform: translateX(-100%); }
+.stamps-map--wide .stamps-label-beppu .sb-label { top: -46px; }
+.stamps-map--wide .stamps-label-kumamoto .sb-label { top: -4px; }
+.stamps-map--wide .stamps-label-kagoshima .sb-label { top: 16px; }
+.stamps-map--wide .stamps-label-sendai .sb-label { top: -42px; }
+
+/* Clear Hiroshima's pin and label at zoom 5. */
+.stamps-map--zoom-5 .stamps-label-beppu .sb-label { top: -76px; }
+
+@media (max-width: 767.98px) {
+  .stamps-book {
+    flex: 0 0 auto;
+    overflow: visible;
+    height: auto;
+  }
+  #stamps-enlarge {
+    flex: 0 0 auto;
+    min-height: 180px;
+  }
+  #stamps-image {
+    width: min(100%, 220px);
+    max-height: none;
+  }
+}

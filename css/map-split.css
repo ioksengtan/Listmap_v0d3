@@ -1,0 +1,92 @@
+/* 共用地圖／內文分割：對齊 blog.html 的左右（桌面）與上下（手機）比例。
+   僅在 body.lm-map-split-page 生效，避免影響故事頁或其他頁面。
+   寬度比跟 blog.html 一樣，兩個欄位各 flex: 1 0 0%。
+   手機（max-width: 767.98px）地圖占分割區 42% 高度，與 blog.html 相同。
+   地圖欄在分割區內吃滿高度，不複製 blog.html 裡 #map { height: 90%; } 留下的空隙。 */
+
+html:has(> body.lm-map-split-page),
+body.lm-map-split-page {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+body.lm-map-split-page {
+  display: flex;
+  flex-direction: column;
+}
+
+body.lm-map-split-page > .listmap-shared-header,
+body.lm-map-split-page > .navbar {
+  flex-shrink: 0;
+}
+
+body.lm-map-split-page > .lm-map-split {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+
+.lm-map-split__map,
+.lm-map-split__content {
+  flex: 1 0 0%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.lm-map-split__map {
+  position: relative;
+  height: auto;
+}
+
+.lm-map-split__content {
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  height: auto;
+}
+
+body.lm-map-split-page .lm-map-split__map #stamps-map,
+body.lm-map-split-page .lm-map-split__map #manhole-map,
+body.lm-map-split-page .lm-map-split__map #storybook-map {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 0;
+  border: 0;
+}
+
+.lm-map-split__map-btn {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 1000;
+}
+
+@media (max-width: 767.98px) {
+  body.lm-map-split-page > .lm-map-split {
+    flex-direction: column;
+  }
+
+  body.lm-map-split-page > .lm-map-split > .lm-map-split__map {
+    width: 100%;
+    max-width: 100%;
+    height: 42%;
+    flex: 0 0 42%;
+  }
+
+  body.lm-map-split-page > .lm-map-split > .lm-map-split__content {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
