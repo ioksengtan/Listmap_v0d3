@@ -24,10 +24,12 @@
   var FLY_ZOOM = { site: 12, building: 13, district: 11, city: 9, region: 6 };
   var WEEKDAY = ['日', '一', '二', '三', '四', '五', '六'];
 
-  var state = { index: null, date: null, items: [], markers: {}, active: null, flying: false, requestId: 0 };
+  var state = { index: null, date: null, items: [], markers: {}, active: null, flying: false, requestId: 0, followArmed: false, followPaused: false, ignoreScroll: false };
   var map = null;
   var markerLayer = null;
   var finishFlight = null;
+  var followObserver = null;
+  var followRaf = 0;
   var els = {};
 
   function $(id) { return document.getElementById(id); }
@@ -100,14 +102,37 @@
   }
 
   /* ---------- 地圖 ---------- */
+  function isDesktop() {
+    return window.matchMedia('(min-width: 800px)').matches;
+  }
+
+  function syncWheelZoom() {
+    if (!map) return;
+    if (isDesktop()) map.scrollWheelZoom.enable();
+    else map.scrollWheelZoom.disable();
+  }
+
   function initMap() {
-    map = L.map('df-map', { worldCopyJump: false, zoomSnap: 0.5, minZoom: 0, scrollWheelZoom: false });
+    // 電腦：滑鼠在地圖上滾輪可縮放。窄螢幕關閉滾輪縮放，避免把頁面捲動困在地圖裡；觸控拖移／縮放維持 Leaflet 預設。
+    map = L.map('df-map', { worldCopyJump: false, zoomSnap: 0.5, minZoom: 0, scrollWheelZoom: isDesktop() });
     L.tileLayer(TILE_URL, {
       maxZoom: 18,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
     map.setView([20, 20], 1);
     markerLayer = L.layerGroup().addTo(map);
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(min-width: 800px)');
+      if (mq.addEventListener) mq.addEventListener('change', syncWheelZoom);
+      else if (mq.addListener) mq.addListener(syncWheelZoom);
+    }
+  }
+
+  function mapIsVisible() {
+    var box = $('df-map');
+    if (!box) return false;
+    var r = box.getBoundingClientRect();
+    return r.bottom > 0 && r.top < (window.innerHeight || 0) && r.width > 0 && r.height > 0;
   }
 
   function pinIcon(item) {
@@ -244,17 +269,150 @@
     map.stop();
   }
 
+  function teardownFollow() {
+    if (followObserver) {
+      followObserver.disconnect();
+      followObserver = null;
+    }
+    if (followRaf) {
+      cancelAnimationFrame(followRaf);
+      followRaf = 0;
+    }
+  }
+
+  function setupFollow() {
+    teardownFollow();
+    if (!els.list || typeof IntersectionObserver === 'undefined') return;
+    followObserver = new IntersectionObserver(onFollowIntersect, {
+      root: null,
+      rootMargin: '-20% 0px -50% 0px',
+      threshold: [0, 0.25, 0.5, 0.75, 1]
+    });
+    Array.prototype.forEach.call(els.list.children, function (li) {
+      followObserver.observe(li);
+    });
+  }
+
+  function resetFollow() {
+    teardownFollow();
+    state.followArmed = false;
+    state.followPaused = false;
+    state.ignoreScroll = false;
+  }
+
+  function readingRank() {
+    var items = els.list ? els.list.children : [];
+    if (!items.length) return null;
+    var line = (window.innerHeight || 0) * 0.35;
+    var best = null;
+    var bestDist = Infinity;
+    for (var i = 0; i < items.length; i++) {
+      var rect = items[i].getBoundingClientRect();
+      if (rect.bottom <= 0 || rect.top >= (window.innerHeight || 0)) continue;
+      var dist = Math.abs(rect.top - line);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = Number(items[i].getAttribute('data-rank'));
+      }
+    }
+    return best;
+  }
+
+  function openItemPopup(item, marker) {
+    var target = marker.getLatLng();
+    L.popup({ autoPan: false, className: 'df-leaflet-popup', offset: [0, -14], maxWidth: 240 })
+      .setLatLng(target)
+      .setContent(popupContent(item))
+      .openOn(map);
+  }
+
+  var inFollowTo = false;
+
+  function followTo(rank) {
+    var item = state.items.find(function (it) { return it.rank === rank; });
+    var marker = state.markers[rank];
+    if (!item || !marker || inFollowTo) return;
+    var same = state.active === rank;
+    inFollowTo = true;
+    state.active = rank;
+    highlight(rank);
+    try {
+      if (!map || !mapIsVisible()) return;
+      var target = marker.getLatLng();
+      var zoom = map.getZoom();
+      var already = map.getCenter().equals(target, 1e-6) && map.getZoom() === zoom;
+      if (same && already) {
+        openItemPopup(item, marker);
+        return;
+      }
+      var animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      stopFlight();
+      map.closePopup();
+      if (already || !animate) {
+        map.setView(target, zoom, { animate: false });
+        openItemPopup(item, marker);
+        return;
+      }
+      state.flying = true;
+      finishFlight = function () {
+        map.off('moveend', finishFlight);
+        finishFlight = null;
+        state.flying = false;
+        openItemPopup(item, marker);
+        pickAndFollow();
+      };
+      map.on('moveend', finishFlight);
+      map.setView(target, zoom, { animate: animate, duration: 0.5 });
+    } finally {
+      inFollowTo = false;
+    }
+  }
+
+  function pickAndFollow() {
+    if (!state.followArmed || state.followPaused || state.flying || state.ignoreScroll) return;
+    var rank = readingRank();
+    if (rank) followTo(rank);
+  }
+
+  function onFollowIntersect() {
+    pickAndFollow();
+  }
+
+  function onWindowScroll() {
+    if (state.ignoreScroll) return;
+    state.followPaused = false;
+    state.followArmed = true;
+    if (followRaf) return;
+    followRaf = requestAnimationFrame(function () {
+      followRaf = 0;
+      pickAndFollow();
+    });
+  }
+
+  function pauseFollowForSelect() {
+    state.followPaused = true;
+    state.ignoreScroll = true;
+    if (followRaf) {
+      cancelAnimationFrame(followRaf);
+      followRaf = 0;
+    }
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { state.ignoreScroll = false; });
+    });
+  }
+
   function select(rank, from) {
     var item = state.items.find(function (it) { return it.rank === rank; });
     var marker = state.markers[rank];
     if (!item || !marker) return;
 
+    pauseFollowForSelect();
     stopFlight();
     state.active = rank;
     highlight(rank);
     if (from === 'list' && $('df-map').getBoundingClientRect().bottom <= 0) {
       $('df-map').scrollIntoView({ block: 'start' });
-    } else if (from === 'map' && window.matchMedia('(min-width: 800px)').matches) {
+    } else if (from === 'map' && isDesktop()) {
       els.list.children[rank - 1].scrollIntoView({ block: 'nearest' });
     }
 
@@ -267,10 +425,7 @@
       map.off('moveend', finishFlight);
       finishFlight = null;
       state.flying = false;
-      L.popup({ autoPan: false, className: 'df-leaflet-popup', offset: [0, -14], maxWidth: 240 })
-        .setLatLng(target)
-        .setContent(popupContent(item))
-        .openOn(map);
+      openItemPopup(item, marker);
     };
     map.on('moveend', finishFlight);
     map.flyTo(target, zoom, { animate: animate, duration: 1.2 });
@@ -308,10 +463,12 @@
       state.date = date;
       state.items = items;
       state.active = null;
+      resetFollow();
       showNotice([notice, map ? '' : '地圖暫時無法載入，仍可閱讀事件清單。'].filter(Boolean).join(' '));
       renderDateControls();
       renderList();
       if (map) renderMarkers();
+      setupFollow();
       syncUrl(date);
       document.body.setAttribute('data-date', date);
       document.body.setAttribute('data-ready', 'true');
@@ -349,6 +506,7 @@
       if (i > 0) go(state.index.dates[i - 1]);
     });
     els.select.addEventListener('change', function () { go(els.select.value); });
+    window.addEventListener('scroll', onWindowScroll, { passive: true });
 
     fetchJson('data/daily-five/index.json').then(function (index) {
       var dates = (index && Array.isArray(index.dates) ? index.dates : []).filter(isValidDate);
@@ -383,7 +541,14 @@
     active: function () { return state.active; },
     flying: function () { return state.flying; },
     center: function () { if (!map) return null; var c = map.getCenter(); return { lat: c.lat, lng: c.lng, zoom: map.getZoom() }; },
-    markerCount: function () { return Object.keys(state.markers).length; }
+    markerCount: function () { return Object.keys(state.markers).length; },
+    scrollWheelZoomEnabled: function () { return !!(map && map.scrollWheelZoom && map.scrollWheelZoom.enabled()); },
+    pointOffset: function (lat, lng) {
+      if (!map) return null;
+      var point = map.latLngToContainerPoint([lat, lng]);
+      var center = map.latLngToContainerPoint(map.getCenter());
+      return { x: point.x - center.x, y: point.y - center.y };
+    }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
