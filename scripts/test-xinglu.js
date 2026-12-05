@@ -484,8 +484,11 @@ async function browserChecks() {
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     const base = 'http://127.0.0.1:' + server.address().port;
     const browser = await chromium.launch({ executablePath });
+    // 瀏覽量統計腳本（GoatCounter）在測試中一律回空腳本，不連外、不影響主控台錯誤檢查。
+    const stubAnalytics = (ctx) => ctx.route(/gc\.zgo\.at|goatcounter\.com/, (route) => route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
     try {
         const context = await browser.newContext({ viewport, locale: 'zh-TW', hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+        await stubAnalytics(context);
         await context.route(/tile\.openstreetmap\.org/, (route) => route.abort());
         const page = await context.newPage();
         const errors = [];
@@ -520,6 +523,54 @@ async function browserChecks() {
         await noSideScroll('card');
         await bigButtons('card');
         assert(await page.locator('.xl-card').isVisible());
+
+        // 390×844 總覽：各站圖示的螢幕外框兩兩不重疊（太近的站錯開並以細線連回真實位置，座標資料不變）；
+        // 站名也不互相重疊、不壓到圖示，且都在地圖可見範圍內；放大到單站時圖示回到原位。
+        const noAnim = () => page.waitForFunction(() => !document.querySelector('.leaflet-zoom-anim'), null, { timeout: 5000 });
+        const settle = async () => { await page.waitForTimeout(350); await noAnim(); await page.waitForTimeout(100); };
+        const boxes = (sel) => page.evaluate((s) => Array.from(document.querySelectorAll(s)).map((n) => {
+            const r = n.getBoundingClientRect();
+            return { name: n.textContent, l: r.left, t: r.top, r: r.right, b: r.bottom };
+        }), sel);
+        const hits = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.5;
+        const worldBefore = await page.evaluate(() => window.__xinglu.getWorld().stations.map((s) => [s.id, s.lat, s.lng]));
+        for (const how of ['load', 'button', 'zoomout']) {
+            if (how === 'button') await page.click('#xl-btn-overview');
+            if (how === 'zoomout') { await page.click('.leaflet-control-zoom-out'); await settle(); }
+            await settle();
+            const pins = await boxes('.leaflet-marker-icon.xl-pin');
+            const labels = await boxes('.leaflet-tooltip.xl-label');
+            const mapBox = (await boxes('#xl-map'))[0];
+            assert.equal(pins.length, 7);
+            assert.equal(labels.length, 7);
+            for (let i = 0; i < pins.length; i++) {
+                for (let j = i + 1; j < pins.length; j++) assert(!hits(pins[i], pins[j]), how + ': station icons ' + i + ' and ' + j + ' overlap');
+            }
+            for (let i = 0; i < labels.length; i++) {
+                for (let j = i + 1; j < labels.length; j++) assert(!hits(labels[i], labels[j]), how + ': labels ' + labels[i].name + ' / ' + labels[j].name + ' overlap');
+                pins.forEach((p, k) => assert(!hits(labels[i], p), how + ': label ' + labels[i].name + ' covers icon ' + k));
+            }
+            pins.concat(labels).forEach((b) => assert(b.l >= mapBox.l && b.r <= mapBox.r && b.t >= mapBox.t && b.b <= mapBox.b, how + ': ' + (b.name || 'icon') + ' inside the map'));
+        }
+        await page.click('#xl-btn-overview');
+        await settle();
+        const placed = await page.evaluate(() => window.__xinglu.mapPlacement());
+        const moved = placed.filter((p) => Math.abs(p.shown[0] - p.lat) + Math.abs(p.shown[1] - p.lng) > 1e-9);
+        assert(moved.length >= 2, 'close stations are spread apart in the overview');
+        assert.equal(await page.locator('#xl-map path.xl-leader').count(), moved.length, 'each moved icon has a line back to its true spot');
+        assert.equal(await page.locator('#xl-map path.xl-true-pos').count(), moved.length);
+        assert.deepEqual(await page.evaluate(() => window.__xinglu.getWorld().stations.map((s) => [s.id, s.lat, s.lng])), worldBefore, 'station coordinates unchanged');
+        // 標籤可點：點站名等於點圖示（點目前所在站會提示「你在…」）。
+        await page.click('.leaflet-tooltip.xl-label >> text=' + (await page.evaluate(() => window.__xinglu.getWorld().stations.find((s) => s.id === window.__xinglu.getState().current).name)));
+        assert.match(await page.textContent('#xl-toast'), /你在/);
+        await settle();
+        for (let k = 0; k < 3; k++) { await page.click('.leaflet-control-zoom-in'); await settle(); }
+        const near = await page.evaluate(() => window.__xinglu.mapPlacement());
+        near.forEach((p) => assert(Math.abs(p.shown[0] - p.lat) + Math.abs(p.shown[1] - p.lng) < 1e-9, 'zoomed in: ' + p.id + ' back at its true spot'));
+        assert.equal(await page.locator('#xl-map path.xl-leader').count(), 0, 'no leader lines when nothing is moved');
+        await page.click('#xl-btn-overview');
+        await settle();
+        await noSideScroll('overview');
 
         // 除錯物件唯讀。
         const frozen = await page.evaluate(() => {
@@ -719,6 +770,7 @@ async function browserChecks() {
 
         // 2 倍螢幕：srcset 改選 2 倍圖。
         const hi = await browser.newContext({ viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+        await stubAnalytics(hi);
         await hi.route(/tile\.openstreetmap\.org/, (route) => route.abort());
         const p3 = await hi.newPage();
         await p3.goto(base + '/exp/xinglu/?seed=7', { waitUntil: 'load' });
@@ -731,6 +783,7 @@ async function browserChecks() {
 
         // 圖片全部載不到：靜默退回程式繪圖，遊戲照常（瀏覽器自己的網路失敗訊息除外，不丟其他錯誤）。
         const noArt = await browser.newContext({ viewport, hasTouch: true, isMobile: true });
+        await stubAnalytics(noArt);
         await noArt.route(/tile\.openstreetmap\.org|\/exp\/xinglu\/assets\/.*\.png$/, (route) => route.abort());
         const p4 = await noArt.newPage();
         const errors4 = [];
@@ -756,7 +809,11 @@ async function browserChecks() {
         await p4.click('#xl-rules .xl-close');
         await p4.click('[data-act="begin"]');
         while (await p4.evaluate(() => window.__xinglu.getState().phase) === 'quiz') await p4.evaluate(() => window.__xinglu.answerCorrect());
+        // 交通卡圖到過關畫面才第一次請求；載入失敗的 error 事件是非同步的，重畫成程式繪圖前會先短暫出現 <img>。
+        // 所以等程式繪圖出現，而不是答完題就立刻數。
+        await p4.locator('.xl-ticket svg').waitFor({ state: 'attached', timeout: 15000 });
         assert.equal(await p4.locator('.xl-ticket svg').count(), 1, 'ticket placeholder');
+        assert.equal(await p4.locator('.xl-ticket img').count(), 0, 'no broken ticket image left');
         await p4.click('[data-act="close"]');
         await p4.click('[data-act="go"]');
         await p4.waitForFunction(() => window.__xinglu.getState().phase === 'card', null, { timeout: 15000 });
@@ -766,6 +823,7 @@ async function browserChecks() {
 
         // Leaflet 載不到時退回簡易地點圖，遊戲仍可玩。
         const offline = await browser.newContext({ viewport, hasTouch: true, isMobile: true });
+        await stubAnalytics(offline);
         await offline.route(/unpkg\.com|tile\.openstreetmap\.org/, (route) => route.abort());
         const p2 = await offline.newPage();
         const errors2 = [];
