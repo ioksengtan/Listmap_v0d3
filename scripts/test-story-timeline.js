@@ -173,7 +173,8 @@ function checkMovedStory() {
     assert(!lead(section).includes('正式故事'), 'lead has no 正式故事');
     assert(section.includes('這一頁用的是') && section.includes('《台北大稻埕半日》') && section.includes('那篇故事裡同樣的四個地方') && section.includes('那篇照空間順序排成一個下午的走法'), 'start section names 《台北大稻埕半日》 then 那篇');
     assert(section.includes('這幾個地方，作者想去、還沒去過。'), 'start section has the honesty line');
-    assert(section.includes('往下捲，地圖會跟著這一段的年份，只標出那個時候已經存在、還沒消失的點。若打開上方的「時間軸模式」，也可以拖時間軸來看'), 'start section explains the timeline without assuming it is visible');
+    assert(section.includes('往下捲，地圖會跟著這一段的年份，只標出那個時候已經存在、還沒消失的點。若打開地圖下方的「時間軸模式」，也可以拖時間軸來看'), 'start section explains the timeline without assuming it is visible');
+    assert(!section.includes('上方的「時間軸模式」'), 'start section no longer puts the timeline switch above (it is under the map)');
     assert(section.includes('所以在「開始」這一段，地圖上還沒有任何點。'), 'start section names the 開始 step');
     assert(section.includes('在時間軸模式裡，時間軸旁有「固定視角」'), 'fixed-view sentence is scoped to timeline mode');
     assert(section.includes('想照空間順序一個下午走完，請看') && !section.includes('請看正式故事'), 'present section drops 正式故事');
@@ -458,6 +459,29 @@ async function browserChecks() {
         assert(!s.visible.includes('216453'), '2000: no wharf');
         await noSideScroll(page, 390, '390 2000');
         await shot(page, 'phone-390-2000-range.png');
+        // 2000 lists more than fits one 390px line: a swipe hint on the right of the list, inside the
+        // bar (no extra height), gone once the list is scrolled to its end.
+        const hint = () => page.evaluate(() => {
+            const wrap = document.getElementById('story-timeline-points-wrap');
+            const list = document.getElementById('story-timeline-points');
+            const after = getComputedStyle(wrap, '::after');
+            const w = wrap.getBoundingClientRect(), l = list.getBoundingClientRect(), b = document.getElementById('story-timeline').getBoundingClientRect();
+            return { more: wrap.getAttribute('data-more'), opacity: Number(after.opacity), bg: after.backgroundImage, overflow: list.scrollWidth > list.clientWidth,
+                wrapH: w.height, listH: l.height, right: w.right, barRight: b.right, barBottom: b.bottom };
+        });
+        let h = await hint();
+        assert(h.overflow, '390 2000: the list is wider than one line');
+        assert.equal(h.more, 'true', '390 2000: list marked as having more on the right');
+        assert(h.opacity > 0.9 && /gradient/.test(h.bg), '390 2000: fade shown on the right of the list ' + JSON.stringify(h));
+        assert(Math.abs(h.wrapH - h.listH) <= 1 && h.right <= h.barRight && h.right <= 390, '390 2000: hint adds no height and stays in the bar');
+        await page.evaluate(() => { const l = document.getElementById('story-timeline-points'); l.scrollLeft = l.scrollWidth; l.dispatchEvent(new Event('scroll')); });
+        await page.waitForTimeout(250);
+        h = await hint();
+        assert.equal(h.more, 'false', '390 2000: hint gone at the end of the list');
+        await page.evaluate(() => { const l = document.getElementById('story-timeline-points'); l.scrollLeft = 0; l.dispatchEvent(new Event('scroll')); });
+        await page.waitForTimeout(250);
+        assert.equal((await hint()).more, 'true', '390 2000: hint back after scrolling to the start');
+        await noSideScroll(page, 390, '390 2000 hint');
 
         // Tick buttons jump; the present shows all four places.
         await page.locator('#story-timeline-ticks button', { hasText: '現在' }).click();
@@ -564,6 +588,8 @@ async function browserChecks() {
         assert(Math.abs(dOn.col.width - desktopSplit.mapW) <= 2 && Math.abs(dOn.main.width - desktopSplit.textW) <= 2,
             'desktop: map column and text column keep the story-page widths ' + JSON.stringify({ col: dOn.col.width, text: dOn.main.width, desktopSplit }));
         await noSideScroll(q1.page, 1280, 'desktop');
+        const dHint = await q1.page.evaluate(() => { const a = getComputedStyle(document.getElementById('story-timeline-points-wrap'), '::after'); return { content: a.content, opacity: a.opacity }; });
+        assert(dHint.content === 'none' || dHint.content === 'normal' || Number(dHint.opacity) === 0, 'desktop: no swipe hint (two-line list) ' + JSON.stringify(dHint));
         await shot(q1.page, 'desktop-1280-start.png');
         await q1.page.evaluate(() => window.storyTimeline.goTo(3));
         await settle(q1.page);
