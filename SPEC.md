@@ -316,6 +316,88 @@ Enables scroll-driven camera transitions on the map. As the visitor scrolls thro
 
 ---
 
+### Timeline field（時間軸欄位）and timeline mode（時間軸模式）
+
+Any story can optionally be read along time, like 《大稻埕沿時間》 (S100329): the map shows only the places and ranges that exist in the year of the section being read. It is opt-in per story; **a story without timeline data is not changed at all** (see "Guarantee" below).
+
+**Where the data lives**
+
+| What | Where |
+|------|-------|
+| Section texts and their narrative year | `blog.html`, inside the story's `<section data-story-id>`: `<div class="story-step" data-step-year="…">` |
+| Existence and status of each place / range by year, sources | `data/timelines/<story_id>.json` |
+| Compiled copy the page reads | `data/stories/<story_id>.json`, key `timeline` (written by `npm run compile-data`; never edit by hand) |
+
+**Sections** keep the usual `story-step` attributes (`data-step-landmark` + `data-step-zoom`, or `data-step-view="all"`) and add `data-step-year`:
+
+```html
+<div class="story-step" data-step-year="start" data-step-view="all">…</div>
+<div class="story-step" data-step-year="1859" data-step-landmark="216451" data-step-zoom="17">…</div>
+<div class="story-step" data-step-year="present" data-step-view="all">…</div>
+```
+
+`data-step-year` is `start` (introduction, shows no points), a year, or `present`. Every `data-step-year` section of a story needs its `data/timelines/<story_id>.json`, and the file's `ticks` must list the same values in the same order (compile and `scripts/test-story-timeline.js` fail otherwise).
+
+**`data/timelines/<story_id>.json`**
+
+| Key | Required | Description |
+|-----|----------|-------------|
+| `story_id` | ✓ | Same as the file name |
+| `default_mode` | | `"timeline"` = the story page opens in timeline mode; leave out = opens in the usual mode (the switch is still there) |
+| `ticks` | ✓ | Timeline order, e.g. `["start", 1859, 1908, 1977, 1982, 1985, 2000, "present"]`; strictly increasing (`start` < years < `present`); equal to the sections' `data-step-year`. Spacing on the slider is by section, not proportional to years |
+| `statuses` | ✓ | `{status: 中文標籤}` shown in the "這一年地圖上的地點與路段" list. Point statuses: `present` 存在, `demolished` 已拆除, `rebuilding` 已拆除，改建中, `reopened` 新大樓開業, `unknown` 年代未知; range statuses may add their own (S100329: `planned` 拓寬計畫中, `preserved` 保存後). `rebuilding` / `demolished` draw dashed, everything else solid |
+| `sources` | ✓ | `{key: {title, used_for, url, checked_at: "YYYY-MM-DD", …}}`. Every `source`, `founded_source`, `geometry_source` and `extent_source` key used elsewhere must be here. Cite the sources on the page too (footer) |
+| `points` | ✓ | `[{id, landmark, name, states, founded?, founded_source?, founded_note?}]`. `landmark` is a `landmark_id` of this story. `id` is unique in the file; one landmark may have several logical points (S100329: `216450-1908` original market and `216450-1985` rebuilt complex, same coordinate) |
+| `ranges` | | `[{id, name, geometry, states, geometry_source, license, license_url?, retrieved_at, processing?, …}]`. `geometry` is GeoJSON `LineString`, `MultiLineString`, `Polygon` or `MultiPolygon` (`[lng, lat]`). Only verifiable sources (e.g. OpenStreetMap ways, credited under ODbL); **never national or political boundaries**, and never shapes guessed from a text description |
+
+`states` (points and ranges): `[{from, to?, status, label, source}]`. `from` is inclusive, `to` exclusive and optional (open-ended); `from` may be a year, `start` or `present` (`present` = only in the "now" section). States are in time order and must not overlap. A place whose founding year cannot be verified starts at the first year a source supports (or `present`), so it never appears in earlier sections as if it had always been there.
+
+Example (abridged from `data/timelines/100329.json`):
+
+```json
+{
+  "story_id": "100329",
+  "default_mode": "timeline",
+  "ticks": ["start", 1859, 1908, 1977, 1982, 1985, 2000, "present"],
+  "statuses": { "present": "存在", "rebuilding": "已拆除，改建中", "reopened": "新大樓開業", "planned": "拓寬計畫中", "preserved": "保存後" },
+  "sources": {
+    "market": { "title": "臺北市市場處：臺北市公有永樂市場", "used_for": "1908、1982、1985 年", "url": "https://www.tcma.gov.taipei/…", "checked_at": "2026-11-29" }
+  },
+  "points": [
+    { "id": "216450-1908", "landmark": "216450", "name": "永樂市場（原市場）", "states": [
+      { "from": 1908, "to": 1982, "status": "present", "label": "原市場（1908 年成立）", "source": "market" },
+      { "from": 1982, "to": 1985, "status": "rebuilding", "label": "原市場 1982 年拆除，改建中", "source": "market" } ] },
+    { "id": "216450-1985", "landmark": "216450", "name": "永樂市場（改建綜合大樓）", "states": [
+      { "from": 1985, "status": "reopened", "label": "改建綜合大樓（1985 年開業）", "source": "market" } ] }
+  ],
+  "ranges": [
+    { "id": "dihua-section-1", "name": "迪化街一段路段", "geometry": { "type": "LineString", "coordinates": [[121.510257, 25.053766], "…"] },
+      "geometry_source": "osm", "license": "Open Database License (ODbL) 1.0", "retrieved_at": "2026-11-29T18:14:00+08:00",
+      "states": [ { "from": 1977, "to": 2000, "status": "planned", "label": "…", "source": "district" },
+                  { "from": 2000, "status": "preserved", "label": "保存後的路段", "source": "district" } ] }
+  ]
+}
+```
+
+**On the story page** (`stories/<story_id>.html` only):
+
+- A 「時間軸模式」 switch at the top of the text column. On: a sticky bar with the year, a slider, one tick button per section, "這一年地圖上的地點與路段", and 「固定視角」. The usual markers, edges and scrollytelling are put aside; the map shows only what exists in the active section's year. Scrolling the text moves the timeline; the slider and ticks scroll to the section. 固定視角 (off by default, stored in `localStorage` under `listmap-story-timeline-fixed-view`) frames every point and range once and stops the map from moving. Off: the bar shrinks back to the switch and the usual story behaviour (markers, scrollytelling) returns.
+- URL: `?timeline=1` opens in timeline mode, `?timeline=0` in the usual mode; without the parameter `default_mode` decides.
+- Map / text proportions are the story-page ones (`css/blog.css`, same as `css/map-split.css`); buttons, slider and ticks are at least 44px tall; nothing scrolls sideways at 390px.
+- On the hub (`blog.html`), opening a timeline story (card, index pin or `blog.html#<id>`) goes to its story page, since timeline mode lives there (`js/story-timeline-hub.js`).
+- Code: `js/story-timeline-core.js` (shared with `exp/timeline-map.html`), `js/story-timeline.js`, `css/story-timeline.css`; validation in `scripts/story-timeline-data.js`.
+
+**Adding a timeline to a story**
+
+1. Write the sections in `blog.html` with `data-step-year` (plus `data-step-landmark`/`data-step-zoom` or `data-step-view="all"`), using only years a source supports.
+2. Create `data/timelines/<story_id>.json` as above: `ticks` equal to the sections, every `source` key in `sources`, landmarks of this story only, ranges only from verifiable geometry with licence and retrieval date. Cite the same sources in the story's footer.
+3. `npm run compile-data` (fails loudly on any format problem), then `npm run build:site` and `npm test` (`scripts/test-story-timeline.js` checks the format for every file in `data/timelines/`).
+
+**Guarantee for stories without timeline data.** `blog.html` loads `js/story-timeline-hub.js` between `<!-- story-timeline:hub-start … -->` and `<!-- story-timeline:hub-end -->`; `scripts/compile-story-pages.js` removes that block from every story page, and only for stories with `data/timelines/<id>.json` puts the three timeline assets in its place and adds `timeline` to `data/stories/<id>.json`. So a story without a timeline file compiles to exactly the same `stories/<id>.html` and `data/stories/<id>.json` as before: no switch, no extra DOM, no extra script. `scripts/test-story-timeline.js` checks this byte for byte against `origin/master`, and in Chromium on stories without timeline data. Generated pages are a pure function of `blog.html` and the CSVs: after merging other branches that touch every page (e.g. site-wide analytics), re-run `npm run compile-data` rather than hand-merging `stories/*.html`.
+
+
+---
+
 ## Future Considerations
 - Migrate CSV storage to SQLite for better querying and write support
 - Auto-fill story metadata (title, thumbnail, author) from a pasted URL
