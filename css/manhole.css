@@ -1,5 +1,6 @@
-/* 人孔蓋收集 manhole.html — 日本地圖釘點 + 卡片清單。自成一格，不沿用 index.css 的
-   body flex / #map 規則，避免版面衝突。手機（768px 以下）地圖在上、內容在下，不橫向捲動。 */
+/* 人孔蓋收集 manhole.html — 日本地圖釘點 + 一次只顯示一枚的翻頁內文（互動對齊車站戳章集）。
+   分割版面來自 css/map-split.css：桌面地圖與內文左右並排，手機（768px 以下）地圖在上、內文在下，
+   不橫向捲動。色票與字體沿用人孔蓋頁自己的鐵灰系。 */
 
 * { box-sizing: border-box; }
 
@@ -12,49 +13,6 @@ body {
   overflow-x: hidden;
 }
 
-.mh-wrap {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 16px 16px 48px;
-  overflow-wrap: anywhere;
-}
-
-.mh-intro { text-align: center; margin: 8px 0 18px; }
-.mh-kicker {
-  font-family: 'Source Sans 3', system-ui, sans-serif;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  font-size: .78rem;
-  color: #607d8b;
-  margin: 0 0 4px;
-}
-.mh-intro h1 {
-  font-family: 'Fraunces', Georgia, serif;
-  font-size: clamp(1.6rem, 6vw, 2.4rem);
-  margin: 0 0 8px;
-}
-.mh-lead { margin: 0 auto; max-width: 42rem; color: #4a545a; }
-.mh-ai-note {
-  display: inline-block;
-  margin: 10px 0 0;
-  padding: 3px 12px;
-  font-size: .8rem;
-  color: #37474f;
-  background: #cfd8dc;
-  border-radius: 999px;
-}
-.mh-count { margin: 8px 0 0; font-size: .9rem; color: #546e7a; min-height: 1.4em; }
-
-.mh-section-title {
-  font-family: 'Fraunces', Georgia, serif;
-  font-size: 1.2rem;
-  margin: 28px 0 10px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-}
-.mh-section-title small { font-family: inherit; color: #78909c; font-size: .85rem; font-weight: 400; }
 
 /* ---- Map ---- */
 #manhole-map {
@@ -177,34 +135,87 @@ body {
 }
 .mh-btn:hover { background: #37474f; }
 
-/* ---- 卡片清單 ---- */
-.mh-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
+.mh-btn--ghost { background: #fff; color: #37474f; }
+.mh-btn--ghost:hover { background: #eceff1; }
+.mh-btn:disabled { opacity: .45; cursor: default; }
+.mh-btn:focus-visible { outline: 2px solid #fb8c00; outline-offset: 2px; }
+.lm-map-split__map-btn.mh-btn { min-height: 44px; box-shadow: 0 1px 4px rgba(20, 30, 36, .25); }
+.mh-pin-wrap:focus-visible .mh-pin,
+.mh-pin-wrap:focus-visible .mh-label { outline: 2px solid #fb8c00; outline-offset: 2px; }
+
+/* ---- 內文欄：標題區收斂，讓大圖與翻頁按鈕留在視窗內 ---- */
+.mh-panel {
+  padding: 10px 14px 10px;
+  overflow-wrap: anywhere;
 }
-.mh-card {
-  min-width: 0;
+.mh-intro { text-align: left; margin: 0 0 8px; flex-shrink: 0; }
+.mh-intro h1 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.25rem;
+  margin: 0 0 4px;
+}
+.mh-lead { margin: 0; font-size: .9rem; color: #4a545a; line-height: 1.5; }
+.mh-intro__meta { margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.mh-ai-note {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: .76rem;
+  color: #37474f;
+  background: #cfd8dc;
+  border-radius: 999px;
+}
+.mh-count { font-size: .82rem; color: #546e7a; }
+.mh-status { margin: 0 0 8px; flex-shrink: 0; }
+
+/* 目前這一枚 */
+/* 不讓目前這一枚縮到比內容還小：視窗太矮時改由內文欄自己捲動，文字不會壓到翻頁按鈕。 */
+.mh-book {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 8px;
   background: #fff;
   border: 1px solid #cfd8dc;
   border-radius: 14px;
-  overflow: hidden;
   box-shadow: 0 2px 8px rgba(20, 30, 36, .08);
 }
-.mh-card__img {
-  display: block;
+.mh-book[hidden] { display: none; }
+.mh-figure {
+  flex: 1 1 auto;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mh-enlarge {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 150px;
   width: 100%;
-  height: auto;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  background: #cfd8dc;
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: zoom-in;
 }
-.mh-card__body { padding: 12px 14px 14px; }
-.mh-card h3 { font-family: 'Fraunces', Georgia, serif; font-size: 1.15rem; margin: 0; }
-.mh-card h4 { font-size: .9rem; color: #37474f; margin: 10px 0 2px; }
-.mh-card .mh-en { color: #78909c; font-size: .82rem; }
-.mh-meta { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 6px 0 4px; font-size: .84rem; color: #546e7a; }
+.mh-enlarge:focus-visible { outline: 2px solid #fb8c00; outline-offset: 2px; border-radius: 10px; }
+/* 大圖填滿按鈕剩下的高度，置中且維持正圓；不撐高版面，視窗矮時只縮圖不擠掉文字。 */
+#mh-image {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 50%;
+  background: #cfd8dc;
+  box-shadow: 0 3px 10px rgba(20, 30, 36, .18);
+}
+.mh-current { flex-shrink: 0; margin-top: 8px; }
+.mh-current h2 { font-family: 'Fraunces', Georgia, serif; font-size: 1.15rem; margin: 0; }
+.mh-current .mh-en { color: #78909c; font-size: .82rem; font-family: 'Source Sans 3', system-ui, sans-serif; font-weight: 400; }
+.mh-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin: 4px 0 2px; font-size: .84rem; color: #546e7a; }
 .mh-chip {
   display: inline-block;
   padding: 1px 9px;
@@ -218,85 +229,44 @@ body {
 .mh-chip--color { background: #e1f5fe; border-color: #81d4fa; }
 .mh-chip--rust { background: #efebe9; border-color: #bcaaa4; }
 .mh-chip--batch { background: #fff; }
-.mh-theme { margin: 4px 0; font-size: .9rem; color: #263238; }
-.mh-concept { margin: 0 0 6px; font-size: .9rem; line-height: 1.7; color: #37474f; }
-.mh-stations { margin: 4px 0; font-size: .8rem; color: #607d8b; }
-.mh-ai { font-size: .72rem; color: #78909c; margin: 6px 0 8px; }
-.mh-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.mh-hint { text-align: center; color: #78909c; font-size: .78rem; margin-top: 20px; }
+.mh-theme { margin: 2px 0; font-size: .86rem; color: #263238; }
+.mh-concept-title { font-size: .86rem; font-weight: 600; color: #37474f; margin: 6px 0 2px; }
+.mh-concept { margin: 0 0 4px; font-size: .86rem; line-height: 1.6; color: #37474f; }
+.mh-stations { margin: 2px 0; font-size: .78rem; color: #607d8b; }
+.mh-ai { font-size: .72rem; color: #78909c; margin: 2px 0 0; }
 
-/* ---- Lightbox ---- */
-.mh-lightbox {
-  position: fixed;
-  inset: 0;
-  background: rgba(10, 16, 20, .88);
-  display: none;
+.mh-controls {
+  flex-shrink: 0;
+  display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  z-index: 2000;
+  gap: 16px;
+  margin-top: 8px;
 }
-.mh-lightbox.is-open { display: flex; }
-.mh-lightbox img { max-width: 100%; max-height: 86vh; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
-.mh-lightbox__cap {
-  position: absolute;
-  bottom: 14px;
-  left: 0; right: 0;
-  text-align: center;
-  color: #eceff1;
-  font-size: .82rem;
-  padding: 0 12px;
-}
-.mh-lightbox__close {
-  position: absolute;
-  top: 14px; right: 16px;
-  width: 40px; height: 40px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(255,255,255,.14);
-  color: #fff;
-  font-size: 1.4rem;
-  cursor: pointer;
-}
+.mh-controls .mh-btn { min-height: 44px; min-width: 88px; font-size: .9rem; }
+.mh-counter { font-variant-numeric: tabular-nums; color: #546e7a; min-width: 56px; text-align: center; }
+.mh-hint { flex-shrink: 0; text-align: left; color: #78909c; font-size: .72rem; line-height: 1.5; margin: 6px 0 0; }
 
-@media (min-width: 768px) {
-  #manhole-map { height: 60vh; }
-  .mh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* ---- 放大大圖（<dialog>） ---- */
+.mh-dialog {
+  width: max-content;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+  padding: 14px 16px;
+  border: 1px solid #90a4ae;
+  border-radius: 14px;
+  color: #1f2326;
+  background: #fff;
 }
-@media (min-width: 1000px) {
-  .mh-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
+.mh-dialog::backdrop { background: rgba(10, 16, 20, .88); }
+.mh-dialog form { text-align: right; }
+.mh-dialog h2 { font-family: 'Fraunces', Georgia, serif; font-size: 1.2rem; margin: 0 0 8px; }
+.mh-dialog img { display: block; max-width: 100%; max-height: 74vh; margin: 0 auto; border-radius: 50%; object-fit: contain; }
+.mh-dialog__cap { margin: 8px 0 0; text-align: center; color: #546e7a; font-size: .82rem; }
 
-/* 分割版面：內文欄在地圖右側（手機在下方），對齊 blog.html 比例。 */
-body.lm-map-split-page .mh-panel {
-  padding: 12px 16px 16px;
-}
-body.lm-map-split-page .mh-intro {
-  text-align: left;
-  margin: 0 0 10px;
-}
-body.lm-map-split-page .mh-intro h1 {
-  font-size: 1.4rem;
-  margin: 0 0 6px;
-}
-body.lm-map-split-page .mh-lead {
-  margin: 0;
-  font-size: .92rem;
-}
-body.lm-map-split-page .mh-section-title {
-  margin: 10px 0 8px;
-  font-size: 1.05rem;
-}
-body.lm-map-split-page .mh-grid {
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-}
-@media (min-width: 768px) {
-  body.lm-map-split-page .mh-grid {
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  }
-}
-@media (min-width: 1000px) {
-  body.lm-map-split-page .mh-grid {
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  }
+/* 手機（768px 以下）：地圖在上、內文在下（css/map-split.css），內文欄自己捲動。 */
+@media (max-width: 767.98px) {
+  .mh-book { flex: 0 0 auto; }
+  .mh-enlarge { flex: 0 0 auto; min-height: 0; }
+  #mh-image { position: static; width: min(100%, 220px); height: auto; }
 }
