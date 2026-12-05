@@ -189,6 +189,30 @@
   }
   .story-timeline-points::-webkit-scrollbar { display: none; }
   .story-timeline-points li { flex: none; line-height: 18px; }
+  /* Swipe hint: while the list is cut off on the right (js/story-timeline.js sets data-more), a
+     fade into the bar's paper with a small arrow. Drawn over the list, so the bar keeps its height;
+     gone once the list is scrolled to its end. */
+  .story-timeline-points-wrap { position: relative; }
+  .story-timeline-points-wrap::after {
+    content: "›";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 2px;
+    width: 40px;
+    padding-right: 2px;
+    box-sizing: border-box;
+    text-align: right;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 18px;
+    color: var(--tl-accent);
+    background: linear-gradient(to right, rgba(247, 241, 230, 0), var(--tl-paper) 70%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .story-timeline-points-wrap[data-more="true"]::after { opacity: 1; }
 }
 
 /* ---- Article (both modes) ---- */

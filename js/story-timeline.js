@@ -97,10 +97,49 @@
     scale.appendChild(range);
     scale.appendChild(ticks);
     var list = el('ul', { 'class': 'story-timeline-points', id: 'story-timeline-points', 'aria-label': '這一年地圖上的地點與路段' });
+    // The wrap carries the phones' swipe hint (css/story-timeline.css): a fade on the right while
+    // the one-line list has more to the right.
+    var listWrap = el('div', { 'class': 'story-timeline-points-wrap', id: 'story-timeline-points-wrap', 'data-more': 'false' });
+    listWrap.appendChild(list);
     panel.appendChild(scale);
-    panel.appendChild(list);
+    panel.appendChild(listWrap);
     bar.appendChild(panel);
+    watchListOverflow(list, listWrap);
     return { range: range, year: year, ticks: ticks, list: list, fixedBtn: fixedBtn, fixedState: fixedState, extra: [year, hint, fixedBtn] };
+  }
+
+  // data-more="true" while the list is cut off on the right: set when the list is wider than its
+  // box and not scrolled to the end; updated on scroll, on every rewrite (new year) and on resize.
+  var listWatch = null;
+  function watchListOverflow(list, wrap) {
+    unwatchListOverflow();
+    var update = function () {
+      var more = list.scrollWidth - list.clientWidth - list.scrollLeft > 2;
+      wrap.setAttribute('data-more', more ? 'true' : 'false');
+    };
+    var observers = [];
+    if (typeof root.MutationObserver === 'function') {
+      var mo = new root.MutationObserver(function () { list.scrollLeft = 0; update(); });
+      mo.observe(list, { childList: true, subtree: true, characterData: true });
+      observers.push(mo);
+    }
+    if (typeof root.ResizeObserver === 'function') {
+      var ro = new root.ResizeObserver(update);
+      ro.observe(list);
+      observers.push(ro);
+    }
+    list.addEventListener('scroll', update, { passive: true });
+    root.addEventListener('resize', update);
+    listWatch = function () {
+      observers.forEach(function (o) { o.disconnect(); });
+      list.removeEventListener('scroll', update);
+      root.removeEventListener('resize', update);
+    };
+    update();
+  }
+  function unwatchListOverflow() {
+    if (listWatch) listWatch();
+    listWatch = null;
   }
 
   function landmarkTable() {
@@ -181,6 +220,7 @@
   function disable() {
     if (!ctrl) return;
     ctrl.destroy();
+    unwatchListOverflow();
     ctrl.extra.forEach(function (node) { if (node.parentNode) node.parentNode.removeChild(node); });
     if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
     panel = null;
