@@ -57,6 +57,7 @@ function staticChecks() {
     assert(card, 'exp/index.html still has the timeline-map directory card');
     assert(card[0].includes('href="timeline-map.html"'), 'directory card still links the experiment backup');
     assert(card[0].includes('href="../stories/100329.html"') && card[0].includes('已搬到故事'), 'directory card puts 已搬到 first and links the official story');
+    assert(card[0].includes('原實驗頁保留作') && card[0].includes('href="timeline-map.html"'), 'directory card says 原實驗頁 is the backup');
     assert(card[0].includes('不是半日路線'), 'directory card says this is not a half-day route');
     assert(card[0].includes('捲動段落或拖時間軸，看大稻埕這幾個點如何出現、拆除或被保存'), 'directory card subtitle from the spec');
     assert(html.includes('不是半日步行路線'), 'page says up front it is not a half-day route');
@@ -96,7 +97,7 @@ function staticChecks() {
     assert(!html.includes('保持初建時的格局') && !/並未隨著?香火興盛而擴建/.test(html), 'temple sentence does not echo the source wording');
     // Pictorial sentence: own wording, facts kept, source still credited and linked.
     const step2000 = html.match(/<div class="story-step" data-step-year="2000"[\s\S]*?<\/figure>/)[0];
-    assert(step2000.includes('臺北旅遊網《台北畫刊》107 年 10 月陳宛妤一文提到') && step2000.includes('已有近 300 棟街屋經過修復，工程是陸續進行的'), '2000: pictorial credited, gradual restoration wording');
+    assert(step2000.includes('臺北旅遊網《台北畫刊》2018 年 10 月號（民國 107 年 10 月）陳宛妤一文提到') && step2000.includes('自 2000 年計畫實施以來，已有近 300 棟街屋經過修復；這是該文 2018 年 10 月的數字'), '2000: pictorial credited, 2018 cutoff, 經過修復');
     assert(!html.includes('分批完成') && !readme.includes('done in batches'), 'does not say the work was finished in batches');
     ['閩南式', '仿洋樓式', '洋樓式', '巴洛克式', '近代建築', '北段', '南段', '中段']
         .forEach(w => assert(step2000.includes(w), '2000: keeps ' + w));
@@ -168,7 +169,7 @@ function staticChecks() {
     assert.equal(data.sources.temple.url, 'http://www.tpecitygod.org/culture-and-history-01.html', 'points.json temple original address');
     assert.equal(data.sources.temple.archived_url, TEMPLE_SNAPSHOT, 'points.json temple snapshot');
     assert(readme.includes(TEMPLE_SNAPSHOT) && readme.includes('http://www.tpecitygod.org/culture-and-history-01.html'), 'README gives both temple addresses');
-    assert(html.includes('臺北旅遊網《台北畫刊》107 年 10 月陳宛妤 <a href="https://www.travel.taipei/zh-tw/pictorial/article/18490"'), 'footer names the pictorial author');
+    assert(html.includes('臺北旅遊網《台北畫刊》2018 年 10 月號（民國 107 年 10 月）陳宛妤 <a href="https://www.travel.taipei/zh-tw/pictorial/article/18490"'), 'footer names the pictorial author');
     assert(data.sources.pictorial.title.includes('陳宛妤') && readme.includes('陳宛妤'), 'data notes name the pictorial author');
     assert(html.includes('<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">'), 'page has an icon link');
     const ico = fs.readFileSync(path.join(repo, 'favicon.ico'));
@@ -502,7 +503,8 @@ async function main() {
         // Directory page at phone width.
         await page.goto(base + '/exp/index.html', { waitUntil: 'load' });
         await noSideScroll('exp index');
-        assert(await page.locator('a.card[href="timeline-map.html"]').isVisible(), 'directory card is visible');
+        assert(await page.locator('div.card a[href="timeline-map.html"]').isVisible(), 'directory card links the experiment backup');
+        assert(await page.locator('div.card a[href="../stories/100329.html"]').isVisible(), 'directory card links the official story');
 
         assert.deepEqual(badImages, [], 'no broken images');
         assert.deepEqual(errors.map(String), [], 'no page errors');
