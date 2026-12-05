@@ -1,0 +1,158 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-04-1",
+      "category": "health",
+      "title": "世界衛生組織更新剛果民主共和國伊波拉疫情：確診超過一萬兩千五百例",
+      "summary": "世界衛生組織在 12 月 4 日發布最新疫情通報：由班迪布焦病毒引起的伊波拉疫情，截至 12 月 2 日累計確診 12,550 例、其中 6,209 例死亡，波及八個省、69 個衛生區，44 個衛生區仍在傳播。伊圖里省與北基伍省占近三週新增病例九成以上，治安惡化讓監測與防疫更困難。",
+      "place": {
+        "name": "剛果民主共和國伊圖里省（釘在省會布尼亞，代表疫情最集中的區域）",
+        "lat": 1.5621,
+        "lng": 30.2479,
+        "precision": "region"
+      },
+      "eventDate": "2026-12-04",
+      "eventDateNote": "通報發布日；病例數字截至 2026-12-02",
+      "sources": [
+        {
+          "name": "世界衛生組織疾病爆發新聞第 632 號",
+          "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON632",
+          "type": "official"
+        },
+        {
+          "name": "歐洲疾病預防控制中心：班迪布焦病毒伊波拉疫情",
+          "url": "https://www.ecdc.europa.eu/en/public-health-events/2026-eip-00026/2026-12-03",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-04-2",
+      "category": "economy",
+      "title": "印度央行意外大幅升息，政策利率升到 6%",
+      "summary": "印度儲備銀行貨幣政策委員會在 12 月 4 日宣布，把政策利率從 5.50% 調升 0.5 個百分點到 6.00%，即日生效。官方說明理由是 10 月消費者物價上漲率達 6.1%，超過容忍上限，需要及早壓住通膨預期。路透社與日本經濟新聞都指出，這是四年多來最大的單次升幅。",
+      "place": {
+        "name": "印度孟買・印度儲備銀行總部",
+        "lat": 18.9328,
+        "lng": 72.837,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-04",
+      "sources": [
+        {
+          "name": "印度儲備銀行：貨幣政策聲明（2026-12-04）",
+          "url": "https://www.rbi.org.in/scripts/bs_pressreleasedisplay.aspx/BS_PressReleaseDisplay.aspx?prid=64116",
+          "type": "official"
+        },
+        {
+          "name": "路透社（轉載於 Investing.com）",
+          "url": "https://www.investing.com/news/economy-news/india-raises-policy-rate-by-a-surprise-50-bps-as-inflation-risks-grow-5066130",
+          "type": "wire"
+        },
+        {
+          "name": "日本經濟新聞亞洲版",
+          "url": "https://asia.nikkei.com/economy/central-banks/india-central-bank-raises-rates-by-half-a-percentage-point-as-inflation-bites",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-04-3",
+      "category": "economy",
+      "title": "經濟合作暨發展組織把 2026 年全球經濟成長預測上修到 3.2%",
+      "summary": "經濟合作暨發展組織在 12 月 4 日公布最新《經濟展望》，預測 2026 年全球經濟成長 3.2%，比 9 月的中期預測高 0.3 個百分點。報導指出，人工智慧相關投資是支撐成長的主因之一，但該組織也提醒，人工智慧概念股若大幅修正，可能波及全球經濟。",
+      "place": {
+        "name": "法國巴黎・經濟合作暨發展組織總部",
+        "lat": 48.8647,
+        "lng": 2.2756,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-04",
+      "sources": [
+        {
+          "name": "經濟合作暨發展組織：經濟展望 2026 年第 2 期",
+          "url": "https://www.oecd.org/en/publications/2026/12/oecd-economic-outlook-volume-2026-issue-2_a0662bef.html",
+          "type": "official"
+        },
+        {
+          "name": "路透社（轉載於 Investing.com）",
+          "url": "https://www.investing.com/news/economic-indicators/oecd-lifts-global-growth-forecasts-as-economy-weathers-energy-shock-5066702",
+          "type": "wire"
+        },
+        {
+          "name": "消費者新聞與商業頻道",
+          "url": "https://www.cnbc.com/2026/12/04/oecd-growth-forecast-ai-sell-off.html",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-04-4",
+      "category": "security",
+      "title": "俄羅斯薩羅夫核武研究中心發生火災，五名員工死亡",
+      "summary": "俄羅斯聯邦核中心表示，12 月 4 日上午薩羅夫的一處非核設施發生事故，原因是實驗車間內的火藥裝藥自行爆燃，火勢很快被控制，五名員工死亡。官方說現場沒有裂變材料，輻射值在正常範圍，也沒有環境影響；國營原子能公司已展開調查。",
+      "place": {
+        "name": "俄羅斯下諾夫哥羅德州薩羅夫（全俄實驗物理研究院所在地）",
+        "lat": 54.9344,
+        "lng": 43.3197,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-04",
+      "sources": [
+        {
+          "name": "半島電視台",
+          "url": "https://www.aljazeera.com/news/2026/12/4/five-staff-killed-in-incident-at-russian-nuclear-research-centre",
+          "type": "media"
+        },
+        {
+          "name": "美聯社",
+          "url": "https://apnews.com/article/russia-nuclear-deaths-d0cea32447d316c4ee474f552e3dbb7b",
+          "type": "wire"
+        },
+        {
+          "name": "美國廣播公司新聞（轉載美聯社）",
+          "url": "https://abcnews.com/Technology/wireStory/blast-inside-russias-main-nuclear-research-center-kills-138658201",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-04-5",
+      "category": "disaster",
+      "title": "加薩暴雨淹水，聯合國祕書長呼籲放行救援物資",
+      "summary": "聯合國發言人在 12 月 3 日說，豪雨與強風讓加薩超過 2,800 處避難帳篷淹水或受損，汗尤尼斯一帶有報導一名五歲男童在積水中溺水死亡。祕書長要求以色列當局移除救援障礙，讓帳篷、抽水機和備用零件等物資立即入境。",
+      "place": {
+        "name": "加薩走廊汗尤尼斯一帶",
+        "lat": 31.3656,
+        "lng": 34.297,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-03",
+      "eventDateNote": "聯合國紐約時間 12 月 3 日發布，台北時間 12 月 4 日清晨",
+      "sources": [
+        {
+          "name": "聯合國：祕書長發言人聲明（2026-12-03）",
+          "url": "https://www.un.org/sg/en/content/sg/statements/2026-12-03/statement-attributable-the-spokesperson-for-the-secretary-general-the-situation-gaza",
+          "type": "official"
+        },
+        {
+          "name": "聯合國新聞稿",
+          "url": "https://press.un.org/en/2026/sgsm23403.doc.htm",
+          "type": "official"
+        },
+        {
+          "name": "聯合國新聞",
+          "url": "https://news.un.org/en/story/2026/12/1168928",
+          "type": "official"
+        }
+      ]
+    }
+  ]
+}

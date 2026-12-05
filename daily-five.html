@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+   <head>
+      <meta charset="utf-8">
+      <script data-goatcounter="https://ioksengtan.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+      <title>每日全球五大事 · Listmap</title>
+      <meta name="description" content="每日全球五大事：每天選五件全世界最重要的事，每件釘在事件發生的地點，附自行撰寫的中文摘要與官方公告、通訊社、媒體來源連結。">
+      <link rel="canonical" href="https://ioksengtan.github.io/Listmap_v0d3/daily-five.html">
+      <meta property="og:type" content="website">
+      <meta property="og:site_name" content="Listmap">
+      <meta property="og:locale" content="zh_TW">
+      <meta property="og:title" content="每日全球五大事 · Listmap">
+      <meta property="og:description" content="每天選五件全世界最重要的事，每件釘在事件發生的地點，附中文摘要與來源連結。">
+      <meta property="og:url" content="https://ioksengtan.github.io/Listmap_v0d3/daily-five.html">
+      <meta property="og:image" content="https://ioksengtan.github.io/Listmap_v0d3/img/og-home.png">
+      <meta name="twitter:card" content="summary_large_image">
+      <meta name="twitter:title" content="每日全球五大事 · Listmap">
+      <meta name="twitter:description" content="每天選五件全世界最重要的事，每件釘在事件發生的地點，附中文摘要與來源連結。">
+      <meta name="twitter:image" content="https://ioksengtan.github.io/Listmap_v0d3/img/og-home.png">
+      <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+      <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
+         integrity="sha512-xodZBNTC5n17Xt2atTPuE1HxjVMSvLVW9ocqUKLsCC5CXdbqCmblAshOMAS6/keqq/sMZMZ19scR4PsZChSR7A=="
+         crossorigin=""/>
+      <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"
+         integrity="sha512-XQoYMqMTK8LvdxXYG3nZ448hOEQiglfqkJs1NOQV44cWnUrBc8PkAOcXy20w0vlaXaVUearIOBhiXZ5V3ynxwA=="
+         crossorigin=""></script>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+      <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+      <link rel="stylesheet" href="css/header.css">
+      <link rel="stylesheet" href="css/daily-five.css">
+      <script src="js/daily-five.js" defer></script>
+   </head>
+   <body>
+      <!-- 共用頁首 -->
+      <header class="listmap-shared-header" data-lmsh-variant="map-stories">
+         <div class="listmap-shared-header__inner">
+            <a class="listmap-shared-header__brand" href="https://ioksengtan.github.io/Listmap_v0d3/">Listmap</a>
+            <nav class="listmap-shared-header__nav" aria-label="Listmap 產品">
+               <ul class="listmap-shared-header__list">
+                  <li><a class="listmap-shared-header__tab is-active" href="https://ioksengtan.github.io/Listmap_v0d3/" aria-current="page">地圖故事</a></li>
+                  <li><a class="listmap-shared-header__tab" href="https://ioksengtan.github.io/season_rail/">賽季軌道</a></li>
+               </ul>
+            </nav>
+         </div>
+      </header>
+
+      <main class="df-wrap">
+         <section class="df-intro">
+            <h1>每日全球五大事</h1>
+            <p class="df-lead">每天選五件全世界最重要的事，每件釘在事件發生的地點。點選編號釘點或清單上的事件，即可查看地點。</p>
+            <div class="df-datebar">
+               <button type="button" class="df-btn" id="df-prev" disabled>‹ 上一天</button>
+               <label class="df-select-label">
+                  <span class="df-visually-hidden">選擇日期</span>
+                  <select id="df-date-select" disabled></select>
+               </label>
+               <button type="button" class="df-btn" id="df-next" disabled>下一天 ›</button>
+            </div>
+            <p class="df-date-heading" id="df-date-heading" aria-live="polite">載入中…</p>
+            <p class="df-notice" id="df-notice" role="status" hidden></p>
+         </section>
+
+         <div class="df-layout">
+            <div class="df-map-col">
+               <div id="df-map" role="region" aria-label="每日全球五大事地圖：五個編號釘點"></div>
+            </div>
+            <section class="df-list-col" aria-labelledby="df-list-title">
+               <h2 class="df-visually-hidden" id="df-list-title">當日五件</h2>
+               <ol class="df-list" id="df-list"></ol>
+            </section>
+         </div>
+
+         <footer class="df-footer">
+            <section class="df-note">
+               <h2>選題標準</h2>
+               <p>優先收錄有全球影響或跨國的事件：科技產業、天災、重大政策、公共衛生、金融與貿易、重大安全事件。避開純八卦、名人私生活、體育賽果（除非有重大跨國政策或安全意義）與尚未證實的傳聞。每件至少有一個官方公告或通訊社來源，同一天的類別盡量分散。</p>
+            </section>
+            <section class="df-note">
+               <h2>著作權與來源說明</h2>
+               <p>摘要為自行撰寫，不轉載新聞原文與照片；每件只放標題、摘要與來源連結，點來源連結看原文。地圖圖磚與地圖資料來自 OpenStreetMap 貢獻者。</p>
+            </section>
+            <section class="df-note">
+               <h2>政治敏感事件只寫事實、不評論</h2>
+               <p>政治敏感事件只寫已發生的事實，用「據…說法」標明資訊來源，不下評論；有對立各方的事件，每項說法都標明是誰說的，不替任何一方背書。</p>
+            </section>
+            <section class="df-note">
+               <h2>資料每日更新</h2>
+               <p>資料每日更新，這頁的資料也可能因後續報導而修正。日期以台北時間為準；事件日期是事件在當地發生的日期。</p>
+            </section>
+            <p class="df-back"><a href="index.html">回到 Listmap 地圖故事</a></p>
+         </footer>
+      </main>
+   </body>
+</html>

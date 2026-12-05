@@ -12,13 +12,14 @@ const { ROOT, readStories, readCsv } = require('./csv-data');
 
 const SITE = path.join(ROOT, '_site');
 
-/** Root HTML linked from the public nav, sitemap, or games menu. */
+/** Public root HTML pages. */
 const ROOT_HTML = [
   'index.html',
   'about.html',
   'blog.html',
   'storybook.html',
   'manhole.html',
+  'daily-five.html',
   'station-stamps.html',
   'game.html',
   'gomoku.html',
@@ -29,7 +30,7 @@ const ROOT_HTML = [
 const ROOT_META = ['sitemap.xml', 'robots.txt', 'favicon.ico'];
 
 /** Stylesheets referenced by those pages (link rel=stylesheet). */
-const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css', 'css/header.css', 'css/storybook.css', 'css/manhole.css', 'css/station-stamps.css'];
+const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css', 'css/header.css', 'css/storybook.css', 'css/manhole.css', 'css/station-stamps.css', 'css/daily-five.css'];
 
 /**
  * Scripts referenced by index, about, blog, story pages, and the games.
@@ -48,6 +49,7 @@ const JS_FILES = [
   'js/markdown.js',
   'js/storybook.js',
   'js/manhole.js',
+  'js/daily-five.js',
   'js/collection-data.js',
   'js/station-stamps.js',
   'js/mdpp.js',
@@ -410,6 +412,13 @@ function assemble() {
     .sort();
   storyJson.forEach((name) => take('data/stories/' + name));
 
+  const dailyFiveFiles = fs.readdirSync(path.join(ROOT, 'data', 'daily-five'), { withFileTypes: true })
+    .filter((entry) => entry.isFile() && /^\d{4}-\d{2}-\d{2}\.json$/.test(entry.name))
+    .map((entry) => entry.name)
+    .sort();
+  take('data/daily-five/index.json');
+  dailyFiveFiles.forEach((name) => take('data/daily-five/' + name));
+
   const imageFiles = copyTree('images');
   copied.push.apply(copied, imageFiles);
   const { stations } = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/station-stamps.json'), 'utf8'));
@@ -486,6 +495,8 @@ if (require.main === module) {
 module.exports = {
   SITE,
   ROOT_HTML,
+  CSS_FILES,
+  JS_FILES,
   assemble,
   publishHtml,
   isNonPublicVisibility,
