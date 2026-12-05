@@ -1470,8 +1470,10 @@ assert(I18n.t('field.entry') === '現場筆記', 'zh-TW field note label');
 I18n.setLocale('en', { persist: false, force: true });
 assert(I18n.t('field.entry') === 'FIELD ENTRY', 'en field note label');
 assert(I18n.t('nav.cityStorybooks') === 'City Storybooks', 'en city storybooks nav label');
+assert(I18n.t('nav.dailyFive') === 'Daily World Five', 'en daily world five nav label');
 I18n.setLocale('zh-TW', { persist: false, force: true });
 assert(I18n.t('nav.cityStorybooks') === '城市繪本集', 'zh-TW city storybooks nav label');
+assert(I18n.t('nav.dailyFive') === '每日全球五大事', 'zh-TW daily world five nav label');
 
 const storyI18nPath = path.join(ROOT, 'data', 'story-i18n.json');
 assert(fs.existsSync(storyI18nPath), 'data/story-i18n.json missing');
@@ -2369,7 +2371,7 @@ assert(destAlreadyPresent(path.join(ROOT, generatedOgRel('1032'))), 'S1032 crop 
 const rewritten = compileStoryPages(payload.stories, payload.landmarks, { routes: payload.routes });
 assert(rewritten.join(',') === shareableIds.join(','), 'compileStoryPages should emit exactly the public share set');
 const sitemapAfter = compileSitemap(payload.stories);
-assert(sitemapAfter.urlCount === 6 + expectedShareIds.length, 'sitemap url count is static pages + public stories');
+assert(sitemapAfter.urlCount === require('./compile-sitemap').STATIC_PAGES.length + expectedShareIds.length, 'sitemap url count is static pages + public stories');
 
 const footprintHtml = fs.readFileSync(path.join(ROOT, 'exp', 'footprint-map.html'), 'utf8');
 const boundaryReadme = fs.readFileSync(path.join(ROOT, 'data', 'boundaries', 'README.md'), 'utf8');
@@ -2625,11 +2627,15 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
     assert(page.includes('href="station-stamps.html" data-i18n="nav.stationStamps"'), 'station stamps are in the public nav');
   }
   assert(sitemapXml.includes('https://ioksengtan.github.io/Listmap_v0d3/station-stamps.html'), 'sitemap lists station stamps');
-  // 導覽順序：城市繪本集、人孔蓋收集、車站戳章集；人孔蓋收集頁與車站戳章集頁的導覽列兩個入口都在。
-  for (const page of [indexHtml, blogHtml, aboutHtml, storybookHtml, gomokuHtml, page100026, html, manholeHtml]) {
-    const order = ['nav.cityStorybooks', 'nav.manholeCovers', 'nav.stationStamps'].map((key) => page.indexOf('data-i18n="' + key + '"'));
-    assert(order.every((position) => position >= 0) && order[0] < order[1] && order[1] < order[2], 'nav order is storybooks, manhole covers, station stamps');
+  // 導覽順序：城市繪本集、人孔蓋收集、車站戳章集、每日全球五大事。
+  const dailyFiveHtml = fs.readFileSync(path.join(ROOT, 'daily-five.html'), 'utf8');
+  for (const page of [indexHtml, blogHtml, aboutHtml, storybookHtml, gomokuHtml, page100026, html, manholeHtml, dailyFiveHtml]) {
+    const order = ['nav.cityStorybooks', 'nav.manholeCovers', 'nav.stationStamps', 'nav.dailyFive'].map((key) => page.indexOf('data-i18n="' + key + '"'));
+    assert(order.every((position) => position >= 0) && order[0] < order[1] && order[1] < order[2] && order[2] < order[3], 'nav order is storybooks, manhole covers, station stamps, daily world five');
   }
+  assert(/<a class="nav-link active" aria-current="page" href="daily-five.html" data-i18n="nav.dailyFive">每日全球五大事<\/a>/.test(dailyFiveHtml),
+    'daily-five.html keeps its own 每日全球五大事 entry active + aria-current + data-i18n');
+  assert(sitemapXml.includes('https://ioksengtan.github.io/Listmap_v0d3/daily-five.html'), 'sitemap lists daily world five');
 }
 
 // ---- 人孔蓋收集 (manhole.html / data/manhole-covers.json) ----

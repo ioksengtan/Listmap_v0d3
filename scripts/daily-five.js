@@ -3,7 +3,7 @@
 
 /**
  * 每日全球五大事資料工具（無外部套件）。
- *   node scripts/daily-five.js validate [檔案...]   驗證每日檔與 index.json
+ *   node scripts/daily-five.js validate [檔案...]   驗證每日檔與 index.json（含五項規則檢查）
  *   node scripts/daily-five.js index                重建 data/daily-five/index.json
  *   node scripts/daily-five.js new YYYY-MM-DD       產生空白範本（不會通過 validate）
  * 規則見 docs/daily-five.md。
@@ -78,6 +78,129 @@ function checkText(text, add) {
   }
   if (OWNER_NAME_RE.test(text)) add('（全文）', '含個人真名');
   if (EMAIL_RE.test(text)) add('（全文）', '含電子郵件地址');
+}
+
+
+const BANNED_READER_TERMS = ['釘點', '吃一叢'];
+const ACCUSATION_RE = /攻擊|襲擊|遇襲|指控|殺害|挾持|綁架|飛彈|砲擊|空襲|轟炸/;
+const OTHER_SIDE_MISSING_RE = /截至台北時間[^。；]{0,80}未(?:查到|見)/;
+const ATTRIBUTION_RE = /表示|聲稱|指出|證實|呼籲|說/;
+const DEVELOPING_RE = /局勢仍在變化|仍在進行|尚無定論|持續更新|事態仍在發展/;
+const CUTOFF_RE = /資訊截至台北時間/;
+
+function itemReaderText(item) {
+  const sources = Array.isArray(item && item.sources) ? item.sources : [];
+  return [
+    item && item.title,
+    item && item.summary,
+    item && item.eventDateNote,
+    item && item.place && item.place.name,
+    sources.map((src) => src && src.name).filter(Boolean).join('\n'),
+  ].map((value) => (value == null ? '' : String(value))).join('\n');
+}
+
+function forEachItem(data, fn) {
+  if (!data || !Array.isArray(data.items)) return;
+  data.items.forEach((item, i) => {
+    if (item && typeof item === 'object') fn(item, i);
+  });
+}
+
+/** (a) 恰好五件，每件有有效座標與允許的定位精度。 */
+function checkFiveItemsAndPlace(data, add) {
+  const items = data && data.items;
+  if (!Array.isArray(items)) return;
+  if (items.length !== 5) add('items', '（檢查 a）必須恰好五件，目前 ' + items.length + ' 件');
+  items.forEach((item, i) => {
+    const f = (name) => 'items[' + i + '].' + name;
+    const place = item && item.place;
+    if (!place || typeof place !== 'object') {
+      add(f('place'), '（檢查 a）缺少地點物件');
+      return;
+    }
+    if (typeof place.lat !== 'number' || !Number.isFinite(place.lat) || place.lat < -90 || place.lat > 90) {
+      add(f('place.lat'), '（檢查 a）必須是 -90 到 90 的有效數字：' + JSON.stringify(place.lat));
+    }
+    if (typeof place.lng !== 'number' || !Number.isFinite(place.lng) || place.lng < -180 || place.lng > 180) {
+      add(f('place.lng'), '（檢查 a）必須是 -180 到 180 的有效數字：' + JSON.stringify(place.lng));
+    }
+    if (!PRECISIONS.includes(place.precision)) {
+      add(f('place.precision'), '（檢查 a）必須是允許的定位精度（' + PRECISIONS.join('、') + '）：' + JSON.stringify(place.precision));
+    }
+  });
+}
+
+/** (b) 每件至少兩個來源，且至少一個是官方公告或通訊社，網址皆為 https。 */
+function checkSourcesMinimum(data, add) {
+  forEachItem(data, (item, i) => {
+    const f = (name) => 'items[' + i + '].' + name;
+    const sources = item.sources;
+    if (!Array.isArray(sources) || sources.length < 2) {
+      add(f('sources'), '（檢查 b）每件至少要有兩個來源，目前 ' + (Array.isArray(sources) ? sources.length : 0) + ' 筆');
+      return;
+    }
+    let hasPrimary = false;
+    sources.forEach((src, j) => {
+      const g = (name) => f('sources[' + j + '].' + name);
+      if (!src || typeof src !== 'object') {
+        add(f('sources[' + j + ']'), '（檢查 b）不是物件');
+        return;
+      }
+      if (!nonEmpty(src.url) || !/^https:\/\/[^\s]+$/.test(src.url)) {
+        add(g('url'), '（檢查 b）必須是 https:// 開頭：' + JSON.stringify(src.url));
+      }
+      if (src.type === 'official' || src.type === 'wire') hasPrimary = true;
+    });
+    if (!hasPrimary) add(f('sources'), '（檢查 b）至少要有一筆 official（官方公告）或 wire（通訊社）來源');
+  });
+}
+
+/** (c) 涉及指控、攻擊責任或傷亡歸因時，必須有另一方說法，或寫明截至台北時間未查到／未見。 */
+function checkTwoSidedClaims(data, add) {
+  forEachItem(data, (item, i) => {
+    const text = itemReaderText(item);
+    if (!ACCUSATION_RE.test(text)) return;
+    if (OTHER_SIDE_MISSING_RE.test(text)) return;
+    const attributions = text.match(new RegExp(ATTRIBUTION_RE.source, 'g')) || [];
+    if (attributions.length >= 2) return;
+    add('items[' + i + '].summary', '（檢查 c）涉及攻擊、指控或傷亡歸因時，須同時寫另一方回應，或寫「截至台北時間…未查到／未見…」');
+  });
+}
+
+/** (d) 仍在發展中的事件，或寫了「未查到／未見」時，須有「資訊截至台北時間」或「截至台北時間」。 */
+function checkDevelopingCutoff(data, add) {
+  forEachItem(data, (item, i) => {
+    const text = itemReaderText(item);
+    const developing = DEVELOPING_RE.test(text);
+    const missing = OTHER_SIDE_MISSING_RE.test(text);
+    if (!developing && !missing) return;
+    if (CUTOFF_RE.test(text) || /截至台北時間/.test(text)) return;
+    add('items[' + i + '].eventDateNote', '（檢查 d）發展中或尚無對方回應的事件，須寫明「資訊截至台北時間」');
+  });
+}
+
+/** (e) 讀者看得到的文字不用內部黑話或禁止簡稱。 */
+function checkReaderWording(data, add) {
+  forEachItem(data, (item, i) => {
+    const text = itemReaderText(item);
+    BANNED_READER_TERMS.forEach((term) => {
+      if (text.includes(term)) {
+        add('items[' + i + ']', '（檢查 e）讀者看得到的文字含禁止用語「' + term + '」');
+      }
+    });
+  });
+}
+
+const SCRIPT_CHECKS = [
+  { id: 'five-items-place', label: '恰好五件且座標與定位精度有效', run: checkFiveItemsAndPlace },
+  { id: 'sources-minimum', label: '每件至少兩個來源且含官方公告或通訊社，網址為 https', run: checkSourcesMinimum },
+  { id: 'two-sided-claims', label: '指控或傷亡歸因須有另一方或截止未查到說明', run: checkTwoSidedClaims },
+  { id: 'developing-cutoff', label: '發展中事件須有資訊截至台北時間', run: checkDevelopingCutoff },
+  { id: 'reader-wording', label: '讀者文字不用內部黑話或禁止簡稱', run: checkReaderWording },
+];
+
+function runScriptChecks(data, add) {
+  SCRIPT_CHECKS.forEach((check) => check.run(data, add));
 }
 
 /**
@@ -186,6 +309,7 @@ function validateDay(data, label, fileDate) {
     });
     if (!hasPrimary) add(f('sources'), '至少要有一筆 official（官方公告）或 wire（通訊社）來源');
   });
+  runScriptChecks(data, add);
   return errors;
 }
 
@@ -356,4 +480,7 @@ module.exports = {
   buildIndex,
   listDayFiles,
   template,
+  SCRIPT_CHECKS,
+  runScriptChecks,
+  BANNED_READER_TERMS,
 };

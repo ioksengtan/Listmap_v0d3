@@ -11,7 +11,7 @@ const path = require('node:path');
 const { chromium } = require('playwright-core');
 const { SITE, ROOT_HTML, CSS_FILES, JS_FILES } = require('./build-site');
 const { assertNavigationMatchesBase, changedSinceBase } = require('./git-base-diff');
-const { DIR, buildIndex, validateAll } = require('./daily-five');
+const { DIR, buildIndex, validateAll, runScriptChecks } = require('./daily-five');
 
 const repo = path.resolve(__dirname, '..');
 const latest = '2026-12-05';
@@ -30,7 +30,60 @@ const mime = {
   '.png': 'image/png',
 };
 
+
+function scriptErrors(data) {
+  const errors = [];
+  runScriptChecks(data, (field, reason) => errors.push(field + '：' + reason));
+  return errors;
+}
+
+function cloneDay(date) {
+  return JSON.parse(fs.readFileSync(path.join(DIR, date + '.json'), 'utf8'));
+}
+
+function scriptCheckTests() {
+  for (const date of [latest, previous]) {
+    const errors = scriptErrors(cloneDay(date));
+    assert.deepEqual(errors, [], date + ' should pass the five script checks: ' + errors.join('\n'));
+  }
+
+  const missingItem = cloneDay(latest);
+  missingItem.items.pop();
+  assert(scriptErrors(missingItem).some((e) => e.includes('（檢查 a）')), 'dropping an item fails check a');
+
+  const badCoord = cloneDay(latest);
+  badCoord.items[0].place.lat = 120;
+  assert(scriptErrors(badCoord).some((e) => e.includes('（檢查 a）')), 'an out-of-range latitude fails check a');
+
+  const oneSource = cloneDay(latest);
+  oneSource.items[0].sources = [oneSource.items[0].sources.find((s) => s.type === 'official' || s.type === 'wire')];
+  assert(scriptErrors(oneSource).some((e) => e.includes('（檢查 b）')), 'a single source fails check b');
+
+  const httpSource = cloneDay(latest);
+  httpSource.items[0].sources[0].url = httpSource.items[0].sources[0].url.replace('https://', 'http://');
+  assert(scriptErrors(httpSource).some((e) => e.includes('（檢查 b）')), 'an http source URL fails check b');
+
+  const oneSided = cloneDay(latest);
+  oneSided.items[0].title = '某國對鄰國發動攻擊';
+  oneSided.items[0].summary = '某國軍隊對鄰國城市發動攻擊。';
+  oneSided.items[0].eventDateNote = '';
+  assert(scriptErrors(oneSided).some((e) => e.includes('（檢查 c）')), 'an accusation without the other side fails check c');
+
+  const noCutoff = cloneDay(latest);
+  const third = noCutoff.items.find((item) => item.rank === 3);
+  third.eventDateNote = '局勢仍在變化';
+  third.summary = third.summary.replace(/截至台北時間[^。；]*/g, '').replace(/資訊截至台北時間[^，；]*/g, '');
+  assert(scriptErrors(noCutoff).some((e) => e.includes('（檢查 d）')), 'a developing item without a cutoff fails check d');
+
+  const jargon = cloneDay(latest);
+  jargon.items[1].summary = '地圖上的釘點表示事件地點。' + jargon.items[1].summary.slice(0, 40);
+  assert(scriptErrors(jargon).some((e) => e.includes('（檢查 e）')), 'internal jargon 釘點 fails check e');
+
+  console.log('Daily Five script checks passed');
+}
+
 function staticChecks() {
+  scriptCheckTests();
   const errors = validateAll();
   assert.equal(errors.length, 0, errors.join('\n'));
   const index = JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8'));
@@ -55,6 +108,8 @@ function staticChecks() {
   for (const id of ['df-prev', 'df-next', 'df-date-select', 'df-date-heading', 'df-notice', 'df-map', 'df-list']) {
     assert(html.includes('id="' + id + '"'), 'missing #' + id);
   }
+  assert(/href="daily-five.html" data-i18n="nav.dailyFive">每日全球五大事</.test(html), 'daily-five page includes its shared nav entry');
+  assert(html.includes('class="nav-link active"') && html.includes('aria-current="page"'), 'daily-five nav entry is the current page');
   for (const copy of [
     '每天選五件全世界最重要的事，標在事件發生的地點',
     '選題標準', '全球影響或跨國', '同一天的類別盡量分散',

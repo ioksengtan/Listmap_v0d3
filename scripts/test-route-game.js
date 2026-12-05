@@ -61,6 +61,12 @@ function staticChecks() {
     const ga = '      <!-- Google tag (gtag.js) -->\n      <script async src="https://www.googletagmanager.com/gtag/js?id=G-T97FXT0K1E"></script>\n      <script>\n        window.dataLayer = window.dataLayer || [];\n        function gtag(){dataLayer.push(arguments);}\n        gtag(\'js\', new Date());\n        gtag(\'config\', \'G-T97FXT0K1E\');\n      </script>\n';
     const goat = '      <script data-goatcounter="https://ioksengtan.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n';
     assert.ok(matchesAllowedNavigation(ga + base, goat + withStamps), 'replacing Google Analytics with official GoatCounter still matches');
+    const dailyFive = '                  <li class="nav-item"><a class="nav-link" href="daily-five.html" data-i18n="nav.dailyFive">每日全球五大事</a></li>\n';
+    const withDailyFive = storybook + manhole + stamps + dailyFive + '</ul>\n';
+    assert.ok(matchesAllowedNavigation(base, withDailyFive), 'daily world five link after the station stamps link matches');
+    assert.ok(!matchesAllowedNavigation(base, storybook + manhole + dailyFive + stamps + '</ul>\n'), 'daily world five link before the station stamps link fails');
+    assert.ok(!matchesAllowedNavigation(base, storybook + manhole + stamps + dailyFive + dailyFive + '</ul>\n'), 'a duplicate daily world five link fails');
+
     assert.ok(!matchesAllowedNavigation(ga + base, goat + withStamps + ' '), 'an extra space after the analytics swap still fails');
     assertNavigationMatchesBase(repo, ['game.html', 'index.html'], 'game.html 與首頁');
 }
