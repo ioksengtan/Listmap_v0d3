@@ -37,7 +37,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: 6px;
 }
 .story-timeline-btn {
   flex: none;
@@ -45,7 +45,7 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 10px;
   border: 1px solid var(--tl-accent);
   border-radius: 22px;
   background: var(--tl-card);

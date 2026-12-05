@@ -330,6 +330,9 @@ async function browserChecks() {
             assert(box.height >= 44, sel + ' is at least 44px tall: ' + box.height);
             assert(box.x >= 0 && box.x + box.width <= 390, sel + ' fits in 390px');
         }
+        const rowY = await page.evaluate(() => ['story-timeline-mode', 'story-timeline-year', 'story-timeline-fixed']
+            .map(id => Math.round(document.getElementById(id).getBoundingClientRect().top + document.getElementById(id).getBoundingClientRect().height / 2)));
+        assert(Math.max(...rowY) - Math.min(...rowY) <= 2, '390px: switch, year and 固定視角 share one row ' + rowY);
         const tickBoxes = await page.$$eval('#story-timeline-ticks button', bs => bs.map(b => { const r = b.getBoundingClientRect(); return { h: r.height, l: r.left, r: r.right, t: b.textContent }; }));
         assert.deepEqual(tickBoxes.map(b => b.t), ['開始', '1859', '1908', '1977', '1982', '1985', '2000', '現在'], 'tick labels');
         tickBoxes.forEach(b => assert(b.h >= 44 && b.l >= 0 && b.r <= 390, 'tick ' + b.t + ' is 44px tall and inside 390px'));

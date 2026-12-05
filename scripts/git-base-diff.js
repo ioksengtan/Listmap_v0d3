@@ -75,13 +75,15 @@ function matchesAllowedNavigation(base, current) {
   return strip(current) === strip(base);
 }
 
-function assertNavigationMatchesBase(repo, files, label) {
+// normalize（可省略）：比對前先套在 master 版與目前版上，例如 blog.html 略過故事段落（每篇新故事都會加一段）。
+function assertNavigationMatchesBase(repo, files, label, normalize) {
   if (!canCompareToBase(repo, label)) return;
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+  const norm = typeof normalize === 'function' ? normalize : (text) => text;
   for (const file of files) {
     const base = execFileSync('git', ['show', BASE + ':' + file], { cwd: repo });
     const current = fs.readFileSync(path.join(repo, file));
-    assert.ok(matchesAllowedNavigation(decoder.decode(base), decoder.decode(current)),
+    assert.ok(matchesAllowedNavigation(norm(decoder.decode(base)), norm(decoder.decode(current))),
       file + ' must match ' + BASE + ' except for the allowed navigation lines (人孔蓋收集 after 城市繪本集, 車站戳章集 after 人孔蓋收集, 每日全球五大事 after 車站戳章集)');
   }
 }
