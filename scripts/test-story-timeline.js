@@ -253,6 +253,12 @@ function checkUnchangedPages() {
     assert(!s154.includes('之後近 300 棟街屋慢慢修好'), '100154 no longer uses the undated 慢慢修好 sentence');
     assert(lm154.content.includes('據《台北畫刊》2018 年 10 月一文，自 2000 年計畫實施以來，已有近 300 棟街屋經過修復。'), '207702 has the 2018 pictorial cutoff');
     assert(!lm154.content.includes('之後近 300 棟街屋逐步修復'), '207702 no longer uses the undated 逐步修復 sentence');
+    assert(s154.includes('街屋的樣式隨年代不同，閩南式與仿洋樓式較集中在北段，洋樓式、巴洛克式和近代建築較常見於南段與中段（臺北旅遊網《台北畫刊》2018 年 10 月號／民國 107 年 10 月，陳宛妤）；巴洛克立面的雕飾和拱窗，是我最想抬頭看的地方。'), '100154 building-style sentence has pictorial credit and keeps 想去 tone');
+    assert(!s154.includes('北段多是閩南式和仿洋樓式'), '100154 no longer uses the old undated building-style sentence');
+    assert(lm154.content.includes('街屋樣式隨年代不同：閩南式與仿洋樓式較集中在北段，洋樓式、巴洛克式和近代建築較常見於南段與中段（臺北旅遊網《台北畫刊》2018 年 10 月號／民國 107 年 10 月，陳宛妤）。'), '207702 building-style sentence matches 216452 wording');
+    assert(!lm154.content.includes('北段多閩南式與仿洋樓式'), '207702 no longer uses the old undated building-style sentence');
+    assert(!lm154.content.includes('（臺北旅遊網畫刊）'), '207702 no longer uses the short 畫刊 credit');
+    assert(lm154.content.includes('想去，還沒去過。'), '207702 still says 想去, 還沒去過');
     console.log('  story pages without timeline data identical to ' + BASE + ': ' + compared + ' (content-fix stories skipped: ' + [...CONTENT_FIX_STORIES].join(', ') + ')');
 }
 
