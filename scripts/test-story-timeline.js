@@ -1,8 +1,9 @@
 // Timeline mode on story pages (data/timelines/<id>.json + js/story-timeline*.js).
 // Static: timeline data format, story 100329 moved from exp/timeline-map.html without rewriting,
 // and every story without timeline data compiled byte-for-byte as on origin/master.
-// Chromium: story 100329 at 390px and desktop (switch, default mode, slider, scroll sync, fixed view,
-// range line, switching off, ?timeline=), stories without timeline data unchanged, hub redirect.
+// Chromium: story 100329 at 390px and desktop (bar right under the map and out of the text column,
+// switch, default mode, slider, scroll sync, fixed view, range line, switching off, ?timeline=),
+// stories without timeline data unchanged, hub redirect.
 // STORY_TIMELINE_SHOTS=<dir> also saves screenshots.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -323,6 +324,38 @@ async function browserChecks() {
         const t = document.getElementById('gpstory_main').getBoundingClientRect();
         return { mapW: Math.round(m.width), mapH: Math.round(m.height), textW: Math.round(t.width), textH: Math.round(t.height) };
     });
+    // Timeline story layout: map column = #map with the bar right under it; text column starts with the story.
+    const layout = page => page.evaluate(() => {
+        const box = id => { const r = document.getElementById(id).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height }; };
+        const main = document.getElementById('gpstory_main');
+        return {
+            map: box('map'), bar: box('story-timeline'), col: box('story-timeline-map-col'), main: box('gpstory_main'),
+            barInMain: main.contains(document.getElementById('story-timeline')) || main.querySelectorAll('.story-timeline, [id^="story-timeline-"]').length > 0,
+            mapInCol: document.getElementById('story-timeline-map-col').contains(document.getElementById('map')),
+            barInCol: document.getElementById('story-timeline-map-col').contains(document.getElementById('story-timeline')),
+            // Where the story starts in the text column, whatever the column is scrolled to.
+            blogOffset: document.getElementById('geostory_blog').getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop,
+            position: getComputedStyle(document.getElementById('story-timeline')).position,
+            viewH: window.innerHeight
+        };
+    });
+    const checkLayout = (L, width, label) => {
+        assert(!L.barInMain, label + ': #story-timeline is not inside #gpstory_main');
+        assert(L.mapInCol && L.barInCol, label + ': map and bar share the map column');
+        assert(Math.abs(L.bar.top - L.map.bottom) <= 1, label + ': bar right under the map ' + L.bar.top + ' / ' + L.map.bottom);
+        assert(L.bar.left >= L.map.left - 1 && L.bar.right <= L.map.right + 1, label + ': bar as wide as the map, not wider');
+        assert(L.position !== 'sticky' && L.position !== 'fixed', label + ': bar is not sticky in the text column');
+        assert(L.blogOffset >= 0 && L.blogOffset <= 200, label + ': story text near the top of the text column (no timeline above it) ' + L.blogOffset);
+        if (width >= 768) {
+            assert(L.main.left >= L.map.right - 1, label + ': text column right of the map');
+            assert(Math.abs(L.map.top - L.main.top) <= 1, label + ': map starts at the top of the split');
+            assert(Math.abs(L.bar.bottom - L.main.bottom) <= 1, label + ': map + bar fill the column height (no 90% gap) ' + L.bar.bottom + ' / ' + L.main.bottom);
+        } else {
+            assert(L.main.top >= L.bar.bottom - 1, label + ': map, then bar, then text');
+            assert(L.map.height >= 200, label + ': map at least 200px tall: ' + L.map.height);
+            assert(Math.min(L.main.bottom, L.viewH) - L.main.top >= 200, label + ': at least 200px of text visible: ' + (Math.min(L.main.bottom, L.viewH) - L.main.top));
+        }
+    };
 
     try {
         // Reference: the map / text proportion of a story page without timeline data.
@@ -345,7 +378,8 @@ async function browserChecks() {
         assert.deepEqual(s.visible, [], 'no points at the start');
         assert.equal(s.points, 0, 'no timeline markers at the start');
         assert.equal(s.storyMarkers, 0, 'the usual story markers are put aside');
-        assert.deepEqual(await mapBox(page), phoneSplit, '390px: map / text proportion is the story-page one');
+        const phoneOn = await layout(page);
+        checkLayout(phoneOn, 390, '390 on');
         await noSideScroll(page, 390, '390 start');
         for (const sel of ['#story-timeline-mode', '#story-timeline-fixed', '#story-timeline-range']) {
             const box = await page.locator(sel).boundingBox();
@@ -363,7 +397,7 @@ async function browserChecks() {
         assert(attr.includes('OpenStreetMap'), 'map credit still shown');
         await shot(page, 'phone-390-start.png');
 
-        // Slider (keyboard input fires like a drag): goes to 1859 and scrolls the section under the bar.
+        // Slider (keyboard input fires like a drag): goes to 1859 and scrolls the section to the top of the text.
         await page.focus('#story-timeline-range');
         await page.keyboard.press('ArrowRight');
         await settle(page);
@@ -374,18 +408,18 @@ async function browserChecks() {
         assert.equal(s.points, 1);
         const placed = await page.evaluate(() => {
             const step = document.querySelector('.story-step[data-step-year="1859"]').getBoundingClientRect();
-            return { step: step.top, bar: document.getElementById('story-timeline').getBoundingClientRect().bottom, bottom: document.getElementById('gpstory_main').getBoundingClientRect().bottom };
+            const main = document.getElementById('gpstory_main').getBoundingClientRect();
+            return { step: step.top, top: main.top, bottom: main.bottom };
         });
-        assert(placed.step >= placed.bar - 2 && placed.step < placed.bottom - 40, 'slider scrolled the 1859 section into view under the bar ' + JSON.stringify(placed));
+        assert(placed.step >= placed.top - 2 && placed.step <= placed.top + 60 && placed.step < placed.bottom - 40, 'slider scrolled the 1859 section to the top of the text column ' + JSON.stringify(placed));
         assert(await page.evaluate(() => document.querySelector('.story-step[data-step-year="1859"]').classList.contains('story-step-active')), '1859 section marked active');
 
         // Scrolling the text moves the timeline.
         const scrollTo = async year => {
             await page.evaluate(y => {
                 const sc = document.getElementById('gpstory_main');
-                const bar = document.getElementById('story-timeline');
                 const el = document.querySelector('.story-step[data-step-year="' + y + '"]');
-                sc.scrollTop += el.getBoundingClientRect().top - sc.getBoundingClientRect().top - bar.offsetHeight - 20;
+                sc.scrollTop += el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 20;
             }, year);
             await page.waitForTimeout(600);
             await page.evaluate(() => document.getElementById('gpstory_main').dispatchEvent(new Event('scroll')));
@@ -494,8 +528,14 @@ async function browserChecks() {
         });
         await page.waitForTimeout(900);
         assert.equal(await page.evaluate(() => window.currentScrollyStepId), '216451', 'usual scrollytelling is back after switching off');
-        assert.deepEqual(await mapBox(page), phoneSplit, 'off: proportion unchanged');
+        // Off: the switch stays under the map; the map grows back into the room the panel left.
+        const phoneOff = await layout(page);
+        checkLayout(phoneOff, 390, '390 off');
+        assert(phoneOff.map.height > phoneOn.map.height, 'off: the map grows back ' + phoneOff.map.height + ' > ' + phoneOn.map.height);
+        assert(Math.abs(phoneOff.col.height - phoneSplit.mapH) <= 2 && Math.abs(phoneOff.main.height - phoneSplit.textH) <= 2,
+            'off: map column (map + switch) and text keep the story-page proportion ' + JSON.stringify({ col: phoneOff.col.height, text: phoneOff.main.height, phoneSplit }));
         await noSideScroll(page, 390, '390 off');
+        await shot(page, 'phone-390-off.png');
         // And on again.
         await page.click('#story-timeline-mode');
         await settle(page);
@@ -509,14 +549,22 @@ async function browserChecks() {
         assert.equal(await q0.page.getAttribute('#story-timeline-mode', 'aria-pressed'), 'false');
         assert(await q0.page.locator('#story-timeline-mode').isVisible(), 'the switch is still there');
         assert.equal(await q0.page.locator('#story-timeline-panel').count(), 0, 'no timeline controls in the usual mode');
+        checkLayout(await layout(q0.page), 390, '?timeline=0 390');
         await q0.context.close();
+        const q0d = await open(desktop, '/stories/' + STORY + '.html?timeline=0', '#story-timeline[data-ready="true"]');
+        await settle(q0d.page);
+        assert.equal(await q0d.page.evaluate(() => window.storyTimeline.enabled()), false, '?timeline=0 on desktop');
+        checkLayout(await layout(q0d.page), 1280, '?timeline=0 1280');
+        await q0d.context.close();
         const q1 = await open(desktop, '/stories/' + STORY + '.html?timeline=1', '#story-timeline[data-ready="true"]');
         await settle(q1.page);
         assert.equal(await q1.page.evaluate(() => window.storyTimeline.enabled()), true, '?timeline=1 opens in timeline mode');
-        assert.deepEqual(await mapBox(q1.page), desktopSplit, 'desktop: map / text proportion is the story-page one');
+        const dOn = await layout(q1.page);
+        checkLayout(dOn, 1280, '1280 on');
+        assert(Math.abs(dOn.col.width - desktopSplit.mapW) <= 2 && Math.abs(dOn.main.width - desktopSplit.textW) <= 2,
+            'desktop: map column and text column keep the story-page widths ' + JSON.stringify({ col: dOn.col.width, text: dOn.main.width, desktopSplit }));
         await noSideScroll(q1.page, 1280, 'desktop');
-        const dBar = await q1.page.locator('#story-timeline').boundingBox();
-        assert(dBar.x >= desktopSplit.mapW - 1, 'desktop: the bar sits in the text column');
+        await shot(q1.page, 'desktop-1280-start.png');
         await q1.page.evaluate(() => window.storyTimeline.goTo(3));
         await settle(q1.page);
         assert.equal((await state(q1.page)).rangePaths, 1, 'desktop 1977: range drawn');

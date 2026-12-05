@@ -1,7 +1,9 @@
 /* Timeline mode on story pages (js/story-timeline.js). Loaded only by stories/<id>.html whose story
    has data/timelines/<id>.json. Colours and control styles come from exp/timeline-map.html.
-   The map / text split is not touched: it stays the story-page proportion (css/blog.css, the same
-   as css/map-split.css). */
+   The bar sits right under the map: js/story-timeline.js wraps #map and the bar in
+   #story-timeline-map-col, which takes the place (and width) of the story page's map column.
+   The generic #map / .map-split rules in css/blog.css and css/map-split.css are not touched;
+   the rules below only match that wrapper, so other pages keep their layout. */
 
 .story-timeline,
 .story-timeline-article {
@@ -18,20 +20,59 @@
   --tl-preserved: #5b4a8b;
 }
 
-/* ---- Control bar (top of the text column) ---- */
+/* ---- Map column: the map on top, the bar right under it ---- */
+/* Wide screens: same width as a story page's map (blog.css #map: col, 50%), full height of the
+   split (no 90% gap): the map takes what the bar leaves. */
+.map-split > #story-timeline-map-col {
+  display: flex;
+  flex-direction: column;
+  width: 50%;
+  min-width: 0;
+  height: auto;
+  align-self: stretch;
+  min-height: 0;
+  padding-left: 0;
+  padding-right: 0;
+  overflow: hidden;
+}
+#story-timeline-map-col > #map {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  flex: 1 1 0%;
+  min-height: 160px;
+  padding-left: 0;
+  padding-right: 0;
+}
+#story-timeline-map-col > .story-timeline { flex: none; }
+/* Phones: map, then the bar, then the text. Off: the column keeps the story page's 42% and the
+   map fills it above the switch. On: a shorter map so the text keeps its share. */
+@media (max-width: 767.98px) {
+  .map-split > #story-timeline-map-col {
+    width: 100%;
+    max-width: 100%;
+    height: 42%;
+    flex: 0 0 42%;
+  }
+  body.story-timeline-on .map-split > #story-timeline-map-col {
+    height: auto;
+    flex: 0 0 auto;
+  }
+  body.story-timeline-on #story-timeline-map-col > #map {
+    flex: none;
+    height: clamp(200px, 30vh, 320px);
+    min-height: 200px;
+  }
+}
+
+/* ---- Control bar (under the map) ---- */
 .story-timeline {
   font-family: ui-sans-serif, system-ui, sans-serif;
   background: var(--tl-paper);
-  border-bottom: 1px solid var(--tl-line);
+  border-top: 1px solid var(--tl-line);
   padding: 6px 12px;
   max-width: 100%;
   overflow: hidden;
-}
-.story-timeline[data-mode="on"] {
-  position: sticky;
-  top: 0;
-  z-index: 500;
-  box-shadow: 0 2px 6px rgba(60, 40, 20, 0.08);
 }
 .story-timeline-head {
   display: flex;
@@ -130,8 +171,24 @@
 .story-timeline-points li[data-range]::before { width: 16px; height: 4px; border-radius: 2px; background: var(--tl-planned); }
 .story-timeline-points li[data-range][data-status="preserved"]::before { background: var(--tl-preserved); }
 
+/* The list changes with the year; a bar of steady height keeps the map (and, on phones, the top
+   of the text) from jumping. Wide: room for two lines. Phones: one line that scrolls sideways. */
+@media (min-width: 768px) {
+  .story-timeline-points { min-height: calc(2 * 18px + 2px); align-content: flex-start; }
+  .story-timeline-points li { line-height: 18px; }
+}
 @media (max-width: 767.98px) {
   .story-timeline-hint { display: none; }
+  .story-timeline-points {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .story-timeline-points::-webkit-scrollbar { display: none; }
+  .story-timeline-points li { flex: none; line-height: 18px; }
 }
 
 /* ---- Article (both modes) ---- */
@@ -183,7 +240,7 @@
 .story-timeline-article .story-timeline-foot li { margin-bottom: 4px; }
 .story-timeline-article .story-timeline-foot a { color: var(--tl-muted); }
 
-/* ---- Timeline mode on: room to scroll each section under the bar ---- */
+/* ---- Timeline mode on: room to scroll each section to the top of the text column ---- */
 body.story-timeline-on .story-timeline-article .story-step[data-step-year] { margin-bottom: 28vh; }
 body.story-timeline-on .story-timeline-article .story-step[data-step-year="present"] { margin-bottom: 24px; }
 body.story-timeline-on .leaflet-tooltip { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12px; }

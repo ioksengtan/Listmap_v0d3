@@ -4,12 +4,16 @@
  * js/story-timeline-core.js and css/story-timeline.css to those pages and to no others).
  *
  * - The story is first shown as usual by js/blog.js (markers, scrollytelling).
- * - A 「時間軸模式」 switch sits at the top of the text column. On: the usual markers, edges and
+ * - A 「時間軸模式」 switch sits right under the map: #map and the bar are wrapped in one map column
+ *   (#story-timeline-map-col, left on wide screens, on top of the text on phones), so the text
+ *   column starts with the story itself. On: the usual markers, edges and
  *   scrollytelling are put aside and the timeline (year, slider, ticks, this year's places,
  *   固定視角) drives the map, like exp/timeline-map.html. Off: the controls are removed and the
  *   usual story behaviour is restored.
  * - ?timeline=1 / ?timeline=0 picks the mode; otherwise the data's default_mode ("timeline" = on).
- * - Map / text proportions stay those of every story page (css/blog.css, same as css/map-split.css).
+ * - The map column keeps the width of every story page's map (css/blog.css); the map gets shorter
+ *   so that map + bar fill the column. Whenever the bar changes height the map is told to
+ *   recompute its size (invalidateSize).
  */
 (function (root, $) {
   'use strict';
@@ -55,8 +59,22 @@
     modeBtn.addEventListener('click', function () { setMode(!ctrl); });
     head.appendChild(modeBtn);
     bar.appendChild(head);
-    var anchor = document.getElementById('geostory_blog');
-    scroller.insertBefore(bar, anchor && anchor.parentNode === scroller ? anchor : scroller.firstChild);
+    // Map column: #map (the same node, so Leaflet keeps its container) with the bar under it.
+    var mapEl = root.mymap.getContainer();
+    var mapCol = el('div', { 'class': 'col left story-timeline-map-col', id: 'story-timeline-map-col' });
+    mapEl.parentNode.insertBefore(mapCol, mapEl);
+    mapCol.appendChild(mapEl);
+    mapCol.appendChild(bar);
+    resizeMap();
+    // Any later change of the map's box (window, switch, bar height): keep Leaflet in step.
+    if (typeof root.ResizeObserver === 'function') {
+      new root.ResizeObserver(function () { resizeMap(); }).observe(mapEl);
+    }
+  }
+
+  // The map column's height is shared with the bar; tell Leaflet when the map's box changes.
+  function resizeMap() {
+    if (root.mymap) root.mymap.invalidateSize();
   }
 
   function buildPanel() {
@@ -128,6 +146,7 @@
     var els = buildPanel();
     bar.setAttribute('data-mode', 'on');
     document.body.classList.add('story-timeline-on');
+    resizeMap();
     var tlData = {
       statuses: timeline.statuses || {},
       points: timeline.points || [],
@@ -141,13 +160,13 @@
       els: els,
       fixedKey: FIXED_KEY,
       scrollTarget: scroller,
-      textTop: function () { return bar.getBoundingClientRect().bottom; },
+      textTop: function () { return scroller.getBoundingClientRect().top; },
       textBottom: function () { return scroller.getBoundingClientRect().bottom; },
       atEnd: function () { return scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2; },
       scrollToStep: function (index, steps) {
         if (index === 0) { scroller.scrollTop = 0; return; }
-        // Once scrolled, the sticky bar sits at the top of the text column.
-        var top = steps[index].getBoundingClientRect().top - scroller.getBoundingClientRect().top - bar.offsetHeight - 12;
+        // The bar is under the map, not in the text column: the section goes near the column's top.
+        var top = steps[index].getBoundingClientRect().top - scroller.getBoundingClientRect().top - 12;
         scroller.scrollTop = Math.max(0, scroller.scrollTop + top);
       },
       stateEl: bar,
@@ -170,6 +189,7 @@
     document.body.classList.remove('story-timeline-on');
     modeBtn.setAttribute('aria-pressed', 'false');
     modeBtn.querySelector('.story-timeline-mode-state').textContent = '關';
+    resizeMap();
     restoreStoryLayers();
   }
 
