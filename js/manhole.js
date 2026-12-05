@@ -73,6 +73,7 @@
   /* ---------- Map ---------- */
   function buildMap(towns) {
     var map = window.ListmapMapCore.createMap('manhole-map', { center: [36.5, 137], zoom: 5 });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { map.invalidateSize(); }); });
     // 允許 1/4 級縮放：fitBounds 在 390px 窄螢幕才挑得到剛好框住全部鄉鎮的倍率。
     map.options.zoomSnap = 0.25;
 
@@ -165,8 +166,8 @@
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
-        if (hasFlown) map.invalidateSize();
-        else fitAllPins();
+        map.invalidateSize();
+        if (!hasFlown) fitAllPins();
       }, 150);
     });
 

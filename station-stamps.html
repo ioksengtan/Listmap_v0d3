@@ -21,13 +21,14 @@
       <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
       <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
       <link rel="stylesheet" href="css/header.css">
+      <link rel="stylesheet" href="css/map-split.css">
       <link rel="stylesheet" href="css/storybook.css">
       <script src="js/map-core.js"></script>
       <script src="js/collection-data.js"></script>
       <link rel="stylesheet" href="css/station-stamps.css">
       <script defer src="js/station-stamps.js"></script>
    </head>
-   <body>
+   <body class="lm-map-split-page">
       <!-- 共用頁首 -->
       <header class="listmap-shared-header" data-lmsh-variant="map-stories">
          <div class="listmap-shared-header__inner">
@@ -67,19 +68,18 @@
          </div>
       </nav>
 
-      <main class="sb-wrap">
-         <header class="sb-intro">
-            <h1>車站戳章集</h1>
-            <p class="sb-lead">點地圖釘點，或翻到下一站，看看各站的原創戳章。</p>
-            <p id="stamps-disclaimer" class="sb-ai-note">不是官方遊戲，與日本旅客鐵道各公司無關。</p>
-         </header>
-
-         <p id="stamps-status" role="status">正在載入車站戳章…</p>
-         <div class="stamps-layout">
-            <section aria-label="車站地圖">
-               <div id="stamps-map"></div>
-               <button type="button" id="stamps-overview" class="sb-btn sb-btn--ghost" disabled>查看全部車站</button>
-            </section>
+      <main class="lm-map-split">
+         <section class="lm-map-split__map" aria-label="車站地圖">
+            <div id="stamps-map"></div>
+            <button type="button" id="stamps-overview" class="sb-btn sb-btn--ghost lm-map-split__map-btn" disabled>查看全部車站</button>
+         </section>
+         <section class="lm-map-split__content stamps-panel">
+            <header class="sb-intro stamps-intro">
+               <h1>車站戳章集</h1>
+               <p class="sb-lead">點地圖釘點，或翻到下一站，看看各站的原創戳章。</p>
+               <p id="stamps-disclaimer" class="sb-ai-note">不是官方遊戲，與日本旅客鐵道各公司無關。</p>
+            </header>
+            <p id="stamps-status" role="status">正在載入車站戳章…</p>
             <section id="stamps-book" class="stamps-book" aria-label="翻頁看戳章" hidden>
                <figure class="sb-figure">
                   <button type="button" id="stamps-enlarge" aria-label="放大目前車站戳章"><img id="stamps-image" alt=""></button>
@@ -97,15 +97,15 @@
                   <button type="button" class="sb-btn sb-btn--ghost" id="stamps-next">下一站</button>
                </div>
             </section>
-         </div>
-
-         <dialog id="stamps-dialog" aria-labelledby="stamps-dialog-title">
-            <form method="dialog"><button type="submit" class="sb-btn sb-btn--ghost" aria-label="關閉大圖">關閉</button></form>
-            <h2 id="stamps-dialog-title"></h2>
-            <p class="sb-ai-note stamps-disclaimer">戳章為 Listmap 原創圖稿。</p>
-            <img alt="">
-         </dialog>
+         </section>
       </main>
+
+      <dialog id="stamps-dialog" aria-labelledby="stamps-dialog-title">
+         <form method="dialog"><button type="submit" class="sb-btn sb-btn--ghost" aria-label="關閉大圖">關閉</button></form>
+         <h2 id="stamps-dialog-title"></h2>
+         <p class="sb-ai-note stamps-disclaimer">戳章為 Listmap 原創圖稿。</p>
+         <img alt="">
+      </dialog>
 
       <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-gtEjrD/SeCtmISkJkNUaaKMoLD0//ElJ19smozuHV6z3Iehds+3Ulb9Bn9Plx0x4" crossorigin="anonymous"></script>
    </body>

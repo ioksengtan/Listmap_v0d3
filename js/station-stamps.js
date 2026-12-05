@@ -6,6 +6,8 @@
 
   function buildCollection(stations) {
     const map = window.ListmapMapCore.createMap('stamps-map', { center: [35, 138], zoom: 6 });
+    const syncMapSize = () => { map.invalidateSize(); };
+    window.addEventListener('resize', syncMapSize);
     const book = byId('book');
     const picture = byId('image');
     const counter = byId('counter');
@@ -135,7 +137,12 @@
     select(0);
     book.hidden = false;
     byId('status').hidden = true;
-    overview();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        syncMapSize();
+        overview();
+      });
+    });
   }
 
   window.ListmapCollectionData.fetchJsonWithRetry(DATA_URL).then(({ stations }) => {
