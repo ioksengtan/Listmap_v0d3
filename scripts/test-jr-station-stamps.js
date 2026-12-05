@@ -2023,7 +2023,7 @@ async function browserChecks() {
   const http = require('node:http');
   const { chromium } = require('playwright-core');
   console.log('頁面端對端（390 CSS 像素寬，pace=60）');
-  const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.ico': 'image/x-icon' };
+  const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.ico': 'image/x-icon', '.webp': 'image/webp' };
   const srv = await new Promise((resolve) => {
     const sv = http.createServer((req, res) => {
       const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
@@ -2063,6 +2063,9 @@ async function browserChecks() {
       await page.click('#btn-continue');
       await page.waitForSelector('#quiz-area .quiz-q');
     };
+    // 設 STAMPS_SHOTS_DIR 時順便截證據圖（不影響判定）
+    const SHOTS = process.env.STAMPS_SHOTS_DIR;
+    const shot = async (n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, n), fullPage: false }); } };
     const noHScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth && document.body.scrollWidth <= window.innerWidth);
 
     const g = gameAt('梅迫');
@@ -2126,6 +2129,141 @@ async function browserChecks() {
       await page.click('#quiz-area details.quiz-box summary');
       assert.equal(await page.locator('#quiz-area details.quiz-box[open] .quiz-q').count(), 3);
       assert.ok(await noHScroll());
+    });
+    // ---- 戳章大圖檢視 ----
+    const stampData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/station-stamps.json'), 'utf8'));
+    const DISCLAIMER = '不是官方遊戲，與日本旅客鐵道各公司無關。';
+    const stampWidths = (sel) => page.$$eval(sel, (els) => els.map((e) => e.getBoundingClientRect().width));
+    const fitsIn390 = () => page.evaluate(() => document.documentElement.scrollWidth <= 390);
+    // 開大圖並檢查：dialog、焦點、免責聲明、圖源；回傳 img src（沒有 img 時為 null）
+    const viewStamp = async (btnSel) => {
+      await page.click(btnSel);
+      const v = page.locator('#stamp-viewer[role="dialog"][aria-modal="true"]');
+      await v.waitFor({ state: 'visible' });
+      assert.ok(await page.evaluate(() => document.getElementById('stamp-viewer').contains(document.activeElement)), '開啟時焦點要進入大圖檢視');
+      assert.ok(await page.locator('#stamp-viewer').getByText(DISCLAIMER).isVisible(), '大圖檢視裡要看得到免責聲明');
+      assert.ok(await fitsIn390(), '大圖檢視不可產生橫向捲動');
+      return (await page.locator('#stamp-viewer img').count()) ? page.getAttribute('#stamp-viewer img', 'src') : null;
+    };
+    const viewerHidden = () => page.locator('#stamp-viewer').isHidden();
+    const returnedTo = (sel) => page.evaluate((s) => document.activeElement === document.querySelector(s), sel);
+    await pcheck('資料：station-stamps.json 每站的 game_names 都對得到遊戲路網站名（每加一站只要加資料）', async () => {
+      stampData.stations.forEach((st) => {
+        assert.ok(Array.isArray(st.game_names) && st.game_names.length, st.slug + ' 缺 game_names');
+        st.game_names.forEach((n) => assert.ok(RAW.nameIdx.has(n), st.slug + ' 的 game_names「' + n + '」不在路網裡'));
+      });
+      assert.deepEqual(stampData.stations.find((st) => st.slug === 'tokyo').game_names, ['東京（東海道線）', '東京（京葉線）']);
+    });
+    await open(gameAt('上野'));
+    await page.waitForFunction(() => window.stampTrip.stampArtNames().includes('上野'));
+    await pcheck('上野車站畫面：戳章約 140 像素、下方有免責聲明，390 寬不橫向捲動', async () => {
+      const w = await stampWidths('#stamp-here .stamp-btn > img.stamp-thumb');
+      assert.equal(w.length, 1);
+      assert.ok(w[0] >= 130 && w[0] <= 150, '車站畫面戳章寬 ' + w[0]);
+      const note = page.locator('#stamp-here .stamp-col').getByText(DISCLAIMER);
+      assert.ok(await note.isVisible(), '戳章下方要有免責聲明');
+      const sb = await page.locator('#stamp-here .stamp-btn').boundingBox();
+      const nb = await note.boundingBox();
+      assert.ok(nb.y >= sb.y + sb.height - 1, '免責聲明要在戳章下方');
+      assert.ok(await fitsIn390(), '車站畫面 scrollWidth > 390');
+      assert.equal(await page.getAttribute('#stamp-here .stamp-btn > img.stamp-thumb', 'src'), '../' + stampData.stations.find((x) => x.slug === 'ueno').image.thumb, '上野車站畫面用 WebP 縮圖');
+      assert.equal(await page.locator('#stamp-here .stamp-btn svg').count(), 0);
+      if (SHOTS) {
+        await page.waitForFunction(() => { const i = document.querySelector('#stamp-here img.stamp-thumb'); return i && i.complete && i.naturalWidth > 0; });
+        // 地圖固定在上方：把戳章捲到地圖下方完整露出
+        await page.evaluate(() => { const b = document.querySelector('#stamp-here .stamp-btn').getBoundingClientRect(); const m = document.getElementById('map'); const mb = m ? m.getBoundingClientRect().bottom : 0; window.scrollBy(0, b.top - Math.max(mb, 0) - 70); });
+        await page.waitForTimeout(300);
+        await shot('mobile-390-station.png');
+      }
+    });
+    await pcheck('上野車站畫面：點戳章開大圖（WebP）、Esc 關閉並回到戳章；Enter 也能開、點背景與關閉按鈕都能關', async () => {
+      const ueno = stampData.stations.find((st) => st.slug === 'ueno');
+      const src = await viewStamp('#stamp-here .stamp-btn');
+      assert.equal(src, '../' + ueno.image.large);
+      assert.ok(/\/station-stamps\/ueno\/ueno\.webp$/.test(src));
+      await page.waitForFunction(() => { const i = document.querySelector('#stamp-viewer img'); return i && i.complete && i.naturalWidth > 0; });
+      await shot('mobile-390-viewer-ueno.png');
+      if (SHOTS) {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await shot('desktop-1440-viewer-ueno.png');
+        await page.keyboard.press('Escape');
+        await page.locator('#stamp-here').scrollIntoViewIfNeeded();
+        await shot('desktop-1440-station.png');
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.focus('#stamp-here .stamp-btn');
+        await page.keyboard.press('Enter');
+        await page.locator('#stamp-viewer').waitFor({ state: 'visible' });
+      }
+      assert.equal(await page.getAttribute('#stamp-viewer img', 'alt'), ueno.alt);
+      assert.equal(await page.locator('#stamp-viewer a').count(), 0, '大圖檢視不放下載連結');
+      await page.keyboard.press('Escape');
+      assert.ok(await viewerHidden(), 'Esc 要關閉');
+      assert.ok(await returnedTo('#stamp-here .stamp-btn'), '關閉後焦點回到戳章');
+      await page.keyboard.press('Enter');
+      await page.locator('#stamp-viewer').waitFor({ state: 'visible' });
+      await page.mouse.click(5, 5); // 背景
+      assert.ok(await viewerHidden(), '點背景要關閉');
+      await page.keyboard.press('Space');
+      await page.locator('#stamp-viewer').waitFor({ state: 'visible' });
+      await page.click('#stamp-viewer-close');
+      assert.ok(await viewerHidden(), '關閉按鈕要關閉');
+      assert.ok(await returnedTo('#stamp-here .stamp-btn'));
+    });
+    await pcheck('戳章冊：戳章約 140 像素、一列兩個、有免責聲明；東京（東海道線）開 WebP 大圖、沒有圖的站顯示放大 SVG；Esc 只關大圖', async () => {
+      const t = Date.now();
+      const book = { v: 1, entries: ['上野', '東京（東海道線）', '梅迫'].map((nm, k) => {
+        const nd = net.nodes[RAW.nameIdx.get(nm)];
+        return { node: nd.id, name: nd.name, lat: nd.lat, lng: nd.lng, game: 'e2e-book', kind: 'pass', t: t - k * 1000 };
+      }), games: [] };
+      await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), ['listmap-jr-stamps-test-book-v1', book]);
+      await page.click('#btn-book');
+      await page.locator('#book-dialog').waitFor({ state: 'visible' });
+      const w = await stampWidths('#book-grid .stamp-btn > :is(svg, img.stamp-thumb)');
+      assert.equal(w.length, 3);
+      // 有原創圖的站縮圖是資料裡的 240 像素 WebP，沒圖的站是 SVG
+      for (const [nm, slug] of [['上野', 'ueno'], ['東京（東海道線）', 'tokyo']]) {
+        const st = stampData.stations.find((x) => x.slug === slug);
+        const b = '#book-grid .stamp-btn[data-name="' + nm + '"]';
+        assert.equal(await page.locator(b + ' svg').count(), 0, nm + ' 不應是 SVG');
+        assert.equal(await page.getAttribute(b + ' img.stamp-thumb', 'src'), '../' + st.image.thumb);
+        assert.ok(/\.webp$/.test(st.image.thumb));
+        assert.ok(await page.$eval(b + ' img.stamp-thumb', (i) => i.complete && i.naturalWidth === 240), nm + ' 縮圖要載入 240 像素 WebP');
+      }
+      assert.equal(await page.locator('#book-grid .stamp-btn[data-name="梅迫"] svg').count(), 1, '沒圖的站是 SVG');
+      assert.equal(await page.locator('#book-grid .stamp-btn[data-name="梅迫"] img').count(), 0);
+      w.forEach((x) => assert.ok(x >= 130 && x <= 150, '戳章冊戳章寬 ' + x));
+      const tops = await page.$$eval('#book-grid li', (els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+      assert.equal(tops[0], tops[1], '一列兩個');
+      assert.ok(tops[2] > tops[0], '第三個換到下一列');
+      assert.ok(await page.locator('#book-dialog').getByText(DISCLAIMER).isVisible(), '戳章冊要有免責聲明');
+      assert.ok(await fitsIn390(), '戳章冊 scrollWidth > 390');
+      await shot('mobile-390-book.png');
+      assert.ok(await page.evaluate(() => { const g = document.getElementById('book-grid'); return g.scrollWidth <= g.clientWidth; }), '戳章冊格子不可溢出');
+      const tokyo = stampData.stations.find((st) => st.slug === 'tokyo');
+      const btn = '#book-grid .stamp-btn[data-name="東京（東海道線）"]';
+      assert.equal(await viewStamp(btn), '../' + tokyo.image.large);
+      await page.keyboard.press('Escape');
+      assert.ok(await viewerHidden(), 'Esc 要關閉大圖');
+      assert.ok(await page.locator('#book-dialog').isVisible(), 'Esc 只關大圖，戳章冊仍開著');
+      assert.ok(await returnedTo(btn), '關閉後焦點回到戳章冊裡的戳章');
+      assert.equal(await viewStamp('#book-grid .stamp-btn[data-name="梅迫"]'), null, '沒有圖的站不出 img');
+      const sw = await stampWidths('#stamp-viewer svg');
+      assert.ok(sw.length === 1 && sw[0] > 200, '沒有圖的站顯示放大版 SVG 戳章');
+      await page.click('#stamp-viewer-close');
+      await page.keyboard.press('Escape');
+      assert.ok(!(await page.locator('#book-dialog').isVisible()), '大圖關掉後 Esc 照常關戳章冊');
+    });
+    await pcheck('station-stamps.json 讀取失敗：大圖靜默退回 SVG 戳章', async () => {
+      await page.route(/data\/station-stamps\.json/, (r) => r.fulfill({ status: 404, body: 'no' }));
+      await open(gameAt('上野'));
+      assert.deepEqual(await page.evaluate(() => window.stampTrip.stampArtNames()), []);
+      assert.equal(await page.locator('#stamp-here .stamp-btn svg').count(), 1, '資料讀不到時車站畫面縮圖退回 SVG');
+      assert.equal(await page.locator('#stamp-here .stamp-btn img').count(), 0);
+      assert.equal(await viewStamp('#stamp-here .stamp-btn'), null);
+      assert.equal(await page.locator('#stamp-viewer svg').count(), 1);
+      await page.keyboard.press('Escape');
+      assert.ok(await viewerHidden());
+      await page.unroute(/data\/station-stamps\.json/);
     });
     await pcheck('沒有頁面錯誤', async () => { assert.deepEqual(errors, []); });
   } finally {

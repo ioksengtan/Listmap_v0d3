@@ -186,6 +186,15 @@
 
     .stamp-box { display: flex; gap: 12px; align-items: center; }
     .stamp-box svg { flex: none; }
+    .stamp-col { flex: none; width: 140px; }
+    .stamp-col .stamp-note { margin: 4px 0 0; font-size: 12px; text-align: center; }
+    /* 戳章本身是按鈕：點開大圖檢視 */
+    button.stamp-btn {
+      display: block; padding: 0; margin: 0 auto; border: none; background: none; border-radius: 12px;
+      min-height: 0; min-width: 0; line-height: 0; cursor: zoom-in;
+    }
+    button.stamp-btn svg, button.stamp-btn img.stamp-thumb { display: block; }
+    button.stamp-btn img.stamp-thumb { border-radius: 50%; }
     .stamp-pop svg { animation: stamp-in 0.55s cubic-bezier(.2, 1.6, .4, 1) both; }
     @keyframes stamp-in { 0% { transform: scale(1.8); opacity: 0; } 60% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .stamp-pop svg { animation: none; } }
@@ -223,10 +232,28 @@
     }
     .dlg-head h2 { margin: 0; }
     .dlg-body { padding: 14px 16px 28px; }
-    .book-grid { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+    .book-grid { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 10px; }
+    /* 窄螢幕（390 像素寬手機）固定一列兩個，戳章 140 像素不會撐出橫向捲動 */
+    @media (max-width: 480px) { .book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .book-grid li { min-width: 0; }
     .book-grid li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; text-align: center; font-size: 12px; }
     .book-grid .kinds { color: #3f392f; }
     .route-list { padding-left: 1.4em; }
+
+    /* ---- 戳章大圖檢視（不用 <dialog>：開啟時移進目前開著的對話框，避免被 showModal 設成不可操作） ---- */
+    .stamp-viewer {
+      position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center;
+      padding: 16px; background: rgba(29, 26, 22, 0.72); font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+    .stamp-viewer .sv-box {
+      position: relative; width: 100%; max-width: 560px; max-height: 100%; overflow: auto;
+      background: var(--paper); color: var(--ink); border-radius: 16px; padding: 12px 14px 16px;
+    }
+    .stamp-viewer .sv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+    .stamp-viewer .sv-head h2 { margin: 0; }
+    .stamp-viewer .sv-art { display: flex; justify-content: center; }
+    .stamp-viewer .sv-art img, .stamp-viewer .sv-art svg { display: block; width: 100%; max-width: min(480px, 70vh); height: auto; }
+    .stamp-viewer .sv-note { margin: 10px 0 0; font-size: 13px; color: #3f392f; text-align: center; }
     .foot { margin-top: 24px; font-size: 12px; color: var(--muted); }
     .foot p { margin: 0 0 8px; }
     .foot a { color: #6b3010; }
@@ -342,9 +369,22 @@
     <div class="dlg-body">
       <p id="book-summary"></p>
       <p class="note">這是遊戲裡的原創圖案，不是實際車站的紀念戳章。現實中日本許多車站備有紀念戳章；本遊戲的圖樣由 Listmap 以程式產生，不是現場或官方圖樣。蓋章代表「遊戲路過」，不是真實到訪。</p>
+      <p class="note stamp-disclaimer">不是官方遊戲，與日本旅客鐵道各公司無關。點戳章可以看大圖。</p>
       <ul class="book-grid" id="book-grid"></ul>
     </div>
   </dialog>
+
+  <!-- ===== 戳章大圖檢視 ===== -->
+  <div class="stamp-viewer" id="stamp-viewer" role="dialog" aria-modal="true" aria-labelledby="stamp-viewer-title" hidden>
+    <div class="sv-box">
+      <div class="sv-head">
+        <h2 id="stamp-viewer-title"></h2>
+        <button type="button" class="dlg-close" id="stamp-viewer-close">關閉</button>
+      </div>
+      <div class="sv-art" id="stamp-viewer-art"></div>
+      <p class="sv-note" id="stamp-viewer-note">不是官方遊戲，與日本旅客鐵道各公司無關。</p>
+    </div>
+  </div>
 
   <!-- ===== 結束確認 ===== -->
   <dialog id="end-confirm" class="small" aria-labelledby="end-confirm-title">
@@ -639,6 +679,94 @@
     }
 
     // ---- 附近故事 ----
+    // ---- 戳章大圖檢視 ----
+    // 大圖來源：../data/station-stamps.json（車站戳章集）。每站以選用欄位 game_names（遊戲路網的站名，重名站含括號）比對，
+    // 沒填時比對 name_zh；有對到就顯示該站 image.large（800 像素 WebP），否則放大顯示遊戲的原創 SVG 戳章。
+    // 之後每加一站只要在 JSON 補資料；不提供更高解析檔，也不放下載連結。
+    var stampArt = new Map(); // 遊戲站名 → { src, alt }
+    function loadStampArt() {
+      return fetch('../data/station-stamps.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+        (d && Array.isArray(d.stations) ? d.stations : []).forEach(function (st) {
+          var large = st && st.image && st.image.large;
+          if (typeof large !== 'string' || !/^images\/station-stamps\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(large)) return;
+          var thumb = st.image.thumb;
+          if (typeof thumb !== 'string' || !/^images\/station-stamps\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(thumb)) thumb = null;
+          var names = Array.isArray(st.game_names) && st.game_names.length ? st.game_names : [st.name_zh];
+          names.forEach(function (n) {
+            if (typeof n === 'string' && n && !stampArt.has(n)) stampArt.set(n, { src: '../' + large, thumb: thumb ? '../' + thumb : null, alt: typeof st.alt === 'string' ? st.alt : '' });
+          });
+        });
+        upgradeStampThumbs(document);
+      }).catch(function () { /* 找不到或讀取失敗：靜默退回 SVG 戳章 */ });
+    }
+    // 有原創圖的站：140 像素戳章改用資料裡的 240 像素 WebP 縮圖（只依賴資料，不寫死站名）；沒有圖或資料讀不到就維持 SVG
+    function stampThumbHTML(nd, size) {
+      var art = stampArt.get(nd.name);
+      if (art && art.thumb) return '<' + 'img class="stamp-thumb" s' + 'rc="' + esc(art.thumb) + '" width="' + size + '" height="' + size + '" alt="' + esc(nd.name) + '的原創戳章" decoding="async">';
+      return stampSVG(nd, size);
+    }
+    function upgradeStampThumbs(root) {
+      root.querySelectorAll('button.stamp-btn').forEach(function (b) {
+        var art = stampArt.get(b.getAttribute('data-name'));
+        if (!art || !art.thumb || b.querySelector('img.stamp-thumb')) return;
+        var svg = b.querySelector('svg'); if (!svg) return;
+        var size = Math.round(Number(svg.getAttribute('width')) || 140);
+        svg.outerHTML = stampThumbHTML({ name: b.getAttribute('data-name') }, size);
+      });
+    }
+    function stampButtonHTML(nd, size) {
+      return '<button type="button" class="stamp-btn" aria-haspopup="dialog" aria-label="看大圖：' + esc(nd.name) + '的戳章"' +
+        ' data-id="' + esc(nd.id) + '" data-name="' + esc(nd.name) + '" data-lat="' + esc(nd.lat) + '" data-lng="' + esc(nd.lng) + '">' +
+        stampThumbHTML(nd, size) + '</button>';
+    }
+    var viewerReturn = null;
+    function openStampViewer(btn) {
+      var v = $('stamp-viewer');
+      var nd = { id: btn.getAttribute('data-id'), name: btn.getAttribute('data-name'), lat: Number(btn.getAttribute('data-lat')), lng: Number(btn.getAttribute('data-lng')) };
+      var art = stampArt.get(nd.name);
+      $('stamp-viewer-title').textContent = nd.name + '的戳章';
+      var box = $('stamp-viewer-art');
+      if (art) {
+        var img = document.createElement('img');
+        img.alt = art.alt || nd.name + '的戳章';
+        img.width = 800; img.height = 800;
+        img.decoding = 'async';
+        img.src = art.src;
+        box.textContent = '';
+        box.appendChild(img);
+      } else {
+        box.innerHTML = stampSVG(nd, 480);
+      }
+      // 從戳章冊（showModal 的對話框）開啟時要放進該對話框裡，否則會被設成不可操作
+      var host = btn.closest('dialog[open]') || document.body;
+      if (v.parentNode !== host) host.appendChild(v);
+      viewerReturn = btn;
+      v.hidden = false;
+      $('stamp-viewer-close').focus();
+    }
+    function closeStampViewer() {
+      var v = $('stamp-viewer');
+      if (v.hidden) return;
+      v.hidden = true;
+      $('stamp-viewer-art').innerHTML = '';
+      var back = viewerReturn;
+      viewerReturn = null;
+      if (back && !back.isConnected) back = document.querySelector('#stamp-here .stamp-btn'); // 期間畫面重繪過：回到新的戳章按鈕
+      if (back) back.focus();
+    }
+    function bindStampViewer() {
+      var v = $('stamp-viewer');
+      $('stamp-viewer-close').onclick = closeStampViewer;
+      v.addEventListener('click', function (ev) { if (ev.target === v) closeStampViewer(); });
+      v.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeStampViewer(); }
+        else if (ev.key === 'Tab') { ev.preventDefault(); $('stamp-viewer-close').focus(); } // 對話框裡只有一個可聚焦元素
+      });
+      // 大圖開在戳章冊裡時，Esc 只關大圖，不連戳章冊一起關
+      $('book-dialog').addEventListener('cancel', function (ev) { if (!v.hidden) { ev.preventDefault(); closeStampViewer(); } });
+      $('book-dialog').addEventListener('close', closeStampViewer);
+    }
+
     function storiesNear(i, km) {
       var nd = net.nodes[i], out = new Map();
       storyPoints.forEach(function (p) {
@@ -832,7 +960,8 @@
       var nd = net.nodes[game.cur];
       var last = game.stamps.filter(function (s) { return s.node === game.cur; })[0];
       var label = last && last.kind === 'end' ? '遊戲抵達終點' : game.outcome === 'ended' ? '提早結束路過' : '遊戲路過';
-      $('stamp-here').innerHTML = '<div class="stamp-box' + (justArrived ? ' stamp-pop' : '') + '">' + stampSVG(nd, 96) +
+      $('stamp-here').innerHTML = '<div class="stamp-box' + (justArrived ? ' stamp-pop' : '') + '">' +
+        '<div class="stamp-col">' + stampButtonHTML(nd, 140) + '<p class="note stamp-note">不是官方遊戲，與日本旅客鐵道各公司無關。</p></div>' +
         '<div><strong>' + esc(nd.name) + '</strong><br><span class="note">' + label + ' · 原創戳章已收進戳章冊</span>' +
         '<br><span class="note">所屬路線：' + esc(linesAt(game.cur).slice(0, 4).join('、') || '—') + '</span></div></div>' + cityJumpHTML();
       if ($('btn-city-jump')) $('btn-city-jump').onclick = function () {
@@ -843,6 +972,7 @@
         var head = document.querySelector('#city-area .city-name, #city-area summary');
         if (head) head.focus({ preventScroll: true });
       };
+      $('stamp-here').querySelector('.stamp-btn').onclick = function () { openStampViewer(this); };
       justArrived = false;
       renderMission();
       renderStory();
@@ -1256,8 +1386,9 @@
       $('book-grid').innerHTML = list.length ? list.map(function (g) {
         var nd = net && net.idIndex.has(g.e.node) ? net.nodes[net.idIndex.get(g.e.node)] : { id: g.e.node, name: g.e.name, lat: g.e.lat, lng: g.e.lng };
         var kinds = Object.keys(g.kinds).map(function (k) { return names[k] + (g.kinds[k] > 1 ? ' ×' + g.kinds[k] : ''); }).join('、');
-        return '<li>' + stampSVG(nd, 88) + '<div><strong>' + esc(nd.name) + '</strong></div><div class="kinds">' + kinds + '</div></li>';
+        return '<li>' + stampButtonHTML(nd, 140) + '<div><strong>' + esc(nd.name) + '</strong></div><div class="kinds">' + kinds + '</div></li>';
       }).join('') : '<li style="grid-column:1/-1">還沒有戳章。開始一趟旅程，起點就會蓋第一枚。</li>';
+      $('book-grid').querySelectorAll('.stamp-btn').forEach(function (b) { b.onclick = function () { openStampViewer(b); }; });
       $('book-dialog').showModal();
     }
 
@@ -1333,6 +1464,7 @@
       $('btn-again-bar').onclick = playAgain;
       window.addEventListener('resize', measureBar);
       $('btn-end-yes').onclick = finishEarly;
+      bindStampViewer();
       Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
         b.onclick = function () { $(b.getAttribute('data-close')).close(); };
       });
@@ -1388,6 +1520,7 @@
     function load() {
       bind();
       if (!E) { fail('遊戲引擎載入失敗，請重新整理再試一次。'); return; }
+      loadStampArt();
       var get = function (url, label) {
         return fetch(url).then(function (r) { if (!r.ok) throw new Error(label + ' ' + r.status); return r.json(); });
       };
@@ -1425,7 +1558,8 @@
       nodeName: function (i) { return net ? net.nodes[i].name : null; },
       notes: function () { return corruptNotes.slice(); },
       book: function () { return loadBook(); },
-      prefOk: function () { return !!(fallbackCtx && fallbackCtx.prefOk); }
+      prefOk: function () { return !!(fallbackCtx && fallbackCtx.prefOk); },
+      stampArtNames: function () { return Array.from(stampArt.keys()); }
     });
 
     load();
