@@ -14,8 +14,13 @@ const { assertNavigationMatchesBase, changedSinceBase } = require('./git-base-di
 const { DIR, buildIndex, validateAll, runScriptChecks } = require('./daily-five');
 
 const repo = path.resolve(__dirname, '..');
-const latest = '2026-12-05';
-const previous = '2026-12-04';
+// 日期一律從 index.json 推導（dates 由新到舊），每天加新日期時不必改測試。
+const dayIndex = JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8'));
+assert(Array.isArray(dayIndex.dates) && dayIndex.dates.length > 0, 'index.json must list at least one date');
+const latest = dayIndex.latest;
+assert.equal(latest, dayIndex.dates[0], 'index.latest must equal dates[0]');
+const previous = dayIndex.dates[1];
+const earliest = dayIndex.dates[dayIndex.dates.length - 1];
 const leafletDist = 'https://unpkg.com/leaflet@1.7.1/dist/';
 const tilePattern = 'https://tile.openstreetmap.org/**';
 const transparentTile = Buffer.from(
@@ -42,7 +47,7 @@ function cloneDay(date) {
 }
 
 function scriptCheckTests() {
-  for (const date of [latest, previous]) {
+  for (const date of dayIndex.dates) {
     const errors = scriptErrors(cloneDay(date));
     assert.deepEqual(errors, [], date + ' should pass the five script checks: ' + errors.join('\n'));
   }
@@ -226,22 +231,34 @@ async function browserChecks(browser, base, assets) {
         assert.equal(await page.evaluate(() => window.dailyFive.center().zoom), mobileZoom);
 
         assert(await page.locator('#df-next').isDisabled());
+        const latestFirst = cloneDay(latest).items.find(item => item.rank === 1) || cloneDay(latest).items[0];
         for (const id of ['df-prev', 'df-next']) {
           assert((await page.locator('#' + id).boundingBox()).height >= 44);
         }
         await page.locator('.df-item__main').first().click();
-        await page.waitForFunction(() => {
+        await page.waitForFunction(place => {
           const { lat, lng } = window.dailyFive.center();
-          return !window.dailyFive.flying() && Math.abs(lat - 33.78) < .005 && Math.abs(lng + 112.16) < .005;
-        });
+          return !window.dailyFive.flying() && Math.abs(lat - place.lat) < .005 && Math.abs(lng - place.lng) < .005;
+        }, latestFirst.place);
         assert.equal(await page.locator('.df-item.is-active').getAttribute('data-rank'), '1');
         assert.equal(await page.locator('.df-popup__title').textContent(),
           await page.locator('.df-item__title').first().textContent());
 
-        await page.locator('#df-prev').click();
-        await checkDate(previous);
-        assert(await page.locator('#df-prev').isDisabled());
-        assert.equal(await page.locator('.df-item.is-active').count(), 0);
+        if (previous) {
+          await page.locator('#df-prev').click();
+          await checkDate(previous);
+          assert.equal(await page.locator('.df-item.is-active').count(), 0);
+          if (previous === earliest) {
+            assert(await page.locator('#df-prev').isDisabled());
+          } else {
+            assert(!(await page.locator('#df-prev').isDisabled()), '#df-prev stays enabled before the earliest day');
+            await page.locator('#df-date-select').selectOption(earliest);
+            await checkDate(earliest);
+            assert(await page.locator('#df-prev').isDisabled());
+          }
+        } else {
+          assert(await page.locator('#df-prev').isDisabled());
+        }
         await page.locator('#df-date-select').selectOption(latest);
         await checkDate(latest);
 
