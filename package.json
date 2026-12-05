@@ -16,7 +16,7 @@
     "test:story-timeline": "node scripts/test-story-timeline.js",
     "daily-five:validate": "node scripts/daily-five.js validate",
     "daily-five:index": "node scripts/daily-five.js index",
-    "test": "node scripts/check-unique-ids.js && node scripts/test-static-data.js && node scripts/test-area-energy.js && node scripts/test-public-data.js && node scripts/test-no-real-name.js && node scripts/test-contributor.js && node scripts/test-scrolly-map.js && node scripts/test-landmark-popup.js && node scripts/test-route-game.js && node scripts/test-timeline-map.js && node scripts/test-story-timeline.js && node scripts/test-jr-station-stamps.js && node scripts/test-daily-five.js && node scripts/test-collection-layout.js"
+    "test": "node scripts/check-unique-ids.js && node scripts/test-static-data.js && node scripts/test-area-energy.js && node scripts/test-public-data.js && node scripts/test-no-real-name.js && node scripts/test-contributor.js && node scripts/test-scrolly-map.js && node scripts/test-landmark-popup.js && node scripts/test-route-game.js && node scripts/test-timeline-map.js && node scripts/test-story-timeline.js && node scripts/test-jr-station-stamps.js && node scripts/test-daily-five.js && node scripts/test-collection-layout.js && node scripts/test-xinglu-open.js"
   },
   "author": "",
   "license": "ISC",

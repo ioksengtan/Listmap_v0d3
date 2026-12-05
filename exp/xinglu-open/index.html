@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <script data-goatcounter="https://ioksengtan.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>行旅闖關開放世界版（實驗原型）｜Listmap</title>
+  <meta name="description" content="在 Listmap 文章的真實地點之間自由走大地圖：到站抽卡、答題賺旅費，沿途收集車站戳章與人孔蓋。東京與台北兩區的手機網頁小遊戲實驗原型。">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" integrity="sha512-xodZBNTC5n17Xt2atTPuE1HxjVMSvLVW9ocqUKLsCC5CXdbqCmblAshOMAS6/keqq/sMZMZ19scR4PsZChSR7A==" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js" integrity="sha512-XQoYMqMTK8LvdxXYG3nZ448hOEQiglfqkJs1NOQV44cWnUrBc8PkAOcXy20w0vlaXaVUearIOBhiXZ5V3ynxwA==" crossorigin=""></script>
+  <script src="../../js/map-core.js"></script>
+  <link rel="stylesheet" href="xinglu-open.css">
+</head>
+<body>
+  <div class="xo-app" id="xo-app">
+    <header class="xo-top">
+      <div class="xo-title">
+        <h1>行旅闖關</h1>
+        <span class="xo-tag">開放世界・實驗</span>
+      </div>
+      <div class="xo-status" id="xo-status" aria-live="polite">載入中…</div>
+    </header>
+
+    <div class="xo-map-wrap">
+      <div id="xo-map" class="xo-map" role="application" aria-label="行旅地圖"></div>
+      <div class="xo-map-tools">
+        <button type="button" id="xo-btn-album" class="xo-tool" aria-haspopup="dialog">收集冊</button>
+        <button type="button" id="xo-btn-overview" class="xo-tool" title="總覽已顯示的地點（M）">總覽</button>
+        <button type="button" id="xo-btn-follow" class="xo-tool" title="鏡頭回到旅人">跟隨</button>
+        <button type="button" id="xo-btn-rules" class="xo-tool" aria-haspopup="dialog">規則</button>
+      </div>
+      <div class="xo-toast" id="xo-toast" role="status" hidden></div>
+    </div>
+
+    <section class="xo-sheet" id="xo-sheet" aria-live="polite">
+      <div class="xo-panel" id="xo-panel">
+        <p class="xo-muted">正在讀取 Listmap 的地點資料…</p>
+      </div>
+      <footer class="xo-foot">
+        地點與題目文字取自 Listmap 公開文章的地點欄位，座標是原文作者標示的位置；區域中心點與半徑為暫定值（待確認）。
+        車站戳章與人孔蓋圖取自 Listmap 已上線的<a href="../../station-stamps.html" target="_blank" rel="noopener">車站戳章集</a>與<a href="../../manhole.html" target="_blank" rel="noopener">人孔蓋收集</a>。
+        底圖 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者。
+        國界判斷用的界線資料：台灣為內政部國土測繪中心（政府資料開放授權），日本為国土数値情報（創用 CC 姓名標示 4.0），僅供示意。
+      </footer>
+    </section>
+  </div>
+
+  <!-- 卡片大圖 -->
+  <div class="xo-modal" id="xo-zoom" hidden>
+    <div class="xo-modal-box xo-zoom-box" role="dialog" aria-modal="true" aria-labelledby="xo-zoom-title">
+      <h2 class="xo-zoom-title" id="xo-zoom-title">抽到的卡片</h2>
+      <div class="xo-zoom-body" id="xo-zoom-body"></div>
+      <button type="button" class="xo-btn xo-close" data-close="1">關閉大圖</button>
+    </div>
+  </div>
+
+  <!-- 收集冊 -->
+  <div class="xo-modal" id="xo-album" hidden>
+    <div class="xo-modal-box xo-album-box" role="dialog" aria-modal="true" aria-labelledby="xo-album-heading">
+      <div class="xo-album-scroll" id="xo-album-body" tabindex="0"></div>
+      <button type="button" class="xo-btn xo-close" data-close="1">關閉收集冊</button>
+    </div>
+  </div>
+
+  <!-- 實物大圖 -->
+  <div class="xo-modal" id="xo-item" hidden>
+    <div class="xo-modal-box xo-item-box" role="dialog" aria-modal="true" aria-labelledby="xo-item-title">
+      <div class="xo-item-scroll" id="xo-item-body"></div>
+      <button type="button" class="xo-btn xo-close" data-close="1">關閉大圖</button>
+    </div>
+  </div>
+
+  <!-- 規則說明 -->
+  <div class="xo-modal" id="xo-rules" hidden>
+    <div class="xo-modal-box xo-rules-box" role="dialog" aria-modal="true" aria-labelledby="xo-rules-heading">
+      <div class="xo-rules-scroll" id="xo-rules-body" tabindex="0"></div>
+      <button type="button" class="xo-btn xo-close" data-close="1">關閉規則說明</button>
+    </div>
+  </div>
+
+  <script src="xinglu-open-core.js"></script>
+  <script src="xinglu-open.js"></script>
+</body>
+</html>

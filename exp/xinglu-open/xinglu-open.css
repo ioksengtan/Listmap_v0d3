@@ -1,0 +1,358 @@
+/* 行旅闖關開放世界版：手機直向優先的版面；390 像素寬不可有橫向捲動。色盤沿用第 1 版。 */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; overflow-x: hidden; }
+body {
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  background: #f3efe6;
+  color: #2b2620;
+  -webkit-text-size-adjust: 100%;
+}
+button { font: inherit; color: inherit; }
+a { color: #1f5f8b; }
+img, svg { max-width: 100%; }
+h2 { font-size: 1.15rem; margin: 0 0 8px; line-height: 1.35; overflow-wrap: anywhere; }
+h3 { font-size: 1rem; margin: 14px 0 6px; }
+h4 { font-size: 0.95rem; margin: 12px 0 4px; }
+p { margin: 6px 0; line-height: 1.55; overflow-wrap: anywhere; }
+html.xo-has-modal, html.xo-has-modal body { overflow: hidden; }
+
+/* ---------- 版面骨架 ---------- */
+.xo-app {
+  display: flex; flex-direction: column;
+  height: 100vh; height: 100dvh;
+  max-width: 560px; margin: 0 auto;
+  background: #fbf8f1; overflow: hidden;
+}
+.xo-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 12px; background: #2f4a3a; color: #fbf3df; flex: 0 0 auto; min-width: 0;
+}
+.xo-title { display: flex; align-items: baseline; gap: 6px; min-width: 0; flex: 0 0 auto; }
+.xo-title h1 { font-family: "Noto Serif TC", "Noto Serif CJK TC", serif; font-size: 1.15rem; margin: 0; white-space: nowrap; }
+.xo-tag { font-size: 0.7rem; background: #e3b04b; color: #2b2620; border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+.xo-status {
+  display: flex; flex-direction: column; align-items: flex-end; min-width: 0; flex: 1 1 auto;
+  font-size: 0.8rem; text-align: right; line-height: 1.3;
+}
+.xo-money { font-size: 0.95rem; color: #ffe08a; }
+.xo-prog { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.xo-map-wrap { position: relative; flex: 0 0 44%; min-height: 200px; border-bottom: 3px solid #2c3550; }
+.xo-map { position: absolute; inset: 0; background: #dfe6da; }
+.xo-map-tools {
+  position: absolute; right: 8px; top: 8px; z-index: 800;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.xo-tool {
+  min-width: 56px; min-height: 36px; padding: 4px 8px;
+  border: 2px solid #2c3550; border-radius: 10px; background: #fdf6e6; color: #2c3550;
+  font-size: 0.85rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 0 #2c3550;
+}
+.xo-tool:active { transform: translateY(1px); box-shadow: 0 1px 0 #2c3550; }
+.xo-toast {
+  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 900;
+  max-width: calc(100% - 24px); padding: 8px 12px; border-radius: 10px;
+  background: rgba(44, 53, 80, 0.94); color: #fff; font-size: 0.85rem; line-height: 1.4; text-align: center;
+}
+.xo-toast[hidden] { display: none; }
+
+.xo-sheet { flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+.xo-panel { padding: 12px 12px 4px; min-width: 0; }
+.xo-foot { padding: 10px 12px 18px; font-size: 0.72rem; line-height: 1.5; color: #6b604f; border-top: 1px dashed #cbbf9f; }
+.xo-muted { color: #6b604f; font-size: 0.85rem; }
+.xo-bad { color: #b8443a; font-weight: 700; }
+
+/* ---------- 按鈕 ---------- */
+.xo-btn {
+  display: block; width: 100%; min-height: 48px; margin: 10px 0 0; padding: 10px 14px;
+  border: 2px solid #2c3550; border-radius: 12px; background: #b8443a; color: #fff;
+  font-size: 1rem; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 #2c3550;
+}
+.xo-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #2c3550; }
+.xo-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.xo-btn.xo-secondary { background: #fdf6e6; color: #2c3550; }
+.xo-btn:focus-visible, .xo-tool:focus-visible, .xo-opt:focus-visible, .xo-stop:focus-visible { outline: 3px solid #e3b04b; outline-offset: 2px; }
+.xo-row { display: flex; gap: 8px; }
+.xo-row > .xo-btn { flex: 1 1 0; min-width: 0; }
+
+/* ---------- 選區域 ---------- */
+.xo-regions { display: grid; gap: 10px; margin: 10px 0; }
+.xo-region {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px;
+  border: 2px solid #2c3550; border-radius: 14px; background: #fdf6e6; text-align: left; cursor: pointer;
+  box-shadow: 0 3px 0 #2c3550; min-width: 0;
+}
+.xo-region:active { transform: translateY(2px); box-shadow: 0 1px 0 #2c3550; }
+.xo-region-tab { position: relative; flex: 0 0 96px; width: 96px; aspect-ratio: 120 / 42; pointer-events: none; }
+.xo-region-tab > .xo-tab-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.xo-region-tab .xo-tab-text { font-size: 0.95rem; }
+.xo-region-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.xo-region-body b { font-size: 1.1rem; }
+.xo-region-body small { font-size: 0.8rem; color: #6b604f; line-height: 1.4; }
+.xo-region-pin span {
+  display: flex; align-items: center; justify-content: center; width: 64px; height: 30px;
+  background: #b8443a; color: #fff; border: 2px solid #2c3550; border-radius: 999px; font-weight: 700;
+}
+
+/* ---------- 分頁標籤（底圖 120×42，排字區 (18, 11) 84×20） ---------- */
+.xo-tab {
+  position: relative; display: inline-block; width: 110px; aspect-ratio: 120 / 42; padding: 0;
+  border: 0; background: none; cursor: pointer; flex: 0 0 auto;
+}
+.xo-tab > .xo-tab-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.xo-tab-text {
+  position: absolute; left: 15%; top: 26.2%; width: 70%; height: 47.6%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem; font-weight: 700; color: #2c3550; white-space: nowrap;
+}
+.xo-tab:not(.is-active) { opacity: 0.72; }
+.xo-tab.is-drawn { border: 2px solid #2c3550; border-bottom: 0; border-radius: 10px 10px 0 0; background: #e8dcc0; }
+.xo-tab.is-drawn.is-active { background: #fdf6e6; }
+.xo-tabs { display: flex; gap: 6px; margin: 8px 0 0; overflow: hidden; }
+.xo-tabs.is-sub { margin: 0 0 8px; }
+
+/* ---------- 地圖圖示 ---------- */
+.xo-mk, .xo-player, .xo-region-pin { background: none; border: 0; }
+/* 錯開圖示時只移動內層：外層留在原位但不接收點擊，才不會擋到旁邊的圖示（點內層的事件仍會冒泡到外層）。 */
+.leaflet-marker-icon.leaflet-interactive.xo-mk { pointer-events: none; }
+.xo-mk-in { display: block; width: 100%; height: 100%; transition: transform 0.15s; pointer-events: auto; cursor: pointer; }
+.xo-mk-in img, .xo-mk-in svg { display: block; width: 100%; height: 100%; }
+.xo-mk.is-selected .xo-mk-in { filter: drop-shadow(0 0 3px #e3b04b) drop-shadow(0 0 2px #e3b04b); }
+.xo-mk.is-here .xo-mk-in { filter: drop-shadow(0 0 2px #fff); }
+.xo-mk.is-shifted .xo-mk-in { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)); }
+.xo-player img, .xo-player svg { display: block; width: 44px; height: 44px; image-rendering: pixelated; }
+.leaflet-tooltip.xo-label {
+  background: #fdf6e6; border: 2px solid #2c3550; border-radius: 8px; color: #2b2620;
+  font-weight: 700; font-size: 0.8rem; padding: 2px 6px; max-width: 220px; white-space: normal;
+}
+.xo-fallback-map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.xo-fallback-map .xo-node, .xo-fallback-map [data-region] { cursor: pointer; }
+.xo-fallback-note {
+  position: absolute; left: 8px; bottom: 8px; z-index: 2; font-size: 0.75rem;
+  background: rgba(253, 246, 230, 0.9); border-radius: 6px; padding: 2px 6px;
+}
+
+/* ---------- 實物框（120×120，內容區 (14, 14) 92×92；縮圖墊在框下） ---------- */
+.xo-itemart { position: relative; display: inline-block; width: 34px; height: 34px; flex: 0 0 auto; vertical-align: middle; }
+.xo-itemart.is-big { width: 84px; height: 84px; }
+.xo-itemart > .xo-frame { position: absolute; inset: 0; display: block; }
+.xo-itemart > .xo-frame > img, .xo-itemart > .xo-frame > svg { display: block; width: 100%; height: 100%; }
+.xo-photo {
+  position: absolute; left: 11.67%; top: 11.67%; width: 76.67%; height: 76.67%;
+  display: block; overflow: hidden; background: #fdf6e6;
+}
+.xo-photo.is-round { border-radius: 50%; }
+.xo-photo img, .xo-photo svg { display: block; width: 100%; height: 100%; object-fit: contain; }
+.xo-photo.is-round img { object-fit: cover; }
+
+/* ---------- 卡片（沿用第 1 版卡框 200×280；插畫只露出 (25, 56)～(174, 147)） ---------- */
+.xo-deck { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.xo-deck-art { flex: 0 0 44px; width: 44px; }
+.xo-deck-art img, .xo-deck-art svg { display: block; width: 100%; height: auto; }
+.xo-card {
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px; margin: 8px 0;
+  border: 2px solid #2c3550; border-radius: 14px; background: #fdf6e6; min-width: 0;
+}
+.xo-card.is-challenge { border-color: #5f7f4a; }
+.xo-card.is-penalty { border-color: #b8443a; }
+.xo-card-open { flex: 0 0 112px; width: 112px; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.xo-card-body { min-width: 0; flex: 1 1 auto; }
+.xo-card-kind { display: inline-block; font-size: 0.75rem; font-weight: 700; color: #fff; background: #5f7f4a; border-radius: 999px; padding: 1px 8px; }
+.xo-card.is-penalty .xo-card-kind { background: #b8443a; }
+.xo-card-title { display: block; font-family: "Noto Serif TC", "Noto Serif CJK TC", serif; font-size: 1.1rem; font-weight: 700; margin: 4px 0 2px; }
+.xo-card-body p { font-size: 0.9rem; }
+.xo-cf {
+  position: relative; display: block; width: 100%; aspect-ratio: 200 / 280;
+  container-type: inline-size; color: #2b2620; text-align: center; line-height: 1.25;
+}
+.xo-cf > img, .xo-cf > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.xo-cf > .xo-cf-art { clip-path: inset(20% 13% 47.5% 12.5%); }
+.xo-cf-text {
+  position: absolute; left: 11%; top: 59.3%; width: 78%; height: 32.8%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6cqw; overflow: hidden;
+}
+.xo-cf-title {
+  font-family: "Noto Serif TC", "Noto Serif CJK TC", serif; font-size: 10cqw; font-weight: 700;
+  padding-bottom: 1cqw; margin-bottom: 0.5cqw; border-bottom: 0.6cqw solid currentColor; max-width: 100%;
+}
+.xo-cf.is-challenge .xo-cf-title { border-bottom-color: #5f7f4a; }
+.xo-cf.is-penalty .xo-cf-title { border-bottom-color: #b8443a; }
+.xo-cf-rule { font-size: 6.2cqw; line-height: 1.3; overflow-wrap: anywhere; }
+.xo-cf-label { font-size: 5.6cqw; font-weight: 700; }
+.xo-cf.is-challenge .xo-cf-label { color: #6d8a3d; }
+.xo-cf.is-penalty .xo-cf-label { color: #c0392b; }
+
+/* ---------- 效果、提示、回饋 ---------- */
+.xo-effects { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.xo-chip {
+  display: inline-block; font-size: 0.78rem; padding: 2px 8px; border-radius: 999px;
+  background: #e8dcc0; color: #2b2620; border: 1px solid #cbbf9f; line-height: 1.4;
+}
+.xo-chip.is-good { background: #e3efd6; border-color: #6d8a3d; }
+.xo-chip.is-bad { background: #f6dfd9; border-color: #b8443a; }
+.xo-feedback { padding: 8px 10px; border-radius: 10px; margin: 6px 0 8px; font-weight: 700; font-size: 0.92rem; }
+.xo-feedback.is-good { background: #e3efd6; color: #2f4a3a; }
+.xo-feedback.is-bad { background: #f6dfd9; color: #8a2e26; }
+.xo-hint { padding: 6px 10px; border-left: 4px solid #e3b04b; background: #fff6dc; margin: 6px 0; font-size: 0.9rem; }
+
+/* ---------- 答題 ---------- */
+.xo-quiz { border: 2px solid #2c3550; border-radius: 14px; padding: 10px; background: #fff; }
+.xo-quiz.is-challenge { border-color: #5f7f4a; background: #f6faef; }
+.xo-quiz-head { display: flex; justify-content: space-between; gap: 8px; font-size: 0.78rem; color: #6b604f; flex-wrap: wrap; }
+.xo-question { font-size: 1rem; font-weight: 700; line-height: 1.6; }
+.xo-reward-note { font-size: 0.82rem; color: #6d8a3d; font-weight: 700; }
+.xo-options { display: grid; gap: 8px; margin-top: 8px; }
+.xo-opt {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 10px;
+  border: 2px solid #2c3550; border-radius: 10px; background: #fdf6e6; text-align: left; cursor: pointer;
+  font-size: 0.95rem; overflow-wrap: anywhere; min-width: 0;
+}
+.xo-opt:active { background: #f3e5c2; }
+.xo-opt.is-out { opacity: 0.35; text-decoration: line-through; }
+.xo-key {
+  flex: 0 0 24px; width: 24px; height: 24px; border-radius: 50%; background: #2c3550; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700;
+}
+
+/* ---------- 抵達結果、獎賞 ---------- */
+.xo-box { border: 2px solid #2c3550; border-radius: 14px; padding: 10px; background: #fdf6e6; }
+.xo-rewards { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.xo-rewards li { padding: 6px 8px; background: #fff; border-radius: 8px; border: 1px solid #e0d3b4; font-size: 0.92rem; }
+.xo-collect-line, .xo-unlock { display: flex; align-items: center; gap: 10px; }
+.xo-collect-line .xo-itemart { width: 56px; height: 56px; }
+.xo-badge-sm { width: 40px; height: 40px; flex: 0 0 40px; }
+.xo-result-head { display: flex; align-items: center; gap: 10px; }
+.xo-badge { width: 72px; height: 72px; flex: 0 0 72px; }
+.xo-result { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.xo-result > div { background: #fff; border-radius: 8px; padding: 6px 4px; text-align: center; font-size: 0.75rem; color: #6b604f; }
+.xo-result b { display: block; font-size: 1.15rem; color: #2b2620; }
+.xo-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 6px 0; table-layout: fixed; }
+.xo-table th, .xo-table td { border-bottom: 1px solid #e0d3b4; padding: 4px 2px; text-align: center; }
+.xo-table tbody th { text-align: left; font-weight: 700; }
+.xo-table th:first-child { width: 40%; }
+
+/* ---------- 地圖面板：旅費預覽、目的地清單、附近問答 ---------- */
+.xo-ticket { display: flex; gap: 10px; align-items: center; margin: 6px 0; min-width: 0; }
+.xo-ticketface { flex: 0 0 150px; width: 150px; position: relative; aspect-ratio: 240 / 150; container-type: inline-size; }
+.xo-ticketface img, .xo-ticketface svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.xo-ticketface-text {
+  position: absolute; left: 9.6%; top: 36%; width: 80.4%; height: 46%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1cqw;
+  text-align: center; line-height: 1.2; color: #2b2620;
+}
+.xo-tk-route { font-size: 7cqw; font-weight: 700; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.xo-tk-fare { font-size: 9cqw; color: #b8443a; }
+.xo-ticket-text { min-width: 0; flex: 1 1 auto; font-size: 0.85rem; }
+.xo-ticket-text p { margin: 4px 0 0; }
+.xo-fare-line { font-size: 1rem; }
+.xo-stops { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.xo-stop {
+  display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 48px; padding: 6px 10px;
+  border: 2px solid #2c3550; border-radius: 10px; background: #fdf6e6; text-align: left; cursor: pointer;
+  font-weight: 700; font-size: 0.95rem; overflow-wrap: anywhere; min-width: 0;
+}
+.xo-stop small { font-weight: 400; font-size: 0.78rem; color: #6b604f; }
+.xo-stop.is-poor { border-style: dashed; opacity: 0.8; }
+.xo-stop.is-done, .xo-stop:disabled { opacity: 0.5; cursor: default; }
+.xo-tasks { margin: 12px 0 4px; padding: 10px; border: 2px dashed #6d8a3d; border-radius: 14px; background: #f6faef; }
+.xo-tasks.is-broke { border-style: solid; border-color: #b8443a; background: #fff4ef; }
+.xo-tasks h3 { margin-top: 0; }
+.xo-rescue { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbbf9f; }
+.xo-quests { margin: 10px 0; font-size: 0.88rem; }
+.xo-quests summary { cursor: pointer; font-weight: 700; min-height: 32px; }
+.xo-quests ul { padding-left: 1.2em; margin: 4px 0; }
+.xo-quests li { margin: 4px 0; overflow-wrap: anywhere; }
+.xo-quests li.is-done { color: #6d8a3d; }
+
+/* ---------- 疊層 ---------- */
+.xo-modal {
+  position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center;
+  padding: 10px; background: rgba(28, 33, 48, 0.72);
+}
+.xo-modal[hidden] { display: none; }
+.xo-modal-box {
+  display: flex; flex-direction: column; width: 100%; max-width: 420px; max-height: 100%;
+  background: #fbf8f1; border: 3px solid #2c3550; border-radius: 16px; padding: 12px; min-width: 0;
+}
+.xo-modal-box > .xo-close { flex: 0 0 auto; }
+.xo-album-scroll, .xo-item-scroll, .xo-rules-scroll, .xo-zoom-body { overflow-y: auto; overflow-x: hidden; min-height: 0; flex: 1 1 auto; }
+.xo-zoom-title { text-align: center; }
+.xo-zoom-card { width: min(260px, 70vw); margin: 0 auto; }
+.xo-zoom-rule { font-size: 0.9rem; }
+.xo-rules-title { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto 6px; }
+.xo-rules-scroll ul { padding-left: 1.2em; }
+.xo-rules-scroll li { margin: 4px 0; line-height: 1.5; font-size: 0.9rem; }
+.xo-rules-reward { color: #6d8a3d; font-size: 0.85rem; }
+
+/* ---------- 收集冊（通用頁框 360×560，內容區 (28, 36) 304×488） ---------- */
+.xo-page { border: 3px solid #2c3550; border-radius: 0 14px 14px 14px; background: #fdf3dc; padding: 10px; min-width: 0; }
+.xo-album-count { font-weight: 700; }
+.xo-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.xo-cell {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px;
+  border: 1px solid #e0d3b4; border-radius: 10px; background: #fffaf0; text-align: center; min-width: 0;
+  font-size: 0.78rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere;
+}
+button.xo-cell { cursor: zoom-in; }
+.xo-cell .xo-itemart.is-big { width: 72px; height: 72px; }
+.xo-cell small { display: block; font-weight: 400; color: #6b604f; font-size: 0.7rem; }
+.xo-pager { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; }
+.xo-pager .xo-btn { margin: 0; min-height: 44px; flex: 1 1 0; min-width: 0; font-size: 0.9rem; }
+.xo-pager-text { flex: 0 0 auto; font-weight: 700; font-size: 0.9rem; }
+.xo-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 4px; font-size: 0.8rem; }
+.xo-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.xo-note { font-size: 0.8rem; background: #fff; border-left: 4px solid #4f8f95; padding: 6px 8px; margin: 8px 0; }
+.xo-links { font-size: 0.82rem; }
+.xo-aux ul { padding-left: 1.2em; font-size: 0.88rem; }
+.xo-cardlist { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; padding: 0 !important; }
+.xo-cardlist li { font-size: 0.75rem; padding: 2px 6px; border-radius: 6px; background: #eee6d3; color: #9a8f7a; }
+.xo-cardlist li.is-got { background: #e3efd6; color: #2f4a3a; font-weight: 700; }
+.xo-clears { display: flex; align-items: center; gap: 8px; }
+
+/* 台北空冊：360×560；說明區 (46, 61) 268×75；九格開口 80×80，欄 x＝44、140、236，列 y＝174、282、390。 */
+.xo-tpe-art { position: relative; width: 100%; max-width: 360px; margin: 0 auto; aspect-ratio: 360 / 560; container-type: inline-size; }
+.xo-tpe-art > .xo-tpe-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.xo-tpe-art.is-drawn { background: #fdf3dc; border: 3px solid #2c3550; border-radius: 16px; }
+.xo-tpe-text {
+  position: absolute; left: 12.78%; top: 10.89%; width: 74.44%; height: 13.39%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1cqw; text-align: center; color: #2c3550;
+}
+.xo-tpe-text b { font-family: "Noto Serif TC", "Noto Serif CJK TC", serif; font-size: 6cqw; }
+.xo-tpe-text span { font-size: 4cqw; }
+.xo-slot {
+  position: absolute; width: 22.22%; height: 14.29%; padding: 0; margin: 0;
+  display: flex; align-items: center; justify-content: center; border: 0; background: none; color: #2c3550;
+}
+.xo-tpe-art.is-drawn .xo-slot { border: 2px solid #4f8f95; border-radius: 6px; background: #f3ead3; }
+.xo-slot-1, .xo-slot-4, .xo-slot-7 { left: 12.22%; }
+.xo-slot-2, .xo-slot-5, .xo-slot-8 { left: 38.89%; }
+.xo-slot-3, .xo-slot-6, .xo-slot-9 { left: 65.56%; }
+.xo-slot-1, .xo-slot-2, .xo-slot-3 { top: 31.07%; }
+.xo-slot-4, .xo-slot-5, .xo-slot-6 { top: 50.36%; }
+.xo-slot-7, .xo-slot-8, .xo-slot-9 { top: 69.64%; }
+.xo-slot .xo-itemart.is-big { width: 90%; height: 90%; }
+button.xo-slot { cursor: zoom-in; }
+.xo-slot .xo-cell-label {
+  position: absolute; left: -8%; right: -8%; top: 100%; padding-top: 0.5cqw;
+  font-size: 2.9cqw; font-weight: 700; line-height: 1.2; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.xo-slot .xo-cell-label small { display: none; }
+.xo-empty-note { margin: 10px 0 4px; padding: 10px; border: 2px dashed #4f8f95; border-radius: 12px; background: #fff; font-size: 0.88rem; }
+.xo-empty-note p { margin: 4px 0; }
+
+/* 實物大圖 */
+.xo-big { width: min(280px, 72vw); aspect-ratio: 1; margin: 6px auto; overflow: hidden; border-radius: 12px; background: #fdf6e6; border: 2px solid #2c3550; }
+.xo-big.is-round { border-radius: 50%; }
+.xo-big img, .xo-big svg { display: block; width: 100%; height: 100%; object-fit: contain; }
+.xo-big.is-round img { object-fit: cover; }
+
+/* 寬螢幕：地圖與面板並排 */
+@media (min-width: 900px) {
+  .xo-app { max-width: 1100px; display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-template-rows: auto minmax(0, 1fr); }
+  .xo-top { grid-column: 1 / -1; }
+  .xo-map-wrap { border-bottom: 0; border-right: 3px solid #2c3550; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xo-mk-in { transition: none; }
+}
