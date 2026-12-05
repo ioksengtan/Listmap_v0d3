@@ -1,0 +1,236 @@
+{
+  "story_id": "100329",
+  "default_mode": "timeline",
+  "checked": "2026-11-29",
+  "note": "Timeline data for story 100329 (大稻埕沿時間), moved from exp/timeline-map-data/points.json with landmark ids 207700-207703 renumbered to 216450-216453. Merged into data/stories/100329.json under \"timeline\" by npm run compile-data. Section texts stay in blog.html (<div class=\"story-step\" data-step-year>); \"ticks\" must list the same years in the same order.",
+  "ticks": ["start", 1859, 1908, 1977, 1982, 1985, 2000, "present"],
+  "statuses": {
+    "present": "存在",
+    "demolished": "已拆除",
+    "rebuilding": "已拆除，改建中",
+    "reopened": "新大樓開業",
+    "unknown": "年代未知",
+    "planned": "拓寬計畫中",
+    "preserved": "保存後"
+  },
+  "sources": {
+    "temple": {
+      "title": "台北霞海城隍廟：廟方沿革",
+      "used_for": "1821、1853、1856、1859 年，以及落成後沒有再擴大規模",
+      "url": "http://www.tpecitygod.org/culture-and-history-01.html",
+      "checked_at": "2026-11-29",
+      "url_status": "HTTP 500 when checked 2026-11-29 18:08 Asia/Taipei; https version has a self-signed certificate, so the http address stays the original",
+      "archived_url": "https://web.archive.org/web/20210924221810/http://www.tpecitygod.org/culture-and-history-01.html",
+      "snapshot_at": "2021-09-24T22:18:10Z",
+      "archived_checked_at": "2026-11-29T18:08:00+08:00",
+      "archived_status": "HTTP 200"
+    },
+    "market": {
+      "title": "臺北市市場處：臺北市公有永樂市場",
+      "used_for": "1908、1982、1985 年",
+      "url": "https://www.tcma.gov.taipei/News_Content.aspx?n=1A4C7120ABFD0F9F&s=C58B40D5621B5A00&sms=26C5BF03E7963F4E",
+      "checked_at": "2026-11-29"
+    },
+    "district": {
+      "title": "臺北市大同區公所：迪化街",
+      "used_for": "1977、1978、1995、1999、2000 年",
+      "url": "https://dtdo.gov.taipei/cp.aspx?n=F2ECB03E9CDBE130",
+      "checked_at": "2026-11-29"
+    },
+    "pictorial": {
+      "title": "臺北旅遊網《台北畫刊》107 年 10 月陳宛妤",
+      "used_for": "已有近 300 棟街屋經過修復、工程是陸續進行的，以及各段常見的建築類型（閩南式、仿洋樓式、洋樓式、巴洛克式、近代建築）",
+      "url": "https://www.travel.taipei/zh-tw/pictorial/article/18490",
+      "checked_at": "2026-11-29"
+    },
+    "plan": {
+      "title": "臺北市政府都市發展局：大稻埕歷史風貌特定專用區都市計畫說明書",
+      "used_for": "2000 年 2 月 1 日零時起生效（該檔第一頁公告文）",
+      "url": "https://webgis.udd.gov.taipei/book/P089002.pdf",
+      "checked_at": "2026-11-29"
+    },
+    "street_grade": {
+      "title": "臺北市政府《臺北市房屋街路等級調整率表》附表 7",
+      "used_for": "迪化街一段路段的起迄（南京西路至民權西路）",
+      "url": "https://www-ws.gov.taipei/Download.ashx?icon=..pdf&n=6ZmE6KGoNy3kv67oqILoh7rljJfluILmiL%2FlsYvooZfot6%2FnrYnntJroqr%2FmlbTnjofooagucGRm&u=LzAwMS9VcGxvYWQvMzM2L3JlbGZpbGUvMTYwMTYvMTAzMzU0L2NlNmY3ZjNlLWU5NGYtNDg0NC05MTA2LTAwN2UyY2I1MjJhNC5wZGY%3D",
+      "checked_at": "2026-11-29"
+    },
+    "osm": {
+      "title": "OpenStreetMap 路網資料（© OpenStreetMap contributors，ODbL 1.0）",
+      "used_for": "路段幾何：迪化街一段的道路中心線",
+      "url": "https://www.openstreetmap.org/copyright",
+      "checked_at": "2026-11-29",
+      "license": "Open Database License (ODbL) 1.0",
+      "license_url": "https://opendatacommons.org/licenses/odbl/1-0/"
+    },
+    "wharf": {
+      "title": "臺北市政府工務局水利工程處〈河濱公園沿革和29個河濱公園介紹〉延平河濱公園篇",
+      "used_for": "大稻埕碼頭現況位置（五號水門外）",
+      "url": "https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&s=092AD6C9EF3ABCB0&sms=3A0FD6D3764BFBA7",
+      "checked_at": "2026-11-29"
+    }
+  },
+  "ranges": [
+    {
+      "id": "dihua-section-1",
+      "name": "迪化街一段路段",
+      "from_official": "南京西路",
+      "to_official": "民權西路",
+      "extent_source": "street_grade",
+      "founded": null,
+      "founded_note": "1977 是拓寬計畫的規劃事件年，不是街道創建年；創建年查不到，不寫。",
+      "states": [
+        {
+          "from": 1977,
+          "to": 2000,
+          "status": "planned",
+          "label": "拓寬計畫中的路段（1977 年劃設；不是街道創建年）",
+          "source": "district"
+        },
+        {
+          "from": 2000,
+          "status": "preserved",
+          "label": "保存後的路段",
+          "source": "district"
+        }
+      ],
+      "geometry_source": "osm",
+      "license": "Open Database License (ODbL) 1.0",
+      "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "osm_way_ids": [1274537823, 1274537831, 1274538025, 60730645, 201280865],
+      "osm_way_versions": {
+        "1274537823": 2,
+        "1274537831": 3,
+        "1274538025": 3,
+        "60730645": 29,
+        "201280865": 14
+      },
+      "retrieved_at": "2026-11-29T18:14:00+08:00",
+      "processing": "Five OpenStreetMap ways tagged name=迪化街一段, fetched from https://api.openstreetmap.org/api/0.6/way/{id}/full, ordered south (Nanjing West Road) to north (Minquan West Road) and joined at their shared end nodes into one LineString (the shared node is kept once). No vertices added, removed or moved and nothing clipped; coordinates rounded to 6 decimal places. This is the road centerline: not the road width, not a 20 m corridor and not the boundary of the special district.",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [121.510257, 25.053766],
+          [121.510194, 25.053846],
+          [121.510172, 25.053947],
+          [121.510149, 25.054163],
+          [121.510133, 25.054389],
+          [121.510105, 25.054582],
+          [121.510077, 25.055034],
+          [121.510028, 25.055471],
+          [121.509997, 25.055647],
+          [121.509847, 25.056833],
+          [121.509838, 25.056905],
+          [121.50983, 25.056972],
+          [121.509812, 25.057118],
+          [121.509692, 25.058208],
+          [121.50965, 25.058265],
+          [121.509649, 25.058267],
+          [121.509532, 25.058978],
+          [121.509432, 25.059542],
+          [121.509323, 25.060483],
+          [121.509318, 25.060526],
+          [121.509314, 25.060608],
+          [121.509296, 25.061],
+          [121.509243, 25.06167],
+          [121.509242, 25.0617],
+          [121.509233, 25.062071],
+          [121.509236, 25.062275],
+          [121.509246, 25.062372],
+          [121.509258, 25.062468],
+          [121.509286, 25.063053],
+          [121.5093, 25.063093],
+          [121.509313, 25.063131],
+          [121.509344, 25.063256],
+          [121.509368, 25.063348],
+          [121.509378, 25.063392]
+        ]
+      }
+    }
+  ],
+  "points": [
+    {
+      "id": "216451",
+      "landmark": "216451",
+      "name": "台北霞海城隍廟",
+      "founded": 1859,
+      "founded_source": "temple",
+      "states": [
+        {
+          "from": 1859,
+          "status": "present",
+          "label": "在今址（1859 年落成）",
+          "source": "temple"
+        }
+      ]
+    },
+    {
+      "id": "216450-1908",
+      "landmark": "216450",
+      "name": "永樂市場（原市場）",
+      "founded": 1908,
+      "founded_source": "market",
+      "states": [
+        {
+          "from": 1908,
+          "to": 1982,
+          "status": "present",
+          "label": "原市場（1908 年成立）",
+          "source": "market"
+        },
+        {
+          "from": 1982,
+          "to": 1985,
+          "status": "rebuilding",
+          "label": "原市場 1982 年拆除，改建中",
+          "source": "market"
+        }
+      ]
+    },
+    {
+      "id": "216450-1985",
+      "landmark": "216450",
+      "name": "永樂市場（改建綜合大樓）",
+      "founded": 1985,
+      "founded_source": "market",
+      "states": [
+        {
+          "from": 1985,
+          "status": "reopened",
+          "label": "改建綜合大樓（1985 年開業）",
+          "source": "market"
+        }
+      ]
+    },
+    {
+      "id": "216452",
+      "landmark": "216452",
+      "name": "迪化街一段",
+      "founded": null,
+      "founded_note": "查不到可核對的創建年，不寫。1977 年是規劃事件年，不是街道創建年。",
+      "states": [
+        {
+          "from": 1977,
+          "status": "present",
+          "label": "故事場景（1977 年起的規劃與保存事件；創建年未知）",
+          "source": "district"
+        }
+      ]
+    },
+    {
+      "id": "216453",
+      "landmark": "216453",
+      "name": "大稻埕碼頭",
+      "founded": null,
+      "founded_note": "查不到能對應這個釘點的創立年，只在「現在」出現。",
+      "states": [
+        {
+          "from": "present",
+          "status": "present",
+          "label": "現況（創立年未知）",
+          "source": "wharf"
+        }
+      ]
+    }
+  ]
+}

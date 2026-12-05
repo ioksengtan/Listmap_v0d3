@@ -4,6 +4,8 @@
 
 這份資料只給實驗頁用，不寫進主線地標表，也不新取故事或地標編號。
 
+**已搬到主站：** 這個實驗已搬成正式故事 100329《大稻埕沿時間》（`stories/100329.html`，可開關時間軸模式）。主站用的資料在 `data/timelines/100329.json`（地標改用 216450–216453），格式見 SPEC.md「Timeline field（時間軸欄位）」。這裡的 `points.json` 保留給實驗頁 `exp/timeline-map.html`。
+
 ## Model
 
 - The page's `<div class="story-step">` blocks carry the **narrative year** of each section in `data-step-year` (`start`, a number, or `present`). They also keep the story-page attributes `data-step-landmark`, `data-step-zoom` and `data-step-view`.
