@@ -4,6 +4,8 @@
 
 這份資料只給實驗頁用，不寫進主線地標表，也不新取故事或地標編號。
 
+**已搬到主站：** 這個實驗已搬成正式故事 100329《大稻埕沿時間》（`stories/100329.html`，可開關時間軸模式）。主站用的資料在 `data/timelines/100329.json`（地標改用 216450–216453），格式見 SPEC.md「Timeline field（時間軸欄位）」。這裡的 `points.json` 保留給實驗頁 `exp/timeline-map.html`。
+
 ## Model
 
 - The page's `<div class="story-step">` blocks carry the **narrative year** of each section in `data-step-year` (`start`, a number, or `present`). They also keep the story-page attributes `data-step-landmark`, `data-step-zoom` and `data-step-view`.
@@ -34,15 +36,16 @@
 | market | 1908 founded, 1982 original market demolished, 1985 rebuilt complex opened | https://www.tcma.gov.taipei/News_Content.aspx?n=1A4C7120ABFD0F9F&s=C58B40D5621B5A00&sms=26C5BF03E7963F4E |
 | district | 1977-10-18 20 m road designated, 1978 conservation dispute, 1995-07-03 width 7.8–8 m, 1999-06-29 approved, 2000-02 published | https://dtdo.gov.taipei/cp.aspx?n=F2ECB03E9CDBE130 |
 | pictorial | article by 陳宛妤, 《台北畫刊》 民國 107 年 10 月; restoration of nearly 300 buildings has been carried out gradually over time; which building types are more common in the northern vs. southern and middle sections (paraphrased, not quoted) | https://www.travel.taipei/zh-tw/pictorial/article/18490 |
-| plan | effective 2000-02-01 00:00 (stated in the public notice on the first page of the plan document) | https://webgis.udd.gov.taipei/book/P089002.pdf |
+| plan | 1988-08 land acquisition and widening pause (“計畫緣起”); effective 2000-02-01 00:00 (public notice on the first page of the plan document). 1988 年（民國 77 年）8 月徵收開闢與暫停拓寬見「計畫緣起」，故事頁地標 216452 有寫。 | https://webgis.udd.gov.taipei/book/P089002.pdf |
 | street_grade | official start and end of 迪化街一段 (南京西路 to 民權西路) | https://www-ws.gov.taipei/Download.ashx?icon=..pdf&n=6ZmE6KGoNy3kv67oqILoh7rljJfluILmiL%2FlsYvooZfot6%2FnrYnntJroqr%2FmlbTnjofooagucGRm&u=LzAwMS9VcGxvYWQvMzM2L3JlbGZpbGUvMTYwMTYvMTAzMzU0L2NlNmY3ZjNlLWU5NGYtNDg0NC05MTA2LTAwN2UyY2I1MjJhNC5wZGY%3D |
 | osm | road centerline geometry of 迪化街一段 (ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/) | https://www.openstreetmap.org/copyright |
 | wharf | present-day location: outside Water Gate No. 5 at the end of Minsheng West Road (臺北市政府工務局水利工程處〈河濱公園沿革和29個河濱公園介紹〉延平河濱公園篇) | https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&s=092AD6C9EF3ABCB0&sms=3A0FD6D3764BFBA7 |
 
+1988 年（民國 77 年）8 月徵收開闢與暫停拓寬，已對上都市計畫說明書「計畫緣起」；故事頁地標 216452 有寫。The August 1988 (Republic of China year 77) land-acquisition and widening-pause events have been checked against the “計畫緣起” section of the urban-plan document; landmark 216452 on story 100329 records them.
+
 Not used, on purpose:
 
 - No founding year for Dihua Street or Dadaocheng Wharf. None could be verified; the page does not infer one from Qing or Japanese-era place names or port history.
-- A later year mentioned in story 100154 about land acquisition on Dihua Street could not be re-verified against the sources above in this round, so it is left out.
 
 Coordinates are the ones already published with story 100154 (OpenStreetMap objects noted there).
 

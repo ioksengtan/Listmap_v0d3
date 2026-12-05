@@ -121,7 +121,11 @@ function staticChecks() {
   }
   const js = fs.readFileSync(path.join(repo, 'js/daily-five.js'), 'utf8');
   assert(!/\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b/.test(js), 'daily data must be rendered as text');
-  assertNavigationMatchesBase(repo, ['index.html', 'game.html', 'blog.html'], '每日五件導覽');
+  assertNavigationMatchesBase(repo, ['index.html', 'game.html'], '每日五件導覽');
+  // blog.html：每篇新故事都會加一個 <section data-story-id>，時間軸模式另有一段載入程式（見 SPEC.md 時間軸欄位）；
+  // 這兩種不算導覽變動，比對前略過，其餘（頁首、導覽列）仍須和 master 逐字相同。
+  const { stripOtherStorySections, TIMELINE_HUB_BLOCK } = require('./compile-story-pages');
+  assertNavigationMatchesBase(repo, ['blog.html'], '每日五件導覽', (text) => stripOtherStorySections(text.replace(TIMELINE_HUB_BLOCK, ''), ''));
   const sharedDiff = changedSinceBase(repo, ['css/header.css'], '共用頁首樣式');
   if (sharedDiff !== null) assert.equal(sharedDiff, '');
   console.log('Daily Five static checks passed');

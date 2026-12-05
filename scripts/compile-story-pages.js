@@ -5,6 +5,13 @@ const path = require('path');
 const { ROOT } = require('./csv-data');
 const { resolveAuthor } = require('./site-config');
 const { generatedOgRel, compileOgImages } = require('./compile-og-images');
+const {
+  timelineStoryIds,
+  loadTimeline,
+  validateTimeline,
+  stepYearsInSection,
+  stepLandmarksInSection,
+} = require('./story-timeline-data');
 
 /** GitHub project Pages origin. Do not invent a custom domain. */
 const PAGES_ORIGIN = 'https://ioksengtan.github.io/Listmap_v0d3';
@@ -161,18 +168,76 @@ function useVueMinBuild(html) {
   );
 }
 
+/**
+ * blog.html loads js/story-timeline-hub.js between these markers (it sends hub clicks on a
+ * timeline story to the story page). Story pages never keep that block: pages without timeline
+ * data drop it (so they stay byte-for-byte what they were), and pages with timeline data get the
+ * timeline-mode assets in its place. See SPEC.md, "Timeline field (時間軸欄位)".
+ */
+const TIMELINE_HUB_BLOCK = /[ \t]*<!-- story-timeline:hub-start[\s\S]*?<!-- story-timeline:hub-end -->\r?\n?/;
+const TIMELINE_ASSETS = [
+  '\t\t<link rel="stylesheet" href="css/story-timeline.css">',
+  '\t\t<script src="js/story-timeline-core.js"></script>',
+  '\t\t<script src="js/story-timeline.js"></script>',
+].join('\n') + '\n';
+
+function applyTimelineAssets(html, hasTimeline) {
+  return String(html || '').replace(TIMELINE_HUB_BLOCK, hasTimeline ? TIMELINE_ASSETS : '');
+}
+
+/**
+ * Load and check data/timelines/<id>.json for every story that has one, against the story's
+ * landmarks and the data-step-year order of its blog.html section. Throws on any problem so a
+ * broken timeline never reaches a page. Returns { storyId: timeline }.
+ */
+function loadStoryTimelines(stories, landmarks, blogHtml) {
+  const byId = {};
+  const errors = [];
+  const storyIds = new Set((stories || []).map((s) => String(s.story_id)));
+  timelineStoryIds().forEach((id) => {
+    if (!storyIds.has(id)) {
+      errors.push('data/timelines/' + id + '.json: no story ' + id + ' in data/stories.csv');
+      return;
+    }
+    const tl = loadTimeline(id);
+    const section = extractSection(blogHtml, id);
+    errors.push(...validateTimeline(tl, {
+      storyId: id,
+      landmarkIds: (landmarks || []).filter((lm) => String(lm.story_id) === id).map((lm) => lm.landmark_id),
+      stepYears: stepYearsInSection(section),
+      stepLandmarks: stepLandmarksInSection(section),
+    }));
+    byId[id] = tl;
+  });
+  // A section that uses data-step-year needs timeline data, or its years would mean nothing.
+  (stories || []).forEach((s) => {
+    const id = String(s.story_id);
+    if (byId[id]) return;
+    if (stepYearsInSection(extractSection(blogHtml, id)).length) {
+      errors.push('blog.html story ' + id + ' has data-step-year sections but no data/timelines/' + id + '.json');
+    }
+  });
+  if (errors.length) throw new Error('Timeline data problems:\n  ' + errors.join('\n  '));
+  return byId;
+}
+
 function storyJsonRel(storyId) {
   return 'data/stories/' + storyId + '.json';
 }
 
-function buildStoryPayload(story, landmarks, routes) {
+function buildStoryPayload(story, landmarks, routes, timeline) {
   const sid = String(story.story_id);
-  return {
+  const payload = {
     stories: [story],
     landmarks: (landmarks || []).filter((lm) => String(lm.story_id) === sid),
     collections: [],
     routes: (routes || []).filter((r) => String(r.story_id) === sid),
   };
+  // Only stories with data/timelines/<id>.json get the key; every other payload is unchanged.
+  // Callers that do not pass the timeline (e.g. freshness checks) get the one on disk.
+  const tl = timeline === undefined ? loadTimeline(sid) : timeline;
+  if (tl) payload.timeline = tl;
+  return payload;
 }
 
 const DESCRIPTION_MAX = 120;
@@ -347,16 +412,18 @@ function jsonLdScript(story, description, imageUrl, storyLandmarks) {
   return '      <script type="application/ld+json">\n' + json + '\n      </script>';
 }
 
-function buildStoryPageHtml(blogHtml, story, landmarks) {
+function buildStoryPageHtml(blogHtml, story, landmarks, timeline) {
   const description = descriptionForStory(blogHtml, story);
   const imageRel = ogImageRel(story);
   const imageUrl = resolveImageUrl(imageRel);
   const title = story.title || ('S' + story.story_id);
   const storyLandmarks = (landmarks || []).filter((lm) => lm.story_id === story.story_id);
+  const tl = timeline === undefined ? loadTimeline(story.story_id) : timeline;
   let html = String(blogHtml || '').replace(/^\uFEFF/, '');
 
   // blog.html carries its own hub share tags; each story page writes its own below.
   html = html.replace(/[ \t]*<!-- hub-share-meta:start[\s\S]*?<!-- hub-share-meta:end -->\r?\n?/, '');
+  html = applyTimelineAssets(html, Boolean(tl));
   html = stripOtherStorySections(html, story.story_id);
   html = stripStoryIdCommentsExcept(html, story.story_id);
   html = useVueMinBuild(html);
@@ -391,17 +458,18 @@ function buildStoryPageHtml(blogHtml, story, landmarks) {
   return html;
 }
 
-function writeStoryJson(story, landmarks, routes) {
+function writeStoryJson(story, landmarks, routes, timeline) {
   const dir = path.join(ROOT, 'data', 'stories');
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   const dest = path.join(ROOT, storyJsonRel(story.story_id));
-  fs.writeFileSync(dest, JSON.stringify(buildStoryPayload(story, landmarks, routes), null, 2) + '\n');
+  fs.writeFileSync(dest, JSON.stringify(buildStoryPayload(story, landmarks, routes, timeline), null, 2) + '\n');
 }
 
 function compileStoryPages(stories, landmarks, options) {
   const routes = (options && options.routes) || [];
   const blogPath = path.join(ROOT, 'blog.html');
   const blogHtml = fs.readFileSync(blogPath, 'utf8');
+  const timelines = loadStoryTimelines(stories, landmarks, blogHtml);
   compileOgImages(stories, blogHtml);
   const outDir = path.join(ROOT, 'stories');
   if (!fs.existsSync(outDir)) fs.mkdirSync(outDir, { recursive: true });
@@ -424,10 +492,11 @@ function compileStoryPages(stories, landmarks, options) {
   const targets = shareableStories(stories, blogHtml);
   const written = [];
   targets.forEach((story) => {
-    const html = buildStoryPageHtml(blogHtml, story, landmarks);
+    const timeline = timelines[String(story.story_id)] || null;
+    const html = buildStoryPageHtml(blogHtml, story, landmarks, timeline);
     const dest = path.join(outDir, story.story_id + '.html');
     fs.writeFileSync(dest, html);
-    writeStoryJson(story, landmarks, routes);
+    writeStoryJson(story, landmarks, routes, timeline);
     written.push(story.story_id);
   });
   return written;
@@ -457,5 +526,8 @@ module.exports = {
   buildStoryPayload,
   buildStoryPageHtml,
   compileStoryPages,
+  applyTimelineAssets,
+  loadStoryTimelines,
+  TIMELINE_HUB_BLOCK,
   generatedOgRel,
 };
