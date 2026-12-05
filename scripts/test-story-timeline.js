@@ -24,6 +24,8 @@ const read = rel => fs.readFileSync(path.join(repo, rel), 'utf8');
 const csv = rel => parse(read(rel), { columns: true, relax_column_count: true, skip_empty_lines: true });
 const STORY = '100329';
 const PLAIN_STORIES = ['100154', '100316', '1024'];
+// 100154 may differ from origin/master when a content fix updates its pictorial sentence.
+const CONTENT_FIX_STORIES = new Set(['100154']);
 const LANDMARK_MAP = { '207700': '216450', '207701': '216451', '207702': '216452', '207703': '216453' };
 const YEARS = ['start', '1859', '1908', '1977', '1982', '1985', '2000', 'present'];
 const FIXED_KEY = 'listmap-story-timeline-fixed-view';
@@ -234,16 +236,24 @@ function checkUnchangedPages() {
     const onMaster = new Set(execFileSync('git', ['ls-tree', '--name-only', BASE, 'stories/'], { cwd: repo, encoding: 'utf8' }).split('\n').filter(Boolean));
     changed.concat(untracked).forEach(rel => {
         if (!onMaster.has(rel)) return; // a story page that does not exist on master yet (e.g. stories/100329.html)
-        assert(ids.has(path.basename(rel, '.html')), rel + ' differs from ' + BASE + ' but its story has no timeline data');
+        const id = path.basename(rel, '.html');
+        assert(ids.has(id) || CONTENT_FIX_STORIES.has(id), rel + ' differs from ' + BASE + ' but its story has no timeline data and is not a listed content fix');
     });
     pages.forEach(name => {
         const rel = 'stories/' + name;
-        if (!onMaster.has(rel) || ids.has(name.replace(/\.html$/, ''))) return;
+        const id = name.replace(/\.html$/, '');
+        if (!onMaster.has(rel) || ids.has(id) || CONTENT_FIX_STORIES.has(id)) return;
         const base = execFileSync('git', ['show', BASE + ':' + rel], { cwd: repo });
         assert(base.equals(fs.readFileSync(path.join(repo, rel))), rel + ' is byte-for-byte the ' + BASE + ' version');
         compared++;
     });
-    console.log('  story pages without timeline data identical to ' + BASE + ': ' + compared);
+    const s154 = read('stories/100154.html');
+    const lm154 = csv('data/landmarks.csv').find(r => r.landmark_id === '207702');
+    assert(s154.includes('據《台北畫刊》2018 年 10 月一文，自 2000 年計畫實施以來，已有近 300 棟街屋經過修復。'), '100154 story text has the 2018 pictorial cutoff');
+    assert(!s154.includes('之後近 300 棟街屋慢慢修好'), '100154 no longer uses the undated 慢慢修好 sentence');
+    assert(lm154.content.includes('據《台北畫刊》2018 年 10 月一文，自 2000 年計畫實施以來，已有近 300 棟街屋經過修復。'), '207702 has the 2018 pictorial cutoff');
+    assert(!lm154.content.includes('之後近 300 棟街屋逐步修復'), '207702 no longer uses the undated 逐步修復 sentence');
+    console.log('  story pages without timeline data identical to ' + BASE + ': ' + compared + ' (content-fix stories skipped: ' + [...CONTENT_FIX_STORIES].join(', ') + ')');
 }
 
 // ---------------------------------------------------------------- browser
