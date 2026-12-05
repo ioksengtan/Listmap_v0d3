@@ -158,6 +158,14 @@ async function browserChecks(browser, base, assets) {
       assert(await page.locator('.leaflet-control-attribution').isVisible());
       assert.match(await page.locator('.leaflet-control-attribution').innerText(), /© OpenStreetMap contributors/);
       if (mobile) {
+        assert.equal(await page.evaluate(() => window.dailyFive.scrollWheelZoomEnabled()), false);
+        const mobileZoom = await page.evaluate(() => window.dailyFive.center().zoom);
+        const mobileScroll = await page.evaluate(() => window.scrollY);
+        await page.locator('#df-map').hover();
+        await page.mouse.wheel(0, 600);
+        await page.waitForFunction(previous => window.scrollY > previous + 10, mobileScroll);
+        assert.equal(await page.evaluate(() => window.dailyFive.center().zoom), mobileZoom);
+
         assert(await page.locator('#df-next').isDisabled());
         for (const id of ['df-prev', 'df-next']) {
           assert((await page.locator('#' + id).boundingBox()).height >= 44);
@@ -198,6 +206,52 @@ async function browserChecks(browser, base, assets) {
         const source = page.locator('.df-item').nth(1).locator('.df-source a').first();
         await source.evaluate(link => link.addEventListener('click', event => event.preventDefault(), { once: true }));
         await source.click();
+        assert.equal(await page.locator('.df-item.is-active').getAttribute('data-rank'), '1');
+
+        // Fresh page for wheel zoom and reading-follow, so earlier clicks do not interfere.
+        await page.goto(base + '/daily-five.html?date=' + latest);
+        await checkDate(latest);
+        assert.equal(await page.evaluate(() => window.dailyFive.scrollWheelZoomEnabled()), true);
+
+        const zoomBeforeWheel = await page.evaluate(() => window.dailyFive.center().zoom);
+        await page.locator('#df-map').hover();
+        await page.mouse.wheel(0, -600);
+        await page.waitForFunction(previous => {
+          const center = window.dailyFive.center();
+          return center && Math.abs(center.zoom - previous) > 0.25;
+        }, zoomBeforeWheel);
+        const zoomAfterMapWheel = await page.evaluate(() => window.dailyFive.center().zoom);
+
+        const scrollBefore = await page.evaluate(() => window.scrollY);
+        await page.locator('#df-list').hover();
+        await page.mouse.wheel(0, 800);
+        await page.waitForFunction(previous => window.scrollY > previous + 20, scrollBefore);
+        assert.equal(await page.evaluate(() => window.dailyFive.center().zoom), zoomAfterMapWheel);
+
+        // Reset to the overview so follow starts from the loaded zoom.
+        await page.goto(base + '/daily-five.html?date=' + latest);
+        await checkDate(latest);
+        const zoomBeforeFollow = await page.evaluate(() => window.dailyFive.center().zoom);
+        const third = JSON.parse(fs.readFileSync(path.join(DIR, latest + '.json'), 'utf8')).items
+          .find(item => item.rank === 3);
+        await page.locator('.df-item[data-rank="3"]').evaluate(node => {
+          const line = window.innerHeight * 0.35;
+          window.scrollTo(0, window.scrollY + node.getBoundingClientRect().top - line);
+        });
+        await page.waitForFunction(() => window.dailyFive.active() === 3 && !window.dailyFive.flying());
+        const followed = await page.evaluate(place => ({
+          center: window.dailyFive.center(),
+          offset: window.dailyFive.pointOffset(place.lat, place.lng),
+        }), third.place);
+        assert.equal(followed.center.zoom, zoomBeforeFollow);
+        // 總覽縮放下地圖中心會對齊到像素，經緯度可能有小於 1 度的誤差；改看地標與地圖中心的像素距離。
+        const pixel = Math.hypot(followed.offset.x, followed.offset.y);
+        assert(pixel < 40, 'follow pixel offset ' + pixel + ' center=' + JSON.stringify(followed.center));
+        assert.equal(await page.locator('.df-item.is-active').getAttribute('data-rank'), '3');
+        assert.equal(await page.locator('#df-map .df-pin-wrap.is-active .df-pin').textContent(), '3');
+
+        await page.locator('#df-map .df-pin-wrap').first().click();
+        await page.waitForFunction(() => window.dailyFive.active() === 1 && !window.dailyFive.flying());
         assert.equal(await page.locator('.df-item.is-active').getAttribute('data-rank'), '1');
       }
       assert.deepEqual(errors, []);
