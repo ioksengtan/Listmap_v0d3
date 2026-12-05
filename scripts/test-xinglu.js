@@ -484,8 +484,11 @@ async function browserChecks() {
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     const base = 'http://127.0.0.1:' + server.address().port;
     const browser = await chromium.launch({ executablePath });
+    // 瀏覽量統計腳本（GoatCounter）在測試中一律回空腳本，不連外、不影響主控台錯誤檢查。
+    const stubAnalytics = (ctx) => ctx.route(/gc\.zgo\.at|goatcounter\.com/, (route) => route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
     try {
         const context = await browser.newContext({ viewport, locale: 'zh-TW', hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+        await stubAnalytics(context);
         await context.route(/tile\.openstreetmap\.org/, (route) => route.abort());
         const page = await context.newPage();
         const errors = [];
@@ -767,6 +770,7 @@ async function browserChecks() {
 
         // 2 倍螢幕：srcset 改選 2 倍圖。
         const hi = await browser.newContext({ viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+        await stubAnalytics(hi);
         await hi.route(/tile\.openstreetmap\.org/, (route) => route.abort());
         const p3 = await hi.newPage();
         await p3.goto(base + '/exp/xinglu/?seed=7', { waitUntil: 'load' });
@@ -779,6 +783,7 @@ async function browserChecks() {
 
         // 圖片全部載不到：靜默退回程式繪圖，遊戲照常（瀏覽器自己的網路失敗訊息除外，不丟其他錯誤）。
         const noArt = await browser.newContext({ viewport, hasTouch: true, isMobile: true });
+        await stubAnalytics(noArt);
         await noArt.route(/tile\.openstreetmap\.org|\/exp\/xinglu\/assets\/.*\.png$/, (route) => route.abort());
         const p4 = await noArt.newPage();
         const errors4 = [];
@@ -818,6 +823,7 @@ async function browserChecks() {
 
         // Leaflet 載不到時退回簡易地點圖，遊戲仍可玩。
         const offline = await browser.newContext({ viewport, hasTouch: true, isMobile: true });
+        await stubAnalytics(offline);
         await offline.route(/unpkg\.com|tile\.openstreetmap\.org/, (route) => route.abort());
         const p2 = await offline.newPage();
         const errors2 = [];
