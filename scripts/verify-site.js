@@ -633,25 +633,34 @@ async function smoke(port) {
       return { problems: problems, okLog: 'smoke storybook ok ' + JSON.stringify(value) };
     });
 
-    // manhole.html: the map must init, one pin per town in data/manhole-covers.json,
-    // one card per town (each with a 設計理念 paragraph), the first card image must load,
-    // and the page must not scroll sideways.
+    // manhole.html: one cover at a time, like station stamps. The map must init,
+    // one pin per town in data/manhole-covers.json, only one cover is on screen,
+    // its 設計理念 is long enough, its image loads, and the page must not scroll sideways.
+    const manholeTowns = JSON.parse(fs.readFileSync(path.join(SITE, 'data/manhole-covers.json'), 'utf8')).towns;
+    // Same order as js/manhole.js: newest drawn_date first, ties keep data order.
+    const manholeOrder = manholeTowns.map((t, i) => ({ t, i })).sort((a, b) => {
+      const d = String(b.t.drawn_date).localeCompare(String(a.t.drawn_date));
+      return d !== 0 ? d : a.i - b.i;
+    }).map((x) => x.t);
     await smokeCheck('manhole', '/manhole.html', `(() => new Promise((resolve) => {
       const started = Date.now();
       function tick() {
         const dbg = window.ManholeDebug || {};
         const map = !!document.querySelector('.leaflet-container');
         const pins = document.querySelectorAll('#manhole-map .mh-pin').length;
-        const cards = document.querySelectorAll('#mh-grid .mh-card').length;
-        const concepts = Array.from(document.querySelectorAll('#mh-grid .mh-concept')).filter((el) => el.textContent.trim().length >= 80).length;
-        const firstImg = document.querySelector('#mh-grid img');
-        const imgLoaded = !!(firstImg && firstImg.complete && firstImg.naturalWidth > 0);
+        const book = document.getElementById('mh-book');
+        const covers = document.querySelectorAll('#mh-book:not([hidden]) .mh-figure').length;
+        const visibleImages = Array.from(document.querySelectorAll('.mh-panel img')).filter((el) => el.getClientRects().length > 0).length;
+        const concept = (document.getElementById('mh-concept') || {}).textContent || '';
+        const img = document.getElementById('mh-image');
+        const imgLoaded = !!(img && img.complete && img.naturalWidth > 0);
+        const counter = (document.getElementById('mh-counter') || {}).textContent || '';
         const resources = performance.getEntriesByType('resource').map((r) => r.name);
         const dataJson = resources.some((name) => name.indexOf('data/manhole-covers.json') !== -1);
-        const ready = map && dbg.dataCount > 0 && pins === dbg.dataCount && cards === dbg.dataCount && imgLoaded && dataJson;
+        const ready = map && dbg.dataCount > 0 && pins === dbg.dataCount && book && !book.hidden && imgLoaded && dataJson;
         if (ready || Date.now() - started > 15000) {
           const de = document.documentElement;
-          resolve({ dataCount: dbg.dataCount || 0, pins: pins, cards: cards, concepts: concepts, map: map, imgLoaded: imgLoaded, dataJson: dataJson, noSideScroll: de.scrollWidth <= de.clientWidth + 1 });
+          resolve({ dataCount: dbg.dataCount || 0, pins: pins, covers: covers, visibleImages: visibleImages, conceptLength: concept.trim().length, counter: counter, map: map, imgLoaded: imgLoaded, dataJson: dataJson, noSideScroll: de.scrollWidth <= de.clientWidth + 1 });
           return;
         }
         setTimeout(tick, 150);
@@ -661,14 +670,65 @@ async function smoke(port) {
       const problems = [];
       if (!value || !value.map) problems.push('manhole map did not initialize: ' + JSON.stringify(value));
       if (!value || !value.dataJson) problems.push('manhole did not load data/manhole-covers.json: ' + JSON.stringify(value));
-      if (!value || value.dataCount < 1) problems.push('manhole has no town data: ' + JSON.stringify(value));
+      if (!value || value.dataCount !== manholeTowns.length) problems.push('manhole town count != data/manhole-covers.json: ' + JSON.stringify(value));
       if (!value || value.pins !== value.dataCount) problems.push('manhole pin count != town count: ' + JSON.stringify(value));
-      if (!value || value.cards !== value.dataCount) problems.push('manhole card count != town count: ' + JSON.stringify(value));
-      if (!value || value.concepts !== value.dataCount) problems.push('manhole cards are missing a 設計理念 paragraph: ' + JSON.stringify(value));
-      if (!value || !value.imgLoaded) problems.push('manhole first cover image did not load: ' + JSON.stringify(value));
+      if (!value || value.covers !== 1 || value.visibleImages !== 1) problems.push('manhole should show exactly one cover at a time: ' + JSON.stringify(value));
+      if (!value || value.counter !== '1 / ' + manholeTowns.length) problems.push('manhole counter should read "1 / N": ' + JSON.stringify(value));
+      if (!value || value.conceptLength < 80) problems.push('manhole current cover is missing its 設計理念: ' + JSON.stringify(value));
+      if (!value || !value.imgLoaded) problems.push('manhole current cover image did not load: ' + JSON.stringify(value));
       if (!value || !value.noSideScroll) problems.push('manhole page scrolls sideways: ' + JSON.stringify(value));
       return { problems: problems, okLog: 'smoke manhole ok ' + JSON.stringify(value) };
     });
+
+    // manhole.html 下一枚 → map sync, like the station stamps check: after one
+    // click the content shows the second town, its pin has aria-current="true",
+    // and the map is centred on that town's coord (pin within a few px of centre).
+    if (manholeOrder.length > 1) {
+      const second = manholeOrder[1];
+      await smokeCheck('manhole next', '/manhole.html', `(async () => {
+        const wait = async (predicate, ms) => {
+          const deadline = Date.now() + (ms || 6000);
+          while (!predicate() && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 100));
+          return Boolean(predicate());
+        };
+        const dbg = () => window.ManholeDebug || {};
+        const loaded = (img) => img && img.complete && img.naturalWidth > 0;
+        const pins = () => [...document.querySelectorAll('#manhole-map .leaflet-marker-icon.mh-pin-wrap')];
+        const target = ${JSON.stringify({ slug: second.slug, name: second.name_zh, lat: second.coord.lat, lng: second.coord.lng, large: second.image.large })};
+        const first = await wait(() => dbg().leafletMap && dbg().pinCount > 0 && !document.getElementById('mh-book').hidden
+          && loaded(document.getElementById('mh-image')), 15000);
+        if (!first) return { first };
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        const initialZoom = dbg().leafletMap.getZoom();
+        document.getElementById('mh-next').click();
+        const next = await wait(() => {
+          const map = dbg().leafletMap;
+          const pin = pins().find((el) => el.getAttribute('aria-label') === target.name);
+          if (!pin) return false;
+          const box = document.getElementById('manhole-map').getBoundingClientRect();
+          const r = pin.getBoundingClientRect();
+          const c = map.getCenter();
+          return dbg().currentSlug === target.slug &&
+            document.getElementById('mh-name').textContent.indexOf(target.name) === 0 &&
+            document.getElementById('mh-image').getAttribute('src') === target.large &&
+            loaded(document.getElementById('mh-image')) &&
+            pin.getAttribute('aria-current') === 'true' &&
+            pins().filter((el) => el.getAttribute('aria-current') === 'true').length === 1 &&
+            Math.abs(c.lat - target.lat) < 0.01 && Math.abs(c.lng - target.lng) < 0.01 && map.getZoom() >= 10 &&
+            Math.abs(r.x + r.width / 2 - (box.x + box.width / 2)) < 3 &&
+            Math.abs(r.y + r.height / 2 - (box.y + box.height / 2)) < 3;
+        });
+        const map = dbg().leafletMap;
+        return { first, initialZoom, next, slug: dbg().currentSlug, counter: document.getElementById('mh-counter').textContent,
+          zoom: map.getZoom(), center: map.getCenter() };
+      })()`, (value) => {
+        const ok = value && value.first && value.next && value.initialZoom < 9 && value.counter === '2 / ' + manholeOrder.length;
+        return {
+          problems: ok ? [] : ['manhole 下一枚 did not show and centre the second town (' + second.slug + '): ' + JSON.stringify(value)],
+          okLog: 'smoke manhole next ok ' + JSON.stringify(value),
+        };
+      });
+    }
 
     // Flipbook → map sync: on load the map is the world overview (low zoom);
     // after flipping one page forward the map flyTo's to the second city

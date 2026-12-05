@@ -2,7 +2,7 @@
 
 /**
  * 確認車站戳章集、人孔蓋收集、城市繪本集的地圖／內文分割
- * 與 blog.html 的比例一致，且車站戳章集在 1280×720 不必整頁往下捲。
+ * 與 blog.html 的比例一致，且車站戳章集與人孔蓋收集在 1280×720 不必整頁往下捲。
  */
 
 const assert = require('node:assert/strict');
@@ -30,7 +30,7 @@ const mime = {
 
 const collectionPages = [
   { name: 'station-stamps', path: '/station-stamps.html', ready: 'window.document.getElementById("stamps-book") && !window.document.getElementById("stamps-book").hidden' },
-  { name: 'manhole', path: '/manhole.html', ready: 'window.document.querySelectorAll("#mh-grid .mh-card, #mh-grid > *").length > 0 || window.document.getElementById("manhole-map")' },
+  { name: 'manhole', path: '/manhole.html', ready: 'window.document.getElementById("mh-book") && !window.document.getElementById("mh-book").hidden' },
   { name: 'storybook', path: '/storybook.html', ready: 'window.document.querySelectorAll("#sb-track .sb-page, #sb-track > *").length > 0 || window.document.getElementById("storybook-map")' }
 ];
 
@@ -91,6 +91,15 @@ async function measure(page, kind) {
         mapVisible: visible(document.getElementById('stamps-map')),
         prevVisible: visible(document.getElementById('stamps-prev')),
         nextVisible: visible(document.getElementById('stamps-next'))
+      },
+      manhole: {
+        map: inViewport(document.getElementById('manhole-map')),
+        book: inViewport(document.getElementById('mh-book')),
+        image: inViewport(document.getElementById('mh-image')),
+        concept: inViewport(document.getElementById('mh-concept')),
+        prev: inViewport(document.getElementById('mh-prev')),
+        next: inViewport(document.getElementById('mh-next')),
+        covers: document.querySelectorAll('#mh-book:not([hidden]) .mh-figure').length
       }
     };
   }, kind);
@@ -160,6 +169,17 @@ async function main() {
         assert.ok(m.stamps.map && m.stamps.book && m.stamps.prev && m.stamps.next,
           '車站戳章集在 1280×720 未把地圖、戳章卡片、上一站／下一站都放進視窗內：'
           + JSON.stringify(m.stamps));
+      }
+
+      if (item.name === 'manhole') {
+        assert.ok(!m.pageVerticalScroll,
+          '人孔蓋收集在 1280×720 仍有整頁直向捲動：scrollHeight=' + m.scrollHeight
+          + ' innerHeight=' + m.viewport.h);
+        assert.ok(m.manhole.covers === 1, '人孔蓋收集應一次只顯示一枚：' + JSON.stringify(m.manhole));
+        assert.ok(m.manhole.map && m.manhole.book && m.manhole.image && m.manhole.concept
+          && m.manhole.prev && m.manhole.next,
+          '人孔蓋收集在 1280×720 未把地圖、目前這一枚（大圖與設計理念）、上一枚／下一枚都放進視窗內：'
+          + JSON.stringify(m.manhole));
       }
     }
 

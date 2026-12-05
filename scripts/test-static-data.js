@@ -2690,14 +2690,38 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
   assert(mhJs.indexOf('mh-leader') !== -1 && mhJs.indexOf('mh-label') !== -1, 'manhole.js renders leader line + label at low zoom');
   assert(/map\.on\('zoomend', refreshMarkers\)/.test(mhJs), 'manhole.js switches labels on zoom');
   assert(/addEventListener\('resize'[\s\S]*fitAllPins\(\)/.test(mhJs), 'manhole.js refits all pins on resize');
-  assert(mhJs.indexOf('design_concept_zh') !== -1 && mhJs.indexOf('設計理念') !== -1, 'manhole.js shows 設計理念 in popup and cards');
-  assert((mhJs.match(/town\.design_concept_zh/g) || []).length >= 2, 'manhole.js renders design_concept_zh in both popup and card');
+  assert(mhJs.indexOf('design_concept_zh') !== -1 && mhJs.indexOf('設計理念') !== -1, 'manhole.js shows 設計理念 in popup and the current cover');
+  assert((mhJs.match(/town\.design_concept_zh/g) || []).length >= 2, 'manhole.js renders design_concept_zh in both popup and the current cover');
   assert(!/stories\//.test(mhJs), 'manhole.js does not link to story pages');
+  // 一次只顯示一枚：互動對齊車站戳章集（上一枚／下一枚、N / M、查看全部鄉鎮、點釘點選中、深連結）。
+  assert(/function select\(index\)/.test(mhJs) && /function flip\(index\)/.test(mhJs) && /function overview\(\)/.test(mhJs),
+    'manhole.js has select / flip / overview like station stamps');
+  assert(/\(index \+ 1\) \+ ' \/ ' \+ towns\.length/.test(mhJs), 'manhole.js counter reads "N / M"');
+  assert(/map\.closePopup\(\)[\s\S]*map\.setView\(/.test(mhJs), 'manhole.js closes the popup and setViews the map on flip');
+  assert(/marker\.on\('popupopen'[\s\S]*select\(index\)/.test(mhJs), 'manhole.js selects the town when its pin popup opens');
+  assert(/setAttribute\('aria-current'/.test(mhJs) && mhJs.indexOf('mh-pin-wrap--current') !== -1, 'manhole.js marks the current pin with aria-current and mh-pin-wrap--current');
+  assert(/location\.hash/.test(mhJs) && /addEventListener\('hashchange', openFromHash\)/.test(mhJs), 'manhole.js keeps the manhole.html#<slug> deep link');
+  assert(/map\.invalidateSize\(\)/.test(mhJs) && /if \(isOverview\) fitAllPins\(\)/.test(mhJs), 'manhole.js invalidates size on resize and refits only while in overview');
+  assert(mhJs.indexOf('放大圖樣') !== -1 && /showModal\(\)/.test(mhJs), 'manhole.js enlarges the cover in a <dialog>');
+  assert(!/keydown|ArrowLeft|ArrowRight|touchstart|pointerdown/.test(mhJs), 'manhole.js adds no keyboard or swipe paging (station stamps has none)');
   const mhCss = fs.readFileSync(path.join(ROOT, 'css', 'manhole.css'), 'utf8');
-  assert(/@media \(min-width: 768px\)/.test(mhCss) && /\.mh-grid \{\s*display: grid;\s*grid-template-columns: 1fr;/.test(mhCss),
-    'manhole.css is one column below 768px (map on top, content below)');
+  const splitCss = fs.readFileSync(path.join(ROOT, 'css', 'map-split.css'), 'utf8');
+  assert(/<body class="lm-map-split-page">/.test(manholeHtml) && manholeHtml.indexOf('href="css/map-split.css"') !== -1,
+    'manhole.html uses the shared map / content split');
+  assert(/@media \(max-width: 767\.98px\) \{\s*body\.lm-map-split-page > \.lm-map-split \{\s*flex-direction: column;/.test(splitCss)
+    && /@media \(max-width: 767\.98px\) \{[\s\S]*\.mh-book \{ flex: 0 0 auto; \}/.test(mhCss),
+    'below 768px the map is on top and the current cover is below');
   assert(/overflow-x: hidden/.test(mhCss), 'manhole.css guards against horizontal scroll');
-  assert(manholeHtml.indexOf('id="manhole-map"') < manholeHtml.indexOf('id="mh-grid"'), 'manhole.html puts the map before the cards');
+  const mhMapPos = manholeHtml.indexOf('id="manhole-map"');
+  assert(mhMapPos !== -1 && mhMapPos < manholeHtml.indexOf('id="mh-book"'), 'manhole.html puts the map before the current cover');
+  assert(manholeHtml.indexOf('id="mh-grid"') === -1, 'manhole.html no longer lists every cover at once');
+  assert((manholeHtml.match(/class="mh-figure"/g) || []).length === 1, 'manhole.html shows exactly one cover figure');
+  for (const id of ['mh-image', 'mh-name', 'mh-prefecture', 'mh-finish', 'mh-batch', 'mh-theme', 'mh-concept', 'mh-ai', 'mh-prev', 'mh-next', 'mh-counter', 'mh-overview', 'mh-dialog']) {
+    assert(manholeHtml.indexOf('id="' + id + '"') !== -1, 'manhole.html has #' + id);
+  }
+  assert(/id="mh-prev">上一枚</.test(manholeHtml) && /id="mh-next">下一枚</.test(manholeHtml) && />查看全部鄉鎮</.test(manholeHtml),
+    'manhole.html uses 上一枚 / 下一枚 / 查看全部鄉鎮');
+  assert(manholeHtml.indexOf('設計理念') !== -1 && manholeHtml.indexOf('維基資料') !== -1, 'manhole.html keeps 設計理念 and the Wikidata source note');
   assert(manholeHtml.indexOf('rel="canonical" href="https://ioksengtan.github.io/Listmap_v0d3/manhole.html"') !== -1, 'manhole.html canonical');
   assert(manholeHtml.indexOf('人工智慧生成的原創圖樣，不是真實人孔蓋') !== -1, 'manhole.html states the covers are AI-made originals');
   const mhVerify = fs.readFileSync(path.join(ROOT, 'scripts', 'verify-site.js'), 'utf8');
