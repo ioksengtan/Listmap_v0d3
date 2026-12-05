@@ -51,6 +51,20 @@ function isAllowedReadme(rel) {
   return false;
 }
 
+
+function checkGoatCounter(listing) {
+  const snippet = '<script data-goatcounter="https://ioksengtan.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>';
+  listing.files.filter((rel) => /\.html?$/i.test(rel)).forEach((rel) => {
+    const html = fs.readFileSync(path.join(SITE, rel), 'utf8');
+    if (!html.includes(snippet)) {
+      fail(rel + ' is missing the official GoatCounter snippet verbatim');
+    }
+    if (/googletagmanager|google-analytics|gtag\(/.test(html)) {
+      fail(rel + ' still loads Google Analytics; public pages must use cookie-less GoatCounter only');
+    }
+  });
+}
+
 function checkAreaFiles(listing) {
   const areaDir = 'data/areas';
   if (!listing.dirs.includes(areaDir)) {
@@ -845,6 +859,7 @@ async function main() {
   const listing = listSite();
   checkAreaFiles(listing);
   checkForbidden(listing);
+  checkGoatCounter(listing);
   checkNoPersonalName(listing);
   checkReferences(listing);
   checkExpIcons(listing);
