@@ -30,7 +30,7 @@ const ROOT_HTML = [
 const ROOT_META = ['sitemap.xml', 'robots.txt', 'favicon.ico'];
 
 /** Stylesheets referenced by those pages (link rel=stylesheet). */
-const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css', 'css/header.css', 'css/storybook.css', 'css/manhole.css', 'css/station-stamps.css', 'css/daily-five.css'];
+const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css', 'css/header.css', 'css/map-split.css', 'css/storybook.css', 'css/manhole.css', 'css/station-stamps.css', 'css/daily-five.css'];
 
 /**
  * Scripts referenced by index, about, blog, story pages, and the games.
