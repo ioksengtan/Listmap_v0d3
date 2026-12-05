@@ -37,10 +37,11 @@ function changedSinceBase(repo, files, label) {
   return execFileSync('git', ['diff', '--name-only', BASE, '--'].concat(files), { cwd: repo, encoding: 'utf8' }).trim();
 }
 
-// 導覽放行清單：只有下面三種新增行，以及瀏覽量統計腳本的置換，可以和 origin/master 不同，其餘必須逐字相同。
+// 導覽放行清單：只有下面四種新增行，以及瀏覽量統計腳本的置換，可以和 origin/master 不同，其餘必須逐字相同。
 //   1. 「人孔蓋收集」導覽項目，必須緊接在「城市繪本集」導覽項目後面（人孔蓋收集頁在 master 上線後，這一項已在 master）。
 //   2. 「車站戳章集」導覽項目，必須緊接在「人孔蓋收集」導覽項目後面。
-//   3. 首頁瀏覽動作列裡的「人孔蓋收集」按鈕（只出現在 index.html）。
+//   3. 「每日全球五大事」導覽項目，必須緊接在「車站戳章集」導覽項目後面。
+//   4. 首頁瀏覽動作列裡的「人孔蓋收集」按鈕（只出現在 index.html）。
 // 每一項在同一個檔案最多出現一次，也不可以比 master 少；文字、順序、重複、位置任何一項不符就失敗。
 // 瀏覽量統計：允許把舊的 Google 分析區塊換成 GoatCounter 官方程式碼（或不改）。是否缺漏 GoatCounter 由 test-static-data 與 verify-site 檢查。
 const GOATCOUNTER_LINE = /[ \t]*<script data-goatcounter="https:\/\/ioksengtan\.goatcounter\.com\/count" async src="\/\/gc\.zgo\.at\/count\.js"><\/script>[ \t]*\n/g;
@@ -51,9 +52,10 @@ function stripAnalytics(text) {
 
 const NAV_MANHOLE = '[ \\t]*<li class="nav-item">\\s*<a class="nav-link" href="manhole\\.html" data-i18n="nav\\.manholeCovers">人孔蓋收集</a>\\s*</li>[ \\t]*\\n';
 const NAV_STATION = '[ \\t]*<li class="nav-item">\\s*<a class="nav-link" href="station-stamps\\.html" data-i18n="nav\\.stationStamps">車站戳章集</a>\\s*</li>[ \\t]*\\n';
+const NAV_DAILY_FIVE = '[ \\t]*<li class="nav-item">\\s*<a class="nav-link" href="daily-five\\.html" data-i18n="nav\\.dailyFive">每日全球五大事</a>\\s*</li>[ \\t]*\\n';
 const NAV_STORYBOOK = '<a [^>]*href="storybook\\.html"[^>]*>[^<]*</a>\\s*</li>\\s*\\n';
 const VISITOR_MANHOLE = '[ \\t]*<a class="visitor-action visitor-action-secondary" href="manhole\\.html" data-i18n="nav\\.manholeCovers">人孔蓋收集</a>[ \\t]*\\n';
-const ALLOWED_LINES = [NAV_MANHOLE, NAV_STATION, VISITOR_MANHOLE];
+const ALLOWED_LINES = [NAV_MANHOLE, NAV_STATION, NAV_DAILY_FIVE, VISITOR_MANHOLE];
 
 function countOf(text, source) {
   return (text.match(new RegExp(source, 'g')) || []).length;
@@ -64,8 +66,9 @@ function matchesAllowedNavigation(base, current) {
     const inCurrent = countOf(current, source);
     if (inCurrent > 1 || inCurrent < countOf(base, source)) return false;
   }
-  // 位置：車站戳章集緊接在人孔蓋收集之後；人孔蓋收集緊接在城市繪本集之後。
+  // 位置：每日全球五大事緊接在車站戳章集之後；車站戳章集緊接在人孔蓋收集之後；人孔蓋收集緊接在城市繪本集之後。
   const tight = (first, second) => new RegExp(first + second).test(current);
+  if (countOf(current, NAV_DAILY_FIVE) === 1 && !tight(NAV_STATION, NAV_DAILY_FIVE)) return false;
   if (countOf(current, NAV_STATION) === 1 && !tight(NAV_MANHOLE, NAV_STATION)) return false;
   if (countOf(current, NAV_MANHOLE) === 1 && !tight(NAV_STORYBOOK, NAV_MANHOLE)) return false;
   const strip = (text) => ALLOWED_LINES.reduce((acc, source) => acc.replace(new RegExp(source, 'g'), ''), stripAnalytics(text));
@@ -79,7 +82,7 @@ function assertNavigationMatchesBase(repo, files, label) {
     const base = execFileSync('git', ['show', BASE + ':' + file], { cwd: repo });
     const current = fs.readFileSync(path.join(repo, file));
     assert.ok(matchesAllowedNavigation(decoder.decode(base), decoder.decode(current)),
-      file + ' must match ' + BASE + ' except for the allowed navigation lines (人孔蓋收集 after 城市繪本集, 車站戳章集 after 人孔蓋收集)');
+      file + ' must match ' + BASE + ' except for the allowed navigation lines (人孔蓋收集 after 城市繪本集, 車站戳章集 after 人孔蓋收集, 每日全球五大事 after 車站戳章集)');
   }
 }
 
