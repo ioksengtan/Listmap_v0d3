@@ -70,10 +70,7 @@
         }
 
         // 圖片載入失敗：記下來，重畫成程式繪圖。
-        document.addEventListener('error', function (ev) {
-            var t = ev.target;
-            if (!t || t.tagName !== 'IMG') return;
-            var key = t.getAttribute('data-art');
+        function markBroken(key) {
             if (!key || broken[key]) return;
             broken[key] = true;
             if (queued) return;
@@ -82,7 +79,22 @@
                 queued = false;
                 listeners.forEach(function (fn) { fn(); });
             }, 0);
+        }
+        document.addEventListener('error', function (ev) {
+            var t = ev.target;
+            if (!t || t.tagName !== 'IMG') return;
+            markBroken(t.getAttribute('data-art'));
         }, true);
+        // 先在背景請求稍後才會第一次出現的圖（例如過關畫面的交通卡），
+        // 載入失敗的話在顯示前就改用程式繪圖，不會先閃一下破圖再換掉。
+        function preload(key) {
+            var a = entry(key);
+            if (!a) return;
+            var im = new Image();
+            im.onerror = function () { markBroken(key); };
+            im.srcset = 'assets/' + a.file + ' 1x, assets/' + a.file2x + ' 2x';
+            im.src = 'assets/' + a.file;
+        }
         function onBroken(fn) { listeners.push(fn); }
         function brokenKeys() { return Object.keys(broken); }
 
@@ -203,7 +215,7 @@
         }
 
         return {
-            load: load, has: has, onBroken: onBroken, brokenKeys: brokenKeys,
+            load: load, has: has, onBroken: onBroken, brokenKeys: brokenKeys, preload: preload,
             station: station, stationPlaceholder: stationSvg,
             player: player, playerKey: playerKey, playerPlaceholder: playerSvg,
             ticket: ticket, cardBack: cardBack, cardFace: cardFace, title: title
@@ -223,10 +235,51 @@
         return Core.namesHidden(state) && id !== state.current ? '？？？' : world.byId[id].name;
     }
 
-    // 地點圖示 44×44（正式圖 64×64 縮小顯示）；玩家 48×48，腳底錨點 (24, 42)。
-    var PIN_SIZE = [44, 44], PIN_ANCHOR = [22, 22];
+    // 地點圖示 44×44（正式圖 64×64 縮小顯示）；總覽（縮放層級低於 WALK_ZOOM）時縮成 34×34。玩家 48×48，腳底錨點 (24, 42)。
+    var PIN_FULL = 44, PIN_COMPACT = 34;
+    function pinSize(zoom) { return zoom < WALK_ZOOM ? PIN_COMPACT : PIN_FULL; }
     function playerIcon(dir, step) {
         return L.divIcon({ className: 'xl-player', html: Art.player(dir, step), iconSize: [48, 48], iconAnchor: [24, 42] });
+    }
+
+    /*
+     * 圖示錯開（只動畫面，不改站點座標資料）：
+     * 依目前縮放層級把每站的真實位置換成像素座標，兩兩比對；太近的就沿兩點連線各推開一半，
+     * 反覆幾輪直到任兩個圖示的橫向或縱向中心距離至少「圖示邊長 + 間隙」（正方形外框不相交）。順序與次數固定，結果是確定的。
+     * gap 是圖示之間至少留的間隙（像素）。回傳每站的顯示像素位置；沒被推開的站就是原位。
+     */
+    // 總覽先用最小間隙；站名擠到放不下（會壓到圖示或別的站名）時，依序加大間隙再排一次。
+    var DECLUTTER_GAPS = [4, 10, 16, 24, 34, 46];
+    function declutterPoints(points, size, gap) {
+        var min = size + gap;
+        var pos = points.map(function (p) { return { x: p.x, y: p.y }; });
+        for (var round = 0; round < 200; round++) {
+            var moved = false;
+            for (var i = 0; i < pos.length; i++) {
+                for (var j = i + 1; j < pos.length; j++) {
+                    var dx = pos[j].x - pos[i].x, dy = pos[j].y - pos[i].y;
+                    // 圖示是正方形：橫向或縱向任一方向的距離達到 min 就不重疊。
+                    var d = Math.max(Math.abs(dx), Math.abs(dy));
+                    if (d >= min - 0.01) continue;
+                    if (d < 0.5) {   // 幾乎同一點：依序號給固定方向
+                        var a = (j * 2.399963) % (2 * Math.PI);
+                        dx = Math.cos(a); dy = Math.sin(a); d = Math.max(Math.abs(dx), Math.abs(dy));
+                    }
+                    // 沿兩點連線各推開一半，直到橫或縱距離剛好是 min。
+                    var k = ((min + 0.1) / d - 1) / 2;
+                    pos[i].x -= dx * k; pos[i].y -= dy * k;
+                    pos[j].x += dx * k; pos[j].y += dy * k;
+                    moved = true;
+                }
+            }
+            if (!moved) break;
+        }
+        return pos;
+    }
+    function overlapArea(a, b) {
+        var w = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
+        var h = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1);
+        return w > 0 && h > 0 ? w * h : 0;
     }
 
     function createLeafletView(container) {
@@ -240,17 +293,26 @@
             var a = world.byId[pair[0]], b = world.byId[pair[1]];
             L.polyline([[a.lat, a.lng], [b.lat, b.lng]], { color: '#2f4a3a', weight: 3, opacity: 0.55, dashArray: '6 6', interactive: false }).addTo(map);
         });
+        // 被錯開的站：細線連回真實位置，真實位置畫一個小點。
+        var leaders = L.layerGroup().addTo(map);
         var markers = {};
         var lastHtml = {};
+        var shown = {};          // 每站目前的顯示位置 [lat, lng]（錯開後）
+        var size = PIN_FULL;
+        function pinIcon(html) {
+            return L.divIcon({ className: 'xl-pin', html: html, iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+        }
         world.stations.forEach(function (st) {
             var marker = L.marker([st.lat, st.lng], {
-                icon: L.divIcon({ className: 'xl-pin', html: '', iconSize: PIN_SIZE, iconAnchor: PIN_ANCHOR }),
+                icon: pinIcon(''),
                 keyboard: true,
                 riseOnHover: true
             }).addTo(map);
-            marker.bindTooltip(st.name, { permanent: true, direction: 'top', offset: [0, -20], className: 'xl-label' });
+            // 站名可點：點站名等於點圖示。方向在 layout() 依周圍空間挑選。
+            marker.bindTooltip(st.name, { permanent: true, direction: 'top', offset: [0, -size / 2], className: 'xl-label', interactive: true });
             marker.on('click', function () { pickStation(st.id); });
             markers[st.id] = marker;
+            shown[st.id] = [st.lat, st.lng];
         });
         var playerMarker = L.marker([world.stations[0].lat, world.stations[0].lng], {
             icon: playerIcon('down', 0),
@@ -259,24 +321,172 @@
             zIndexOffset: 1000
         }).addTo(map);
         var playerKey = Art.playerKey('down', 0);
+        var playerAt = null;     // 玩家停在某站時的站號：站在該站（錯開後）的圖示上
         var bounds = L.latLngBounds(world.stations.map(function (s) { return [s.lat, s.lng]; }));
-        map.fitBounds(bounds, { padding: [30, 30] });
+        // 上方留給站名、右側留給「總覽／跟隨／規則說明」按鈕。
+        var OVERVIEW_PAD = { paddingTopLeft: [24, 56], paddingBottomRight: [24, 16] };
+        var mode = 'overview';   // 'overview' 時，地圖尺寸改變會重新取景
+        map.fitBounds(bounds, OVERVIEW_PAD);
+
+        function stationHtml(st) {
+            return Art.station(st.id, stationStatus(st.id), String(routeNumber(st.id)), state ? state.cleared.indexOf(st.id) >= 0 : false);
+        }
+        function setIcons() {
+            world.stations.forEach(function (st) {
+                var html = state ? stationHtml(st) : '';
+                var key = size + '|' + html;
+                if (lastHtml[st.id] !== key) {
+                    markers[st.id].setIcon(pinIcon(html));
+                    lastHtml[st.id] = key;
+                }
+            });
+        }
+        // 依目前縮放：決定圖示大小、錯開太近的圖示、畫連回原位的細線、挑站名方向。
+        function layout() {
+            // 縮放動畫進行中不動圖示（動畫結束的 zoomend 會再排一次）。
+            if (!map._loaded || map._animatingZoom) return;
+            var nextSize = pinSize(map.getZoom());
+            if (nextSize !== size) { size = nextSize; setIcons(); }
+            if (size === PIN_COMPACT) L.DomUtil.addClass(container, 'xl-compact'); else L.DomUtil.removeClass(container, 'xl-compact');
+            var truePts = world.stations.map(function (st) { return map.latLngToLayerPoint([st.lat, st.lng]); });
+            // 放大到單站附近（非總覽大小）只做最小間隙的錯開，離得夠遠的站就留在原位。
+            var gaps = size === PIN_COMPACT ? DECLUTTER_GAPS : DECLUTTER_GAPS.slice(0, 1);
+            var pos = null, plan = null;
+            for (var g = 0; g < gaps.length; g++) {
+                var tryPos = declutterPoints(truePts, size, gaps[g]);
+                var tryPlan = planLabels(tryPos, truePts);
+                if (!plan || tryPlan.clash < plan.clash - 0.5) { pos = tryPos; plan = tryPlan; }
+                if (plan.clash < 0.5) break;
+            }
+            leaders.clearLayers();
+            world.stations.forEach(function (st, i) {
+                var off = Math.abs(pos[i].x - truePts[i].x) + Math.abs(pos[i].y - truePts[i].y);
+                var ll = off < 0.5 ? L.latLng(st.lat, st.lng) : map.layerPointToLatLng(L.point(pos[i].x, pos[i].y));
+                shown[st.id] = [ll.lat, ll.lng];
+                markers[st.id].setLatLng(ll);
+                if (off >= 0.5) {
+                    L.polyline([[st.lat, st.lng], ll], { color: '#2f4a3a', weight: 1.5, opacity: 0.9, interactive: false, className: 'xl-leader' }).addTo(leaders);
+                    L.circleMarker([st.lat, st.lng], { radius: 3, color: '#fff', weight: 1.5, fillColor: '#2f4a3a', fillOpacity: 1, interactive: false, className: 'xl-true-pos' }).addTo(leaders);
+                }
+            });
+            if (playerAt && shown[playerAt]) playerMarker.setLatLng(shown[playerAt]);
+            applyLabels(plan);
+        }
+        function placeLabels(pos) { applyLabels(planLabels(pos)); }
+        /*
+         * 站名方向：依路線順序逐站挑「上、下、右、左」中與其他圖示、已放好的站名、地圖邊緣與按鈕重疊最少的一個。
+         * 回傳 picks（每站選到的方向）與 clash：站名壓到圖示、別的站名或按鈕的總面積，
+         * 加上原本在畫面內、錯開後圖示或站名被推出畫面的面積（layout 用來決定要不要加大間隙）。
+         */
+        function planLabels(pos, truePts) {
+            var origin = map.containerPointToLayerPoint([0, 0]);
+            var cs = map.getSize();
+            var half = size / 2, tip = 6;
+            var icons = pos.map(function (p) { return { x1: p.x - half, y1: p.y - half, x2: p.x + half, y2: p.y + half }; });
+            var mapRect = container.getBoundingClientRect();
+            var obstacles = Array.prototype.slice.call(document.querySelectorAll('.xl-map-tools, .leaflet-control-zoom')).map(function (n) {
+                var r = n.getBoundingClientRect();
+                return { x1: r.left - mapRect.left + origin.x, y1: r.top - mapRect.top + origin.y, x2: r.right - mapRect.left + origin.x, y2: r.bottom - mapRect.top + origin.y };
+            }).filter(function (r) { return r.x2 > r.x1 && r.y2 > r.y1; });
+            var view = { x1: origin.x, y1: origin.y, x2: origin.x + cs.x, y2: origin.y + cs.y };
+            var placed = [];
+            var picks = [];
+            var clash = 0;
+            function inView(i) {
+                var t = truePts[i];
+                return t.x >= view.x1 && t.x <= view.x2 && t.y >= view.y1 && t.y <= view.y2;
+            }
+            if (truePts) {
+                pos.forEach(function (p, i) { if (inView(i)) clash += size * size - overlapArea(icons[i], view); });
+            }
+            var order = world.route.map(function (id) { return world.stations.indexOf(world.byId[id]); });
+            world.stations.forEach(function (st, i) { if (order.indexOf(i) < 0) order.push(i); });
+            order.forEach(function (i) {
+                var tt = markers[world.stations[i].id].getTooltip();
+                var el = tt && tt.getElement();
+                if (!el) return;
+                var w = el.offsetWidth, h = el.offsetHeight, p = pos[i];
+                // 上下方向另有靠左、靠右兩種（站名較長時可避開旁邊的圖示或按鈕）。
+                var cands = [];
+                var shift = Math.max(0, w / 2 - half);
+                [0, -shift, shift].forEach(function (dx) {
+                    cands.push({ dir: 'top', offset: [dx, -half], box: { x1: p.x + dx - w / 2, y1: p.y - half - tip - h, x2: p.x + dx + w / 2, y2: p.y - half - tip } });
+                    cands.push({ dir: 'bottom', offset: [dx, half], box: { x1: p.x + dx - w / 2, y1: p.y + half + tip, x2: p.x + dx + w / 2, y2: p.y + half + tip + h } });
+                    if (dx === 0) {
+                        cands.push({ dir: 'right', offset: [half, 0], box: { x1: p.x + half + tip, y1: p.y - h / 2, x2: p.x + half + tip + w, y2: p.y + h / 2 } });
+                        cands.push({ dir: 'left', offset: [-half, 0], box: { x1: p.x - half - tip - w, y1: p.y - h / 2, x2: p.x - half - tip, y2: p.y + h / 2 } });
+                    }
+                });
+                var best = null;
+                cands.forEach(function (c) {
+                    var area = w * h;
+                    var hit = 0;
+                    icons.forEach(function (b) { hit += overlapArea(c.box, b); });
+                    placed.forEach(function (b) { hit += overlapArea(c.box, b); });
+                    obstacles.forEach(function (b) { hit += overlapArea(c.box, b); });
+                    var out = area - overlapArea(c.box, view);
+                    var score = out * 4 + hit * 3;   // 超出地圖可見範圍、壓到東西
+                    if (!best || score < best.score - 0.01) { best = c; best.score = score; best.hit = hit; best.out = out; }
+                });
+                placed.push(best.box);
+                clash += best.hit + (truePts && inView(i) ? best.out : 0);
+                picks.push({ tt: tt, el: el, best: best });
+            });
+            return { picks: picks, clash: clash };
+        }
+        function applyLabels(plan) {
+            plan.picks.forEach(function (pick) {
+                var tt = pick.tt, el = pick.el, best = pick.best;
+                if (tt.options.direction !== best.dir || tt.options.offset[0] !== best.offset[0] || tt.options.offset[1] !== best.offset[1]) {
+                    tt.options.direction = best.dir;
+                    tt.options.offset = best.offset;
+                    L.DomUtil.removeClass(el, 'leaflet-tooltip-top');
+                    L.DomUtil.removeClass(el, 'leaflet-tooltip-bottom');
+                    L.DomUtil.removeClass(el, 'leaflet-tooltip-left');
+                    L.DomUtil.removeClass(el, 'leaflet-tooltip-right');
+                }
+                // 錯位的站名不畫指向圖示的小三角。
+                if (best.dir !== 'left' && best.dir !== 'right' && best.offset[0] !== 0) L.DomUtil.addClass(el, 'xl-label-shift'); else L.DomUtil.removeClass(el, 'xl-label-shift');
+                tt.update();
+            });
+        }
+        map.on('zoomend viewreset', layout);
+        map.on('moveend', function () { if (!map._animatingZoom) placeLabels(world.stations.map(function (st) { return map.latLngToLayerPoint(shown[st.id]); })); });
+        map.on('dragstart', function () { mode = null; });
+        map.on('zoomstart', function () { if (!fitting) mode = null; });
+        var fitting = false;
+        var fitSize = map.getSize();   // 上次總覽取景時的地圖尺寸
+        function setMode(next, fn) {
+            fitting = true;
+            try { fn(); } finally { fitting = false; }
+            mode = next;
+            if (next === 'overview') fitSize = map.getSize();
+            layout();
+        }
+        // 地圖尺寸變了（下方面板換內容、面板裡的圖載入後撐高、視窗旋轉）：總覽就重新取景，否則只重排圖示。
+        // 尺寸比對用自己記下的取景尺寸，不靠 Leaflet 的快取（Leaflet 自己處理視窗 resize 時會先更新快取，前後比對就會漏掉）。
+        // 不播動畫，以免吃掉緊接著的其他取景。
+        function onMapResize() {
+            if (mode === 'overview' && !map.getSize().equals(fitSize)) {
+                setMode('overview', function () { map.fitBounds(bounds, L.extend({ animate: false }, OVERVIEW_PAD)); });
+            } else {
+                layout();
+            }
+        }
+        map.on('resize', onMapResize);
 
         return {
             kind: 'leaflet',
             refresh: function () {
+                setIcons();
                 world.stations.forEach(function (st) {
-                    var status = stationStatus(st.id);
-                    var html = Art.station(st.id, status, String(routeNumber(st.id)), state.cleared.indexOf(st.id) >= 0);
-                    if (lastHtml[st.id] !== html) {
-                        markers[st.id].setIcon(L.divIcon({ className: 'xl-pin', html: html, iconSize: PIN_SIZE, iconAnchor: PIN_ANCHOR }));
-                        lastHtml[st.id] = html;
-                    }
                     markers[st.id].setTooltipContent(displayName(st.id));
                 });
+                layout();
             },
-            setPlayer: function (lat, lng, step, dir) {
-                playerMarker.setLatLng([lat, lng]);
+            setPlayer: function (lat, lng, step, dir, atId) {
+                playerAt = atId && shown[atId] ? atId : null;
+                playerMarker.setLatLng(playerAt ? shown[playerAt] : [lat, lng]);
                 var key = Art.playerKey(dir || 'down', step) + (Art.has(Art.playerKey(dir || 'down', step)) ? '' : ':' + step);
                 if (key !== playerKey) {
                     playerKey = key;
@@ -285,13 +495,22 @@
             },
             redrawPlayer: function () { playerKey = ''; },
             follow: function (lat, lng) { map.panTo([lat, lng], { animate: false }); },
-            focus: function (lat, lng) { map.setView([lat, lng], Math.max(map.getZoom() || 0, WALK_ZOOM), { animate: false }); },
-            overview: function () { map.fitBounds(bounds, { padding: [30, 30] }); },
+            focus: function (lat, lng) {
+                setMode('focus', function () { map.setView([lat, lng], Math.max(map.getZoom() || 0, WALK_ZOOM), { animate: false }); });
+            },
+            overview: function () { setMode('overview', function () { map.fitBounds(bounds, OVERVIEW_PAD); }); },
             showStations: function (ids) {
                 var b = L.latLngBounds(ids.map(function (id) { return [world.byId[id].lat, world.byId[id].lng]; }));
-                map.fitBounds(b, { padding: [50, 50], maxZoom: 15 });
+                setMode('stations', function () { map.fitBounds(b, { padding: [50, 50], maxZoom: 15 }); });
             },
-            resize: function () { map.invalidateSize(false); }
+            // 顯示位置（測試用）：每站圖示目前畫在哪裡、以及真實座標。
+            placement: function () {
+                return world.stations.map(function (st) { return { id: st.id, lat: st.lat, lng: st.lng, shown: shown[st.id].slice() }; });
+            },
+            resize: function () {
+                map.invalidateSize(false);
+                onMapResize();
+            }
         };
     }
 
@@ -433,7 +652,7 @@
         stopWalk();
         var next = Core.arrive(state, world);
         var st = world.byId[next.current];
-        mapView.setPlayer(st.lat, st.lng, 0, 'down');
+        mapView.setPlayer(st.lat, st.lng, 0, 'down', st.id);
         mapView.follow(st.lat, st.lng);
         setState(next);
         toast('抵達「' + st.name + '」，先抽一張卡。');
@@ -448,7 +667,7 @@
 
     function placePlayerAtCurrent() {
         var st = world.byId[state.current];
-        mapView.setPlayer(st.lat, st.lng, 0);
+        mapView.setPlayer(st.lat, st.lng, 0, 'down', st.id);
     }
 
     /* ================= 玩家操作 ================= */
@@ -897,6 +1116,8 @@
             getState: function () { return state ? JSON.parse(JSON.stringify(state)) : null; },
             getWorld: function () { return JSON.parse(JSON.stringify({ route: world.route, edges: world.edges, stations: world.stations, missing: world.missing })); },
             mapKind: function () { return mapView ? mapView.kind : null; },
+            // 每站圖示目前的顯示位置與真實座標（總覽時太近的站會錯開，座標資料不變）。
+            mapPlacement: function () { return mapView && mapView.placement ? mapView.placement() : null; },
             // 立刻抵達：需持有交通卡（force 為真時略過檢查，只供測試）。
             travelTo: function (id, opts) {
                 id = String(id);
@@ -968,6 +1189,7 @@
         ]).then(function (results) {
             var bank = results[0], staticData = results[1];
             world = Core.buildWorld(bank, staticData);
+            Art.preload('transit-card');
             if (!staticData) toast('沒讀到 data/static.json，暫用題庫內的地點資料。', 3500);
             else if (world.missing.length) toast('資料缺少地標：' + world.missing.join('、'), 3500);
             try {
@@ -983,6 +1205,16 @@
             placePlayerAtCurrent();
             exposeDebug();
             render();
+            // 地圖高度跟著下方面板變（例如面板裡的圖載入後撐高）；Leaflet 只追蹤視窗大小，這裡補上容器大小變化，
+            // 讓總覽重新取景、圖示重新錯開，剛載入的畫面也不會重疊或被切掉。
+            if (window.ResizeObserver) {
+                var resizeQueued = false;
+                new ResizeObserver(function () {
+                    if (resizeQueued) return;
+                    resizeQueued = true;
+                    requestAnimationFrame(function () { resizeQueued = false; mapView.resize(); });
+                }).observe(el.map);
+            }
             if (state.phase === 'traveling') startWalk();
             else if (state.phase === 'map') showTrip();
             document.documentElement.setAttribute('data-xinglu-ready', '1');

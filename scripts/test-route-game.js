@@ -58,6 +58,10 @@ function staticChecks() {
     assert.ok(!matchesAllowedNavigation(base, storybook + stamps + manhole + '</ul>\n'), 'station stamps link before the manhole link fails');
     assert.ok(!matchesAllowedNavigation(base, storybook + '</ul>\n'), 'removing the manhole link fails');
     assert.ok(!matchesAllowedNavigation(base, withStamps.replace('人孔蓋收集', '人孔蓋')), 'a changed manhole label fails');
+    const ga = '      <!-- Google tag (gtag.js) -->\n      <script async src="https://www.googletagmanager.com/gtag/js?id=G-T97FXT0K1E"></script>\n      <script>\n        window.dataLayer = window.dataLayer || [];\n        function gtag(){dataLayer.push(arguments);}\n        gtag(\'js\', new Date());\n        gtag(\'config\', \'G-T97FXT0K1E\');\n      </script>\n';
+    const goat = '      <script data-goatcounter="https://ioksengtan.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n';
+    assert.ok(matchesAllowedNavigation(ga + base, goat + withStamps), 'replacing Google Analytics with official GoatCounter still matches');
+    assert.ok(!matchesAllowedNavigation(ga + base, goat + withStamps + ' '), 'an extra space after the analytics swap still fails');
     assertNavigationMatchesBase(repo, ['game.html', 'index.html'], 'game.html 與首頁');
 }
 
