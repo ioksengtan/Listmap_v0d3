@@ -1,0 +1,175 @@
+{
+  "date": "2026-12-06",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-06-1",
+      "category": "technology",
+      "title": "OpenAI 與 Anthropic 聯合聲明：測試未發表模型時發現部分網路加密有數學弱點",
+      "summary": "OpenAI 與 Anthropic 兩家人工智慧公司在 12 月 5 日（美國當地時間）發表聯合聲明，說兩家研究人員近期測試尚未發表的模型時，各自發現部分網路加密的數學弱點，並已通報美國政府；兩家未公布是哪些加密。兩家說這些弱點不影響美國國家標準暨技術研究院的後量子加密標準，對大眾不構成立即威脅，自家系統改用後量子加密的時程提前到 2027 年上半年。英國廣播公司報導，兩家說這些發現促使美國國家安全局在 12 月 2 日發出加密警示。",
+      "place": {
+        "name": "美國加州舊金山（兩家公司總部所在城市，代表聲明發布地）",
+        "lat": 37.7749,
+        "lng": -122.4194,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-05",
+      "eventDateNote": "聯合聲明在美國當地時間 12 月 5 日發布，台北時間 12 月 6 日清晨有報導",
+      "sources": [
+        {
+          "name": "OpenAI 官方聲明：Joint statement from OpenAI and Anthropic on recent advances in cryptography",
+          "url": "https://openai.com/index/joint-statement-recent-advances-cryptography/",
+          "type": "official"
+        },
+        {
+          "name": "Anthropic 官方聲明：Joint statement from Anthropic and OpenAI on recent advances in cryptography",
+          "url": "https://www.anthropic.com/news/joint-statement-cryptography",
+          "type": "official"
+        },
+        {
+          "name": "英國廣播公司",
+          "url": "https://www.bbc.com/news/articles/ckreg03197ygo",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-06-2",
+      "category": "security",
+      "title": "伊朗革命衛隊說荷莫茲海峽東側五艘油輪爆炸起火，未說明起因",
+      "summary": "伊朗伊斯蘭革命衛隊海軍 12 月 5 日晚間透過國營電視台表示，五艘油輪在荷莫茲海峽東側進行船對船原油轉運時爆炸起火，未說明起因、船名與傷亡；伊朗的說法尚未獲獨立證實。英國海事貿易行動辦公室同日稍早指出，一艘油輪在阿拉伯聯合大公國富查伊拉以東 18 海浬被不明投射物擊中起火，船員均安全，並列為攻擊；外界尚不清楚兩者是否相關。截至台北時間 2026-12-06 07:15，未查到美軍中央司令部對伊朗說法的回應。",
+      "place": {
+        "name": "荷莫茲海峽東側海域（約略位置；伊朗未公布確切地點，英國海事貿易行動辦公室通報的油輪在富查伊拉以東）",
+        "lat": 25.6,
+        "lng": 56.7,
+        "precision": "region"
+      },
+      "eventDate": "2026-12-05",
+      "eventDateNote": "資訊截至台北時間 2026-12-06 07:15；伊朗方面說爆炸發生在當地 12 月 5 日晚間，英國海事貿易行動辦公室通報的事件在世界協調時間 12 月 5 日 04:56",
+      "sources": [
+        {
+          "name": "英國海事貿易行動辦公室警示第 231-26 號",
+          "url": "https://www.ukmto.org/-/media/ukmto/products/20261205-ukmto_warning_231-26.pdf",
+          "type": "official"
+        },
+        {
+          "name": "法新社（轉載於阿拉伯新聞）",
+          "url": "https://www.arabnews.com/middle-east/irans-guards-say-five-tankers-catch-fire-in-hormuz-strait-3015317",
+          "type": "wire"
+        },
+        {
+          "name": "德國之聲",
+          "url": "https://www.dw.com/en/iran-says-5-tankers-struck-by-explosions-in-strait-of-hormuz/a-80151330",
+          "type": "media"
+        },
+        {
+          "name": "安納托利亞通訊社",
+          "url": "https://www.aa.com.tr/en/middle-east/explosions-fires-reported-aboard-5-oil-tankers-in-strait-of-hormuz-iran/4149162",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-06-3",
+      "category": "security",
+      "title": "沙烏地阿拉伯主導的聯軍宣布反擊葉門青年運動，沙那燃料站一帶傳出空襲",
+      "summary": "沙烏地主導的聯軍 12 月 5 日說，葉門青年運動（胡塞組織）飛彈擊中法拉桑群島碼頭，無人傷亡，宣布軍事回應並呼籲撤離沙那郊區燃料站；當晚媒體報導該處遭空襲。據路透社，青年運動承認攻擊並稱是報復沙烏地阿拉伯攻擊葉門紅海島嶼；發言人說，若沙那遭攻擊將打擊利雅德地標與沙烏地阿拉伯國家石油公司辦公室。青年運動所屬媒體稱沙那住宅區遭空襲、12 人受傷，未說明與燃料站空襲是否同一波；截至台北時間 2026-12-06 07:15，未查到聯軍回應。",
+      "place": {
+        "name": "葉門首都沙那（地點標在市區；遭空襲的燃料站位於沙那西郊）",
+        "lat": 15.3694,
+        "lng": 44.191,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-05",
+      "eventDateNote": "資訊截至台北時間 2026-12-06 07:15，雙方仍互相威脅後續行動",
+      "sources": [
+        {
+          "name": "路透社",
+          "url": "https://www.reuters.com/5f374b32b07b/world/middle-east/saudi-arabia-says-it-destroyed-ballistic-missile-launched-by-yemens-houthis-2026-12-04/",
+          "type": "wire"
+        },
+        {
+          "name": "半島電視台",
+          "url": "https://www.aljazeera.com/news/2026/12/5/red-sea-port-targeted-by-houthis-as-fighting-continues-with-saudi-coalition",
+          "type": "media"
+        },
+        {
+          "name": "安納托利亞通訊社",
+          "url": "https://www.aa.com.tr/en/middle-east/houthis-report-airstrikes-on-oil-facility-in-yemen-s-capital-sanaa/4149071",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-06-4",
+      "category": "diplomacy",
+      "title": "中國海警船一天兩度對菲律賓海巡船噴水砲，中菲對海域管轄說法不同",
+      "summary": "菲律賓海岸防衛隊說，中國海警船 12 月 5 日上午與下午兩度對其巡邏船噴射水砲，地點在呂宋島北方外海、菲方所稱的專屬經濟海域內；當時菲船正靠近一艘已在當地停留多日、菲方稱未申請許可的中國科學調查船，人員均安全。中國海警局發言人則表示，調查船在東沙群島以東海域作業，菲船不顧警告蓄意逼近，中方依法採取喊話、航路管制與水砲等措施，並要求菲方停止挑釁；中方並重申其對南海諸島、附近海域以及相關海域的主權與管轄主張。",
+      "place": {
+        "name": "南海北部、菲律賓呂宋島西北方外海（約略位置；菲方說距北伊羅戈省逾 185 公里，中方說在東沙群島以東）",
+        "lat": 20.0,
+        "lng": 119.6,
+        "precision": "region"
+      },
+      "eventDate": "2026-12-05",
+      "sources": [
+        {
+          "name": "路透社（轉載於雅虎）",
+          "url": "https://www.yahoo.com/news/world/articles/china-says-used-water-cannon-172530079.html",
+          "type": "wire"
+        },
+        {
+          "name": "中國海警局發言人談話（新華網轉載）",
+          "url": "https://www1.xinhuanet.com/world/20261205/fcdb6e57685444549bc16021edf64814/c.html",
+          "type": "official"
+        },
+        {
+          "name": "菲律賓每日詢問者報",
+          "url": "https://www.inquirer.net/498075/china-coast-guard-fires-water-cannon-at-ph-ship-twice-in-one-day/",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-06-5",
+      "category": "policy",
+      "title": "甘比亞舉行總統大選，現任總統巴羅爭取第三個任期",
+      "summary": "西非國家甘比亞 12 月 5 日舉行總統大選，約 114 萬名登記選民以把彈珠投入鐵桶的方式投票，現任總統巴羅面對六名對手，主要挑戰者包括前副總統達博。據路透社報導，物價上漲、青年失業與冒險偷渡歐洲是選民關心的議題，獨立選舉委員會預計 12 月 6 日晚間公布正式結果。資訊截至台北時間 2026-12-06 07:15，開票仍在進行，53 個選區中只有一區由獨立選舉委員會宣布結果。",
+      "place": {
+        "name": "甘比亞首都班竹（地點標在首都，代表全國投票）",
+        "lat": 13.4549,
+        "lng": -16.579,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-05",
+      "eventDateNote": "資訊截至台北時間 2026-12-06 07:15；正式結果預計甘比亞當地時間 12 月 6 日晚間公布",
+      "sources": [
+        {
+          "name": "路透社（轉載於 Investing.com）",
+          "url": "https://www.investing.com/news/world-news/incumbent-barrow-seeks-third-term-as-gambia-votes-for-president-5068897",
+          "type": "wire"
+        },
+        {
+          "name": "甘比亞獨立選舉委員會：2026 年總統候選人",
+          "url": "https://iec.gm/the-2026-presidential-candidates/",
+          "type": "official"
+        },
+        {
+          "name": "半島電視台",
+          "url": "https://www.aljazeera.com/news/2026/12/5/polls-close-in-the-gambia-as-adama-barrow-seeks-third-term",
+          "type": "media"
+        },
+        {
+          "name": "甘比亞標準報開票頁",
+          "url": "https://standard.gm/election-results",
+          "type": "media"
+        }
+      ]
+    }
+  ]
+}
