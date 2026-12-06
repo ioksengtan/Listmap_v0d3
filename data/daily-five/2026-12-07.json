@@ -1,0 +1,161 @@
+{
+  "date": "2026-12-07",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-07-1",
+      "category": "policy",
+      "title": "以色列反對派領袖艾森科特告知總統已組成新政府，國會將在一週內信任投票",
+      "summary": "以色列前參謀總長、亞沙爾黨領袖艾森科特 12 月 6 日晚間在組閣期限前數小時告知總統赫爾佐格，已組成新政府並將送國會信任投票，依規定七天內表決、簡單多數即可通過，過關後將結束納坦雅胡的總理任期。據路透社，艾森科特陣營有 47 席，預期獲阿拉伯政黨支持，他說先成立緊急政府、再設法擴大聯盟；納坦雅胡與其聯合黨則批評這是倚靠敵對勢力支持的少數政府。資訊截至台北時間 2026-12-07 07:15，投票日期尚未公布。",
+      "place": {
+        "name": "以色列耶路撒冷（地點標在城市，代表向總統通報組閣）",
+        "lat": 31.7683,
+        "lng": 35.2137,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-06",
+      "eventDateNote": "資訊截至台北時間 2026-12-07 07:15；艾森科特在以色列當地時間 12 月 6 日晚間通報總統，國會須在之後七天內表決",
+      "sources": [
+        {
+          "name": "路透社（轉載於 Investing.com）",
+          "url": "https://www.investing.com/news/stock-market-news/israels-eisenkot-faces-deadline-in-bid-to-end-netanyahu-era-5069441",
+          "type": "wire"
+        },
+        {
+          "name": "美聯社",
+          "url": "https://apnews.com/article/israel-eisenkot-netanyahu-elections-government-knesset-7b8a0feab90305813016c9265ea93165",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司",
+          "url": "https://www.bbc.com/news/articles/c6z9d0gqe2pno",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-07-2",
+      "category": "security",
+      "title": "以色列說空襲加薩市擊斃哈瑪斯軍事部門負責人，巴勒斯坦衛生官員說六人喪生",
+      "summary": "以色列總理與國防部長 12 月 6 日發表聯合聲明表示，以軍夜間空襲加薩市一棟公寓，擊斃哈瑪斯軍事部門負責人；哈瑪斯軍事部門隨後證實死訊，並說另有三名指揮官喪生。據路透社，巴勒斯坦衛生官員說這次空襲共六人死亡、其中兩名是兒童，另有 12 人受傷；以軍發言人回應說已採取措施降低平民傷害。2025 年 10 月停火後以色列仍幾乎每天空襲加薩，雙方都指控對方違反停火。",
+      "place": {
+        "name": "加薩走廊加薩市（地點標在市區；遭空襲的公寓位於市內薩哈巴區）",
+        "lat": 31.5017,
+        "lng": 34.4668,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-06",
+      "eventDateNote": "空襲發生在當地 12 月 5 日深夜至 12 月 6 日凌晨，以色列在 12 月 6 日公布",
+      "sources": [
+        {
+          "name": "路透社",
+          "url": "https://www.reuters.com/3fec1b0a85a0/world/middle-east/israeli-military-says-chief-hamas-armed-wing-killed-gaza-strike-2026-12-06/",
+          "type": "wire"
+        },
+        {
+          "name": "半島電視台",
+          "url": "https://www.aljazeera.com/news/2026/12/6/israel-says-it-killed-hamas-commander-nafez-sabih-in-gaza-attack",
+          "type": "media"
+        },
+        {
+          "name": "安納托利亞通訊社",
+          "url": "https://www.aa.com.tr/en/middle-east/hamas-confirms-military-wing-chief-3-other-commanders-killed-in-israeli-strike-in-gaza-city/4149614",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-07-3",
+      "category": "security",
+      "title": "美軍中央司令部初步調查：荷莫茲海峽附近墜落的 F-16 戰機遭美方軍機錯誤鎖定",
+      "summary": "美軍中央司令部 12 月 6 日在社群平台公布初步調查，說一架美國空軍 F-16 戰機 12 月 4 日在荷莫茲海峽附近、阿曼外海遭另一架美國軍機錯誤鎖定，飛行員彈射獲救、情況良好，完整調查仍在進行。中央司令部表示事發前伊朗伊斯蘭革命衛隊多次朝商船與美軍發射無人機與飛彈；伊朗軍方 12 月 5 日已說該機是被美機誤擊。截至台北時間 2026-12-07 07:15，未查到伊朗對中央司令部所述威脅的回應。",
+      "place": {
+        "name": "荷莫茲海峽附近、阿曼外海（約略位置；美軍未公布確切地點）",
+        "lat": 26.3,
+        "lng": 56.5,
+        "precision": "region"
+      },
+      "eventDate": "2026-12-06",
+      "eventDateNote": "資訊截至台北時間 2026-12-07 07:15；戰機在 12 月 4 日墜落，美軍中央司令部在美國當地時間 12 月 6 日公布初步調查",
+      "sources": [
+        {
+          "name": "路透社（轉載於雅虎）：伊朗軍方說法",
+          "url": "https://www.yahoo.com/news/articles/irans-military-blames-friendly-fire-091011728.html",
+          "type": "wire"
+        },
+        {
+          "name": "美聯社（轉載於阿拉伯新聞）",
+          "url": "https://www.arabnews.com/middle-east/another-american-aircraft-brought-down-us-f-16-jet-near-strait-of-hormuz-us-military-says-3015486",
+          "type": "media"
+        },
+        {
+          "name": "星條旗報",
+          "url": "https://www.stripes.com/theaters/middle_east/2026-12-06/f16-pilot-ejection-incorrect-targeting-23682370.html",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-07-4",
+      "category": "policy",
+      "title": "甘比亞選舉委員會宣布巴羅得票約三成九勝選，取得第三個總統任期",
+      "summary": "甘比亞獨立選舉委員會 12 月 6 日公布全國 53 個選區結果，現任總統巴羅得到約 31 萬票、得票率 39.3%，領先前副總統達博的 34.5%，取得第三個五年任期，投票率 68.8%。據路透社，巴羅所屬政黨說達博與第三名的班蘇達都已致電認輸；巴羅說若連任將再推動修憲設總統任期上限，反對派則說他過去承諾未兌現。",
+      "place": {
+        "name": "甘比亞首都班竹（地點標在首都，代表全國選舉結果）",
+        "lat": 13.4549,
+        "lng": -16.579,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-06",
+      "eventDateNote": "投票在 12 月 5 日，選舉委員會在甘比亞當地時間 12 月 6 日公布結果",
+      "sources": [
+        {
+          "name": "路透社（轉載於雅虎）",
+          "url": "https://www.yahoo.com/news/world/articles/gambias-barrow-holds-off-six-193351951.html",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司",
+          "url": "https://www.bbc.com/news/articles/cxq6ejrddn1vo",
+          "type": "media"
+        },
+        {
+          "name": "新華社",
+          "url": "https://english.news.cn/20261207/1f9e3d0591754e55bd75f908886f37c5/c.html",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-07-5",
+      "category": "technology",
+      "title": "Meta 說澳洲十六歲以下社群媒體禁令上路一年，已移除逾 150 萬個帳號",
+      "summary": "Meta 12 月 6 日發布合規報告，說澳洲禁止 16 歲以下使用社群媒體的法律 2025 年 12 月上路後，已封鎖約 153.6 萬個 Facebook 與 Instagram 上 16 歲以下用戶的帳號，並用人工智慧偵測防止重新註冊；帳號數不等於人數。澳洲通訊部長威爾斯表示歡迎，但說仍有太多孩子在用社群媒體，業者須守法；網路安全專員對 Meta 等平台是否違規的調查仍在進行。",
+      "place": {
+        "name": "澳洲首都坎培拉（地點標在首都，代表全國性法律）",
+        "lat": -35.2809,
+        "lng": 149.13,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-06",
+      "eventDateNote": "資訊截至台北時間 2026-12-07 07:15；Meta 在澳洲當地時間 12 月 6 日發布報告",
+      "sources": [
+        {
+          "name": "路透社（轉載於 Investing.com）",
+          "url": "https://www.investing.com/news/economy-news/meta-says-australia-social-media-ban-hit-15-million-teen-accounts-in-first-year-5069471",
+          "type": "wire"
+        },
+        {
+          "name": "衛報",
+          "url": "https://www.theguardian.com/australia-news/2026/dec/06/more-than-15m-meta-accounts-removed-in-first-year-of-under-16s-social-media-ban-company-says",
+          "type": "media"
+        }
+      ]
+    }
+  ]
+}
