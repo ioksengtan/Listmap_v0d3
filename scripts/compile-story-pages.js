@@ -95,6 +95,15 @@ function extractCardDesc(blogHtml, storyId) {
   return m ? m[1].trim() : '';
 }
 
+
+/** Optional per-story share-image alt from data-og-image-alt in the story section. */
+function extractOgImageAlt(blogHtml, storyId) {
+  const section = extractSection(blogHtml, storyId);
+  if (!section) return '';
+  const m = section.match(/data-og-image-alt="([^"]*)"/i);
+  return m ? m[1].trim() : '';
+}
+
 function extractSection(blogHtml, storyId) {
   const html = String(blogHtml || '');
   const openRe = new RegExp(
@@ -303,10 +312,11 @@ function shareableStories(stories, blogHtml) {
   });
 }
 
-function ogBlock(story, description, imageRel) {
+function ogBlock(story, description, imageRel, blogHtml) {
   const title = story.title || ('S' + story.story_id);
   const authorName = resolveAuthor(story.author);
-  const imageAlt = authorName ? (title + ' · ' + authorName) : (title + ' · Listmap');
+  const customAlt = blogHtml ? extractOgImageAlt(blogHtml, story.story_id) : '';
+  const imageAlt = customAlt || (authorName ? (title + ' · ' + authorName) : (title + ' · Listmap'));
   const pageUrl = absolutePagesUrl(storyPageRel(story.story_id));
   const imageUrl = resolveImageUrl(imageRel);
   const isDefault = imageRel === DEFAULT_OG_IMAGE;
@@ -436,7 +446,7 @@ function buildStoryPageHtml(blogHtml, story, landmarks, timeline) {
   html = html.replace(
     /<title>[\s\S]*?<\/title>/i,
     '<title>' + escapeAttr(title) + ' · Listmap</title>\n' +
-      ogBlock(story, description, imageRel) + '\n' +
+      ogBlock(story, description, imageRel, blogHtml) + '\n' +
       jsonLdScript(story, description, imageUrl, storyLandmarks)
   );
   html = html.replace(
@@ -511,6 +521,7 @@ module.exports = {
   absolutePagesUrl,
   resolveImageUrl,
   extractCardDesc,
+  extractOgImageAlt,
   extractSection,
   descriptionForStory,
   firstSummaryParagraph,
