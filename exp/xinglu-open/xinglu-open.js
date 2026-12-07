@@ -704,30 +704,40 @@
         }).join('') + '</div>';
     }
 
-    function progressText() {
+    // 狀態列進度：回傳三段文字（區域與公里數、實物、委託），由 renderStatus 各自包成不斷行的小段，
+    // 窄螢幕時只在段與段之間換行，數字與名詞不會被拆開或被省略號切掉。
+    function progressParts() {
         var p = Core.ringProgress(state, world, state.unlocked);
-        var t = world.regionName + ' ' + p.km + ' 公里：';
         // 實物算已解鎖範圍內的累計（第二圈本身可能沒有實物，只算那一圈會誤顯示 0 筆）。
         var items = Core.itemsInRing(world, state.unlocked);
         var found = items.filter(function (n) { return state.itemsFound.indexOf(n.id) >= 0; }).length;
-        t += items.length ? '實物 ' + found + '／' + items.length + '・' : '實物 0 筆・';
-        return t + '委託 ' + p.questsDone + '／' + p.questsTotal;
+        return [
+            world.regionName + ' ' + p.km + ' 公里：',
+            items.length ? '實物 ' + found + '／' + items.length + ' 件' : '實物 0 筆',
+            '委託 ' + p.questsDone + '／' + p.questsTotal + ' 篇'
+        ];
     }
-    // 解鎖下一圈還差幾件實物、幾篇委託（實物用上限後的需求數字）。已解鎖到最後一圈或都已達標時回傳空字串；
-    // 實物數為 0 的圈（台北）不提實物。
-    function unlockNeedText() {
+    // 解鎖下一圈還差幾件實物、幾篇委託（實物用上限後的需求數字）。已解鎖到最後一圈或都已達標時回傳空陣列；
+    // 實物數為 0 的圈（台北）不提實物。回傳可各自不斷行的小段，例如「解鎖 80 公里圈：」「還差實物 6 件、」「委託 2 篇」。
+    function unlockNeedParts() {
         var need = Core.unlockShortfall(state, world);
-        if (!need || (need.itemsLeft === 0 && need.questsLeft === 0)) return '';
+        if (!need || (need.itemsLeft === 0 && need.questsLeft === 0)) return [];
         var parts = [];
         if (need.itemsLeft > 0) parts.push('實物 ' + need.itemsLeft + ' 件');
         if (need.questsLeft > 0) parts.push('委託 ' + need.questsLeft + ' 篇');
-        return '解鎖 ' + need.nextKm + ' 公里圈還差' + parts.join('、');
+        parts[0] = '還差' + parts[0];
+        return ['解鎖 ' + need.nextKm + ' 公里圈：'].concat(parts.map(function (t, i) { return i < parts.length - 1 ? t + '、' : t; }));
     }
+    function unlockNeedText() { return unlockNeedParts().join(''); }
     function renderStatus() {
         if (!state) { el.status.textContent = '選擇區域開局'; return; }
-        var need = unlockNeedText();
-        el.status.innerHTML = '<b class="xo-money">旅費 ' + state.money + '</b><span class="xo-prog">' + escapeHtml(progressText()) + '</span>' +
-            (need ? '<span class="xo-prog xo-need">' + escapeHtml(need) + '</span>' : '');
+        // 每一小段不斷行，窄螢幕只在段與段之間換行，數字與名詞不會被拆開或被省略號切掉。
+        var nw = function (t) { return '<span class="xo-nw">' + escapeHtml(t) + '</span>'; };
+        var prog = progressParts();
+        var need = unlockNeedParts();
+        el.status.innerHTML = '<b class="xo-money">旅費 ' + state.money + '</b>' +
+            '<span class="xo-prog">' + nw(prog[0]) + nw(prog[1]) + '・' + nw(prog[2]) + '</span>' +
+            (need.length ? '<span class="xo-prog xo-need">' + need.map(nw).join('') + '</span>' : '');
     }
 
     function renderPicker() {

@@ -788,7 +788,32 @@ async function browserChecks() {
         const st0 = await api(page, () => window.__xingluOpen.getState());
         assert.equal(st0.phase, 'card');
         // 狀態列寫出解鎖下一圈還差幾件實物（東京 12 筆，上限後需求 6 件）。
-        assert((await page.locator('#xo-status').innerText()).includes('解鎖 80 公里圈還差實物 6 件'));
+        assert((await page.locator('#xo-status').innerText()).includes('解鎖 80 公里圈：還差實物 6 件'));
+        // 390 寬狀態列不截斷：實物與委託的數字都完整看得到，沒有橫向捲動，也不蓋到地圖右側按鈕。
+        {
+            const bar = await api(page, () => {
+                const s = document.getElementById('xo-status');
+                const r = s.getBoundingClientRect();
+                const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+                const tools = [document.querySelector('.xo-map-tools')].concat(Array.from(document.querySelectorAll('.xo-map-tools .xo-tool')));
+                return {
+                    text: s.innerText.replace(/\s+/g, ' '),
+                    overlap: tools.filter((t) => t && hit(r, t.getBoundingClientRect())).map((t) => t.id || t.className),
+                    clipped: Array.from(s.querySelectorAll('.xo-prog, .xo-nw')).filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent),
+                    progCount: s.querySelectorAll('.xo-prog').length,
+                    statusRight: r.right,
+                    docW: document.documentElement.scrollWidth,
+                    clientW: document.documentElement.clientWidth,
+                };
+            });
+            ['實物 0／12 件', '委託 0／3 篇', '還差實物 6 件', '委託 2 篇'].forEach((t) => assert(bar.text.includes(t), 'status bar shows ' + t + ': ' + bar.text));
+            assert.equal(bar.progCount, 2, 'progress and shortfall lines');
+            assert.deepEqual(bar.clipped, [], 'status bar segments not clipped');
+            assert.deepEqual(bar.overlap, [], 'status bar does not cover map tools');
+            assert(bar.statusRight <= viewport.width, 'status bar within viewport');
+            assert(bar.docW <= bar.clientW && bar.docW <= viewport.width, 'no side scroll: ' + bar.docW + '/' + bar.clientW);
+            await noSideScroll(page, 'status bar');
+        }
         assert.equal(st0.money, 400);
         const kind = await api(page, () => window.__xingluOpen.mapKind());
         // 2. 地圖：實物標記與文章釘點分開，圖示可以點到。
