@@ -713,9 +713,21 @@
         t += items.length ? '實物 ' + found + '／' + items.length + '・' : '實物 0 筆・';
         return t + '委託 ' + p.questsDone + '／' + p.questsTotal;
     }
+    // 解鎖下一圈還差幾件實物、幾篇委託（實物用上限後的需求數字）。已解鎖到最後一圈或都已達標時回傳空字串；
+    // 實物數為 0 的圈（台北）不提實物。
+    function unlockNeedText() {
+        var need = Core.unlockShortfall(state, world);
+        if (!need || (need.itemsLeft === 0 && need.questsLeft === 0)) return '';
+        var parts = [];
+        if (need.itemsLeft > 0) parts.push('實物 ' + need.itemsLeft + ' 件');
+        if (need.questsLeft > 0) parts.push('委託 ' + need.questsLeft + ' 篇');
+        return '解鎖 ' + need.nextKm + ' 公里圈還差' + parts.join('、');
+    }
     function renderStatus() {
         if (!state) { el.status.textContent = '選擇區域開局'; return; }
-        el.status.innerHTML = '<b class="xo-money">旅費 ' + state.money + '</b><span class="xo-prog">' + escapeHtml(progressText()) + '</span>';
+        var need = unlockNeedText();
+        el.status.innerHTML = '<b class="xo-money">旅費 ' + state.money + '</b><span class="xo-prog">' + escapeHtml(progressText()) + '</span>' +
+            (need ? '<span class="xo-prog xo-need">' + escapeHtml(need) + '</span>' : '');
     }
 
     function renderPicker() {
@@ -919,7 +931,9 @@
             return '<tr><th>' + p.km + ' 公里圈' + (open ? '' : '（未解鎖）') + '</th><td>' + p.places + '／' + p.placesTotal + '</td><td>' +
                 (p.itemsTotal ? p.itemsFound + '／' + p.itemsTotal : '—') + '</td><td>' + (open ? p.questsDone + '／' + p.questsTotal : '—') + '</td></tr>';
         }).join('');
-        return '<table class="xo-table"><thead><tr><th></th><th>地點</th><th>實物</th><th>委託</th></tr></thead><tbody>' + rings + '</tbody></table>';
+        var need = unlockNeedText();
+        return '<table class="xo-table"><thead><tr><th></th><th>地點</th><th>實物</th><th>委託</th></tr></thead><tbody>' + rings + '</tbody></table>' +
+            (need ? '<p class="xo-muted xo-need">' + escapeHtml(need) + '。</p>' : '');
     }
 
     function renderFinished() {
@@ -1198,8 +1212,8 @@
             '<h3>委託、事件與解鎖</h3><ul>' +
             '<li>委託（輔助）：每圈由種子挑最多 ' + Core.QUESTS_PER_RING + ' 篇文章，每篇指定最多 ' + Core.QUEST_TARGETS + ' 個點，全部到過並答對就完成。</li>' +
             '<li>地圖事件：「加價路段」到這一點的旅費多 ' + Core.TOLL_FEE + '；「補給點」到達時多一題報酬題。</li>' +
-            '<li>解鎖第二圈：第一圈的委託完成一半以上（無條件進位），而且本圈若有實物，也要找到一半以上。</li>' +
-            '<li>破關：第二圈的委託也完成一半以上，而且本區所有實物都在本局找到（台北目前沒有實物，這一項自動成立）。</li></ul>' +
+            '<li>解鎖第二圈：第一圈的委託完成一半以上（無條件進位），而且本圈若有實物，也要找到一半以上（無條件進位），但實物最多只要 ' + Core.UNLOCK_ITEM_CAP + ' 筆。還差幾件會寫在上方狀態列。</li>' +
+            '<li>破關：第二圈的委託也完成一半以上，而且本區所有實物都在本局找到（不套用 ' + Core.UNLOCK_ITEM_CAP + ' 筆的上限；台北目前沒有實物，這一項自動成立）。</li></ul>' +
             '<h3>題型（只從文章文字與座標出題，不出是非題）</h3><ul>' +
             '<li><b>' + names.guess + '</b>：給一段清掉資料來源備註的文章文字，從圈內附近的點選出是哪一個。文字裡直接寫出地名的點不出這一題。</li>' +
             '<li><b>' + names['north-south'] + '</b>：依座標判斷在另一點的北邊或南邊。</li>' +
