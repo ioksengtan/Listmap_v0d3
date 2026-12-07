@@ -35,7 +35,10 @@ html.xo-has-modal, html.xo-has-modal body { overflow: hidden; }
   font-size: 0.8rem; text-align: right; line-height: 1.3;
 }
 .xo-money { font-size: 0.95rem; color: #ffe08a; }
-.xo-prog { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 狀態列進度與還差：允許換行（不用省略號），頂欄跟著變高、把地圖往下推；
+   每一小段（.xo-nw）用行內區塊整段搬到下一行，只在段與段之間換行；萬一單段仍比欄寬還寬，才在段內換行，避免撐出橫向捲動。 */
+.xo-prog { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.xo-nw { display: inline-block; max-width: 100%; }
 
 .xo-map-wrap { position: relative; flex: 0 0 44%; min-height: 200px; border-bottom: 3px solid #2c3550; }
 .xo-map { position: absolute; inset: 0; background: #dfe6da; }
