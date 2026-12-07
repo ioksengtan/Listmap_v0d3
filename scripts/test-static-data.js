@@ -2639,21 +2639,27 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
 }
 
 // ---- 人孔蓋收集 (manhole.html / data/manhole-covers.json) ----
-// 第一批（2026-W49）七個鄉鎮；每個都有 WebP 大圖／縮圖與 CREDITS.md，倉庫不放 JPEG／PNG。
+// 每週一批、每批七個鄉鎮：第一批 2026-W49、第二批 2026-W50，共 14 枚；
+// 每個都有 WebP 大圖／縮圖與 CREDITS.md，倉庫不放 JPEG／PNG。
 // 每枚都要有設計理念（design_concept_zh，約 80 到 150 字），頁面不放任何文字或市徽的宣稱。
 {
   const mh = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'manhole-covers.json'), 'utf8'));
   assert(mh.schema_version === 1, 'manhole schema_version 1');
   const slugs = mh.towns.map((t) => t.slug);
-  assert(slugs.join(',') === 'chiyoda,yokohama,kyoto,osaka,sapporo,hiroshima,kagoshima',
-    'manhole has the seven first-batch towns in order, got ' + slugs.join(','));
+  const MH_BATCHES = {
+    '2026-W49': ['chiyoda', 'yokohama', 'kyoto', 'osaka', 'sapporo', 'hiroshima', 'kagoshima'],
+    '2026-W50': ['minato', 'sumida', 'shibuya', 'taito', 'beppu', 'nagasaki', 'kitakyushu']
+  };
+  const mhExpected = [].concat(MH_BATCHES['2026-W49'], MH_BATCHES['2026-W50']);
+  assert(slugs.join(',') === mhExpected.join(','),
+    'manhole has the 2026-W49 + 2026-W50 towns (14) in order, got ' + slugs.join(','));
   assert(new Set(slugs).size === slugs.length, 'manhole slugs are unique');
   const keyShape = Object.keys(mh.towns[0]).join(',');
   const AI = '人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋';
   mh.towns.forEach((t) => {
     assert(Object.keys(t).join(',') === keyShape, 'manhole ' + t.slug + ' uses the shared field shape');
     assert(t.country === '日本' && /^(市|町|村|特別區)$/.test(t.kind), 'manhole ' + t.slug + ' is a municipality-level unit');
-    assert(t.batch === '2026-W49', 'manhole ' + t.slug + ' batch 2026-W49');
+    assert(MH_BATCHES[t.batch] && MH_BATCHES[t.batch].indexOf(t.slug) !== -1, 'manhole ' + t.slug + ' is in its batch, got ' + t.batch);
     assert(['iron-gray', 'color', 'rust'].indexOf(t.finish) !== -1, 'manhole ' + t.slug + ' finish is one of the three');
     assert(typeof t.coord.lat === 'number' && typeof t.coord.lng === 'number'
       && t.coord.lat > 24 && t.coord.lat < 46 && t.coord.lng > 122 && t.coord.lng < 146, 'manhole ' + t.slug + ' coord is inside Japan');
@@ -2682,8 +2688,13 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
   assert(mBy.kagoshima.coord.lat === 31.596806 && mBy.kagoshima.coord.lng === 130.557139, 'manhole kagoshima pin at the city centre (Wikidata Q15674)');
   assert(mBy.chiyoda.prefecture === '東京都' && mBy.kyoto.prefecture === '京都府' && mBy.osaka.prefecture === '大阪府', 'manhole prefectures');
   assert(mBy.chiyoda.finish === 'iron-gray' && mBy.yokohama.finish === 'color' && mBy.kyoto.finish === 'rust', 'manhole finishes are mixed');
-  const finishes = mh.towns.reduce((acc, t) => { acc[t.finish] = (acc[t.finish] || 0) + 1; return acc; }, {});
-  assert(finishes['iron-gray'] === 2 && finishes.color === 3 && finishes.rust === 2, 'manhole finishes split 2 iron-gray / 3 color / 2 rust');
+  // 每批七枚都是 2 素面鐵灰／3 彩色平塗／2 鏽褐素面。
+  Object.keys(MH_BATCHES).forEach((batch) => {
+    const finishes = mh.towns.filter((t) => t.batch === batch).reduce((acc, t) => { acc[t.finish] = (acc[t.finish] || 0) + 1; return acc; }, {});
+    assert(finishes['iron-gray'] === 2 && finishes.color === 3 && finishes.rust === 2, 'manhole ' + batch + ' finishes split 2 iron-gray / 3 color / 2 rust');
+  });
+  assert(mBy.minato.coord.lat === 35.658028 && mBy.minato.coord.lng === 139.751528, 'manhole minato pin at the ward centre (Wikidata Q190088)');
+  assert(mBy.kitakyushu.coord.lat === 33.883417 && mBy.kitakyushu.coord.lng === 130.875194, 'manhole kitakyushu pin at the city centre (Wikidata Q188806)');
 
   const mhJs = fs.readFileSync(path.join(ROOT, 'js', 'manhole.js'), 'utf8');
   assert(/ListmapMapCore\.createMap\('manhole-map'/.test(mhJs), 'manhole.js uses ListmapMapCore');

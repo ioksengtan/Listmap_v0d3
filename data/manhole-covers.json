@@ -2,7 +2,7 @@
   "schema_version": 1,
   "batch_note": "每週一批，每批七枚；本檔為累積清單，新增一鄉鎮就在 towns 加一筆。",
   "ai_disclaimer": "人工智慧生成的原創人孔蓋圖樣，非實地拍攝，不是任何真實人孔蓋的描摹，圖中沒有市徽、官方標誌或文字。",
-  "source_note": "鄉鎮中心座標取自維基資料（Wikidata）屬性 P625（座標），查閱日 2026-12-05；千代田區 Q214051、橫濱市 Q38283、京都市 Q34600、大阪市 Q35765、札幌市 Q37951、廣島市 Q34664、鹿兒島市 Q15674。對應車站取自背包客車站旅程資料（exp/jr-station-stamps-data/network.json）的站名。欲換圖時，重跑 scripts/build-manhole-images.py 後，只需更新本檔的 version 與 image 路徑。",
+  "source_note": "鄉鎮中心座標取自維基資料（Wikidata）屬性 P625（座標），查閱日 2026-12-05；千代田區 Q214051、橫濱市 Q38283、京都市 Q34600、大阪市 Q35765、札幌市 Q37951、廣島市 Q34664、鹿兒島市 Q15674。2026-W50 七筆查閱日 2026-12-07：港區 Q190088、墨田區 Q235135、澀谷區 Q193638、台東區 Q232641、別府市 Q273880、長崎市 Q38234、北九州市 Q188806。對應車站取自背包客車站旅程資料（exp/jr-station-stamps-data/network.json）的站名。欲換圖時，重跑 scripts/build-manhole-images.py 後，只需更新本檔的 version 與 image 路徑。",
   "towns": [
     {
       "slug": "chiyoda",
@@ -227,6 +227,230 @@
       "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
       "stations": [
         "鹿児島"
+      ]
+    },
+    {
+      "slug": "minato",
+      "name_zh": "港區",
+      "name_en": "Minato",
+      "kind": "特別區",
+      "prefecture": "東京都",
+      "country": "日本",
+      "coord": {
+        "lat": 35.658028,
+        "lng": 139.751528
+      },
+      "batch": "2026-W50",
+      "finish": "color",
+      "finish_zh": "彩色平塗",
+      "theme_zh": "港灣水紋與放射狀拱形弧帶",
+      "design_concept_zh": "港區臨東京灣，水岸與跨海拱橋是最鮮明的印象。我們把同心圓的港灣水紋放在正中央，再讓八道簡化的拱曲線段像家紋花瓣一樣環繞，只保留拱的弧度，不畫橋塔、纜索或任何真實橋梁立面。外圈是同向的人字防滑紋。選彩色平塗，用深藍、青綠與銅褐，隔著金屬線，帶一點黃昏的溫度。刻意不畫東京鐵塔，也不使用任何官方標誌。",
+      "drawn_date": "2026-12-07",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/minato/minato.webp",
+        "thumb": "images/manhole-covers/minato/minato-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、彩色平塗，中央是同心圓港灣水紋，八道簡化的拱形弧帶環繞，外圈為人字防滑紋，四周是地磚。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": [
+        "浜松町"
+      ]
+    },
+    {
+      "slug": "sumida",
+      "name_zh": "墨田區",
+      "name_en": "Sumida",
+      "kind": "特別區",
+      "prefecture": "東京都",
+      "country": "日本",
+      "coord": {
+        "lat": 35.710694,
+        "lng": 139.8015
+      },
+      "batch": "2026-W50",
+      "finish": "rust",
+      "finish_zh": "鏽褐素面",
+      "theme_zh": "隅田川河紋與放射狀花火",
+      "design_concept_zh": "墨田區因隅田川與夏日花火大會為人所知。我們把數道水波收成正中央的圓形河紋，再讓八朵幾何放射的花火像車輪輻條一樣均勻排開，每朵只有短直線與末端小圓點，避免做成十六瓣的菊花紋。外圈用菱形格子防滑紋。選鏽褐，是想讓夏夜火花落在沉穩的鑄鐵上。刻意不畫任何高塔剪影，也不使用官方標誌。",
+      "drawn_date": "2026-12-07",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/sumida/sumida.webp",
+        "thumb": "images/manhole-covers/sumida/sumida-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、鏽褐素面，中央是圓形河水波紋，八朵幾何花火向外放射，外圈為菱形格子防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": [
+        "錦糸町"
+      ]
+    },
+    {
+      "slug": "shibuya",
+      "name_zh": "澀谷區",
+      "name_en": "Shibuya",
+      "kind": "特別區",
+      "prefecture": "東京都",
+      "country": "日本",
+      "coord": {
+        "lat": 35.663667,
+        "lng": 139.697722
+      },
+      "batch": "2026-W50",
+      "finish": "iron-gray",
+      "finish_zh": "素面鐵灰",
+      "theme_zh": "路口放射路徑與欅葉",
+      "design_concept_zh": "澀谷區給人的印象是交會的路口，區樹則是欅。我們在正中央放一座小圓廣場，八道直線路徑向外延伸，像家紋裡的車輪，再在外圈環繞八束簡化的欅葉。外圈只用同向的人字防滑紋。選素面鐵灰，是為了對應都會街道冷靜的金屬感。刻意不畫犬像、不畫行人，也不使用任何官方標誌，路口也不是任何真實交叉路口的地圖。",
+      "drawn_date": "2026-12-07",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/shibuya/shibuya.webp",
+        "thumb": "images/manhole-covers/shibuya/shibuya-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、素面鐵灰，中央是小圓廣場與放射狀直線路徑，八束欅葉環繞，外圈為人字防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": [
+        "原宿"
+      ]
+    },
+    {
+      "slug": "taito",
+      "name_zh": "台東區",
+      "name_en": "Taito",
+      "kind": "特別區",
+      "prefecture": "東京都",
+      "country": "日本",
+      "coord": {
+        "lat": 35.7125,
+        "lng": 139.78
+      },
+      "batch": "2026-W50",
+      "finish": "color",
+      "finish_zh": "彩色平塗",
+      "theme_zh": "琥珀燈籠與放射狀寺院屋簷",
+      "design_concept_zh": "台東區的寺院屋簷與祭典燈籠，是這一帶最鮮明的形象。我們把一盞只有橫帶與圓點的琥珀燈籠放在正中央，再讓八片相同的靛青屋簷帶朱紅滴水邊，呈放射狀排成家紋。構圖不同於既有樣張裡燈籠環河與魚的那一枚，也不寫實既存寺院。外圈是同向的人字防滑紋。選彩色平塗，讓屋瓦的青與燈籠的暖色隔著金屬線對比。不使用官方標誌。",
+      "drawn_date": "2026-12-07",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/taito/taito.webp",
+        "thumb": "images/manhole-covers/taito/taito-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、彩色平塗，中央是一盞琥珀色燈籠，八片靛青配朱紅邊的屋簷向外放射，外圈為人字防滑紋，四周是地磚。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": [
+        "上野"
+      ]
+    },
+    {
+      "slug": "beppu",
+      "name_zh": "別府市",
+      "name_en": "Beppu",
+      "kind": "市",
+      "prefecture": "大分縣",
+      "country": "日本",
+      "coord": {
+        "lat": 33.284611,
+        "lng": 131.491278
+      },
+      "batch": "2026-W50",
+      "finish": "rust",
+      "finish_zh": "鏽褐素面",
+      "theme_zh": "溫泉湯池、蒸氣與圓頂山丘",
+      "design_concept_zh": "別府市以溫泉蒸氣與山間湯池聞名。我們把圓形湯池與同心波紋放在正中央，六縷簡化的蒸氣與六座帶橫線的圓頂山丘交錯環繞，做成對稱家紋，蒸氣不排成常見的三巴紋。外圈是小菱形防滑紋。選鏽褐，是想讓熱氣與礦物沉積的氣味留在鑄鐵表面。刻意不畫紅色地獄池、不寫任何文字，也不使用官方標誌。",
+      "drawn_date": "2026-12-07",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/beppu/beppu.webp",
+        "thumb": "images/manhole-covers/beppu/beppu-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、鏽褐素面，中央是圓形湯池與同心波紋，六縷蒸氣與六座圓頂山丘交錯環繞，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": [
+        "別府"
+      ]
+    },
+    {
+      "slug": "nagasaki",
+      "name_zh": "長崎市",
+      "name_en": "Nagasaki",
+      "kind": "市",
+      "prefecture": "長崎縣",
+      "country": "日本",
+      "coord": {
+        "lat": 32.749528,
+        "lng": 129.879639
+      },
+      "batch": "2026-W50",
+      "finish": "iron-gray",
+      "finish_zh": "素面鐵灰",
+      "theme_zh": "單孔石橋、港灣與扇狀坡地",
+      "design_concept_zh": "長崎市沿著港灣，市街順著扇狀坡地展開，石橋也是常見的記憶。我們把單孔石橋與水紋收進正中央，再讓八片階梯狀的坡地楔形像扇骨一樣放射出去。石橋只做一孔，避免畫成眼鏡般的雙圓。外圈是同向的人字防滑紋。選素面鐵灰，呼應港口城市沉穩的石頭與鑄鐵。刻意不畫鶴、不使用官方標誌，也不寫實任何一座具名橋梁或洋樓。",
+      "drawn_date": "2026-12-07",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/nagasaki/nagasaki.webp",
+        "thumb": "images/manhole-covers/nagasaki/nagasaki-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、素面鐵灰，中央是單孔石橋與港灣水紋，八片階梯狀扇形坡地像扇骨般放射，外圈為人字防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": [
+        "浦上"
+      ]
+    },
+    {
+      "slug": "kitakyushu",
+      "name_zh": "北九州市",
+      "name_en": "Kitakyushu",
+      "kind": "市",
+      "prefecture": "福岡縣",
+      "country": "日本",
+      "coord": {
+        "lat": 33.883417,
+        "lng": 130.875194
+      },
+      "batch": "2026-W50",
+      "finish": "color",
+      "finish_zh": "彩色平塗",
+      "theme_zh": "海峽橋拱與左右對稱岸岬",
+      "design_concept_zh": "北九州市隔關門海峽與對岸相望，橋拱是兩岸之間最直觀的連結。我們用左右對稱的兩塊簡化岸岬夾住一道平滑橋拱，水面用平行與淺弧的藍綠波紋填滿，做成家紋式的左右對稱，而不是工程圖。外圈是同向的人字防滑紋。選彩色平塗，讓海的藍與岸的綠褐隔著金屬線分開。刻意不畫任何特定橋梁的桁架或橋塔，也不使用官方標誌。",
+      "drawn_date": "2026-12-07",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/kitakyushu/kitakyushu.webp",
+        "thumb": "images/manhole-covers/kitakyushu/kitakyushu-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、彩色平塗，藍綠波紋的海峽上橫跨一道平滑橋拱，左右各有一塊對稱的綠褐岸岬，外圈為人字防滑紋，四周是地磚。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": [
+        "西小倉"
       ]
     }
   ]

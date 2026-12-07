@@ -45,6 +45,13 @@ COVERS = [
     ("sapporo",   "sapporo-iron-gray.jpg",   "素面鐵灰", "2026-12-05", "v1"),
     ("hiroshima", "hiroshima-color.jpg",     "彩色平塗", "2026-12-05", "v1"),
     ("kagoshima", "kagoshima-rust.jpg",      "鏽褐素面", "2026-12-05", "v1"),
+    ("minato",    "minato-color.jpg",        "彩色平塗", "2026-12-07", "v1"),
+    ("sumida",    "sumida-rust.jpg",         "鏽褐素面", "2026-12-07", "v1"),
+    ("shibuya",   "shibuya-iron-gray.jpg",   "素面鐵灰", "2026-12-07", "v1"),
+    ("taito",     "taito-color.jpg",         "彩色平塗", "2026-12-07", "v1"),
+    ("beppu",     "beppu-rust.jpg",          "鏽褐素面", "2026-12-07", "v1"),
+    ("nagasaki",  "nagasaki-iron-gray.jpg",  "素面鐵灰", "2026-12-07", "v1"),
+    ("kitakyushu", "kitakyushu-color.jpg",   "彩色平塗", "2026-12-07", "v1"),
 ]
 
 
