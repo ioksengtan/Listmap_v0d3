@@ -46,6 +46,9 @@
     // 降到 0.34／0.25 結果與 0.5 相同（委託只有 3 篇，進位後都是 2 篇）。
     var UNLOCK_QUEST_RATIO = 0.5;
     var UNLOCK_ITEM_RATIO = 0.5;
+    // 解鎖第二圈的實物需求上限：東京第一圈實物增加後，一半會越來越多，最多只要求這麼多筆。
+    // 只用在解鎖下一圈；破關仍要本區所有實物都找到，不套用這個上限。
+    var UNLOCK_ITEM_CAP = 6;
 
     /* ---------- 迷霧與附近 ---------- */
     var FOG_KM = 3;              // 目前位置附近這麼遠的點都顯示
@@ -469,21 +472,42 @@
             placesTotal: world.nodes.filter(function (n) { return n.kind === 'place' && n.ring === ring; }).length
         };
     }
-    function goalMet(p, itemRatio) {
-        var questOk = p.questsTotal === 0 || p.questsDone >= Math.ceil(p.questsTotal * UNLOCK_QUEST_RATIO);
-        var itemOk = p.itemsTotal === 0 || p.itemsFound >= Math.ceil(p.itemsTotal * itemRatio);
-        return questOk && itemOk;
+    // 委託需求：該圈委託數的一半，無條件進位，不設上限。
+    function unlockQuestNeed(questsTotal) {
+        return Math.ceil(questsTotal * UNLOCK_QUEST_RATIO);
+    }
+    // 解鎖下一圈的實物需求：min(該圈實物數 × 0.5 無條件進位, 6)。實物數為 0（台北）時需求為 0，不卡關。
+    function unlockItemNeed(itemsTotal) {
+        return Math.min(Math.ceil(itemsTotal * UNLOCK_ITEM_RATIO), UNLOCK_ITEM_CAP);
+    }
+    function questGoalMet(p) {
+        return p.questsTotal === 0 || p.questsDone >= unlockQuestNeed(p.questsTotal);
+    }
+    // 解鎖下一圈還差幾篇委託、幾件實物（用上限後的需求數字）；已解鎖到最後一圈時回傳 null。
+    function unlockShortfall(state, world) {
+        if (state.unlocked >= RINGS_KM.length) return null;
+        var p = ringProgress(state, world, state.unlocked);
+        return {
+            ring: p.ring,
+            nextKm: RINGS_KM[state.unlocked],
+            questNeed: unlockQuestNeed(p.questsTotal),
+            itemNeed: unlockItemNeed(p.itemsTotal),
+            questsLeft: p.questsTotal === 0 ? 0 : Math.max(0, unlockQuestNeed(p.questsTotal) - p.questsDone),
+            itemsLeft: p.itemsTotal === 0 ? 0 : Math.max(0, unlockItemNeed(p.itemsTotal) - p.itemsFound)
+        };
     }
     function canUnlockNext(state, world) {
-        return state.unlocked < RINGS_KM.length && goalMet(ringProgress(state, world, state.unlocked), UNLOCK_ITEM_RATIO);
+        var need = unlockShortfall(state, world);
+        return !!need && need.questsLeft === 0 && need.itemsLeft === 0;
     }
-    // 破關：第二圈已解鎖、第二圈委託達同一比例，而且本區所有實物都在本局找到（台北沒有實物，這一項自動成立）。
+    // 破關：第二圈已解鎖、第二圈委託達一半（無條件進位），而且本區所有實物都在本局找到（台北沒有實物，這一項自動成立）。
+    // 實物上限 6 只用在解鎖，這裡不套用。
     function regionCleared(state, world) {
         if (state.unlocked < RINGS_KM.length) return false;
         var last = ringProgress(state, world, RINGS_KM.length);
         var allItems = world.nodes.filter(isItem);
         var found = allItems.filter(function (n) { return state.itemsFound.indexOf(n.id) >= 0; }).length;
-        return goalMet(last, UNLOCK_ITEM_RATIO) && found === allItems.length;
+        return questGoalMet(last) && found === allItems.length;
     }
 
     /* ---------- 迷霧 ---------- */
@@ -1045,7 +1069,7 @@
         REGIONS: clone(REGIONS), RINGS_KM: RINGS_KM.slice(),
         FARE_BASE: FARE_BASE, FARE_PER_KM: FARE_PER_KM, START_MONEY: START_MONEY, QUIZ_REWARD: QUIZ_REWARD,
         COLLECT_REWARD: COLLECT_REWARD, QUEST_REWARD: QUEST_REWARD, TOLL_FEE: TOLL_FEE,
-        UNLOCK_QUEST_RATIO: UNLOCK_QUEST_RATIO, UNLOCK_ITEM_RATIO: UNLOCK_ITEM_RATIO,
+        UNLOCK_QUEST_RATIO: UNLOCK_QUEST_RATIO, UNLOCK_ITEM_RATIO: UNLOCK_ITEM_RATIO, UNLOCK_ITEM_CAP: UNLOCK_ITEM_CAP,
         FOG_KM: FOG_KM, MIN_SHOW: MIN_SHOW, ITEM_SIGHT_KM: ITEM_SIGHT_KM, NEARBY_COUNT: NEARBY_COUNT,
         QUESTS_PER_RING: QUESTS_PER_RING, QUEST_TARGETS: QUEST_TARGETS, MIN_TEXT: MIN_TEXT,
         BASE_HINTS: BASE_HINTS, BASE_OPTIONS: BASE_OPTIONS,
@@ -1066,7 +1090,8 @@
         visibleIds: visibleIds, isBroke: isBroke, cheapestOpenFare: cheapestOpenFare,
         nearbyIds: nearbyIds, nearbyOptions: nearbyOptions, openQuestionIds: openQuestionIds,
         startNearby: startNearby, startRescue: startRescue, rescueStatus: rescueStatus, cancelTask: cancelTask,
-        ringProgress: ringProgress, canUnlockNext: canUnlockNext, regionCleared: regionCleared,
+        ringProgress: ringProgress, unlockItemNeed: unlockItemNeed, unlockQuestNeed: unlockQuestNeed, unlockShortfall: unlockShortfall,
+        canUnlockNext: canUnlockNext, regionCleared: regionCleared,
         namesHidden: namesHidden, describeEffects: describeEffects, summary: summary,
         restore: restore,
         emptyAlbum: emptyAlbum, restoreAlbum: restoreAlbum, albumPage: albumPage, ALBUM_PAGE_SIZE: ALBUM_PAGE_SIZE, albumHas: albumHas, syncAlbum: syncAlbum,
