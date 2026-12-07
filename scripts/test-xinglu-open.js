@@ -92,16 +92,19 @@ function poolChecks() {
     //   1. 車站戳章集加入第一批 14 站（提交 3998f4b、ae98ba4）：東京圈多了原宿、濱松町、錦糸町、橫濱 4 站戳章，
     //      實物從 4 筆（上野、東京兩站戳章與千代田區、橫濱市人孔蓋）變成 8 筆（戳章 6、人孔蓋 2），全部在 30 公里圈內。
     //   2. 新的公開故事 100329「大稻埕沿時間」（提交 3b823ec）在台北 30 公里圈內有 4 個釘點：台北 39→43、62→66。
+    //   3. 人孔蓋收集加入第二批（2026-W50）七枚：東京 30 公里圈內多了港區、墨田區、澀谷區、台東區 4 枚人孔蓋，
+    //      實物從 8 筆變成 12 筆（戳章 6、人孔蓋 6）；地點數不變。別府市、長崎市、北九州市不在東京或台北的圈內。
     // 資料再變時，請照這個寫法更新數字並寫明原因。
     check('東京地點池', () => {
         assert.equal(C.poolStats(tokyo, 1).places, 34);
         assert.equal(C.poolStats(tokyo, 2).places, 59);
-        assert.equal(C.poolStats(tokyo, 1).items, 8);
-        assert.equal(C.poolStats(tokyo, 2).items, 8);
+        assert.equal(C.poolStats(tokyo, 1).items, 12);
+        assert.equal(C.poolStats(tokyo, 2).items, 12);
         assert.equal(C.poolStats(tokyo, 2).stamps, 6);
-        assert.equal(C.poolStats(tokyo, 2).manholes, 2);
+        assert.equal(C.poolStats(tokyo, 2).manholes, 6);
         const items = tokyo.nodes.filter(C.isItem).map((n) => n.id).sort();
-        assert.deepEqual(items, ['manhole-chiyoda', 'manhole-yokohama', 'stamp-hamamatsucho', 'stamp-harajuku', 'stamp-kinshicho',
+        assert.deepEqual(items, ['manhole-chiyoda', 'manhole-minato', 'manhole-shibuya', 'manhole-sumida', 'manhole-taito',
+            'manhole-yokohama', 'stamp-hamamatsucho', 'stamp-harajuku', 'stamp-kinshicho',
             'stamp-tokyo', 'stamp-ueno', 'stamp-yokohama']);
         // 清單原本的 4 筆仍在。
         ['stamp-ueno', 'stamp-tokyo', 'manhole-chiyoda', 'manhole-yokohama'].forEach((id) => assert(tokyo.byId[id], id));
@@ -392,13 +395,14 @@ function unlockChecksFn() {
         const prog = () => C.ringProgress(p.s, tokyo, 1);
         p.s.quests.filter((q) => q.ring === 1).forEach((q) => q.targets.forEach((t) => p.visit(t)));
         assert.equal(p.s.unlocked, 1, 'quests alone do not unlock while items < half');
-        assert.equal(prog().itemsTotal, 8);
+        // 東京第一圈實物 12 筆（戳章 6、人孔蓋 6，見上方地點池說明），一半是 6 筆。
+        assert.equal(prog().itemsTotal, 12);
         const items = tokyo.nodes.filter((n) => C.isItem(n) && n.ring === 1).map((n) => n.id);
-        items.slice(0, 3).forEach((id) => p.visit(id));
-        assert.equal(p.s.unlocked, 1, '3 of 8 items is below half');
+        items.slice(0, 5).forEach((id) => p.visit(id));
+        assert.equal(p.s.unlocked, 1, '5 of 12 items is below half');
         assert.equal(C.canUnlockNext(p.s, tokyo), false);
-        p.visit(items[3]);
-        assert.equal(p.s.unlocked, 2, '4 of 8 items plus quests unlocks');
+        p.visit(items[5]);
+        assert.equal(p.s.unlocked, 2, '6 of 12 items plus quests unlocks');
         assert(p.s.lastResult.rewards.some((r) => r.kind === 'unlock' && r.km === 80));
         assert(p.s.quests.some((q) => q.ring === 2), 'ring 2 quests assigned');
         assert(C.visibleIds(toMap(p.s), tokyo).some((id) => ring2.includes(id)), 'ring 2 visible after unlock');
@@ -792,7 +796,9 @@ async function browserChecks() {
         await page.click('[data-act="album"]');
         assert.equal(await api(page, () => window.__xingluOpen.overlay()), 'xo-album');
         assert.equal(await page.locator('#xo-album [data-item="stamp-ueno"]').count(), 1);
-        assert.equal(await page.locator('#xo-album [data-empty]').count(), 7, 'other Tokyo items are empty frames');
+        // 東京實物 12 筆、一頁九格：第一頁是上野戳章 1 格＋其他 8 格空框，另有第二頁。
+        assert.equal(await page.locator('#xo-album [data-empty]').count(), 8, 'other Tokyo items on page 1 are empty frames');
+        assert.equal(await page.getAttribute('#xo-album .xo-pager', 'data-pages'), '2', 'Tokyo album has two pages for 12 items');
         assert.equal(await page.locator('#xo-album [data-empty] img[src*="/images/"], #xo-album .xo-legend img[src*="/images/"]').count(), 0, 'uncollected items show no picture');
         const albumText = await page.locator('#xo-album').innerText();
         assert(albumText.includes('不是官方遊戲，與日本旅客鐵道各公司無關。') && albumText.includes('戳章為 Listmap 原創圖稿。'));
