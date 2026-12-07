@@ -13,6 +13,8 @@ The photos in this folder are third-party works from Wikimedia Commons. Their co
 
 License links: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/ ｜ CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
 
+Bristol 照片的縮圖檔同樣以 CC BY-SA 4.0 提供，本站不另加限制。The Bristol thumbnail is likewise offered under CC BY-SA 4.0, with no additional restrictions from this site.
+
 Not used: Remida-titled Flickr/Commons photos (a street flea market with identifiable people); Materials for the Arts figure photo (shows a third-party artwork; held for legal review); photos of Creative Junk from its own website, Instagram, or The Spinoff (copyright held by them). 未使用：Remida 的 Flickr／Commons 照片（有可辨識的人）、Materials for the Arts 的雕塑照（拍的是第三方作品，待法務）、Creative Junk 官網／社群／The Spinoff 的照片（版權在它們）。
 
 The images in this folder were only resized (long edge 1600 px); none were cropped, color-adjusted, composited, or overlaid with text, and file metadata (EXIF) was not kept. 圖片只有縮圖，沒有裁切、調色、合成或疊字，也沒有保留拍攝資料（EXIF）。
