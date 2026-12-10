@@ -1,0 +1,161 @@
+{
+  "date": "2026-12-11",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-11-1",
+      "category": "policy",
+      "title": "以色列國會以 58 比 50 通過新政府，艾森科特接任總理、納坦雅胡轉任在野",
+      "summary": "以色列國會 12 月 10 日晚間以 58 票贊成、50 票反對，通過前參謀總長艾森科特領導的新政府，他與內閣隨即宣誓就職；贊成票未達全體 120 席過半的 61 席，因此是少數政府。據英國廣播公司與半島電視台，艾森科特說要修補社會分裂，並將成立國家調查委員會，檢討 2023 年 10 月 7 日事件前的安全疏失。卸任的納坦雅胡則表示，會帶領反對陣營每天設法讓新政府下台。",
+      "place": {
+        "name": "以色列耶路撒冷國會大樓（表決與宣誓地點）",
+        "lat": 31.7767,
+        "lng": 35.2054,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-10",
+      "eventDateNote": "以色列當地時間 12 月 10 日晚間表決並宣誓（台北時間 12 月 11 日凌晨）；資訊截至台北時間 2026-12-11 08:00",
+      "sources": [
+        {
+          "name": "美聯社",
+          "url": "https://apnews.com/article/israel-eisenkot-government-knesset-vote-netanyahu-8058feabbbbea403437d9d1872545ffa",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司",
+          "url": "https://www.bbc.com/news/articles/cvj6lg1nk2p2o",
+          "type": "media"
+        },
+        {
+          "name": "半島電視台",
+          "url": "https://www.aljazeera.com/news/2026/12/10/israels-gadi-eisenkot-wins-confidence-vote-ousting-netanyahu-as-pm",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-11-2",
+      "category": "security",
+      "title": "美國眾議院以 213 比 208 通過決議，要求未經國會授權就讓美軍退出對伊朗的戰事",
+      "summary": "美國眾議院 12 月 10 日以 213 票對 208 票，通過共和黨眾議員馬西提出的共同決議，依《戰爭權力決議》要求總統在國會未宣戰或授權時，讓美軍退出與伊朗的敵對行動。據哥倫比亞廣播公司，4 名共和黨議員與民主黨同票，馬西說決定是否開戰是國會的責任，川普政府則一向主張該法違憲；據福斯新聞，眾議院外交委員會主席馬斯特說，停止行動不能保證伊朗不再敵對。決議仍待參議院處理。",
+      "place": {
+        "name": "美國華盛頓國會大廈（眾議院表決地點）",
+        "lat": 38.8899,
+        "lng": -77.0091,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-10",
+      "eventDateNote": "美國東部時間 12 月 10 日下午表決（台北時間 12 月 11 日清晨）；資訊截至台北時間 2026-12-11 08:00，未查到白宮對這次表決的回應",
+      "sources": [
+        {
+          "name": "美國眾議院書記處（第 354 次記名表決）",
+          "url": "https://clerk.house.gov/Votes/2026354",
+          "type": "official"
+        },
+        {
+          "name": "哥倫比亞廣播公司新聞",
+          "url": "https://www.cbsnews.com/news/house-war-powers-iran-resolution-vote/",
+          "type": "media"
+        },
+        {
+          "name": "福斯新聞",
+          "url": "https://www.foxnews.com/politics/house-passes-fourth-iran-war-powers-resolution-effort-limit-trumps-authority",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-11-3",
+      "category": "economy",
+      "title": "美國 11 月物價年漲 3.7% 仍偏高，升息預期升溫，美股三大指數單日跌約 3%",
+      "summary": "美國勞工統計局 12 月 10 日公布，11 月消費者物價指數因汽油月跌 8.6% 而比上月下滑 0.1%，但比去年同月仍上漲 3.7%，扣除食品與能源的核心指數年漲 2.9%。聯準會前一天才把政策利率調高 0.25 個百分點到 4% 至 4.25%，並預示明年可能再升息；據美聯社，當天道瓊工業指數重挫 1,586 點、跌 3.1%，標準普爾 500 指數跌 2.9%，那斯達克指數跌 3%。",
+      "place": {
+        "name": "美國紐約證券交易所（代表美股收盤；物價數據由華盛頓的美國勞工統計局公布）",
+        "lat": 40.7069,
+        "lng": -74.0113,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-10",
+      "eventDateNote": "美國東部時間 12 月 10 日上午公布物價、下午收盤（台北時間 12 月 10 日晚間至 12 月 11 日清晨）",
+      "sources": [
+        {
+          "name": "美國勞工統計局",
+          "url": "https://www.bls.gov/news.release/cpi.nr0.htm",
+          "type": "official"
+        },
+        {
+          "name": "美國聯準會",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+          "type": "official"
+        },
+        {
+          "name": "美聯社（轉載於洛杉磯時報）",
+          "url": "https://www.latimes.com/business/story/2026-12-10/s-p-500-sinks-2-9-dow-drops-1-500-in-wipeout-on-wall-street-as-inflation-stays-high",
+          "type": "media"
+        },
+        {
+          "name": "哥倫比亞廣播公司新聞",
+          "url": "https://www.cbsnews.com/news/stocks-dow-november-inflation-cpi-fed-rate-hikes/",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-11-4",
+      "category": "disaster",
+      "title": "暴雨強風連日侵襲加薩，房屋倒塌與失溫一天奪走五條人命",
+      "summary": "據路透社引述當地醫護與主管機關，加薩走廊 12 月 10 日有 5 人死於暴雨強風引起的意外：加薩市一名 14 歲少年因牆壁倒塌壓中家人帳篷而喪生，附近一棟受損建築部分坍塌造成 3 人死亡，另有出生 11 天的嬰兒在醫院失溫死亡。據路透社，超過 12 萬頂帳篷淹水或損壞；以色列管控加薩物資進出的軍方機構則表示，已協助運入逾 11.4 萬頂帳篷與 9,700 車冬季物資。",
+      "place": {
+        "name": "加薩走廊加薩市（地點標在市區；倒塌事故發生在市內）",
+        "lat": 31.5017,
+        "lng": 34.4668,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-10",
+      "eventDateNote": "加薩當地時間 12 月 10 日；資訊截至台北時間 2026-12-11 08:00，風雨仍持續",
+      "sources": [
+        {
+          "name": "路透社",
+          "url": "https://www.reuters.com/business/environment/rainstorm-kills-three-including-child-gaza-floods-wash-away-tents-displaced-2026-12-10/",
+          "type": "wire"
+        },
+        {
+          "name": "半島電視台",
+          "url": "https://www.aljazeera.com/news/2026/12/10/storms-claim-more-victims-as-they-batter-gazas-displaced-population",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-11-5",
+      "category": "technology",
+      "title": "台積電公布 11 月營收，比 10 月少 4.3%，仍比去年同月成長 63.5%",
+      "summary": "台積電 12 月 10 日公布，11 月合併營收約新台幣 5,619 億元，比 10 月的歷史高點減少 4.3%，但比去年同月成長 63.5%；前 11 個月累計約 5 兆 475 億元，年增 45.3%。據中央社，台積電先前預估第 4 季營收為 523 億至 543 億美元，10 月與 11 月合計約 1 兆 1,488 億元，法人預期第 4 季目標可望達成。",
+      "place": {
+        "name": "台灣新竹科學園區（台積電總部所在園區，約略位置）",
+        "lat": 24.7737,
+        "lng": 121.0127,
+        "precision": "district"
+      },
+      "eventDate": "2026-12-10",
+      "eventDateNote": "台北時間 12 月 10 日下午公布，首報略早於收錄區間的前一日傍晚",
+      "sources": [
+        {
+          "name": "台積電",
+          "url": "https://pr.tsmc.com/system/files/newspdf/attachment/cb363a5a49f87b4a8f2c40fc1f2848b6c2271651/November%202026%20(E)_final_wmn.pdf",
+          "type": "official"
+        },
+        {
+          "name": "中央社",
+          "url": "https://www.cna.com.tw/news/afe/202612100136.aspx",
+          "type": "wire"
+        }
+      ]
+    }
+  ]
+}
