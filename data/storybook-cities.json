@@ -2,7 +2,7 @@
   "schema_version": 1,
   "illustrator": "OpenAI Codex",
   "ai_disclaimer": "人工智慧繪製插畫，非實地寫生",
-  "source_note": "地標名稱與座標查證見 research/city-storybook-2026-11-20/fact-check.md（查閱日 2026-11-20）。台北、高雄、河內、雷克雅維克的城市釘點 coord 取該城第一個主地標（台北101、高雄85大樓、還劍湖龜塔、哈爾格林姆教堂）經維基百科查證的座標（查閱日 2026-11-27），與 main_landmarks 的 source 相同。雪梨、齋浦爾的城市釘點 coord 取該城第一個主地標（雪梨歌劇院、風之宮）經維基百科查證的座標（查閱日 2026-12-04），與 main_landmarks 的 source 相同。欲換圖時，重跑 scripts/build-storybook-images.py 後，只需更新本檔的 version 與 image 路徑。",
+  "source_note": "地標名稱與座標查證見 research/city-storybook-2026-11-20/fact-check.md（查閱日 2026-11-20）。台北、高雄、河內、雷克雅維克的城市釘點 coord 取該城第一個主地標（台北101、高雄85大樓、還劍湖龜塔、哈爾格林姆教堂）經維基百科查證的座標（查閱日 2026-11-27），與 main_landmarks 的 source 相同。雪梨、齋浦爾的城市釘點 coord 取該城第一個主地標（雪梨歌劇院、風之宮）經維基百科查證的座標（查閱日 2026-12-04），與 main_landmarks 的 source 相同。伊斯坦堡、哈瓦那的城市釘點 coord 取該城第一個主地標（聖索菲亞、古巴國會大廈）經維基百科查證的座標（查閱日 2026-12-11），與 main_landmarks 的 source 相同。欲換圖時，重跑 scripts/build-storybook-images.py 後，只需更新本檔的 version 與 image 路徑。",
   "cities": [
     {
       "slug": "london",
@@ -329,6 +329,66 @@
         { "name_zh": "簡塔曼塔天文台大日晷", "name_orig": "Samrat Yantra, Jantar Mantar", "confirmed": true, "note": "畫中次要地標，本頁不給座標" },
         { "name_zh": "琥珀堡", "name_orig": "Amber Fort / Amer Fort", "confirmed": true, "note": "遠景，畫中次要地標，本頁不給座標" },
         { "name_zh": "機動三輪車", "name_orig": "auto-rickshaw", "confirmed": true, "note": "街景意象，非特定座標" }
+      ]
+    },
+    {
+      "slug": "istanbul",
+      "name_zh": "伊斯坦堡",
+      "name_en": "Istanbul",
+      "country": "土耳其",
+      "coord": { "lat": 41.0083, "lng": 28.98 },
+      "blurb": "紅色老電車轉過石板街，遠處的圓頂與宣禮塔隔著海水。",
+      "drawn_date": "2026-12-01",
+      "version": "v1",
+      "image": {
+        "large": "images/storybook/istanbul/istanbul.webp",
+        "thumb": "images/storybook/istanbul/istanbul-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的伊斯坦堡街景插畫：左上是圓頂與宣禮塔環繞的聖索菲亞，隔著水面往右是藍色清真寺，右上遠方有加拉達塔，海面上有一艘渡輪；前景有紅色老電車、芝麻圈推車、大巴扎風格的石拱入口、端著茶杯的店員，以及在欄杆旁餵海鷗的居民。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "",
+      "main_landmarks": [
+        { "name_zh": "聖索菲亞", "name_orig": "Hagia Sophia", "lat": 41.0083, "lng": 28.98, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Hagia_Sophia" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "藍色清真寺", "name_orig": "Blue Mosque", "confirmed": true, "note": "畫中次要地標，本頁不給座標" },
+        { "name_zh": "加拉達塔", "name_orig": "Galata Tower", "confirmed": true, "note": "遠景，畫中次要地標，本頁不給座標" },
+        { "name_zh": "博斯普魯斯渡輪", "name_orig": "Bosphorus ferry", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "紅色懷舊電車", "name_orig": "nostalgic tram", "confirmed": true, "note": "街景意象，非特定座標；畫面為想像重組，電車與遠景地標並不相鄰" },
+        { "name_zh": "芝麻圈", "name_orig": "simit", "confirmed": true, "note": "街景意象，非特定座標" }
+      ]
+    },
+    {
+      "slug": "havana",
+      "name_zh": "哈瓦那",
+      "name_en": "Havana",
+      "country": "古巴",
+      "coord": { "lat": 23.1353, "lng": -82.3594 },
+      "blurb": "國會大廈的圓頂下，老爺車停在石板廣場，街角有人打鼓彈琴。",
+      "drawn_date": "2026-12-01",
+      "version": "v1",
+      "image": {
+        "large": "images/storybook/havana/havana.webp",
+        "thumb": "images/storybook/havana/havana-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的哈瓦那街景插畫：中央偏左是有肋紋圓頂與柱廊的國會大廈，右側是兩座鐘塔高低不一的哈瓦那主教座堂，左上角可見海堤與海面；石板廣場上停著一輛紅色老爺車，前景有人打手鼓、彈吉他、玩牌，左側陽台有人端著咖啡。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "",
+      "main_landmarks": [
+        { "name_zh": "古巴國會大廈", "name_orig": "El Capitolio", "lat": 23.1353, "lng": -82.3594, "confirmed": true, "source": "https://en.wikipedia.org/wiki/National_Capitol_of_Cuba" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "哈瓦那主教座堂", "name_orig": "Havana Cathedral", "confirmed": true, "note": "畫中次要地標，本頁不給座標" },
+        { "name_zh": "馬雷貢海堤", "name_orig": "Malecón", "confirmed": true, "note": "遠景，畫中次要地標，本頁不給座標" },
+        { "name_zh": "老爺車", "name_orig": "classic American car", "confirmed": true, "note": "街景意象，非特定座標" }
       ]
     }
   ]
