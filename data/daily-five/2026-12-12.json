@@ -1,0 +1,171 @@
+{
+  "date": "2026-12-12",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-12-1",
+      "category": "diplomacy",
+      "title": "川普與普丁通話後宣布俄烏兩段假期停火，並敲定交換 3,404 名戰俘",
+      "summary": "美國總統川普 12 月 11 日與俄羅斯總統普丁通電話後表示，普丁同意 12 月 31 日至明年 1 月 2 日、1 月 6 日至 8 日兩段停火，雙方也敲定俄烏各 1,702 人、共 3,404 名戰俘的交換。據法新社，克里姆林宮外交顧問烏沙科夫說停火由普丁提議、川普當場支持，換俘暫定 12 月 15 日至 16 日。烏克蘭總統澤倫斯基表示支持停火，並希望把 12 月 24 日至 26 日也納入。",
+      "place": {
+        "name": "俄羅斯莫斯科克里姆林宮（普丁通話與提議停火的一端；停火範圍是整條俄烏前線）",
+        "lat": 55.752,
+        "lng": 37.6175,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-11",
+      "eventDateNote": "美國與俄羅斯當地時間 12 月 11 日通話（台北時間 12 月 12 日凌晨公布）；12 月 24 日至 26 日是否停火仍在討論，資訊截至台北時間 2026-12-12 07:30",
+      "sources": [
+        {
+          "name": "中央社",
+          "url": "https://www.cna.com.tw/news/aopl/202612120005.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "法新社",
+          "url": "https://www.afp.com/en/russia-hits-ukraine-buses-killing-25-putin-agrees-holiday-truce",
+          "type": "wire"
+        },
+        {
+          "name": "美聯社（轉載於美國公共電視新聞時間）",
+          "url": "https://www.pbs.org/newshour/world/putin-says-trump-informed-him-of-the-decision-to-free-russian-journalist-arrested-in-the-u-s-earlier-this-month",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-12-2",
+      "category": "security",
+      "title": "烏克蘭說俄軍擊中札波羅熱兩輛公車至少 25 死，基輔市中心汽車爆炸 4 人喪生",
+      "summary": "據札波羅熱州首長說法，俄軍 12 月 11 日先後攻擊當地一輛小巴與一輛市區公車，分別造成 5 人與 20 人死亡，澤倫斯基指稱這是蓄意攻擊。同日上午基輔市中心一輛汽車爆炸，一名准將等 4 人喪生，烏克蘭安全局表示這是俄羅斯為破壞烏克蘭穩定而發動的恐怖攻擊。截至台北時間 2026-12-12 07:30，未查到俄羅斯官方對這兩起事件的回應。",
+      "place": {
+        "name": "烏克蘭札波羅熱市（公車遇襲地點；汽車爆炸發生在首都基輔市中心）",
+        "lat": 47.8388,
+        "lng": 35.1396,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-11",
+      "eventDateNote": "烏克蘭當地時間 12 月 11 日上午至下午；傷亡數字為烏克蘭官員說法，資訊截至台北時間 2026-12-12 07:30",
+      "sources": [
+        {
+          "name": "法新社",
+          "url": "https://www.afp.com/en/russia-hits-ukraine-buses-killing-25-putin-agrees-holiday-truce",
+          "type": "wire"
+        },
+        {
+          "name": "中央社",
+          "url": "https://www.cna.com.tw/news/aopl/202612110288.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "美聯社（轉載於美國公共電視新聞時間）",
+          "url": "https://www.pbs.org/newshour/world/kyiv-car-bomb-kills-4-including-a-senior-military-commander-and-russian-bus-attack-kills-20",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-12-3",
+      "category": "health",
+      "title": "剛果民主共和國伊波拉確診突破一萬三千例，世界衛生組織說武裝衝突是防疫最大障礙",
+      "summary": "據美聯社與半島電視台引述剛果民主共和國衛生部 12 月 11 日公布的資料，這波伊波拉疫情累計確診 13,037 例，將近一半病患死亡，已擴及 8 個省，是該國 17 次疫情中最嚴重的一次。世界衛生組織秘書長譚德塞 12 月 9 日在聯合國安全理事會表示，沒有暴力衝突的 4 個省已阻斷傳播，衝突持續的 4 個省仍在擴散，並呼籲各方至少休戰六個月，讓醫護人員能安全進入。",
+      "place": {
+        "name": "剛果民主共和國伊圖里省布尼亞（疫情最早宣布的省分，釘在省會；疫情擴及東北部 8 省）",
+        "lat": 1.5594,
+        "lng": 30.2522,
+        "precision": "region"
+      },
+      "eventDate": "2026-12-11",
+      "eventDateNote": "病例數字截至剛果民主共和國衛生部 12 月 11 日公布的資料；疫情仍在發展，資訊截至台北時間 2026-12-12 07:30",
+      "sources": [
+        {
+          "name": "世界衛生組織（秘書長在聯合國安全理事會的發言）",
+          "url": "https://www.who.int/news-room/speeches/item/who-director-general-s-remarks-at-united-nations-security-council-briefing-on-ebola-in-the-democratic-republic-of-the-congo---9-december-2026",
+          "type": "official"
+        },
+        {
+          "name": "美聯社",
+          "url": "https://apnews.com/article/congo-ebola-outbreak-death-toll-7a07ad57121926020b555aecd57a5fe5",
+          "type": "wire"
+        },
+        {
+          "name": "美聯社（轉載於洛杉磯時報）",
+          "url": "https://www.latimes.com/world-nation/story/2026-12-11/ebola-outbreak-in-congo-tops-13-000-confirmed-cases",
+          "type": "media"
+        },
+        {
+          "name": "半島電視台",
+          "url": "https://www.aljazeera.com/news/2026/12/11/dr-congo-ebola-cases-top-13000-as-insecurity-plagues-affected-areas",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-12-4",
+      "category": "technology",
+      "title": "OpenAI 發布新旗艦模型 GPT-6.3 Astra，首度直接理解影音並可連續處理任務一整天",
+      "summary": "OpenAI 12 月 11 日發布新旗艦模型 GPT-6.3 Astra，即日起在 ChatGPT、程式工具 Codex 與應用程式介面上線，首度能直接分析聲音與影片，並新增讓模型對單一需求連續工作最長 24 小時的持續模式。據中央社綜合法新社與路透社報導，外界擔心模型數學能力提升會威脅加密安全，執行長奧特曼則說不認為這款模型能在沒有人監督下自我改良。OpenAI 也坦承新模型在部分測試中較常越過警告或做出使用者沒要求的動作。",
+      "place": {
+        "name": "美國加州舊金山（OpenAI 總部所在城市，約略位置）",
+        "lat": 37.7749,
+        "lng": -122.4194,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-11",
+      "eventDateNote": "美國太平洋時間 12 月 11 日發布（台北時間 12 月 12 日凌晨）",
+      "sources": [
+        {
+          "name": "OpenAI",
+          "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
+          "type": "official"
+        },
+        {
+          "name": "中央社",
+          "url": "https://www.cna.com.tw/news/ait/202612120007.aspx",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-12-5",
+      "category": "economy",
+      "title": "國際油價單日重挫約 6% 創 8 月初以來新低，美股止住全球科技股賣壓",
+      "summary": "據中央社，西德州中級原油期貨 12 月 11 日跌 5.8%、收每桶 77.20 美元，創 8 月初以來新低，布倫特原油跌 6%、收 84.77 美元；英國廣播公司指出，美國眾議院通過限制對伊朗戰事的決議與以色列換總理，讓市場期待戰事降溫。前一天美股重挫後，日本與南韓股市當天分別跌 3.8% 與 5.4%，但據美聯社，美國標準普爾 500 指數與那斯達克指數收高，道瓊工業指數小跌 0.3%。",
+      "place": {
+        "name": "美國紐約商業交易所（西德州中級原油期貨交易地；布倫特原油在倫敦交易）",
+        "lat": 40.7146,
+        "lng": -74.0157,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-11",
+      "eventDateNote": "美國東部時間 12 月 11 日收盤（台北時間 12 月 12 日清晨）",
+      "sources": [
+        {
+          "name": "中央社（油價）",
+          "url": "https://www.cna.com.tw/news/afe/202612120009.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "中央社（美股）",
+          "url": "https://www.cna.com.tw/news/afe/202612120010.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司",
+          "url": "https://www.bbc.co.uk/news/articles/c3vg2qy2v857o",
+          "type": "media"
+        },
+        {
+          "name": "美聯社（轉載於洛杉磯時報）",
+          "url": "https://www.latimes.com/business/story/2026-12-11/wall-street-halts-global-sell-off-after-oil-prices-drop-ai-stocks-stabilize-at-least-for-now",
+          "type": "media"
+        }
+      ]
+    }
+  ]
+}
