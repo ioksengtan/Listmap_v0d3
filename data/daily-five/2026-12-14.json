@@ -1,0 +1,171 @@
+{
+  "date": "2026-12-14",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-14-1",
+      "category": "security",
+      "title": "伊朗革命衛隊稱荷莫茲海峽五艘油輪觸雷起火，美軍中央司令部駁斥",
+      "summary": "據路透社報導，伊朗伊斯蘭革命衛隊海軍 13 日兩度發布聲明，聲稱當天凌晨起有五艘油輪在荷莫茲海峽觸雷起火，並說這些船走的是伊朗未核准的航道、部分有美軍飛機護航。美軍中央司令部則表示，國際公認航道上從未有船隻觸雷，主要航道今年稍早已由美軍清除水雷、至今暢通。據海灣新聞，聯合海事資訊中心說伊朗的說法未獲官方證實；資訊截至台北時間 2026-12-14 07:40，未見船名或傷亡資訊。",
+      "place": {
+        "name": "荷莫茲海峽（約略位置，標在海峽中段）",
+        "lat": 26.57,
+        "lng": 56.45,
+        "precision": "region"
+      },
+      "eventDate": "2026-12-13",
+      "eventDateNote": "伊朗當地時間 12 月 13 日（台北時間 13 日下午至 14 日清晨陸續報導）；資訊截至台北時間 2026-12-14 07:40",
+      "sources": [
+        {
+          "name": "路透社（轉載於雅虎）",
+          "url": "https://www.yahoo.com/news/world/articles/iran-says-five-tankers-hit-154039217.html",
+          "type": "wire"
+        },
+        {
+          "name": "海灣新聞",
+          "url": "https://gulfnews.com/world/mena/fact-check-iran-reports-five-tankers-hit-mines-in-hormuz-us-disputes-irgc-claim-1.500782480",
+          "type": "media"
+        },
+        {
+          "name": "路透社（轉載於印度教徒報）",
+          "url": "https://www.thehindu.com/news/international/iran-says-five-tankers-hit-naval-mines-in-strait-of-hormuz/article71811522.ece",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-14-2",
+      "category": "diplomacy",
+      "title": "習近平抵達邁阿密出席二十國集團峰會，白宮說川習週二晚宴不預期重大宣布",
+      "summary": "據中國外交部，國家主席習近平當地時間 13 日上午搭專機抵達美國佛羅里達州邁阿密，應美國總統川普邀請出席 14、15 日的二十國集團領袖峰會，外交部長王毅等人同行。據法新社，白宮表示川普將在峰會後的週二晚間以小型晚宴款待習近平，預料談到延長 1 月 10 日到期的美中貿易休戰，但不預期有重大宣布。這將是兩人今年第四度見面。",
+      "place": {
+        "name": "美國佛羅里達州邁阿密國際機場（習近平抵達地點）",
+        "lat": 25.7959,
+        "lng": -80.287,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-13",
+      "eventDateNote": "美國東部當地時間 12 月 13 日上午（台北時間 13 日深夜）；峰會於當地時間 14、15 日舉行",
+      "sources": [
+        {
+          "name": "中華人民共和國外交部",
+          "url": "https://www.mfa.gov.cn/web/zyxw/202612/t20261214_12078996.shtml",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612140002.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "法新社",
+          "url": "https://www.afp.com/en/us-plays-down-expectations-trump-and-xis-g20-dinner",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-14-3",
+      "category": "disaster",
+      "title": "中國甘肅會寧發生規模 5.8 淺層地震，鄰近寧夏縣份搖晃強烈",
+      "summary": "中國地震台網測定，台北時間 14 日清晨 5 時 13 分甘肅省白銀市會寧縣發生規模 5.8 地震，震源深度 10 公里，德國地球科學研究中心測得規模 5.6、美國地質調查所測得 5.4。據央視新聞，寧夏西吉、隆德兩縣搖晃強烈，網友影片可見部分房屋牆體倒塌或龜裂，中國地震局已啟動四級應急響應。寧夏固原消防截至當地 6 時 5 分未接獲倒塌或傷亡報案；資訊截至台北時間 2026-12-14 07:40，未見官方傷亡統計。",
+      "place": {
+        "name": "中國甘肅省白銀市會寧縣（中國地震台網測定的震央）",
+        "lat": 35.79,
+        "lng": 105.38,
+        "precision": "site"
+      },
+      "eventDate": "2026-12-14",
+      "eventDateNote": "中國當地時間 12 月 14 日 05:13（與台北時間相同）；資訊截至台北時間 2026-12-14 07:40",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/acn/202612140007.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "美國地質調查所",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u61t",
+          "type": "official"
+        },
+        {
+          "name": "新華社（英文版）",
+          "url": "https://english.news.cn/20261214/f365354de03a44e4aee3187435232093/c.html",
+          "type": "media"
+        },
+        {
+          "name": "極目新聞（轉載央視新聞）",
+          "url": "https://www.ctdsb.net/c1476_202612/2930641.html",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-14-4",
+      "category": "economy",
+      "title": "美國貿易代表說越南將取消美國工業產品關稅，協議擬在二十國集團峰會簽署",
+      "summary": "美國貿易代表葛里爾 13 日在福斯新聞節目中表示，越南將把美國工業產品關稅全部降到零，農產品也幾乎全面免稅，協議預定在峰會期間由川普與越南國家主席蘇林簽署。據路透社，葛里爾沒有說明美方對越南商品的稅率，美方先前曾說有協議可把稅率上限訂在 20%，談判破局則可能升到 35%。據土耳其廣播電視台綜合法新社等報導，資訊截至台北時間 2026-12-14 07:40，未見越南政府證實這些關稅條件。",
+      "place": {
+        "name": "美國佛羅里達州多拉爾的川普國家多拉爾邁阿密度假村（峰會會場、預定簽署地點）",
+        "lat": 25.8131,
+        "lng": -80.3386,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-13",
+      "eventDateNote": "美國東部當地時間 12 月 13 日（台北時間 14 日清晨報導）；預定當地時間 14 日簽署；資訊截至台北時間 2026-12-14 07:40",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612140005.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "路透社（轉載於日經亞洲）",
+          "url": "https://asia.nikkei.com/economy/trade/vietnam-to-cut-tariffs-on-us-industrial-goods-to-zero-us-trade-chief-says",
+          "type": "media"
+        },
+        {
+          "name": "土耳其廣播電視台",
+          "url": "https://www.trtworld.com/article/7c1cbd677ff1",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-14-5",
+      "category": "policy",
+      "title": "《禁止生物武器公約》締約國達成共識，將另設工作小組研議查核機制",
+      "summary": "據法新社，《禁止生物武器公約》締約國 12 日在日內瓦聯合國會場以共識通過工作小組最終報告，同意另設不限名額的工作小組，研議包括可能具法律約束力的措施，來查核各國是否遵約。這份 1975 年生效、現有 189 個締約國的公約至今沒有查核機制，報告建議新小組在 2028 到 2031 年每年開會 20 天，相關提案將送交 2027 年的第十次檢討會議。聯合國秘書長古特瑞斯 7 日開議時曾警告，人工智慧與生物技術進展讓生物武器更容易取得。",
+      "place": {
+        "name": "瑞士日內瓦萬國宮（聯合國日內瓦辦事處）",
+        "lat": 46.2267,
+        "lng": 6.1405,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-12",
+      "eventDateNote": "瑞士當地時間 12 月 12 日（台北時間 13 日起報導）",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612130139.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "法新社（轉載於馬尼拉時報）",
+          "url": "https://www.manilatimes.net/2026/12/13/world/americas-emea/countries-open-path-towards-biological-weapons-verification/2489044",
+          "type": "media"
+        },
+        {
+          "name": "聯合國秘書長（開議影片致詞）",
+          "url": "https://www.un.org/sg/en/content/sg/statements/2026-12-07/secretary-generals-video-message-the-10th-session-of-the-working-group-the-strengthening-of-the-biological-weapons-convention",
+          "type": "official"
+        }
+      ]
+    }
+  ]
+}
