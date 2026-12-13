@@ -1,0 +1,201 @@
+{
+  "date": "2026-12-13",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-13-1",
+      "category": "disaster",
+      "title": "塞爾維亞首都近郊炸藥廠連環爆炸，至少 11 死、逾 1,770 人就醫",
+      "summary": "塞爾維亞國營軍工企業第一火花在貝爾格勒近郊巴瑞克鎮的炸藥廠，12 日凌晨 3 時許起接連爆炸，工廠幾乎全毀、鎮上大量民宅受損，當局下令疏散全鎮居民。據塞爾維亞官員與美聯社，至少 11 人喪生（含 1 名消防員）、逾 1,770 人就醫，傷者中有 41 名兒童。塞爾維亞政府表示已展開調查，爆炸原因尚未確認，看守政府國防部長說不排除人為破壞；看守政府總理宣布 13 日起全國哀悼 3 天。",
+      "place": {
+        "name": "塞爾維亞貝爾格勒市巴瑞克鎮（第一火花炸藥廠所在地，約略位置）",
+        "lat": 44.648,
+        "lng": 20.258,
+        "precision": "district"
+      },
+      "eventDate": "2026-12-12",
+      "eventDateNote": "塞爾維亞當地時間 12 月 12 日凌晨（台北時間 12 日上午）；傷亡數字為塞爾維亞官方說法，資訊截至台北時間 2026-12-13 07:55",
+      "sources": [
+        {
+          "name": "塞爾維亞政府",
+          "url": "https://www.srbija.gov.rs/vest/1013550/snazna-eksplozija-u-fabrici-namenske-proizvodnje-prva-iskra-baric.php",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612120184.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "中央通訊社（災區現場）",
+          "url": "https://www.cna.com.tw/news/aopl/202612130005.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "美聯社（轉載於達拉斯晨報）",
+          "url": "https://www.dallasnews.com/news/world/article/huge-blast-levels-serbian-explosives-factory-22577432.php",
+          "type": "media"
+        },
+        {
+          "name": "英國廣播公司",
+          "url": "https://www.bbc.co.uk/news/live/cv5y1kekj08jt",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-13-2",
+      "category": "security",
+      "title": "葉門青年運動說薩達一處拘留設施遭空襲 57 死，指稱是沙烏地阿拉伯所為",
+      "summary": "據葉門青年運動（胡塞組織）控制的衛生部門，北部城市薩達一處由青年運動安全情報單位管理的拘留設施 11 日遭空襲，到 12 日累計 57 人死亡、27 人受傷，青年運動指稱是沙烏地阿拉伯發動。路透社表示無法獨立查證，但以衛星影像比對，確認該處 12 日出現 10 日影像沒有的損毀；沙烏地阿拉伯國際傳播中心向路透社說正在處理置評請求。截至台北時間 2026-12-13 07:55，未見沙烏地阿拉伯政府或其領導的聯軍對這起事件的正式回應。",
+      "place": {
+        "name": "葉門薩達市（拘留設施所在城市，約略位置）",
+        "lat": 16.9402,
+        "lng": 43.7639,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-11",
+      "eventDateNote": "葉門當地時間 12 月 11 日遭空襲；死傷數字為青年運動 12 月 12 日說法，資訊截至台北時間 2026-12-13 07:55",
+      "sources": [
+        {
+          "name": "路透社",
+          "url": "https://www.reuters.com/world/middle-east/houthi-run-media-says-55-killed-saudi-strikes-yemens-saada-2026-12-12/",
+          "type": "wire"
+        },
+        {
+          "name": "路透社（轉載於中東監測網 Al-Monitor）",
+          "url": "https://www.al-monitor.com/originals/2026/12/dozens-killed-saudi-strike-detention-facility-yemen-houthi-run-agency-says",
+          "type": "media"
+        },
+        {
+          "name": "美聯社新聞摘要（轉載於北維吉尼亞日報）",
+          "url": "https://www.nvdaily.com/associated_press_national/ap-news-summary-at-5-12-p-m-est/article_14d7fb3b-5a5f-5056-b953-dae58290fd56.html",
+          "type": "media"
+        },
+        {
+          "name": "法新社（轉載於民視新聞網）",
+          "url": "https://www.ftvnews.com.tw/news/detail/2026C12W0451",
+          "type": "media"
+        },
+        {
+          "name": "紐約時報",
+          "url": "https://www.nytimes.com/2026/12/12/world/middleeast/yemen-prison-strike-fatalities.html",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-13-3",
+      "category": "diplomacy",
+      "title": "加拿大與印度談成全面經濟夥伴協定，逾 95% 雙邊貿易將降稅或免稅",
+      "summary": "加拿大總理卡尼 12 日在渥太華接待印度總理莫迪，兩國宣布完成全面經濟夥伴協定談判；據加拿大總理府，全面實施後將削減或取消超過 95% 雙邊貿易的關稅與非關稅障礙，目標在 2030 年前把雙邊貿易額擴大到 700 億加幣。據兩國聯合聲明，談判今年 3 月才正式啟動，目標 2027 年簽署；加拿大總理府說雙方也公布 12 項協議與合作備忘錄，涵蓋能源、國防安全與人才流動。據美聯社，兩國兩年前曾互相驅逐外交官。",
+      "place": {
+        "name": "加拿大渥太華歡迎儀式所在的國會山莊一帶（約略位置）",
+        "lat": 45.4236,
+        "lng": -75.7009,
+        "precision": "district"
+      },
+      "eventDate": "2026-12-12",
+      "eventDateNote": "加拿大東部時間 12 月 12 日宣布（台北時間 12 月 13 日凌晨）",
+      "sources": [
+        {
+          "name": "加拿大總理府",
+          "url": "https://www.pm.gc.ca/en/news/news-releases/2026/12/12/prime-minister-carney-deepens-partnership-india-across-trade-security",
+          "type": "official"
+        },
+        {
+          "name": "印度政府新聞資訊局（兩國聯合聲明）",
+          "url": "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2348952",
+          "type": "official"
+        },
+        {
+          "name": "路透社",
+          "url": "https://www.reuters.com/world/americas/canada-concludes-trade-deal-talks-with-india-carney-says-2026-12-12/",
+          "type": "wire"
+        },
+        {
+          "name": "美聯社（轉載於美國公共電視網新聞）",
+          "url": "https://www.pbs.org/newshour/world/canada-and-india-conclude-trade-talks-to-cut-or-eliminate-tariffs-on-over-95-of-trade-carney-says",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-13-4",
+      "category": "economy",
+      "title": "美國眾議院推動禁售中國聯網車後，中國商務部約談通用汽車等美國車廠",
+      "summary": "中國商務部 12 日證實近日約談通用汽車等美國車廠，了解美國聯網車安全法，提醒勿做有損中美經貿關係穩定的事，並表示必要時會採取措施維護中國企業權益。這項法案 9 日在美國眾議院通過，將禁止中國、俄羅斯、北韓、伊朗相關車輛在美國進口、製造與銷售，據中央通訊社，禁令至少延續到 2042 年，仍待參議院審議；提案議員則說是為了保護國家安全、個人資料與美國汽車業就業。截至台北時間 2026-12-13 07:55，未見通用汽車對約談的公開回應。",
+      "place": {
+        "name": "中國北京（商務部所在城市，約略位置）",
+        "lat": 39.9042,
+        "lng": 116.4074,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-12",
+      "eventDateNote": "北京時間 12 月 12 日晚間發布（與台北時間相同）；資訊截至台北時間 2026-12-13 07:55",
+      "sources": [
+        {
+          "name": "中國商務部",
+          "url": "https://www.mofcom.gov.cn/xwfb/xwfyrth/art/2026/art_3bd929dea1f341e5825d6766d155bbbc.html",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/acn/202612120190.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "美國眾議院美中戰略競爭特設委員會",
+          "url": "https://chinaselectcommittee.house.gov/media/press-releases/house-passes-moolenaar-s-bill-to-ban-chinese-vehicles-from-the-united-states",
+          "type": "official"
+        },
+        {
+          "name": "路透社",
+          "url": "https://www.reuters.com/business/autos-transportation/china-summons-gm-other-us-automakers-over-connected-vehicle-security-bill-2026-12-12/",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-13-5",
+      "category": "policy",
+      "title": "比利時五黨聯合政府談不攏預算，總理德威弗再度請辭獲國王接受",
+      "summary": "比利時王室 12 日表示，國王菲力普接受總理德威弗的辭呈，並要求政府繼續處理日常政務；五黨聯合政府數月來談不攏撙節預算，爭議包括削減醫療支出與調高加值稅。德威弗 11 月初已因同一僵局請辭，當時國王沒有接受；據中央通訊社綜合路透社與法新社，他表示各黨缺乏妥協的政治意願，危機發生在最糟的時機。後續可能另組聯盟或提前大選，資訊截至台北時間 2026-12-13 07:55 仍無定案。",
+      "place": {
+        "name": "比利時布魯塞爾王宮（總理向國王請辭地點）",
+        "lat": 50.8417,
+        "lng": 4.3621,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-12",
+      "eventDateNote": "比利時當地時間 12 月 12 日下午（台北時間 12 日深夜）；資訊截至台北時間 2026-12-13 07:55",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612120191.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "中央通訊社（政局分析）",
+          "url": "https://www.cna.com.tw/news/aopl/202612130008.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "路透社（法文版）",
+          "url": "https://www.reuters.com/fr/economie/belgique-chute-du-gouvernement-et-dmission-de-wever-sur-fond-dimpasse-budgtaire-2026-12-12/",
+          "type": "wire"
+        },
+        {
+          "name": "法國二十四小時新聞台",
+          "url": "https://www.france24.com/fr/europe/20261212-belgique-le-premier-ministre-d%C3%A9missionne-faute-d-accord-sur-le-budget",
+          "type": "media"
+        }
+      ]
+    }
+  ]
+}
