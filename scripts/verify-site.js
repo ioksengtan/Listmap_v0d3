@@ -255,7 +255,7 @@ function checkReferences(listing) {
     if (rel === 'index.html' || rel === 'blog.html' || rel === 'about.html' || rel === 'storybook.html' || rel === 'manhole.html' || rel === 'station-stamps.html' || rel === 'daily-five.html') return true;
     if (rel.startsWith('stories/')) return true;
     if (rel.startsWith('exp/') && rel.endsWith('.html')) return true;
-    if (rel === 'game.html' || rel === 'gomoku.html' || rel === 'landmark-guesser.html' || rel === 'route-challenge.html') return true;
+    if (rel === 'game.html' || rel === 'globe.html' || rel === 'gomoku.html' || rel === 'landmark-guesser.html' || rel === 'route-challenge.html') return true;
     return false;
   });
 
