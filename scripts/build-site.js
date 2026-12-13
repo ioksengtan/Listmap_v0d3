@@ -22,6 +22,7 @@ const ROOT_HTML = [
   'daily-five.html',
   'station-stamps.html',
   'game.html',
+  'globe.html',
   'gomoku.html',
   'landmark-guesser.html',
   'route-challenge.html',
