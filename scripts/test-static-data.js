@@ -1687,7 +1687,7 @@ assert(fs.statSync(path.join(ROOT, DEFAULT_OG_IMAGE)).size < 500000, 'default OG
 
 const shareable = shareableStories(payload.stories, blogHtml);
 const shareableIds = shareable.map(s => s.story_id);
-const expectedShareIds = ['1024', '1025', '1027', '1028', '1029', '1030', '1031', '1032', '1033', '1034', '100023', '100024', '100026', '100030', '100032', '100033', '100034', '100035', '100036', '100037', '100038', '100039', '100040', '100041', '100042', '100043', '100044', '100045', '100046', '100047', '100048', '100049', '100050', '100051', '100052', '100053', '100054', '100055', '100057', '100059', '100060', '100062', '100063', '100064', '100065', '100066', '100067', '100068', '100069', '100070', '100071', '100072', '100073', '100074', '100075', '100078', '100079', '100080', '100081', '100082', '100083', '100084', '100085', '100086', '100088', '100092', '100093', '100094', '100099', '100102', '100104', '100106', '100105', '100111', '100110', '100116', '100117', '100118', '100112', '100122', '100121', '100126', '100124', '100128', '100129', '100132', '100131', '100135', '100147', '100146', '100149', '100148', '100155', '100156', '100159', '100160', '100161', '100168', '100163', '100164', '100166', '100170', '100174', '100158', '100177', '100172', '100184', '100191', '100192', '100195', '100189', '100197', '100203', '100205', '100207', '100209', '100211', '100213', '100215', '100217', '100219', '100221', '100223', '100228', '100230', '100225', '100232', '100238', '100241', '100243', '100246', '100248', '100252', '100257', '100262', '100265', '100274', '100154', '100285', '100289', '100291', '100295', '100304', '100316', '100329', '100349'];
+const expectedShareIds = ['1024', '1025', '1027', '1028', '1029', '1030', '1031', '1032', '1033', '1034', '100023', '100024', '100026', '100030', '100032', '100033', '100034', '100035', '100036', '100037', '100038', '100039', '100040', '100041', '100042', '100043', '100044', '100045', '100046', '100047', '100048', '100049', '100050', '100051', '100052', '100053', '100054', '100055', '100057', '100059', '100060', '100062', '100063', '100064', '100065', '100066', '100067', '100068', '100069', '100070', '100071', '100072', '100073', '100074', '100075', '100078', '100079', '100080', '100081', '100082', '100083', '100084', '100085', '100086', '100088', '100092', '100093', '100094', '100099', '100102', '100104', '100106', '100105', '100111', '100110', '100116', '100117', '100118', '100112', '100122', '100121', '100126', '100124', '100128', '100129', '100132', '100131', '100135', '100147', '100146', '100149', '100148', '100155', '100156', '100159', '100160', '100161', '100168', '100163', '100164', '100166', '100170', '100174', '100158', '100177', '100172', '100184', '100191', '100192', '100195', '100189', '100197', '100203', '100205', '100207', '100209', '100211', '100213', '100215', '100217', '100219', '100221', '100223', '100228', '100230', '100225', '100232', '100238', '100241', '100243', '100246', '100248', '100252', '100257', '100262', '100265', '100274', '100154', '100285', '100289', '100291', '100295', '100304', '100316', '100329', '100351', '100349'];
 
 expectedShareIds.forEach(id => {
   assert(shareableIds.indexOf(id) !== -1, 'shareable list must include public story ' + id);
@@ -2528,14 +2528,14 @@ marathonMap.flyScrollyStep({ view: 'all' });
 assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'return to overview clears the route');
 
 // ---- 城市繪本集 (storybook.html / data/storybook-cities.json) ----
-// 十一座城市；每城都有 WebP 大圖／縮圖與 CREDITS.md，倉庫不放 PNG。
+// 十三座城市；每城都有 WebP 大圖／縮圖與 CREDITS.md，倉庫不放 PNG。
 // 台北、高雄、河內、雷克雅維克的城市釘點 coord 必須等於該城第一個已查證主地標
 // （真實座標，不再靠 PIN_SPREAD 只錯開圖示）。
 {
   const sb = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'storybook-cities.json'), 'utf8'));
   const slugs = sb.cities.map((c) => c.slug);
-  assert(slugs.join(',') === 'london,taipei,kaohsiung,lisbon,mexico-city,marrakech,buenos-aires,hanoi,reykjavik,sydney,jaipur',
-    'storybook has the eleven cities in order, got ' + slugs.join(','));
+  assert(slugs.join(',') === 'london,taipei,kaohsiung,lisbon,mexico-city,marrakech,buenos-aires,hanoi,reykjavik,sydney,jaipur,istanbul,havana',
+    'storybook has the thirteen cities in order, got ' + slugs.join(','));
   const keyShape = Object.keys(sb.cities[0]).join(',');
   sb.cities.forEach((c) => {
     assert(Object.keys(c).join(',') === keyShape, 'storybook ' + c.slug + ' uses the shared field shape');
@@ -2562,7 +2562,7 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
     });
   });
   const bySlug = Object.fromEntries(sb.cities.map((c) => [c.slug, c]));
-  ['taipei', 'kaohsiung', 'hanoi', 'reykjavik', 'sydney', 'jaipur'].forEach((slug) => {
+  ['taipei', 'kaohsiung', 'hanoi', 'reykjavik', 'sydney', 'jaipur', 'istanbul', 'havana'].forEach((slug) => {
     const c = bySlug[slug];
     const lm = c.main_landmarks[0];
     assert(c.coord.lat === lm.lat && c.coord.lng === lm.lng,
@@ -2578,6 +2578,10 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
   assert(bySlug.jaipur.coord.lat === 26.9239 && bySlug.jaipur.coord.lng === 75.8267, 'storybook jaipur pin at Hawa Mahal');
   assert(bySlug.sydney.version === 'v1' && bySlug.jaipur.version === 'v1', 'storybook sydney v1 / jaipur v1');
   assert(bySlug.sydney.drawn_date === '2026-12-04' && bySlug.jaipur.drawn_date === '2026-12-04', 'storybook sydney and jaipur drawn 2026-12-04');
+  assert(bySlug.istanbul.coord.lat === 41.0083 && bySlug.istanbul.coord.lng === 28.98, 'storybook istanbul pin at Hagia Sophia');
+  assert(bySlug.havana.coord.lat === 23.1353 && bySlug.havana.coord.lng === -82.3594, 'storybook havana pin at El Capitolio');
+  assert(bySlug.istanbul.version === 'v1' && bySlug.havana.version === 'v1', 'storybook istanbul v1 / havana v1');
+  assert(bySlug.istanbul.drawn_date === '2026-12-01' && bySlug.havana.drawn_date === '2026-12-01', 'storybook istanbul and havana drawn 2026-12-01');
 
   const sbJs = fs.readFileSync(path.join(ROOT, 'js', 'storybook.js'), 'utf8');
   assert(sbJs.indexOf('PIN_SPREAD') === -1, 'storybook.js no longer fakes pin positions with PIN_SPREAD');
@@ -2586,8 +2590,8 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
   assert(/map\.on\('zoomend', refreshMarkers\)/.test(sbJs), 'storybook.js switches labels on zoom');
   assert(/addEventListener\('resize'[\s\S]*fitAllPins\(\)/.test(sbJs), 'storybook.js refits all pins on resize');
   const sbHtmlText = fs.readFileSync(path.join(ROOT, 'storybook.html'), 'utf8');
-  assert(sbHtmlText.indexOf('七座城市') === -1 && sbHtmlText.indexOf('九座城市') === -1 && sbHtmlText.indexOf('十一座城市') !== -1, 'storybook.html says 十一座城市');
-  assert(sbHtmlText.indexOf('雪梨') !== -1 && sbHtmlText.indexOf('齋浦爾') !== -1, 'storybook.html meta lists 雪梨、齋浦爾');
+  assert(sbHtmlText.indexOf('七座城市') === -1 && sbHtmlText.indexOf('九座城市') === -1 && sbHtmlText.indexOf('十一座城市') === -1 && sbHtmlText.indexOf('十三座城市') !== -1, 'storybook.html says 十三座城市');
+  assert(sbHtmlText.indexOf('雪梨') !== -1 && sbHtmlText.indexOf('齋浦爾') !== -1 && sbHtmlText.indexOf('伊斯坦堡') !== -1 && sbHtmlText.indexOf('哈瓦那') !== -1, 'storybook.html meta lists 雪梨、齋浦爾、伊斯坦堡、哈瓦那');
   assert(sbHtmlText.indexOf('手繪插畫') === -1, 'storybook.html uses 手繪風插畫, not 手繪插畫');
   const verifySiteJs = fs.readFileSync(path.join(ROOT, 'scripts', 'verify-site.js'), 'utf8');
   assert(verifySiteJs.indexOf('lat: ' + bySlug.taipei.coord.lat + ', lng: ' + bySlug.taipei.coord.lng) !== -1,
@@ -2639,21 +2643,27 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
 }
 
 // ---- 人孔蓋收集 (manhole.html / data/manhole-covers.json) ----
-// 第一批（2026-W49）七個鄉鎮；每個都有 WebP 大圖／縮圖與 CREDITS.md，倉庫不放 JPEG／PNG。
+// 每週一批、每批七個鄉鎮：第一批 2026-W49、第二批 2026-W50，共 14 枚；
+// 每個都有 WebP 大圖／縮圖與 CREDITS.md，倉庫不放 JPEG／PNG。
 // 每枚都要有設計理念（design_concept_zh，約 80 到 150 字），頁面不放任何文字或市徽的宣稱。
 {
   const mh = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'manhole-covers.json'), 'utf8'));
   assert(mh.schema_version === 1, 'manhole schema_version 1');
   const slugs = mh.towns.map((t) => t.slug);
-  assert(slugs.join(',') === 'chiyoda,yokohama,kyoto,osaka,sapporo,hiroshima,kagoshima',
-    'manhole has the seven first-batch towns in order, got ' + slugs.join(','));
+  const MH_BATCHES = {
+    '2026-W49': ['chiyoda', 'yokohama', 'kyoto', 'osaka', 'sapporo', 'hiroshima', 'kagoshima'],
+    '2026-W50': ['minato', 'sumida', 'shibuya', 'taito', 'beppu', 'nagasaki', 'kitakyushu']
+  };
+  const mhExpected = [].concat(MH_BATCHES['2026-W49'], MH_BATCHES['2026-W50']);
+  assert(slugs.join(',') === mhExpected.join(','),
+    'manhole has the 2026-W49 + 2026-W50 towns (14) in order, got ' + slugs.join(','));
   assert(new Set(slugs).size === slugs.length, 'manhole slugs are unique');
   const keyShape = Object.keys(mh.towns[0]).join(',');
   const AI = '人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋';
   mh.towns.forEach((t) => {
     assert(Object.keys(t).join(',') === keyShape, 'manhole ' + t.slug + ' uses the shared field shape');
     assert(t.country === '日本' && /^(市|町|村|特別區)$/.test(t.kind), 'manhole ' + t.slug + ' is a municipality-level unit');
-    assert(t.batch === '2026-W49', 'manhole ' + t.slug + ' batch 2026-W49');
+    assert(MH_BATCHES[t.batch] && MH_BATCHES[t.batch].indexOf(t.slug) !== -1, 'manhole ' + t.slug + ' is in its batch, got ' + t.batch);
     assert(['iron-gray', 'color', 'rust'].indexOf(t.finish) !== -1, 'manhole ' + t.slug + ' finish is one of the three');
     assert(typeof t.coord.lat === 'number' && typeof t.coord.lng === 'number'
       && t.coord.lat > 24 && t.coord.lat < 46 && t.coord.lng > 122 && t.coord.lng < 146, 'manhole ' + t.slug + ' coord is inside Japan');
@@ -2682,8 +2692,13 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
   assert(mBy.kagoshima.coord.lat === 31.596806 && mBy.kagoshima.coord.lng === 130.557139, 'manhole kagoshima pin at the city centre (Wikidata Q15674)');
   assert(mBy.chiyoda.prefecture === '東京都' && mBy.kyoto.prefecture === '京都府' && mBy.osaka.prefecture === '大阪府', 'manhole prefectures');
   assert(mBy.chiyoda.finish === 'iron-gray' && mBy.yokohama.finish === 'color' && mBy.kyoto.finish === 'rust', 'manhole finishes are mixed');
-  const finishes = mh.towns.reduce((acc, t) => { acc[t.finish] = (acc[t.finish] || 0) + 1; return acc; }, {});
-  assert(finishes['iron-gray'] === 2 && finishes.color === 3 && finishes.rust === 2, 'manhole finishes split 2 iron-gray / 3 color / 2 rust');
+  // 每批七枚都是 2 素面鐵灰／3 彩色平塗／2 鏽褐素面。
+  Object.keys(MH_BATCHES).forEach((batch) => {
+    const finishes = mh.towns.filter((t) => t.batch === batch).reduce((acc, t) => { acc[t.finish] = (acc[t.finish] || 0) + 1; return acc; }, {});
+    assert(finishes['iron-gray'] === 2 && finishes.color === 3 && finishes.rust === 2, 'manhole ' + batch + ' finishes split 2 iron-gray / 3 color / 2 rust');
+  });
+  assert(mBy.minato.coord.lat === 35.658028 && mBy.minato.coord.lng === 139.751528, 'manhole minato pin at the ward centre (Wikidata Q190088)');
+  assert(mBy.kitakyushu.coord.lat === 33.883417 && mBy.kitakyushu.coord.lng === 130.875194, 'manhole kitakyushu pin at the city centre (Wikidata Q188806)');
 
   const mhJs = fs.readFileSync(path.join(ROOT, 'js', 'manhole.js'), 'utf8');
   assert(/ListmapMapCore\.createMap\('manhole-map'/.test(mhJs), 'manhole.js uses ListmapMapCore');

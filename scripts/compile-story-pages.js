@@ -95,7 +95,6 @@ function extractCardDesc(blogHtml, storyId) {
   return m ? m[1].trim() : '';
 }
 
-
 /** Optional per-story share-image alt from data-og-image-alt in the story section. */
 function extractOgImageAlt(blogHtml, storyId) {
   const section = extractSection(blogHtml, storyId);
