@@ -4,8 +4,22 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
-<title>數位版地球儀</title>
+<title>數位版地球儀 · Listmap</title>
+<meta name="description" content="Listmap 數位版地球儀：上千個手作風微縮模型擠滿球面，拖曳旋轉、搜尋國家、點地標看故事，還有環遊世界導覽與夜間模式。">
+      <link rel="canonical" href="https://ioksengtan.github.io/Listmap_v0d3/globe.html">
+      <meta property="og:type" content="website">
+      <meta property="og:site_name" content="Listmap">
+      <meta property="og:locale" content="zh_TW">
+      <meta property="og:title" content="數位版地球儀 · Listmap">
+      <meta property="og:description" content="Listmap 數位版地球儀：上千個手作風微縮模型擠滿球面，拖曳旋轉、搜尋國家、點地標看故事，還有環遊世界導覽與夜間模式。">
+      <meta property="og:url" content="https://ioksengtan.github.io/Listmap_v0d3/globe.html">
+      <meta property="og:image" content="https://ioksengtan.github.io/Listmap_v0d3/img/og-home.png">
+      <meta name="twitter:card" content="summary_large_image">
+      <meta name="twitter:title" content="數位版地球儀 · Listmap">
+      <meta name="twitter:description" content="Listmap 數位版地球儀：上千個手作風微縮模型擠滿球面，拖曳旋轉、搜尋國家、點地標看故事，還有環遊世界導覽與夜間模式。">
+      <meta name="twitter:image" content="https://ioksengtan.github.io/Listmap_v0d3/img/og-home.png">
+      <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+      <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
@@ -204,6 +218,10 @@
 </style>
 </head>
 <body>
+<nav aria-label="Listmap 導覽" style="position:fixed;top:12px;left:12px;z-index:50;display:flex;gap:8px">
+  <a href="index.html" style="background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;text-decoration:none;box-shadow:var(--shadow)">← Listmap 首頁</a>
+  <a href="blog.html" style="background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;text-decoration:none;box-shadow:var(--shadow)">故事</a>
+</nav>
 <div class="app">
   <section class="stage" id="stage" aria-label="互動地球儀">
     <svg class="stars" id="stars" aria-hidden="true"></svg>

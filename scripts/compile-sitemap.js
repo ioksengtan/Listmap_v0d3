@@ -10,7 +10,7 @@ const {
   shareableStories,
 } = require('./compile-story-pages');
 
-const STATIC_PAGES = ['index.html', 'about.html', 'blog.html', 'storybook.html', 'manhole.html', 'station-stamps.html', 'daily-five.html'];
+const STATIC_PAGES = ['index.html', 'about.html', 'blog.html', 'storybook.html', 'manhole.html', 'station-stamps.html', 'daily-five.html', 'globe.html', 'gomoku.html', 'landmark-guesser.html', 'route-challenge.html']; // game.html is noindex, deliberately omitted
 
 function escapeXml(value) {
   return String(value == null ? '' : value)
