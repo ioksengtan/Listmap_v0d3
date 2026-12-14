@@ -46,10 +46,8 @@ story_id,collection_id,title,type,link,author,what,where,avatar,tags,thumbnail,v
 100051,,法羅群島：北大西洋盡頭的必訪清單,blog,,@site,blog,Faroe Islands,,想去,,public,2026-09-09,,,ioksengtan
 100052,,新北坪林：貴妃池，藏在北勢溪支流裡的天然澡盆,blog,,@site,blog,Pinglin,,想去,,public,2026-09-09,,,ioksengtan
 100053,,法國：安錫的運河，跟他帶我看的霞慕尼,blog,,@site,blog,Annecy,,想去,,public,2026-09-09,,,ioksengtan
-
 100054,,摩洛哥馬拉喀什：紅色皇城與德吉瑪廣場,blog,,@site,blog,Marrakech,,想去,,public,2026-09-10,,,ioksengtan
 100055,,京都分區散步：從祇園到嵐山｜區域地標示範,blog,,@site,blog,Kyoto,,想去,,public,2026-09-10,,,ioksengtan
-
 100057,,德島祖谷秘境：藤蔓橋、大步危遊船與稻草人村,blog,,@site,blog,"Iya Valley, Tokushima",,想去,,public,2026-09-11,,,ioksengtan
 100059,,夏威夷可愛島：卡拉步道與卡拉海灘露營,blog,,@site,blog,"Kauai, Hawaii",,想去,,public,2026-09-12,,,ioksengtan
 100060,,山西唐構三座，加一根落腳河北的唐代柱子,blog,,@site,blog,"Shanxi, China",,想去,,public,2026-09-12,,,ioksengtan
@@ -87,7 +85,6 @@ story_id,collection_id,title,type,link,author,what,where,avatar,tags,thumbnail,v
 100105,,栃尾又寶巖堂：外湯溫溫泡住一晚,blog,,@site,blog,Hougandou Tochiomata Onsen Uonuma Niigata,,想去,,public,2026-09-19,,,ioksengtan
 100111,,京都綠壽庵清水：百萬遍金平糖專賣一訪,blog,,@site,blog,Kyoto Ryokujuan Shimizu Hyakumanben Konpeito,,想去,,public,2026-09-21,,,ioksengtan
 100110,,京都開化堂：手造茶筒老舖一訪,blog,,@site,blog,Kyoto Kaikado Shimogyo Tea Caddy,,想去,,public,2026-09-21,,,ioksengtan
-
 100116,,日本超值溫泉飯店合輯：伊東、松島、知床、藏王四選,blog,,@site,blog,Japan,,想去,,public,2026-09-23,,,ioksengtan
 100117,,紐約餐飲教父 Danny Meyer：從一間小餐館到待客哲學帝國,blog,,@site,blog,"New York, USA",,"想去,人物",,public,2026-09-23,,,ioksengtan
 100118,,大阪田尻漁港朝市：週日早鳥海鮮半日,blog,,@site,blog,Tajiri Asaichi Sennan Osaka,,想去,,public,2026-09-24,,,ioksengtan
@@ -110,7 +107,7 @@ story_id,collection_id,title,type,link,author,what,where,avatar,tags,thumbnail,v
 100159,,葡萄牙萊薩達帕爾梅拉：把游泳池藏進大西洋的岩石裡,blog,,@site,blog,"Porto, Portugal",,想去,,public,2026-10-09,,,ioksengtan
 100160,,西薩 Álvaro Siza：從海邊泳池到普立茲克獎的波爾圖建築師,blog,,@site,blog,Portugal,,"想去,人物",,public,2026-10-09,,,ioksengtan
 100161,,2026台灣設計展最後一天下午：桃園會展中心到光流方舟,blog,https://www.designexpo.org.tw/,@site,blog,"Qingpu, Taoyuan, Taiwan",,"想去,台灣",,public,2026-10-11,,,ioksengtan
-100168,,安藤忠雄 Tadao Ando：從拳擊手到普立茲克獎的清水混凝土建築師,blog,,@site,blog,"Japan",,"想去,人物",,public,2026-10-12,,,ioksengtan
+100168,,安藤忠雄 Tadao Ando：從拳擊手到普立茲克獎的清水混凝土建築師,blog,,@site,blog,Japan,,"想去,人物",,public,2026-10-12,,,ioksengtan
 100163,,好市有戲：五個市場與商圈,blog,https://designexpo.org.tw/designexpo/zh-TW/news/30,@site,blog,Taiwan,,"想去,台灣",,public,2026-10-11,,,ioksengtan
 100164,,平溪老街散步地圖：十個點走一圈,blog,,@site,blog,"Pingxi, New Taipei, Taiwan",,"想去,台灣",,public,2026-10-11,,,ioksengtan
 100166,,飛機一落地，先去泡酵素浴：赤坂的發酵 SPA Re+,blog,,@site,blog,"Akasaka, Tokyo, Japan",,"想去,日本,渡假",,public,2026-10-11,,,ioksengtan
@@ -171,3 +168,4 @@ story_id,collection_id,title,type,link,author,what,where,avatar,tags,thumbnail,v
 100321,,東京去了不後悔的18個景點,blog,,@site,blog,Japan,,"想去,日本,東京,清單",,internal,2026-12-04,,,ioksengtan
 100346,,一天逛完柏林的聖誕：市集、燈飾、教堂與東邊畫廊,blog,,@site,blog,Germany,,"想去,德國,柏林,聖誕,市集",https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Christmas_market_Schlo%C3%9Fplatz_Berlin-Mitte_at_night_2025-12-12_13.jpg/1280px-Christmas_market_Schlo%C3%9Fplatz_Berlin-Mitte_at_night_2025-12-12_13.jpg,public,2026-12-06,,,ioksengtan
 100349,,基督城 Creative Junk：按袋子計價的素材倉庫,blog,,@site,blog,紐西蘭基督城 Addington 的 Creative Junk，素材按袋子計價；後面還有雪梨、墨爾本東郊、波特蘭、義大利雷焦艾米利亞、英國布里斯托五個做類似事情的地方。想去，還沒去過；文中照片都是別的同類店家，不是 Creative Junk。Creative Junk 從 2026 年 12 月 18 日下午三點起休館，2027 年 1 月 13 日再開放。,,"想去,紐西蘭,基督城,再利用,幼教",images/stories/100349/cover-east-bay-depot-interior-commons-mx-granger.jpg,public,2026-12-07,,,ioksengtan
+100373,,神山才排 B 級：16 條登山路線攤在地圖上，難的不是同一件事,blog,,@site,blog,"馬來西亞登山旅行社 AVIDER 峰狂領隊把 16 條登山徒步路線從 S 級排到 F 級，沙巴神山（4,095.2 公尺）只排 B 級。這篇把 16 條路線攤在地圖上：富士山、玉山兩天一夜凌晨攻頂；姆魯石林 2.4 公里爬升約 1,200 公尺手腳並用；EBC（5,364 公尺）與 ACT 的 Thorong La 埡口（5,416 公尺）難在高海拔停留；TMB 約 170 公里十天難在累積；熊野古道最輕鬆。神山群峰 HATM2 6 天 5 夜登頂四峰，跟一般神山完全不同等級。想去，尚未去過；2026-12-14 查證。",,"想去,整理",https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Low%27s_Peak_Mount_Kinabalu.jpg/1280px-Low%27s_Peak_Mount_Kinabalu.jpg,public,2026-12-14,,,ioksengtan
