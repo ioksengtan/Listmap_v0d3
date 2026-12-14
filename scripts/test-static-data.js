@@ -688,19 +688,108 @@ assert(homepage.homepagePointIcon(true).className.includes('homepage-map-point-s
 assert(/\.homepage-map-point-selected::before\s*\{[^}]*background: var\(--homepage-map-selection\)/.test(indexCss),
   'homepage selection accent is used on the point shape');
 
-assert(!homepage.HOMEPAGE_REVIEWED_COVERS.has('100131'),
-  'Beppu story photos are excluded from homepage reuse');
-assert(homepage.homepageThumbnail({ story_id: '100131', thumbnail: 'images/stories/100131/cover-photo.jpg' }) === '',
-  'a restricted story with a cover field still uses the placeholder');
-assert(homepage.homepageThumbnail({ story_id: '100274', thumbnail: 'images/stories/100131/cover-photo.jpg' }) === '',
-  'a reviewed story cannot borrow a cover from another story');
-for (const story of payload.stories) {
-  if (!homepage.HOMEPAGE_REVIEWED_COVERS.has(story.story_id)) continue;
-  const thumbnail = homepage.homepageThumbnail(story);
-  assert(thumbnail && fs.existsSync(path.join(ROOT, thumbnail)), 'reviewed homepage cover exists for ' + story.story_id);
-  const credits = fs.readFileSync(path.join(ROOT, 'images', 'stories', story.story_id, 'CREDITS.md'), 'utf8');
-  assert(credits.split('\n').some(line => line.startsWith('| ' + path.basename(thumbnail) + ' |')),
-    'reviewed homepage cover has an exact credit entry for ' + story.story_id);
+// Homepage covers are decided at compile time (homepage_cover) with the same strictness as the old hardcoded list.
+assert(!/HOMEPAGE_REVIEWED_COVERS/.test(indexJs), 'homepage no longer uses a hardcoded cover list');
+assert(homepage.homepageThumbnail({ story_id: '1', homepage_cover: 'images/stories/1/cover-a.jpg' }) === 'images/stories/1/cover-a.jpg',
+  'homepage uses the compiled homepage_cover');
+assert(homepage.homepageThumbnail({ story_id: '1', thumbnail: 'images/stories/1/cover-a.jpg' }) === '',
+  'a story without homepage_cover keeps the placeholder');
+{
+  const { homepageCover } = require('./csv-data');
+  const { homepageCoverExclude } = require('./site-config');
+  assert(homepageCoverExclude().includes('100131'), 'Beppu story photos stay on the homepage exclude list');
+  const coverStories = payload.stories.filter(s => s.homepage_cover);
+  assert(coverStories.length > 0, 'some public stories qualify for a homepage cover');
+  for (const story of payload.stories) {
+    assert(typeof story.homepage_cover === 'string', 'homepage_cover is always a string for ' + story.story_id);
+    if (!story.homepage_cover) continue;
+    const cover = story.homepage_cover;
+    const prefix = 'images/stories/' + story.story_id + '/';
+    assert(story.visibility === 'public', 'homepage cover only for public story ' + story.story_id);
+    assert(cover === story.thumbnail && cover.startsWith(prefix), 'homepage cover stays in its own folder for ' + story.story_id);
+    assert(/^cover-[a-z0-9-]+\.jpg$/.test(cover.slice(prefix.length)), 'homepage cover name is cover-*.jpg for ' + story.story_id);
+    assert(fs.existsSync(path.join(ROOT, cover)), 'homepage cover exists for ' + story.story_id);
+    const credits = fs.readFileSync(path.join(ROOT, 'images', 'stories', story.story_id, 'CREDITS.md'), 'utf8');
+    assert(credits.split('\n').some(line => line.startsWith('| ' + path.basename(cover) + ' |')),
+      'homepage cover has an exact credit entry for ' + story.story_id);
+  }
+  const p100131 = payload.stories.find(s => s.story_id === '100131');
+  assert(!p100131 || p100131.homepage_cover === '', 'Beppu story has no homepage cover');
+  const good = coverStories[0];
+  const goodExclude = { exclude: [] };
+  assert(homepageCover(good, goodExclude) === good.homepage_cover, 'a qualifying story keeps its cover');
+  assert(homepageCover(good, { exclude: [good.story_id] }) === '', 'an excluded story has no homepage cover');
+  assert(homepageCover({ story_id: '100131', visibility: 'public', thumbnail: 'images/stories/100131/cover-photo.jpg' }) === '',
+    'a restricted story with a cover field still uses the placeholder');
+  assert(homepageCover({ story_id: '100274', visibility: 'public', thumbnail: 'images/stories/100131/cover-photo.jpg' }, goodExclude) === '',
+    'a story cannot borrow a cover from another story');
+  for (const visibility of ['internal', 'private', '']) {
+    assert(homepageCover(Object.assign({}, good, { visibility }), goodExclude) === '',
+      'visibility "' + visibility + '" never gets a homepage cover');
+  }
+  assert(homepageCover(Object.assign({}, good, { thumbnail: good.thumbnail.replace('/cover-', '/photo-') }), goodExclude) === '',
+    'a file name without the cover- prefix has no homepage cover');
+  assert(homepageCover(Object.assign({}, good, { thumbnail: good.thumbnail.replace(/cover-[a-z0-9-]+\.jpg$/, 'cover-missing-file.jpg') }), goodExclude) === '',
+    'a missing file has no homepage cover');
+}
+assert(/\.visitor-story-thumbnail img\s*\{[^}]*object-fit:\s*contain/.test(indexCss),
+  'homepage covers are shown whole, not cropped');
+assert(!/\.visitor-story-thumbnail img\s*\{[^}]*object-fit:\s*cover/.test(indexCss), 'homepage covers are never cropped');
+{
+  // Every card that shows a cover keeps the 圖片署名 link to that story's CREDITS.md.
+  const nodes = [];
+  function stub(tag) {
+    const el = { tag, attrs: {}, classes: new Set(), children: [], text: '' };
+    el.addClass = c => { String(c).split(/\s+/).forEach(x => x && el.classes.add(x)); return el; };
+    el.removeClass = c => { el.classes.delete(c); return el; };
+    el.attr = (k, v) => { if (v === undefined) return el.attrs[k]; el.attrs[k] = v; return el; };
+    el.text = v => { el.textValue = v; return el; };
+    el.append = (...kids) => { el.children.push(...kids); return el; };
+    el.one = () => el; el.on = () => el; el.remove = () => el; el.empty = () => el;
+    el.length = 1;
+    nodes.push(el);
+    return el;
+  }
+  const rendered = [];
+  const context = {
+    document: {},
+    window: {},
+    ListmapData: {
+      stories: () => [
+        { story_id: '7001', title: 'with', visibility: 'public', created_at: '2026-01-02', homepage_cover: 'images/stories/7001/cover-a.jpg' },
+        { story_id: '7002', title: 'without', visibility: 'public', created_at: '2026-01-01', homepage_cover: '' },
+      ],
+      hashtagsHtml: () => '',
+      isLocalhost: () => false,
+    },
+  };
+  const container = { length: 1, empty() { return this; }, append(card) { rendered.push(card); return this; } };
+  context.$ = function (arg) {
+    if (arg === '#visitor-story-list') return container;
+    const m = typeof arg === 'string' && arg.match(/^<(\w+)([^>]*)>$/);
+    if (m) {
+      const el = stub(m[1]);
+      const cls = (m[2].match(/class="([^"]+)"/) || [])[1];
+      if (cls) el.addClass(cls);
+      return el;
+    }
+    return { ready() {} };
+  };
+  vm.runInNewContext(indexJs, context);
+  context.renderVisitorStories();
+  const cards = rendered.filter(c => c.classes.has('visitor-story-card'));
+  assert(cards.length === 2, 'both homepage cards render');
+  function find(el, cls) {
+    if (el.classes && el.classes.has(cls)) return el;
+    for (const k of el.children || []) { const hit = find(k, cls); if (hit) return hit; }
+    return null;
+  }
+  const withCover = cards.find(c => find(c, 'visitor-story-credits'));
+  assert(withCover, 'a card with a cover renders the 圖片署名 link');
+  const link = find(withCover, 'visitor-story-credits');
+  assert(link.attrs.href === 'images/stories/7001/CREDITS.md', 'the 圖片署名 link points to that story CREDITS.md');
+  assert(link.textValue === '圖片署名', 'the credit link says 圖片署名');
+  assert(cards.filter(c => find(c, 'visitor-story-credits')).length === 1, 'a card without a cover has no credit link');
 }
 assert(indexCss.includes('.visitor-story-thumbnail-missing'), 'homepage editorial list has a thumbnail fallback style');
 

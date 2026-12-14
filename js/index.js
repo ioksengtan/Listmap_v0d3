@@ -2,8 +2,6 @@ StoriesDict = {};
 var homepageStoryLayer = null;
 
 var HOMEPAGE_MAX_SHOWN = 8;
-// Only cover files reviewed against the corresponding CREDITS.md are eligible.
-var HOMEPAGE_REVIEWED_COVERS = new Set(['100154', '100246', '100248', '100252', '100257', '100274']);
 
 function escapeHtml(str) {
     return String(str || '')
@@ -124,10 +122,8 @@ function renderHomepageList() {
 }
 
 function homepageThumbnail(story) {
-    if (!HOMEPAGE_REVIEWED_COVERS.has(String(story.story_id))) return '';
-    var path = story.thumbnail || '';
-    var prefix = 'images/stories/' + story.story_id + '/';
-    return path.startsWith(prefix) && /^cover-[a-z0-9-]+\.jpg$/.test(path.slice(prefix.length)) ? path : '';
+    // Decided at compile time (scripts/csv-data.js homepageCover); empty means no image.
+    return story.homepage_cover || '';
 }
 
 function renderVisitorStories() {
