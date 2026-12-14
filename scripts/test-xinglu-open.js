@@ -92,16 +92,19 @@ function poolChecks() {
     //   1. 車站戳章集加入第一批 14 站（提交 3998f4b、ae98ba4）：東京圈多了原宿、濱松町、錦糸町、橫濱 4 站戳章，
     //      實物從 4 筆（上野、東京兩站戳章與千代田區、橫濱市人孔蓋）變成 8 筆（戳章 6、人孔蓋 2），全部在 30 公里圈內。
     //   2. 新的公開故事 100329「大稻埕沿時間」（提交 3b823ec）在台北 30 公里圈內有 4 個釘點：台北 39→43、62→66。
+    //   3. 人孔蓋收集加入第二批（2026-W50）七枚：東京 30 公里圈內多了港區、墨田區、澀谷區、台東區 4 枚人孔蓋，
+    //      實物從 8 筆變成 12 筆（戳章 6、人孔蓋 6）；地點數不變。別府市、長崎市、北九州市不在東京或台北的圈內。
     // 資料再變時，請照這個寫法更新數字並寫明原因。
     check('東京地點池', () => {
         assert.equal(C.poolStats(tokyo, 1).places, 34);
         assert.equal(C.poolStats(tokyo, 2).places, 59);
-        assert.equal(C.poolStats(tokyo, 1).items, 8);
-        assert.equal(C.poolStats(tokyo, 2).items, 8);
+        assert.equal(C.poolStats(tokyo, 1).items, 12);
+        assert.equal(C.poolStats(tokyo, 2).items, 12);
         assert.equal(C.poolStats(tokyo, 2).stamps, 6);
-        assert.equal(C.poolStats(tokyo, 2).manholes, 2);
+        assert.equal(C.poolStats(tokyo, 2).manholes, 6);
         const items = tokyo.nodes.filter(C.isItem).map((n) => n.id).sort();
-        assert.deepEqual(items, ['manhole-chiyoda', 'manhole-yokohama', 'stamp-hamamatsucho', 'stamp-harajuku', 'stamp-kinshicho',
+        assert.deepEqual(items, ['manhole-chiyoda', 'manhole-minato', 'manhole-shibuya', 'manhole-sumida', 'manhole-taito',
+            'manhole-yokohama', 'stamp-hamamatsucho', 'stamp-harajuku', 'stamp-kinshicho',
             'stamp-tokyo', 'stamp-ueno', 'stamp-yokohama']);
         // 清單原本的 4 筆仍在。
         ['stamp-ueno', 'stamp-tokyo', 'manhole-chiyoda', 'manhole-yokohama'].forEach((id) => assert(tokyo.byId[id], id));
@@ -392,16 +395,87 @@ function unlockChecksFn() {
         const prog = () => C.ringProgress(p.s, tokyo, 1);
         p.s.quests.filter((q) => q.ring === 1).forEach((q) => q.targets.forEach((t) => p.visit(t)));
         assert.equal(p.s.unlocked, 1, 'quests alone do not unlock while items < half');
-        assert.equal(prog().itemsTotal, 8);
+        // 東京第一圈實物 12 筆（戳章 6、人孔蓋 6，見上方地點池說明），一半是 6 筆。
+        assert.equal(prog().itemsTotal, 12);
         const items = tokyo.nodes.filter((n) => C.isItem(n) && n.ring === 1).map((n) => n.id);
-        items.slice(0, 3).forEach((id) => p.visit(id));
-        assert.equal(p.s.unlocked, 1, '3 of 8 items is below half');
+        items.slice(0, 5).forEach((id) => p.visit(id));
+        assert.equal(p.s.unlocked, 1, '5 of 12 items is below half');
         assert.equal(C.canUnlockNext(p.s, tokyo), false);
-        p.visit(items[3]);
-        assert.equal(p.s.unlocked, 2, '4 of 8 items plus quests unlocks');
+        p.visit(items[5]);
+        assert.equal(p.s.unlocked, 2, '6 of 12 items plus quests unlocks');
         assert(p.s.lastResult.rewards.some((r) => r.kind === 'unlock' && r.km === 80));
         assert(p.s.quests.some((q) => q.ring === 2), 'ring 2 quests assigned');
         assert(C.visibleIds(toMap(p.s), tokyo).some((id) => ring2.includes(id)), 'ring 2 visible after unlock');
+    });
+    check('解鎖實物需求：一半無條件進位，最多 6 筆', () => {
+        assert.equal(C.UNLOCK_ITEM_CAP, 6);
+        assert.equal(C.UNLOCK_ITEM_RATIO, 0.5);
+        assert.equal(C.unlockItemNeed(0), 0);
+        assert.equal(C.unlockItemNeed(8), 4);
+        assert.equal(C.unlockItemNeed(12), 6);
+        assert.equal(C.unlockItemNeed(20), 6);
+        // 委託維持一半、不設上限。
+        assert.equal(C.unlockQuestNeed(3), 2);
+        assert.equal(C.unlockQuestNeed(20), 10);
+        // 東京開局：還差 6 件實物；台北沒有實物，不算實物缺口。
+        const t0 = C.unlockShortfall(C.newGame(tokyo, 1), tokyo);
+        assert.equal(t0.itemNeed, 6);
+        assert.equal(t0.itemsLeft, 6);
+        assert.equal(t0.nextKm, 80);
+        const p0 = C.unlockShortfall(C.newGame(taipei, 1), taipei);
+        assert.equal(p0.itemNeed, 0);
+        assert.equal(p0.itemsLeft, 0);
+    });
+    check('解鎖實物需求套用上限 6、破關不套用：實物 20 筆時找到 6 筆即可解鎖，破關仍要全部', () => {
+        // 把東京第一圈擴成 20 筆實物（複製既有實物節點），驗證上限與破關條件。
+        const big = clone(tokyo);
+        const ring1Items = big.nodes.filter((n) => C.isItem(n) && n.ring === 1);
+        for (let i = 0; big.nodes.filter((n) => C.isItem(n) && n.ring === 1).length < 20; i += 1) {
+            const extra = clone(ring1Items[i % ring1Items.length]);
+            extra.id = extra.id + '-extra-' + i;
+            big.nodes.push(extra);
+        }
+        big.byId = {};
+        big.nodes.forEach((n) => { big.byId[n.id] = n; });
+        const s = clone(C.newGame(big, 1));
+        s.quests.filter((q) => q.ring === 1).forEach((q) => { q.done = true; });
+        const items = big.nodes.filter((n) => C.isItem(n) && n.ring === 1).map((n) => n.id);
+        assert.equal(items.length, 20);
+        s.itemsFound = items.slice(0, 5);
+        assert.equal(C.unlockShortfall(s, big).itemsLeft, 1);
+        assert.equal(C.canUnlockNext(s, big), false);
+        s.itemsFound = items.slice(0, 6);
+        assert.equal(C.unlockShortfall(s, big).itemsLeft, 0);
+        assert.equal(C.canUnlockNext(s, big), true);
+        // 已解鎖第二圈、第二圈委託全完成，但實物只找到 6 筆：不能破關。
+        s.unlocked = 2;
+        s.quests.forEach((q) => { q.done = true; });
+        if (!s.quests.some((q) => q.ring === 2)) s.quests.push({ ring: 2, targets: [], done: true });
+        assert.equal(C.unlockShortfall(s, big), null);
+        assert.equal(C.regionCleared(s, big), false, 'cap does not apply to clearing');
+        s.itemsFound = big.nodes.filter(C.isItem).map((n) => n.id);
+        assert.equal(C.regionCleared(s, big), true);
+    });
+    check('種子 1 到 200：東京、台北都能只靠所需委託與實物解鎖第二圈並破關', () => {
+        ['tokyo', 'taipei'].forEach((rid) => {
+            const w = WORLDS[rid];
+            const ring1Items = w.nodes.filter((n) => C.isItem(n) && n.ring === 1).map((n) => n.id);
+            for (let seed = 1; seed <= 200; seed += 1) {
+                const p = playRegion(w, seed);
+                const tag = rid + ' seed ' + seed;
+                const q1 = p.s.quests.filter((q) => q.ring === 1);
+                const need = C.unlockShortfall(p.s, w);
+                assert.equal(need.itemNeed, C.unlockItemNeed(ring1Items.length), tag);
+                // 只完成所需篇數的委託、只找所需件數的實物（全部答對，不靠亂數）。
+                q1.slice(0, C.unlockQuestNeed(q1.length)).forEach((q) => q.targets.forEach((t) => p.visit(t)));
+                ring1Items.slice(0, need.itemNeed).forEach((id) => p.visit(id));
+                assert.equal(p.s.unlocked, 2, tag + ' unlocked');
+                const q2 = p.s.quests.filter((q) => q.ring === 2);
+                q2.slice(0, C.unlockQuestNeed(q2.length)).forEach((q) => q.targets.forEach((t) => p.visit(t)));
+                w.nodes.filter(C.isItem).forEach((n) => p.visit(n.id));
+                assert.equal(p.s.finished, true, tag + ' finished');
+            }
+        });
     });
     check('破關：第二圈委託達門檻且本區實物全找到；台北沒有實物也能破關', () => {
         ['tokyo', 'taipei'].forEach((rid) => {
@@ -713,6 +787,33 @@ async function browserChecks() {
         await api(page, () => window.__xingluOpen.newGame('tokyo', 7));
         const st0 = await api(page, () => window.__xingluOpen.getState());
         assert.equal(st0.phase, 'card');
+        // 狀態列寫出解鎖下一圈還差幾件實物（東京 12 筆，上限後需求 6 件）。
+        assert((await page.locator('#xo-status').innerText()).includes('解鎖 80 公里圈：還差實物 6 件'));
+        // 390 寬狀態列不截斷：實物與委託的數字都完整看得到，沒有橫向捲動，也不蓋到地圖右側按鈕。
+        {
+            const bar = await api(page, () => {
+                const s = document.getElementById('xo-status');
+                const r = s.getBoundingClientRect();
+                const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+                const tools = [document.querySelector('.xo-map-tools')].concat(Array.from(document.querySelectorAll('.xo-map-tools .xo-tool')));
+                return {
+                    text: s.innerText.replace(/\s+/g, ' '),
+                    overlap: tools.filter((t) => t && hit(r, t.getBoundingClientRect())).map((t) => t.id || t.className),
+                    clipped: Array.from(s.querySelectorAll('.xo-prog, .xo-nw')).filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent),
+                    progCount: s.querySelectorAll('.xo-prog').length,
+                    statusRight: r.right,
+                    docW: document.documentElement.scrollWidth,
+                    clientW: document.documentElement.clientWidth,
+                };
+            });
+            ['實物 0／12 件', '委託 0／3 篇', '還差實物 6 件', '委託 2 篇'].forEach((t) => assert(bar.text.includes(t), 'status bar shows ' + t + ': ' + bar.text));
+            assert.equal(bar.progCount, 2, 'progress and shortfall lines');
+            assert.deepEqual(bar.clipped, [], 'status bar segments not clipped');
+            assert.deepEqual(bar.overlap, [], 'status bar does not cover map tools');
+            assert(bar.statusRight <= viewport.width, 'status bar within viewport');
+            assert(bar.docW <= bar.clientW && bar.docW <= viewport.width, 'no side scroll: ' + bar.docW + '/' + bar.clientW);
+            await noSideScroll(page, 'status bar');
+        }
         assert.equal(st0.money, 400);
         const kind = await api(page, () => window.__xingluOpen.mapKind());
         // 2. 地圖：實物標記與文章釘點分開，圖示可以點到。
@@ -792,7 +893,9 @@ async function browserChecks() {
         await page.click('[data-act="album"]');
         assert.equal(await api(page, () => window.__xingluOpen.overlay()), 'xo-album');
         assert.equal(await page.locator('#xo-album [data-item="stamp-ueno"]').count(), 1);
-        assert.equal(await page.locator('#xo-album [data-empty]').count(), 7, 'other Tokyo items are empty frames');
+        // 東京實物 12 筆、一頁九格：第一頁是上野戳章 1 格＋其他 8 格空框，另有第二頁。
+        assert.equal(await page.locator('#xo-album [data-empty]').count(), 8, 'other Tokyo items on page 1 are empty frames');
+        assert.equal(await page.getAttribute('#xo-album .xo-pager', 'data-pages'), '2', 'Tokyo album has two pages for 12 items');
         assert.equal(await page.locator('#xo-album [data-empty] img[src*="/images/"], #xo-album .xo-legend img[src*="/images/"]').count(), 0, 'uncollected items show no picture');
         const albumText = await page.locator('#xo-album').innerText();
         assert(albumText.includes('不是官方遊戲，與日本旅客鐵道各公司無關。') && albumText.includes('戳章為 Listmap 原創圖稿。'));
@@ -847,6 +950,7 @@ async function browserChecks() {
             x.getWorld().nodes.filter((n) => n.kind !== 'place' && n.ring === 1).forEach((n) => visit(n.id));
         });
         assert.equal(await api(page, () => window.__xingluOpen.getState().unlocked), 2);
+        assert(!(await page.locator('#xo-status').innerText()).includes('還差'), 'no shortfall text after unlock');
         await api(page, () => { window.__xingluOpen.proceed(); window.__xingluOpen.showRing(2); });
         await noSideScroll(page, 'unlocked');
         await api(page, () => {
@@ -868,6 +972,7 @@ async function browserChecks() {
         await api(page, () => window.__xingluOpen.newGame('taipei', 3));
         assert.equal(await api(page, () => window.__xingluOpen.getState().region), 'taipei');
         assert((await page.locator('#xo-status').innerText()).includes('實物 0 筆'));
+        assert(!(await page.locator('#xo-status').innerText()).includes('還差實物'), 'taipei has no item shortfall');
         await page.click('#xo-btn-album');
         assert.equal(await page.getAttribute('#xo-album .xo-page', 'data-album'), 'taipei-items');
         const note = await page.locator('#xo-empty-note').innerText();
