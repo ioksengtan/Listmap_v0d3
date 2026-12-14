@@ -81,7 +81,7 @@ function assertNavigationMatchesBase(repo, files, label, normalize) {
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
   const norm = typeof normalize === 'function' ? normalize : (text) => text;
   for (const file of files) {
-    const base = execFileSync('git', ['show', BASE + ':' + file], { cwd: repo });
+    const base = execFileSync('git', ['show', BASE + ':' + file], { cwd: repo, maxBuffer: 64 * 1024 * 1024 }); // blog.html 已超過 execFileSync 預設的 1 MiB
     const current = fs.readFileSync(path.join(repo, file));
     assert.ok(matchesAllowedNavigation(norm(decoder.decode(base)), norm(decoder.decode(current))),
       file + ' must match ' + BASE + ' except for the allowed navigation lines (人孔蓋收集 after 城市繪本集, 車站戳章集 after 人孔蓋收集, 每日全球五大事 after 車站戳章集)');

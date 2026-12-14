@@ -94,6 +94,7 @@ function poolChecks() {
     //   2. 新的公開故事 100329「大稻埕沿時間」（提交 3b823ec）在台北 30 公里圈內有 4 個釘點：台北 39→43、62→66。
     //   3. 人孔蓋收集加入第二批（2026-W50）七枚：東京 30 公里圈內多了港區、墨田區、澀谷區、台東區 4 枚人孔蓋，
     //      實物從 8 筆變成 12 筆（戳章 6、人孔蓋 6）；地點數不變。別府市、長崎市、北九州市不在東京或台北的圈內。
+    //   4. 新的公開故事 100366「北投半日」（每週寫作 2026-12-14）在台北 30 公里圈內有 6 個釘點：台北 43→49、66→72。
     // 資料再變時，請照這個寫法更新數字並寫明原因。
     check('東京地點池', () => {
         assert.equal(C.poolStats(tokyo, 1).places, 34);
@@ -110,8 +111,8 @@ function poolChecks() {
         ['stamp-ueno', 'stamp-tokyo', 'manhole-chiyoda', 'manhole-yokohama'].forEach((id) => assert(tokyo.byId[id], id));
     });
     check('台北地點池：排除 100289、100291 後的數字，實物 0 筆', () => {
-        assert.equal(C.poolStats(taipei, 1).places, 43);
-        assert.equal(C.poolStats(taipei, 2).places, 66);
+        assert.equal(C.poolStats(taipei, 1).places, 49);
+        assert.equal(C.poolStats(taipei, 2).places, 72);
         assert.equal(C.poolStats(taipei, 2).items, 0);
         assert(taipei.excludedCount > 0, 'excluded pins counted');
         assert(!taipei.nodes.some((n) => n.storyId === '100289' || n.storyId === '100291'));
@@ -121,6 +122,8 @@ function poolChecks() {
         assert.deepEqual(DATA.exclusions.stories.map((s) => s.story_id).sort(), ['100289', '100291']);
         // 新故事 100329 在台北 30 公里圈內 4 個點（解釋與清單原口徑差 4 的原因）。
         assert.equal(taipei.nodes.filter((n) => n.storyId === '100329' && n.ring === 1).length, 4);
+        // 新故事 100366 在台北 30 公里圈內 6 個點。
+        assert.equal(taipei.nodes.filter((n) => n.storyId === '100366' && n.ring === 1).length, 6);
     });
     check('只取 public 故事、同一國家、80 公里內', () => {
         const pub = new Set(DATA.staticData.stories.filter((s) => s.visibility === 'public').map((s) => String(s.story_id)));
