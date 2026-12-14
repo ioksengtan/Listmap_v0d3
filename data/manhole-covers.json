@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "batch_note": "每週一批，每批七枚；本檔為累積清單，新增一鄉鎮就在 towns 加一筆。",
+  "batch_note": "每週一批；2026-W49、2026-W50 每批日本七枚，2026-W51 起每批日本七枚加台灣三枚；本檔為累積清單，新增一鄉鎮就在 towns 加一筆。",
   "ai_disclaimer": "人工智慧生成的原創人孔蓋圖樣，非實地拍攝，不是任何真實人孔蓋的描摹，圖中沒有市徽、官方標誌或文字。",
-  "source_note": "鄉鎮中心座標取自維基資料（Wikidata）屬性 P625（座標），查閱日 2026-12-05；千代田區 Q214051、橫濱市 Q38283、京都市 Q34600、大阪市 Q35765、札幌市 Q37951、廣島市 Q34664、鹿兒島市 Q15674。2026-W50 七筆查閱日 2026-12-07：港區 Q190088、墨田區 Q235135、澀谷區 Q193638、台東區 Q232641、別府市 Q273880、長崎市 Q38234、北九州市 Q188806。對應車站取自背包客車站旅程資料（exp/jr-station-stamps-data/network.json）的站名。欲換圖時，重跑 scripts/build-manhole-images.py 後，只需更新本檔的 version 與 image 路徑。",
+  "source_note": "鄉鎮中心座標取自維基資料（Wikidata）屬性 P625（座標），查閱日 2026-12-05；千代田區 Q214051、橫濱市 Q38283、京都市 Q34600、大阪市 Q35765、札幌市 Q37951、廣島市 Q34664、鹿兒島市 Q15674。2026-W50 七筆查閱日 2026-12-07：港區 Q190088、墨田區 Q235135、澀谷區 Q193638、台東區 Q232641、別府市 Q273880、長崎市 Q38234、北九州市 Q188806。2026-W51 十筆查閱日 2026-12-14：熊本市 Q199889、仙台市 Q46747、奈良市 Q169134、金澤市 Q191130、函館市 Q26418、高山市 Q622594、白川村 Q1203744、平溪區 Q570249、魚池鄉 Q708696、鹿港鎮 Q701693。對應車站取自背包客車站旅程資料（exp/jr-station-stamps-data/network.json）的站名。欲換圖時，重跑 scripts/build-manhole-images.py 後，只需更新本檔的 version 與 image 路徑。",
   "towns": [
     {
       "slug": "chiyoda",
@@ -452,6 +452,310 @@
       "stations": [
         "西小倉"
       ]
+    },
+    {
+      "slug": "kumamoto",
+      "name_zh": "熊本市",
+      "name_en": "Kumamoto",
+      "kind": "市",
+      "prefecture": "熊本縣",
+      "country": "日本",
+      "coord": {
+        "lat": 32.803,
+        "lng": 130.707861
+      },
+      "batch": "2026-W51",
+      "finish": "rust",
+      "finish_zh": "鏽褐素面",
+      "theme_zh": "西瓜剖面與八朵山茶花",
+      "design_concept_zh": "熊本以西瓜聞名，肥後椿也是當地代表性的山茶花。我們把圓形西瓜剖面放在正中央，瓜子排成一圈，再讓八朵圓瓣山茶花像家紋一樣環繞，呈現果香與花木並存的印象。外圈是小菱形防滑紋。選鏽褐，讓果肉與花瓣沉在溫暖的鑄鐵色裡，靠浮雕凹凸分辨形狀。刻意不畫熊本城與熊本熊，也不使用銀杏葉或官方標誌。",
+      "drawn_date": "2026-12-14",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/kumamoto/kumamoto.webp",
+        "thumb": "images/manhole-covers/kumamoto/kumamoto-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、鏽褐素面，中央是一片帶一圈瓜子的圓形西瓜剖面，八朵五瓣山茶花環繞，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": [
+        "熊本"
+      ]
+    },
+    {
+      "slug": "sendai",
+      "name_zh": "仙台市",
+      "name_en": "Sendai",
+      "kind": "市",
+      "prefecture": "宮城縣",
+      "country": "日本",
+      "coord": {
+        "lat": 38.268222,
+        "lng": 140.869417
+      },
+      "batch": "2026-W51",
+      "finish": "iron-gray",
+      "finish_zh": "素面鐵灰",
+      "theme_zh": "櫸樹冠與波浪下擺的吹流紙飾",
+      "design_concept_zh": "仙台有「杜之都」之稱，櫸樹林蔭是城市印象，夏日七夕祭也掛滿吹流紙飾。我們把俯視的圓形櫸樹冠放在正中央，十個圓頂、下擺呈波浪的吹流紙飾像花瓣環繞，外形全用曲線，像水母或垂穗，其間點綴小雪晶。外圈是小菱形防滑紋。選素面鐵灰，呼應林蔭街道沉穩的金屬色。刻意不用平行直條，避免像字母或漢字，也不畫弦月頭盔或武將。",
+      "drawn_date": "2026-12-14",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/sendai/sendai.webp",
+        "thumb": "images/manhole-covers/sendai/sendai-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、素面鐵灰，中央是由上往下看的圓形櫸樹冠，十個圓頂、下擺呈波浪的吹流紙飾環繞，其間點綴小雪晶，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": [
+        "仙台"
+      ]
+    },
+    {
+      "slug": "nara",
+      "name_zh": "奈良市",
+      "name_en": "Nara",
+      "kind": "市",
+      "prefecture": "奈良縣",
+      "country": "日本",
+      "coord": {
+        "lat": 34.685,
+        "lng": 135.804778
+      },
+      "batch": "2026-W51",
+      "finish": "color",
+      "finish_zh": "彩色平塗",
+      "theme_zh": "八重櫻與放射狀鹿角",
+      "design_concept_zh": "奈良以公園裡的鹿和春天的八重櫻聞名。我們把圓形八重櫻放在正中央，八對簡化鹿角向外放射，只保留圓鈍分枝，不畫鹿的身體或臉，做成家紋般的對稱構圖；底色分成扇形色塊。外圈是小菱形防滑紋。選彩色平塗並以金屬線分隔，用苔綠、靛藍、朱紅與米色呈現古都色彩。刻意不畫寺院、大佛或鳥居，也不使用官方標誌。",
+      "drawn_date": "2026-12-14",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/nara/nara.webp",
+        "thumb": "images/manhole-covers/nara/nara-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、彩色平塗，中央是一朵八重櫻，八對簡化鹿角向外放射，底色以金屬線分成綠、藍、紅、米色扇形色塊，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "kanazawa",
+      "name_zh": "金澤市",
+      "name_en": "Kanazawa",
+      "kind": "市",
+      "prefecture": "石川縣",
+      "country": "日本",
+      "coord": {
+        "lat": 36.561056,
+        "lng": 136.6565
+      },
+      "batch": "2026-W51",
+      "finish": "rust",
+      "finish_zh": "鏽褐素面",
+      "theme_zh": "金箔方格與雪吊松樹",
+      "design_concept_zh": "金澤以金箔工藝聞名，冬天的松樹會架起傘狀防雪繩，也就是雪吊。我們把分成小方格的圓形金箔圖樣放在正中央，象徵一片片金箔，再讓一圈雪吊松樹環繞，樹冠圓潤，繩索呈扇形垂下。外圈是同向人字防滑紋。選鏽褐，讓金箔的細緻留在樸素的鑄鐵浮雕裡，不靠金色。刻意不畫兼六園石燈籠、城或藝妓，也不使用官方標誌。",
+      "drawn_date": "2026-12-14",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/kanazawa/kanazawa.webp",
+        "thumb": "images/manhole-covers/kanazawa/kanazawa-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、鏽褐素面，中央是分成小方格的圓形金箔圖樣，一圈雪吊松樹環繞，外圈為同向人字防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "hakodate",
+      "name_zh": "函館市",
+      "name_en": "Hakodate",
+      "kind": "市",
+      "prefecture": "北海道",
+      "country": "日本",
+      "coord": {
+        "lat": 41.768667,
+        "lng": 140.728917
+      },
+      "batch": "2026-W51",
+      "finish": "color",
+      "finish_zh": "彩色平塗",
+      "theme_zh": "夜港波紋與放射狀魷魚",
+      "design_concept_zh": "函館是北海道南方的港口城市，魷魚是當地代表性海產。我們把同心波紋與圓形光點組成的夜港圓章放在正中央，八隻魷魚頭朝外放射排列，外圈點綴小花，做成對稱構圖。外圈是小菱形防滑紋。選彩色平塗並以金屬線分隔，用海藍、青綠、米色與橙色呈現港灣夜色。刻意不畫五稜郭星形城郭、紅磚倉庫或山形，也不使用官方標誌。",
+      "drawn_date": "2026-12-14",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/hakodate/hakodate.webp",
+        "thumb": "images/manhole-covers/hakodate/hakodate-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、彩色平塗，中央是同心波紋與一點橙色光點的夜港圓章，八隻魷魚頭朝外放射，外側點綴小花，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "takayama",
+      "name_zh": "高山市",
+      "name_en": "Takayama",
+      "kind": "市",
+      "prefecture": "岐阜縣",
+      "country": "日本",
+      "coord": {
+        "lat": 36.146028,
+        "lng": 137.252167
+      },
+      "batch": "2026-W51",
+      "finish": "iron-gray",
+      "finish_zh": "素面鐵灰",
+      "theme_zh": "祭典太鼓與屋台車輪",
+      "design_concept_zh": "高山市以春秋兩季的高山祭聞名，屋台由大木輪推動，太鼓聲相伴。我們把圓形太鼓鼓面放在正中央，鼓緣排著一圈圓釘，八個有輻條的屋台車輪環繞，其間點綴小圓，象徵燈籠與鼓點，構成環狀對稱構圖。外圈是小菱形防滑紋。選素面鐵灰，呼應木輪鐵件與老街的沉穩色調。刻意不畫屋台建築、屋頂雕刻或人偶，也不使用官方標誌。",
+      "drawn_date": "2026-12-14",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/takayama/takayama.webp",
+        "thumb": "images/manhole-covers/takayama/takayama-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、素面鐵灰，中央是邊緣有一圈圓釘的太鼓鼓面，八個有輻條的屋台車輪環繞，其間點綴小圓，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "shirakawa",
+      "name_zh": "白川村",
+      "name_en": "Shirakawa",
+      "kind": "村",
+      "prefecture": "岐阜縣",
+      "country": "日本",
+      "coord": {
+        "lat": 36.270944,
+        "lng": 136.898556
+      },
+      "batch": "2026-W51",
+      "finish": "rust",
+      "finish_zh": "鏽褐素面",
+      "theme_zh": "地爐鐵壺與合掌造茅草屋頂",
+      "design_concept_zh": "白川村以合掌造聚落聞名，陡斜茅草屋頂像雙手合掌，地爐是家人聚集處。我們把方形地爐與鐵壺放在正中央，周圍刻出放射狀火光，再讓合掌造屋頂環繞，屋頂一律做成平頂梯形並刻出橫向茅草層，避免尖三角看起來像字母，其間點綴小雪堆。外圈是同向斜槓防滑紋。選鏽褐，呼應木造與茅草的暖色。不描特定房屋，也不使用官方標誌。",
+      "drawn_date": "2026-12-14",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/shirakawa/shirakawa.webp",
+        "thumb": "images/manhole-covers/shirakawa/shirakawa-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、鏽褐素面，中央是方形地爐與鐵壺、放射狀火光，四周是平頂梯形的合掌造茅草屋頂與小雪堆，外圈為同向斜槓防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "pingxi",
+      "name_zh": "平溪區",
+      "name_en": "Pingxi",
+      "kind": "區",
+      "prefecture": "新北市",
+      "country": "台灣",
+      "coord": {
+        "lat": 25.025797,
+        "lng": 121.739144
+      },
+      "batch": "2026-W51",
+      "finish": "color",
+      "finish_zh": "彩色平塗",
+      "theme_zh": "天燈",
+      "design_concept_zh": "平溪以元宵節放天燈聞名，天燈載著心願升空。我們把一盞大天燈放在正中央，四周一圈小天燈環繞，每盞下方有一點火光，底色以金屬線分成格狀色塊，像夜空光影。天燈表面只留橫向肋線，完全空白，因真實天燈常寫祈福文字，這裡一律不寫。外圈是小菱形防滑紋。選彩色平塗，用橙、朱紅、金黃與青綠呈現暖光。不使用官方標誌。",
+      "drawn_date": "2026-12-14",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/pingxi/pingxi.webp",
+        "thumb": "images/manhole-covers/pingxi/pingxi-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、彩色平塗，中央是一盞空白大天燈，十二盞空白小天燈環繞，每盞下方有一點火光，底色以金屬線分成橙、紅、黃、青格狀色塊，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "yuchi",
+      "name_zh": "魚池鄉",
+      "name_en": "Yuchi",
+      "kind": "鄉",
+      "prefecture": "南投縣",
+      "country": "台灣",
+      "coord": {
+        "lat": 23.883333,
+        "lng": 120.916667
+      },
+      "batch": "2026-W51",
+      "finish": "iron-gray",
+      "finish_zh": "素面鐵灰",
+      "theme_zh": "日月潭波紋、日月圓盤與茶葉",
+      "design_concept_zh": "魚池鄉擁有日月潭，湖中有拉魯島，山坡也產紅茶。我們把同心波紋湖面與中央小島放在正中央，左右一對完整圓盤，象徵日與月，刻意不用月牙，避免看起來像字母；外圈八片茶葉向外放射，再點綴小圓丘象徵環湖群山。外圈是同向斜槓防滑紋。選素面鐵灰，讓波紋與茶葉浮雕更清楚。不畫廟宇、遊船或纜車，也不使用官方標誌。",
+      "drawn_date": "2026-12-14",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/yuchi/yuchi.webp",
+        "thumb": "images/manhole-covers/yuchi/yuchi-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、素面鐵灰，中央是同心波紋的湖面與小島，左右一對完整圓盤，八片茶葉向外放射，外圈為同向斜槓防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "lugang",
+      "name_zh": "鹿港鎮",
+      "name_en": "Lukang",
+      "kind": "鎮",
+      "prefecture": "彰化縣",
+      "country": "台灣",
+      "coord": {
+        "lat": 24.08333,
+        "lng": 120.45
+      },
+      "batch": "2026-W51",
+      "finish": "rust",
+      "finish_zh": "鏽褐素面",
+      "theme_zh": "磚雕花窗、牛舌餅與小蝦",
+      "design_concept_zh": "鹿港是彰化老鎮，傳統建築常見細緻的磚雕花窗，牛舌餅是知名伴手禮。我們把圓形鏤空花窗放在正中央，窗內是對稱圓弧花紋，再讓邊緣帶繩紋的橢圓牛舌餅像花瓣一樣向外放射，其間點綴彎曲小蝦，構成家紋般的構圖。外圈是小菱形防滑紋。選鏽褐，呼應紅磚與烘烤點心的暖褐色。刻意不畫廟宇、神像或龍柱，也不使用官方標誌。",
+      "drawn_date": "2026-12-14",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/lugang/lugang.webp",
+        "thumb": "images/manhole-covers/lugang/lugang-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、鏽褐素面，中央是圓形鏤空花窗，橢圓形牛舌餅像花瓣一樣向外放射，其間點綴彎曲小蝦，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
     }
   ]
 }

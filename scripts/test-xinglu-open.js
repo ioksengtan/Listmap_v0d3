@@ -23,6 +23,29 @@ const tokyo = C.buildWorld('tokyo', DATA);
 const taipei = C.buildWorld('taipei', DATA);
 const WORLDS = { tokyo, taipei };
 
+// 依資料計算某區某一圈內的實物（車站戳章與人孔蓋）編號，不寫死筆數；每週加人孔蓋或戳章時測試不必再改數字。
+// 中心點、圈半徑、距離與國家判定都沿用遊戲程式匯出的常數與函式（C.REGIONS、C.RINGS_KM、C.distanceKm、C.countryOf），
+// 篩選條件與遊戲程式建立實物節點的規則相同：座標有效、編號是小寫英數與連字號、在圈內、屬同一國家。
+function dataItems(regionId, ring) {
+    const region = C.REGIONS[regionId];
+    const maxKm = C.RINGS_KM[ring - 1];
+    const coord = (v) => { const t = String(v == null ? '' : v).trim(); if (!t) return null; const n = Number(t); return isFinite(n) ? n : null; };
+    const out = [];
+    const add = (kind, row) => {
+        const c = row.coord || {};
+        const lat = coord(c.lat), lng = coord(c.lng);
+        if (lat === null || lng === null || !/^[a-z0-9-]+$/.test(String(row.slug || ''))) return;
+        const km = C.distanceKm(region.center, { lat: lat, lng: lng });
+        if (km > maxKm || C.countryOf(lat, lng, DATA.boundaries) !== region.country) return;
+        out.push({ id: kind + '-' + row.slug, kind: kind });
+    };
+    ((DATA.stamps && DATA.stamps.stations) || []).forEach((row) => add('stamp', row));
+    ((DATA.manholes && DATA.manholes.towns) || []).forEach((row) => add('manhole', row));
+    return out;
+}
+// 解鎖下一圈的實物需求：min(實物數 × 0.5 無條件進位, 上限)，比例與上限取自遊戲程式。
+const itemNeed = (n) => Math.min(Math.ceil(n * C.UNLOCK_ITEM_RATIO), C.UNLOCK_ITEM_CAP);
+
 // 車站戳章遊戲（背包客車站旅程）的四個鍵與第 1 版的鍵：本遊戲絕不可讀、寫、刪或列舉。
 const FORBIDDEN_KEYS = ['listmap-jr-stamps-game-v1', 'listmap-jr-stamps-book-v1', 'listmap-jr-stamps-test-game-v1', 'listmap-jr-stamps-test-book-v1'];
 const V1_KEY = 'listmap-exp-xinglu-v1';
@@ -95,25 +118,34 @@ function poolChecks() {
     //   3. 人孔蓋收集加入第二批（2026-W50）七枚：東京 30 公里圈內多了港區、墨田區、澀谷區、台東區 4 枚人孔蓋，
     //      實物從 8 筆變成 12 筆（戳章 6、人孔蓋 6）；地點數不變。別府市、長崎市、北九州市不在東京或台北的圈內。
     //   4. 新的公開故事 100366「北投半日」（每週寫作 2026-12-14）在台北 30 公里圈內有 6 個釘點：台北 43→49、66→72。
+    //   5. 人孔蓋收集加入 2026-W51 十枚（日本七枚、台灣三枚）：台北 30 公里圈內多了平溪區 1 枚人孔蓋（約 24.7 公里），
+    //      台北實物從 0 筆變成 1 筆（人孔蓋 1）；地點數不變。魚池鄉、鹿港鎮不在台北 80 公里內；日本七枚都不在東京 80 公里內，東京數字不變。
+    //   6. 行旅闖關 PM 決定台灣人孔蓋照常進行旅闖關：實物筆數、實物清單與解鎖需求改成依資料計算（dataItems），
+    //      不再寫死東京或台北的實物數字；地點數仍照上面的寫法維護。
     // 資料再變時，請照這個寫法更新數字並寫明原因。
     check('東京地點池', () => {
         assert.equal(C.poolStats(tokyo, 1).places, 34);
         assert.equal(C.poolStats(tokyo, 2).places, 59);
-        assert.equal(C.poolStats(tokyo, 1).items, 12);
-        assert.equal(C.poolStats(tokyo, 2).items, 12);
-        assert.equal(C.poolStats(tokyo, 2).stamps, 6);
-        assert.equal(C.poolStats(tokyo, 2).manholes, 6);
+        // 實物筆數、戳章數、人孔蓋數與清單都依資料計算。
+        const want1 = dataItems('tokyo', 1), want2 = dataItems('tokyo', 2);
+        assert.equal(C.poolStats(tokyo, 1).items, want1.length);
+        assert.equal(C.poolStats(tokyo, 2).items, want2.length);
+        assert.equal(C.poolStats(tokyo, 2).stamps, want2.filter((it) => it.kind === 'stamp').length);
+        assert.equal(C.poolStats(tokyo, 2).manholes, want2.filter((it) => it.kind === 'manhole').length);
         const items = tokyo.nodes.filter(C.isItem).map((n) => n.id).sort();
-        assert.deepEqual(items, ['manhole-chiyoda', 'manhole-minato', 'manhole-shibuya', 'manhole-sumida', 'manhole-taito',
-            'manhole-yokohama', 'stamp-hamamatsucho', 'stamp-harajuku', 'stamp-kinshicho',
-            'stamp-tokyo', 'stamp-ueno', 'stamp-yokohama']);
+        assert.deepEqual(items, want2.map((it) => it.id).sort());
         // 清單原本的 4 筆仍在。
         ['stamp-ueno', 'stamp-tokyo', 'manhole-chiyoda', 'manhole-yokohama'].forEach((id) => assert(tokyo.byId[id], id));
     });
-    check('台北地點池：排除 100289、100291 後的數字，實物 0 筆', () => {
+    check('台北地點池：排除 100289、100291 後的數字，實物筆數依資料計算', () => {
         assert.equal(C.poolStats(taipei, 1).places, 49);
         assert.equal(C.poolStats(taipei, 2).places, 72);
-        assert.equal(C.poolStats(taipei, 2).items, 0);
+        // 實物筆數與清單依資料計算（不寫死台北實物筆數）。
+        const want1 = dataItems('taipei', 1), want2 = dataItems('taipei', 2);
+        assert.equal(C.poolStats(taipei, 1).items, want1.length);
+        assert.equal(C.poolStats(taipei, 2).items, want2.length);
+        assert.equal(C.poolStats(taipei, 2).manholes, want2.filter((it) => it.kind === 'manhole').length);
+        assert.deepEqual(taipei.nodes.filter(C.isItem).map((n) => n.id).sort(), want2.map((it) => it.id).sort());
         assert(taipei.excludedCount > 0, 'excluded pins counted');
         assert(!taipei.nodes.some((n) => n.storyId === '100289' || n.storyId === '100291'));
         const noExclusion = C.buildWorld('taipei', Object.assign({}, DATA, { exclusions: { stories: [] } }));
@@ -397,15 +429,17 @@ function unlockChecksFn() {
         // 委託與實物都達一半（無條件進位）才解鎖。
         const prog = () => C.ringProgress(p.s, tokyo, 1);
         p.s.quests.filter((q) => q.ring === 1).forEach((q) => q.targets.forEach((t) => p.visit(t)));
-        assert.equal(p.s.unlocked, 1, 'quests alone do not unlock while items < half');
-        // 東京第一圈實物 12 筆（戳章 6、人孔蓋 6，見上方地點池說明），一半是 6 筆。
-        assert.equal(prog().itemsTotal, 12);
+        // 東京第一圈實物筆數依資料計算，需求是 min(實物數一半無條件進位, 6)。
         const items = tokyo.nodes.filter((n) => C.isItem(n) && n.ring === 1).map((n) => n.id);
-        items.slice(0, 5).forEach((id) => p.visit(id));
-        assert.equal(p.s.unlocked, 1, '5 of 12 items is below half');
+        assert.equal(prog().itemsTotal, dataItems('tokyo', 1).length);
+        const need = itemNeed(items.length);
+        assert(need > 0, 'Tokyo ring 1 has items');
+        assert.equal(p.s.unlocked, 1, 'quests alone do not unlock while items < need');
+        items.slice(0, need - 1).forEach((id) => p.visit(id));
+        assert.equal(p.s.unlocked, 1, (need - 1) + ' of ' + items.length + ' items is below need ' + need);
         assert.equal(C.canUnlockNext(p.s, tokyo), false);
-        p.visit(items[5]);
-        assert.equal(p.s.unlocked, 2, '6 of 12 items plus quests unlocks');
+        p.visit(items[need - 1]);
+        assert.equal(p.s.unlocked, 2, need + ' of ' + items.length + ' items plus quests unlocks');
         assert(p.s.lastResult.rewards.some((r) => r.kind === 'unlock' && r.km === 80));
         assert(p.s.quests.some((q) => q.ring === 2), 'ring 2 quests assigned');
         assert(C.visibleIds(toMap(p.s), tokyo).some((id) => ring2.includes(id)), 'ring 2 visible after unlock');
@@ -420,14 +454,28 @@ function unlockChecksFn() {
         // 委託維持一半、不設上限。
         assert.equal(C.unlockQuestNeed(3), 2);
         assert.equal(C.unlockQuestNeed(20), 10);
-        // 東京開局：還差 6 件實物；台北沒有實物，不算實物缺口。
-        const t0 = C.unlockShortfall(C.newGame(tokyo, 1), tokyo);
-        assert.equal(t0.itemNeed, 6);
-        assert.equal(t0.itemsLeft, 6);
-        assert.equal(t0.nextKm, 80);
-        const p0 = C.unlockShortfall(C.newGame(taipei, 1), taipei);
-        assert.equal(p0.itemNeed, 0);
-        assert.equal(p0.itemsLeft, 0);
+        // 開局缺口依資料計算：30 公里內實物數 n 的 min(ceil(n×0.5), 6)。東京與台北同一寫法。
+        [['tokyo', tokyo], ['taipei', taipei]].forEach(([rid, w]) => {
+            const n = dataItems(rid, 1).length;
+            const s0 = C.unlockShortfall(C.newGame(w, 1), w);
+            assert.equal(s0.itemNeed, itemNeed(n), rid + ' itemNeed from data n=' + n);
+            assert.equal(s0.itemsLeft, itemNeed(n), rid + ' itemsLeft from data n=' + n);
+        });
+        assert.equal(C.unlockShortfall(C.newGame(tokyo, 1), tokyo).nextKm, 80);
+    });
+    check('台北 30 公里內有實物時：收集冊有該筆，找齊第一圈實物與所需委託後能解鎖 80 公里圈', () => {
+        const ids = dataItems('taipei', 1).map((it) => it.id);
+        if (ids.length === 0) return; // 台北沒有實物時不適用
+        const p = playRegion(taipei, 3);
+        assert.equal(p.s.unlocked, 1);
+        ids.forEach((id) => assert(taipei.byId[id] && C.isItem(taipei.byId[id]), 'taipei item ' + id));
+        ids.forEach((id) => p.visit(id));
+        ids.forEach((id) => assert(C.albumHas(p.album, id), 'Taipei album has ' + id));
+        assert(p.album.items.filter((it) => it.region === 'taipei').length >= ids.length, 'album records Taipei items');
+        // 找齊實物後再完成所需委託，解鎖第二圈。
+        const q1 = p.s.quests.filter((q) => q.ring === 1);
+        q1.slice(0, C.unlockQuestNeed(q1.length)).forEach((q) => q.targets.forEach((t) => p.visit(t)));
+        assert.equal(p.s.unlocked, 2, 'Taipei unlocks after collecting all ring 1 items and needed quests');
     });
     check('解鎖實物需求套用上限 6、破關不套用：實物 20 筆時找到 6 筆即可解鎖，破關仍要全部', () => {
         // 把東京第一圈擴成 20 筆實物（複製既有實物節點），驗證上限與破關條件。
@@ -480,7 +528,7 @@ function unlockChecksFn() {
             }
         });
     });
-    check('破關：第二圈委託達門檻且本區實物全找到；台北沒有實物也能破關', () => {
+    check('破關：第二圈委託達門檻且本區實物全找到；台北不論有沒有實物都能破關', () => {
         ['tokyo', 'taipei'].forEach((rid) => {
             const w = WORLDS[rid];
             const p = playRegion(w, 61);
@@ -496,7 +544,7 @@ function unlockChecksFn() {
             assert.equal(sum.itemsFound, sum.itemsTotal);
             assert(p.album.aux.clears.some((c) => c.region === rid));
         });
-        assert.equal(C.ringProgress(C.newGame(taipei, 1), taipei, 1).itemsTotal, 0);
+        assert.equal(C.ringProgress(C.newGame(taipei, 1), taipei, 1).itemsTotal, dataItems('taipei', 1).length);
     });
 }
 
@@ -790,8 +838,9 @@ async function browserChecks() {
         await api(page, () => window.__xingluOpen.newGame('tokyo', 7));
         const st0 = await api(page, () => window.__xingluOpen.getState());
         assert.equal(st0.phase, 'card');
-        // 狀態列寫出解鎖下一圈還差幾件實物（東京 12 筆，上限後需求 6 件）。
-        assert((await page.locator('#xo-status').innerText()).includes('解鎖 80 公里圈：還差實物 6 件'));
+        // 狀態列寫出解鎖下一圈還差幾件實物（依資料計算東京第一圈實物數，上限後的需求）。
+        const tokyoRing1 = dataItems('tokyo', 1).length, tokyoAll = dataItems('tokyo', 2).length;
+        assert((await page.locator('#xo-status').innerText()).includes('解鎖 80 公里圈：還差實物 ' + itemNeed(tokyoRing1) + ' 件'));
         // 390 寬狀態列不截斷：實物與委託的數字都完整看得到，沒有橫向捲動，也不蓋到地圖右側按鈕。
         {
             const bar = await api(page, () => {
@@ -809,7 +858,7 @@ async function browserChecks() {
                     clientW: document.documentElement.clientWidth,
                 };
             });
-            ['實物 0／12 件', '委託 0／3 篇', '還差實物 6 件', '委託 2 篇'].forEach((t) => assert(bar.text.includes(t), 'status bar shows ' + t + ': ' + bar.text));
+            ['實物 0／' + tokyoAll + ' 件', '委託 0／3 篇', '還差實物 ' + itemNeed(tokyoRing1) + ' 件', '委託 2 篇'].forEach((t) => assert(bar.text.includes(t), 'status bar shows ' + t + ': ' + bar.text));
             assert.equal(bar.progCount, 2, 'progress and shortfall lines');
             assert.deepEqual(bar.clipped, [], 'status bar segments not clipped');
             assert.deepEqual(bar.overlap, [], 'status bar does not cover map tools');
@@ -896,9 +945,11 @@ async function browserChecks() {
         await page.click('[data-act="album"]');
         assert.equal(await api(page, () => window.__xingluOpen.overlay()), 'xo-album');
         assert.equal(await page.locator('#xo-album [data-item="stamp-ueno"]').count(), 1);
-        // 東京實物 12 筆、一頁九格：第一頁是上野戳章 1 格＋其他 8 格空框，另有第二頁。
-        assert.equal(await page.locator('#xo-album [data-empty]').count(), 8, 'other Tokyo items on page 1 are empty frames');
-        assert.equal(await page.getAttribute('#xo-album .xo-pager', 'data-pages'), '2', 'Tokyo album has two pages for 12 items');
+        // 東京實物筆數依資料計算、一頁九格：第一頁是上野戳章 1 格＋其他空框，超過九筆另有下一頁。
+        const tokyoPages = Math.ceil(tokyoAll / C.ALBUM_PAGE_SIZE);
+        assert.equal(await page.locator('#xo-album [data-empty]').count(), Math.min(tokyoAll, C.ALBUM_PAGE_SIZE) - 1, 'other Tokyo items on page 1 are empty frames');
+        if (tokyoPages > 1) assert.equal(await page.getAttribute('#xo-album .xo-pager', 'data-pages'), String(tokyoPages), 'Tokyo album pages for ' + tokyoAll + ' items');
+        else assert.equal(await page.locator('#xo-album .xo-pager').count(), 0, 'no pager when Tokyo items fit one page');
         assert.equal(await page.locator('#xo-album [data-empty] img[src*="/images/"], #xo-album .xo-legend img[src*="/images/"]').count(), 0, 'uncollected items show no picture');
         const albumText = await page.locator('#xo-album').innerText();
         assert(albumText.includes('不是官方遊戲，與日本旅客鐵道各公司無關。') && albumText.includes('戳章為 Listmap 原創圖稿。'));
@@ -971,20 +1022,36 @@ async function browserChecks() {
         assert((await page.locator('#xo-result').innerText()).includes('破關'));
         await noSideScroll(page, 'finished');
 
-        // 8. 台北：地圖與空的收集冊（有說明，不是壞掉，也不誤用東京的實物）。
+        // 8. 台北：地圖與收集冊。實物筆數依資料計算：沒有實物時是空收集冊（有說明，不是壞掉）；
+        //    有實物時收集冊列出該區每一筆（未收集是空框）。兩者都不誤用東京的實物。
         await api(page, () => window.__xingluOpen.newGame('taipei', 3));
         assert.equal(await api(page, () => window.__xingluOpen.getState().region), 'taipei');
-        assert((await page.locator('#xo-status').innerText()).includes('實物 0 筆'));
-        assert(!(await page.locator('#xo-status').innerText()).includes('還差實物'), 'taipei has no item shortfall');
+        const tpeRing1 = dataItems('taipei', 1), tpeAll = dataItems('taipei', 2);
+        const tpeStatus = await page.locator('#xo-status').innerText();
+        if (tpeAll.length === 0) {
+            assert(tpeStatus.includes('實物 0 筆'));
+            assert(!tpeStatus.includes('還差實物'), 'taipei has no item shortfall');
+        } else {
+            assert(tpeStatus.includes('實物 0／' + tpeAll.length + ' 件'), 'taipei status items: ' + tpeStatus);
+            if (itemNeed(tpeRing1.length) > 0) assert(tpeStatus.includes('還差實物 ' + itemNeed(tpeRing1.length) + ' 件'), 'taipei shortfall from data: ' + tpeStatus);
+        }
         await page.click('#xo-btn-album');
         assert.equal(await page.getAttribute('#xo-album .xo-page', 'data-album'), 'taipei-items');
-        const note = await page.locator('#xo-empty-note').innerText();
-        assert(note.includes('不是讀取失敗') && note.includes('不會自己編造'));
-        assert.equal(await page.locator('#xo-album .xo-slot').count(), 9);
-        assert.equal(await page.locator('#xo-album [data-item], #xo-album [data-empty]').count(), 0);
+        if (tpeAll.length === 0) {
+            const note = await page.locator('#xo-empty-note').innerText();
+            assert(note.includes('不是讀取失敗') && note.includes('不會自己編造'));
+            assert.equal(await page.locator('#xo-album .xo-slot').count(), 9);
+            assert.equal(await page.locator('#xo-album [data-item], #xo-album [data-empty]').count(), 0);
+        } else {
+            assert.equal(await page.locator('#xo-album #xo-empty-note').count(), 0, 'Taipei album with items is not the empty note');
+            for (const it of tpeAll) {
+                assert.equal(await page.locator('#xo-album [data-empty="' + it.id + '"], #xo-album [data-item="' + it.id + '"]').count(), 1, 'Taipei album lists ' + it.id);
+            }
+            assert.equal(await page.locator('#xo-album [data-item], #xo-album [data-empty]').count(), Math.min(tpeAll.length, C.ALBUM_PAGE_SIZE), 'Taipei album lists only its own items');
+        }
         const tpeAlbum = await page.locator('#xo-album-body').innerText();
         ['上野', '千代田', '橫濱', '原宿'].forEach((w) => assert(!tpeAlbum.includes(w), 'no Tokyo item in Taipei album: ' + w));
-        assert.equal(await page.locator('#xo-album .xo-pager').count(), 0, 'no pager when empty');
+        if (tpeAll.length <= C.ALBUM_PAGE_SIZE) assert.equal(await page.locator('#xo-album .xo-pager').count(), 0, 'no pager when items fit one page');
         await noSideScroll(page, 'taipei album');
         await page.click('#xo-album .xo-close');
 
@@ -1014,20 +1081,24 @@ async function browserChecks() {
         const pp = await pctx.newPage();
         const perrors = watchErrors(pp);
         await ready(pp, base + '?region=taipei&seed=5');
-        assert.equal(await api(pp, () => window.__xingluOpen.stats('taipei', 2).items), 11);
+        // 11 筆測試用人孔蓋，加上資料裡原本就在台北 80 公里內的實物。
+        const pFake = 11, pTotal = pFake + dataItems('taipei', 2).length, pSize = C.ALBUM_PAGE_SIZE;
+        const pPages = Math.ceil(pTotal / pSize);
+        assert.equal(await api(pp, () => window.__xingluOpen.stats('taipei', 2).items), pTotal);
         await api(pp, () => window.__xingluOpen.openAlbum('taipei', 'items'));
         assert.equal(await pp.locator('#xo-album .xo-slot').count(), 9);
         assert.equal(await pp.locator('#xo-album .xo-slot[data-empty]').count(), 9);
-        assert.equal(await pp.getAttribute('#xo-album .xo-pager', 'data-pages'), '2');
-        assert((await pp.locator('#xo-album .xo-pager').innerText()).includes('第 1／2 頁'));
+        assert.equal(await pp.getAttribute('#xo-album .xo-pager', 'data-pages'), String(pPages));
+        assert((await pp.locator('#xo-album .xo-pager').innerText()).includes('第 1／' + pPages + ' 頁'));
         assert(await pp.locator('#xo-album [data-album-page="prev"]').isDisabled());
         assert.equal(await pp.locator('#xo-empty-note').count(), 0, 'no empty note when items exist');
         await noSideScroll(pp, 'taipei album page 1');
-        await pp.click('#xo-album [data-album-page="next"]');
-        assert.equal(await api(pp, () => window.__xingluOpen.albumPage()), 1);
-        assert.equal(await pp.locator('#xo-album .xo-slot[data-empty]').count(), 2);
-        assert.equal(await pp.locator('#xo-album .xo-slot.is-blank').count(), 7);
-        assert((await pp.locator('#xo-album .xo-pager').innerText()).includes('第 2／2 頁'));
+        for (let k = 1; k < pPages; k += 1) await pp.click('#xo-album [data-album-page="next"]');
+        assert.equal(await api(pp, () => window.__xingluOpen.albumPage()), pPages - 1);
+        const pLast = pTotal - pSize * (pPages - 1);
+        assert.equal(await pp.locator('#xo-album .xo-slot[data-empty]').count(), pLast);
+        assert.equal(await pp.locator('#xo-album .xo-slot.is-blank').count(), pSize - pLast);
+        assert((await pp.locator('#xo-album .xo-pager').innerText()).includes('第 ' + pPages + '／' + pPages + ' 頁'));
         assert(await pp.locator('#xo-album [data-album-page="next"]').isDisabled());
         await pp.click('#xo-album [data-album-page="prev"]');
         assert.equal(await pp.locator('#xo-album .xo-slot[data-empty]').count(), 9);

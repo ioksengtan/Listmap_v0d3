@@ -52,6 +52,16 @@ COVERS = [
     ("beppu",     "beppu-rust.jpg",          "鏽褐素面", "2026-12-07", "v1"),
     ("nagasaki",  "nagasaki-iron-gray.jpg",  "素面鐵灰", "2026-12-07", "v1"),
     ("kitakyushu", "kitakyushu-color.jpg",   "彩色平塗", "2026-12-07", "v1"),
+    ("kumamoto",  "kumamoto-rust.jpg",       "鏽褐素面", "2026-12-14", "v1"),
+    ("sendai",    "sendai-iron-gray.jpg",    "素面鐵灰", "2026-12-14", "v1"),
+    ("nara",      "nara-color.jpg",          "彩色平塗", "2026-12-14", "v1"),
+    ("kanazawa",  "kanazawa-rust.jpg",       "鏽褐素面", "2026-12-14", "v1"),
+    ("hakodate",  "hakodate-color.jpg",      "彩色平塗", "2026-12-14", "v1"),
+    ("takayama",  "takayama-iron-gray.jpg",  "素面鐵灰", "2026-12-14", "v1"),
+    ("shirakawa", "shirakawa-rust.jpg",      "鏽褐素面", "2026-12-14", "v1"),
+    ("pingxi",    "pingxi-color.jpg",        "彩色平塗", "2026-12-14", "v1"),
+    ("yuchi",     "yuchi-iron-gray.jpg",     "素面鐵灰", "2026-12-14", "v1"),
+    ("lugang",    "lugang-rust.jpg",         "鏽褐素面", "2026-12-14", "v1"),
 ]
 
 
