@@ -94,6 +94,8 @@ function poolChecks() {
     //   2. 新的公開故事 100329「大稻埕沿時間」（提交 3b823ec）在台北 30 公里圈內有 4 個釘點：台北 39→43、62→66。
     //   3. 人孔蓋收集加入第二批（2026-W50）七枚：東京 30 公里圈內多了港區、墨田區、澀谷區、台東區 4 枚人孔蓋，
     //      實物從 8 筆變成 12 筆（戳章 6、人孔蓋 6）；地點數不變。別府市、長崎市、北九州市不在東京或台北的圈內。
+    //   4. 人孔蓋收集加入 2026-W51 十枚（日本七枚、台灣三枚）：台北 30 公里圈內多了平溪區 1 枚人孔蓋（約 24.7 公里），
+    //      台北實物從 0 筆變成 1 筆（人孔蓋 1）；地點數不變。魚池鄉、鹿港鎮不在台北 80 公里內；日本七枚都不在東京 80 公里內，東京數字不變。
     // 資料再變時，請照這個寫法更新數字並寫明原因。
     check('東京地點池', () => {
         assert.equal(C.poolStats(tokyo, 1).places, 34);
@@ -109,10 +111,13 @@ function poolChecks() {
         // 清單原本的 4 筆仍在。
         ['stamp-ueno', 'stamp-tokyo', 'manhole-chiyoda', 'manhole-yokohama'].forEach((id) => assert(tokyo.byId[id], id));
     });
-    check('台北地點池：排除 100289、100291 後的數字，實物 0 筆', () => {
+    check('台北地點池：排除 100289、100291 後的數字，實物 1 筆（平溪區人孔蓋）', () => {
         assert.equal(C.poolStats(taipei, 1).places, 43);
         assert.equal(C.poolStats(taipei, 2).places, 66);
-        assert.equal(C.poolStats(taipei, 2).items, 0);
+        assert.equal(C.poolStats(taipei, 1).items, 1);
+        assert.equal(C.poolStats(taipei, 2).items, 1);
+        assert.equal(C.poolStats(taipei, 2).manholes, 1);
+        assert.deepEqual(taipei.nodes.filter(C.isItem).map((n) => n.id), ['manhole-pingxi']);
         assert(taipei.excludedCount > 0, 'excluded pins counted');
         assert(!taipei.nodes.some((n) => n.storyId === '100289' || n.storyId === '100291'));
         const noExclusion = C.buildWorld('taipei', Object.assign({}, DATA, { exclusions: { stories: [] } }));
