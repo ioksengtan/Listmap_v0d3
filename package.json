@@ -1,7 +1,7 @@
 {
   "name": "listmap_v0d3",
   "version": "1.0.0",
-  "description": "test",
+  "description": "Listmap — 用地圖說故事的個人旅行筆記：多點路線故事、每日全球五大事、數位地球儀與地圖遊戲，發布於 GitHub Pages。",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
@@ -16,7 +16,9 @@
     "test:story-timeline": "node scripts/test-story-timeline.js",
     "daily-five:validate": "node scripts/daily-five.js validate",
     "daily-five:index": "node scripts/daily-five.js index",
-    "test": "node scripts/check-unique-ids.js && node scripts/test-static-data.js && node scripts/test-area-energy.js && node scripts/test-public-data.js && node scripts/test-no-real-name.js && node scripts/test-contributor.js && node scripts/test-scrolly-map.js && node scripts/test-landmark-popup.js && node scripts/test-route-game.js && node scripts/test-timeline-map.js && node scripts/test-story-timeline.js && node scripts/test-jr-station-stamps.js && node scripts/test-daily-five.js && node scripts/test-collection-layout.js && node scripts/test-xinglu-open.js"
+    "test": "node scripts/check-unique-ids.js && node scripts/test-static-data.js && node scripts/test-area-energy.js && node scripts/test-public-data.js && node scripts/test-no-real-name.js && node scripts/test-contributor.js && node scripts/test-scrolly-map.js && node scripts/test-landmark-popup.js && node scripts/test-route-game.js && node scripts/test-timeline-map.js && node scripts/test-story-timeline.js && node scripts/test-jr-station-stamps.js && node scripts/test-daily-five.js && node scripts/test-collection-layout.js && node scripts/test-xinglu-open.js",
+    "compile:sitemap": "node -e \"const {compileSitemap}=require('./scripts/compile-sitemap'); const {buildStaticPayload}=require('./scripts/csv-data'); console.log(compileSitemap(buildStaticPayload().stories));\"",
+    "compile:og-images": "node scripts/compile-og-images.js"
   },
   "author": "",
   "license": "ISC",
@@ -28,5 +30,8 @@
   },
   "devDependencies": {
     "playwright-core": "1.65.1"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
