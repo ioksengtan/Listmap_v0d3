@@ -1879,10 +1879,10 @@ shareable.forEach(function (story) {
   assert(page.indexOf('https://ioksengtan.github.io/Listmap_v0d3/stories/' + story.story_id + '.html') !== -1,
     story.story_id + ' canonical / og:url');
   // 暫時允許：故事 100346、100373 的封面因圖片推送限制尚未存入本倉庫，
-  // 先外連 upload.wikimedia.org；待封面存入倉庫後移除此例外（只限這兩個編號、只限這個網域）。
+  // 先外連 upload.wikimedia.org 或 thumb.wikimedia.org；待封面存入倉庫後移除此例外（只限這兩個編號、只限這兩個網域）。
   const tempExternalOgAllowIds = ['100346', '100373'];
   const tempExternalOgAllowed = tempExternalOgAllowIds.indexOf(story.story_id) !== -1
-    && /property="og:image" content="https:\/\/upload\.wikimedia\.org\//.test(page);
+    && /property="og:image" content="https:\/\/(?:upload|thumb)\.wikimedia\.org\//.test(page);
   assert(page.indexOf('https://ioksengtan.github.io/Listmap_v0d3/img/og-default.png') !== -1
     || /property="og:image" content="https:\/\/ioksengtan\.github\.io\/Listmap_v0d3\//.test(page)
     || tempExternalOgAllowed,
