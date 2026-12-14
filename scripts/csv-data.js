@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { parse } = require('csv-parse/sync');
-const { resolveAuthor } = require('./site-config');
+const { resolveAuthor, homepageCoverExclude } = require('./site-config');
 
 const ROOT = path.join(__dirname, '..');
 
@@ -159,8 +159,38 @@ function isPublicRow(row) {
   return !row.visibility || row.visibility === 'public';
 }
 
+const HOMEPAGE_COVER_NAME = /^cover-[a-z0-9-]+\.jpg$/;
+
+/**
+ * Cover path the homepage may show for a story, or '' for the no-image card.
+ * All rules must hold: public, own folder, cover-*.jpg name, file exists,
+ * exact CREDITS.md table row, and not on the exclude list.
+ */
+function homepageCover(story, options) {
+  const opts = options || {};
+  const exclude = opts.exclude || homepageCoverExclude();
+  const root = opts.root || ROOT;
+  const id = String((story && story.story_id) || '');
+  if (!id || story.visibility !== 'public') return '';
+  if (exclude.map(String).includes(id)) return '';
+  const thumbnail = String(story.thumbnail || '');
+  const prefix = 'images/stories/' + id + '/';
+  if (!thumbnail.startsWith(prefix)) return '';
+  const name = thumbnail.slice(prefix.length);
+  if (!HOMEPAGE_COVER_NAME.test(name)) return '';
+  if (!fs.existsSync(path.join(root, thumbnail))) return '';
+  const creditsFile = path.join(root, 'images', 'stories', id, 'CREDITS.md');
+  if (!fs.existsSync(creditsFile)) return '';
+  const credited = fs.readFileSync(creditsFile, 'utf8')
+    .split(/\r?\n/)
+    .some(line => line.startsWith('| ' + name + ' |'));
+  return credited ? thumbnail : '';
+}
+
 function buildStaticPayload() {
-  const stories = readStories().filter(isPublicRow);
+  const stories = readStories().filter(isPublicRow).map(story => Object.assign({}, story, {
+    homepage_cover: homepageCover(story),
+  }));
   const publicStoryIds = new Set(stories.map(story => story.story_id));
   const landmarks = readLandmarks()
     .filter(landmark => publicStoryIds.has(landmark.story_id))
@@ -189,6 +219,7 @@ module.exports = {
   ALLOWED_STORY_TAGS,
   normalizeStoryTags,
   isPublicRow,
+  homepageCover,
   readCsv,
   readCsvFile,
   readStories,
