@@ -1,0 +1,186 @@
+{
+  "date": "2026-12-15",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-15-1",
+      "category": "diplomacy",
+      "title": "二十國集團峰會在佛羅里達州多拉爾開幕，美中領袖就關稅與貿易各表立場",
+      "summary": "美國主辦的二十國集團峰會當地時間 14 日在川普旗下的佛羅里達州多拉爾高爾夫度假村開議，川普致詞時把美國經濟實力歸功於「關稅和其它事項」，中國國家主席習近平隨後發言說，解決貿易失衡應靠擴大合作，而不是限制貿易。據中央通訊社綜合法新社、路透社報導，俄羅斯總統普丁以視訊發言，否認俄軍入侵烏克蘭，說願尋求和平，但須先確認烏克蘭領導層的合法性，烏克蘭外交部長則批評這是謊言。據美聯社，多位歐洲領袖對普丁的說法表示難以置信，峰會預定 15 日結束。",
+      "place": {
+        "name": "美國佛羅里達州多拉爾的川普國家多拉爾邁阿密度假村（峰會會場）",
+        "lat": 25.8131,
+        "lng": -80.3386,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-14",
+      "eventDateNote": "美國東部當地時間 12 月 14 日（台北時間 14 日深夜至 15 日清晨）；峰會當地時間 15 日續會；資訊截至台北時間 2026-12-15 07:42",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612150009.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "美聯社",
+          "url": "https://apnews.com/article/c8c425776213ff2c2cdde0eba92aeed1",
+          "type": "wire"
+        },
+        {
+          "name": "中央通訊社（普丁視訊發言與烏克蘭回應）",
+          "url": "https://www.cna.com.tw/news/aopl/202612150008.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "美聯社（轉載於國家廣播公司邁阿密台）",
+          "url": "https://www.nbcmiami.com/news/national-international/g20-summit-mar-a-lago-party-missing-leaders/3900150/",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-15-2",
+      "category": "security",
+      "title": "俄羅斯國防部宣布耶誕與新年假期三段停火，烏克蘭表示願意配合",
+      "summary": "據中央通訊社與美聯社報導，俄羅斯國防部當地時間 14 日表示，奉普丁之命，將在 12 月 24 日、12 月 31 日與 1 月 6 日起的三段假期各停火 48 小時，期間暫停對烏克蘭的砲擊、飛彈與無人機攻擊，並說烏方若不跟進，俄軍將會回應。據烏克蘭軍事新聞網，澤倫斯基表示烏方願意落實全面停火，各方仍在商定軍事細節；他希望停火後不必再回到戰爭。據半島電視台，俄方官員說耶誕節這段是應美國總統川普要求加入，美方推動全面停火至今進展有限。",
+      "place": {
+        "name": "烏克蘭基輔（約略位置，標在首都；停火涵蓋烏克蘭全境）",
+        "lat": 50.4501,
+        "lng": 30.5234,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-14",
+      "eventDateNote": "俄羅斯與烏克蘭當地時間 12 月 14 日（台北時間 14 日傍晚至 15 日清晨陸續報導）；停火尚未開始，資訊截至台北時間 2026-12-15 07:42",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612140275.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "美聯社（轉載於美國公共電視網）",
+          "url": "https://www.pbs.org/newshour/world/russia-announces-3-holiday-ceasefires-in-ukraine-urges-kyiv-to-reciprocate",
+          "type": "media"
+        },
+        {
+          "name": "半島電視台（含法新社內容）",
+          "url": "https://www.aljazeera.com/news/2026/12/14/russia-agrees-additional-holiday-pause-in-hostilities-against-ukraine",
+          "type": "media"
+        },
+        {
+          "name": "烏克蘭軍事新聞網",
+          "url": "https://militarnyi.com/en/news/zelensky-agreement-russia-three-ceasefire-periods/",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-15-3",
+      "category": "economy",
+      "title": "美越領袖簽署聯合聲明稱談判實質完成，白宮說越南將取消幾乎所有美國商品關稅",
+      "summary": "據白宮說明，川普與越南領導人蘇林當地時間 14 日在峰會場邊簽署聯合聲明，宣布兩國互惠貿易協議談判實質完成，越南將取消幾乎所有美國工業與農產品關稅，並接受依美國標準製造的車輛，最終條文仍待敲定。白宮同時公布逾 190 億美元的商業協議，最大一筆是波音向越南太陽富國航空出售最多 20 架 777-9 客機。據路透社，雙方都沒有說明美國對越南商品的稅率；據法新社，蘇林則說貿易失衡將不再是兩國關係的主要問題。",
+      "place": {
+        "name": "美國佛羅里達州多拉爾的川普國家多拉爾邁阿密度假村（峰會場邊簽署，確切廳室未見公布）",
+        "lat": 25.8131,
+        "lng": -80.3386,
+        "precision": "site"
+      },
+      "eventDate": "2026-12-14",
+      "eventDateNote": "美國東部當地時間 12 月 14 日（台北時間 15 日清晨報導）",
+      "sources": [
+        {
+          "name": "白宮",
+          "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-bolsters-united-states-economic-relationship-with-vietnam-in-historic-trade-deal-strengthening-american-workers/",
+          "type": "official"
+        },
+        {
+          "name": "路透社（轉載於雅虎財經）",
+          "url": "https://finance.yahoo.com/economy/policy/articles/trump-vietnamese-president-lam-sign-205829807.html",
+          "type": "wire"
+        },
+        {
+          "name": "法新社（轉載於雅虎）",
+          "url": "https://www.yahoo.com/news/politics/articles/trump-signs-trade-agreement-vietnam-212619982.html",
+          "type": "wire"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612150011.aspx",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-15-4",
+      "category": "technology",
+      "title": "美國四名兩黨參議員要求商務部暫停輝達晶片輸往中國與東南亞的許可",
+      "summary": "美國參議院銀行委員會民主黨籍首席議員華倫等兩黨四名參議員，當地時間 14 日致函商務部長盧特尼克，要求立即撤銷或暫停輝達人工智慧晶片與伺服器輸往中國，以及馬來西亞、泰國、越南、新加坡等中轉地的有效出口許可。信中另列多項要求，包括查明輝達向聯邦官員的陳述是否有重大不實或誤導，並要求盧特尼克在 17 日出席聽證前，以書面承諾已完成這些事項。",
+      "place": {
+        "name": "美國華府德克森參議院辦公大樓（參議院銀行委員會所在地）",
+        "lat": 38.8927,
+        "lng": -77.0054,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-14",
+      "eventDateNote": "美國東部當地時間 12 月 14 日（台北時間 15 日清晨報導）；聽證會在當地時間 17 日；資訊截至台北時間 2026-12-15 07:42",
+      "sources": [
+        {
+          "name": "美國參議院銀行委員會（四名參議員聯名信）",
+          "url": "https://www.banking.senate.gov/wp-content/uploads/2026/12/2026.12.14-Letter-to-Commerce-re-Export-Control-Actions.pdf",
+          "type": "official"
+        },
+        {
+          "name": "美國參議院銀行委員會（新聞稿）",
+          "url": "https://www.banking.senate.gov/newsroom/minority/ahead-of-public-testimony-bipartisan-banking-committee-members-call-on-lutnick-to-take-action-to-prevent-diversion-of-advanced-ai-chips/",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612140254.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "市場觀察（轉載於晨星）",
+          "url": "https://www.morningstar.com/news/marketwatch/2026121493/senators-push-for-an-immediate-halt-of-nvidia-ai-chip-sales-to-china-and-southeast-asia",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-15-5",
+      "category": "policy",
+      "title": "歐盟提出反制外國資訊操弄藍圖，列出六大行動領域協助成員國",
+      "summary": "歐盟執委會與歐盟外交與安全政策高級代表當地時間 14 日在布魯塞爾聯合發布一份藍圖，提供成員國與歐盟機構實用工具，以更有系統地預判、偵測並回應外國資訊操弄與干擾。藍圖涵蓋組織架構、情勢掌握、策略溝通、韌性建構、干擾反制與國際合作六個領域，也整理了現有法規、專業支援與經費來源。執委會說，這份文件是「歐洲民主之盾」計畫的一環，著重靠制度透明與公眾信任，長期提升民主韌性。",
+      "place": {
+        "name": "比利時布魯塞爾貝爾萊蒙大樓（歐盟執委會總部）",
+        "lat": 50.8434,
+        "lng": 4.3826,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-14",
+      "eventDateNote": "比利時當地時間 12 月 14 日（台北時間 14 日晚間起報導）",
+      "sources": [
+        {
+          "name": "歐盟執委會（新聞稿）",
+          "url": "https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2822",
+          "type": "official"
+        },
+        {
+          "name": "歐盟執委會（藍圖文件頁）",
+          "url": "https://commission.europa.eu/document/2089fce7-5130-490c-aabb-5ab4b9c07ffd_en",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612140283.aspx",
+          "type": "wire"
+        }
+      ]
+    }
+  ]
+}
