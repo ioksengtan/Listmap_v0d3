@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-16",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-16-1",
+      "category": "diplomacy",
+      "title": "二十國集團多拉爾峰會落幕，白宮公布的宣言未提氣候變遷，巴西不予背書",
+      "summary": "美國主辦的二十國集團峰會當地時間 15 日在佛羅里達州多拉爾落幕，白宮隨後在官網公布「多拉爾宣言」，內容以經濟成長、法規鬆綁、能源安全與貿易為主軸。據德國新聞社，這是歷屆峰會文件首次沒有提到氣候變遷，也是自 2022 年全面入侵以來首次沒有明確提及俄烏戰爭，且因巴西不同意，只能以多拉爾宣言名義發布。據巴西環球集團新聞網，巴西外交部發表聲明說不承認這份文件是領袖宣言，批評輪值主席國刪去氣候變遷、能源轉型等議題。",
+      "place": {
+        "name": "美國佛羅里達州多拉爾的川普國家多拉爾邁阿密度假村（峰會會場）",
+        "lat": 25.8131,
+        "lng": -80.3386,
+        "precision": "site"
+      },
+      "eventDate": "2026-12-15",
+      "eventDateNote": "美國東部當地時間 12 月 15 日（台北時間 16 日清晨報導）；資訊截至台北時間 2026-12-16 07:24",
+      "sources": [
+        {
+          "name": "白宮（多拉爾宣言全文）",
+          "url": "https://www.whitehouse.gov/presidential-actions/2026/12/doral-declaration/",
+          "type": "official"
+        },
+        {
+          "name": "德國新聞社",
+          "url": "https://dpa-international.com/politics/urn:newsml:dpa.com:20090101:261215-930-154398/",
+          "type": "media"
+        },
+        {
+          "name": "巴西環球集團新聞網",
+          "url": "https://g1.globo.com/mundo/noticia/2026/12/15/brasil-nao-aparece-em-declaracao-do-g20.ghtml",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-16-2",
+      "category": "security",
+      "title": "俄烏在白俄羅斯邊境進行大規模換俘第一階段，雙方各放回五百人",
+      "summary": "據烏克蘭國防部，當地時間 15 日有 500 名烏克蘭軍人在第 78 次換俘的第一階段返國，年齡從 27 歲到 62 歲，將送醫檢查與復健；據美聯社，俄羅斯國防部也證實有 500 名俄軍官兵獲釋，交換在白俄羅斯戈梅利州邊境進行。據中央通訊社轉述路透社，這次換俘預計是開戰近五年來規模最大的一次，俄羅斯國防部說美國與阿拉伯聯合大公國參與斡旋。美國總統川普先前說雙方本週各將交換約 1702 人，後續階段仍待完成。",
+      "place": {
+        "name": "白俄羅斯戈梅利州（換俘在白俄羅斯與烏克蘭邊境進行，標在戈梅利市，約略位置）",
+        "lat": 52.4345,
+        "lng": 30.9754,
+        "precision": "region"
+      },
+      "eventDate": "2026-12-15",
+      "eventDateNote": "烏克蘭與白俄羅斯當地時間 12 月 15 日（台北時間 16 日凌晨起報導）；第二階段預定當地時間 16 日，資訊截至台北時間 2026-12-16 07:24",
+      "sources": [
+        {
+          "name": "烏克蘭國防部",
+          "url": "https://mod.gov.ua/en/news/pow-exchange-500-ukrainian-service-members-freed",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612160004.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "美聯社（轉載於美國公共電視網）",
+          "url": "https://www.pbs.org/newshour/world/russia-and-ukraine-say-theyve-exchanged-500-prisoners-of-war-from-each-side",
+          "type": "media"
+        },
+        {
+          "name": "半島電視台（含美聯社內容）",
+          "url": "https://www.aljazeera.com/news/2026/12/15/russia-and-ukraine-conduct-largest-prisoner-swap-of-war",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-16-3",
+      "category": "technology",
+      "title": "川普在峰會表態反對全球性人工智慧監管，稱將與習近平商談是否設防護措施",
+      "summary": "據中央通訊社綜合法新社與路透社報導，美國總統川普當地時間 15 日在二十國集團峰會討論人工智慧時表示，美國完全拒絕建立全球體制來限制或過度監管這項技術，但會和中國國家主席習近平商談是否需要設立防護措施。據美聯社，義大利、愛爾蘭等國領袖則呼籲加強防範風險，習近平說各方都有責任引導創新造福全人類。白宮公布的多拉爾宣言肯定人工智慧的潛力，也提到要處理風險、確保安全可信的使用。",
+      "place": {
+        "name": "美國佛羅里達州多拉爾的川普國家多拉爾邁阿密度假村（峰會會場）",
+        "lat": 25.8131,
+        "lng": -80.3386,
+        "precision": "site"
+      },
+      "eventDate": "2026-12-15",
+      "eventDateNote": "美國東部當地時間 12 月 15 日（台北時間 16 日清晨報導）；資訊截至台北時間 2026-12-16 07:24",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612160005.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "美聯社（轉載於費城詢問報）",
+          "url": "https://www.inquirer.com/news/nation-world/g20-leaders-ai-global-regulation-trump-rejects-20261215.html",
+          "type": "media"
+        },
+        {
+          "name": "海峽時報",
+          "url": "https://www.straitstimes.com/world/united-states/trump-says-he-will-talk-to-chinas-xi-about-potential-guardrails-for-ai",
+          "type": "media"
+        },
+        {
+          "name": "白宮（多拉爾宣言全文）",
+          "url": "https://www.whitehouse.gov/presidential-actions/2026/12/doral-declaration/",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-16-4",
+      "category": "economy",
+      "title": "歐洲議會表決支持西班牙籍戴柯斯接任歐洲中央銀行總裁",
+      "summary": "歐洲議會當地時間 15 日在史特拉斯堡以不記名投票，477 票贊成、89 票反對、37 票棄權，支持國際清算銀行總經理、前西班牙中央銀行總裁戴柯斯出任歐洲中央銀行總裁，接替明年 2 月卸任的拉加德。議會同日也支持法國籍布恩與德國籍布倫納麥爾出任歐洲中央銀行執行委員。依歐盟條約，議會意見僅供諮詢，最終由歐盟領袖任命，據中央通訊社轉述法新社，預計 16 日拍板。",
+      "place": {
+        "name": "法國史特拉斯堡歐洲議會路易絲·魏斯大樓（全體會議議場）",
+        "lat": 48.5974,
+        "lng": 7.7686,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-15",
+      "eventDateNote": "法國當地時間 12 月 15 日（台北時間 15 日晚間報導）；歐盟領袖預計當地時間 16 日決定，資訊截至台北時間 2026-12-16 07:24",
+      "sources": [
+        {
+          "name": "歐洲議會（新聞稿）",
+          "url": "https://www.europarl.europa.eu/news/en/press-room/20261210IPR49332/meps-endorse-pablo-hernandez-de-cos-for-european-central-bank-president",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612150312.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "歐洲新聞網",
+          "url": "https://www.eunews.it/en/2026/12/15/the-european-parliament-plenary-session-approves-the-appointment-of-de-cos-as-president-of-the-ecb/",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-16-5",
+      "category": "policy",
+      "title": "歐洲議會把沙卡洛夫思想自由獎頒給國際刑事法院及其人員",
+      "summary": "歐洲議會議長梅特索拉當地時間 15 日中午在史特拉斯堡，把 2026 年沙卡洛夫思想自由獎頒給國際刑事法院及其人員，並說議會將持續加強保護國際司法體系。代表領獎的國際刑事法院第一副院長艾塔拉表示，5 萬歐元獎金將撥入該院的被害人信託基金。據歐洲議會新聞稿，他也呼籲歐盟為該院建立自主的銀行與支付安排，並把美國對該院的制裁納入歐盟阻斷機制的適用範圍。",
+      "place": {
+        "name": "法國史特拉斯堡歐洲議會路易絲·魏斯大樓（全體會議議場）",
+        "lat": 48.5974,
+        "lng": 7.7686,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-15",
+      "eventDateNote": "法國當地時間 12 月 15 日中午（台北時間 15 日晚間報導）",
+      "sources": [
+        {
+          "name": "歐洲議會（新聞稿）",
+          "url": "https://www.europarl.europa.eu/news/en/press-room/20261210IPR49327",
+          "type": "official"
+        },
+        {
+          "name": "國際刑事法院（第一副院長領獎致詞）",
+          "url": "https://www.icc-cpi.int/news/statement-first-vice-president-international-criminal-court-judge-rosario-salvatore-aitala",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612150341.aspx",
+          "type": "wire"
+        }
+      ]
+    }
+  ]
+}
