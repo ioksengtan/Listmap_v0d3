@@ -100,6 +100,11 @@
           "name": "海峽時報",
           "url": "https://www.straitstimes.com/world/united-states/trump-says-he-will-talk-to-chinas-xi-about-potential-guardrails-for-ai",
           "type": "media"
+        },
+        {
+          "name": "白宮（多拉爾宣言全文）",
+          "url": "https://www.whitehouse.gov/presidential-actions/2026/12/doral-declaration/",
+          "type": "official"
         }
       ]
     },
