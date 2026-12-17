@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-18",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-18-1",
+      "category": "economy",
+      "title": "歐洲中央銀行升息 1 碼，主要存款利率調高至 2.75%",
+      "summary": "歐洲中央銀行當地時間 17 日宣布調升三項關鍵利率各 0.25 個百分點，主要存款利率將於 12 月 23 日起升至 2.75%，也是 2026 年第三度升息。據歐洲中央銀行新聞稿，自 3 月起延續的能源衝擊較預期持久，恐推升短期通膨壓力，因此決議收緊融資條件以穩定物價。該行最新預測顯示，歐元區 2026 年與 2027 年平均通膨率均為 3.1%，2029 年才會回到 2.0% 目標。",
+      "place": {
+        "name": "德國法蘭克福（歐洲中央銀行總部）",
+        "lat": 50.1095,
+        "lng": 8.7024,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-17",
+      "eventDateNote": "德國當地時間 12 月 17 日",
+      "sources": [
+        {
+          "name": "歐洲中央銀行（新聞稿）",
+          "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612170357.aspx",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-18-2",
+      "category": "policy",
+      "title": "美國國會參眾兩院壓倒性推翻川普否決，艾普斯坦檔案透明新法生效",
+      "summary": "美國聯邦眾議院與參議院當地時間 17 日分別以 415 票對 5 票、98 票對 1 票，跨過三分之二門檻推翻總統川普的否決，使要求司法部公開更多艾普斯坦相關檔案的新法正式生效。據中央通訊社與美國全國公共廣播電台報導，這是美國國會五年來首度推翻總統否決權。川普先前否決該案時稱法案違憲，並認為公開文件恐影響受害者隱私及加重司法部負擔，另於 17 日強調自己並無隱瞞。",
+      "place": {
+        "name": "美國華盛頓特區（美國國會大廈）",
+        "lat": 38.8899,
+        "lng": -77.0091,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-17",
+      "eventDateNote": "美國當地時間 12 月 17 日（資訊截至台北時間 2026-12-18 07:33）",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612180012.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "美國全國公共廣播電台",
+          "url": "https://www.npr.org/2026/12/17/nx-s1-6083878/donald-trump-jeffrey-epstein-transparency",
+          "type": "media"
+        },
+        {
+          "name": "英國廣播公司",
+          "url": "https://www.bbc.com/news/articles/cqj9mmre7v1mo",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-18-3",
+      "category": "policy",
+      "title": "菲律賓參議院彈劾定罪，副總統薩拉・杜特蒂遭撤職並終身不得任公職",
+      "summary": "菲律賓參議院彈劾庭當地時間 17 日以 15 票贊成、4 票反對與 1 票棄權，裁定副總統薩拉・杜特蒂涉擁有來源不明財富的指控成立，解除其職務並終身褫奪擔任公職資格。據中央通訊社與英國廣播公司報導，她是菲律賓史上首位遭彈劾定罪撤職的副總統。薩拉・杜特蒂未出席表決，透過社群媒體發表聲明表示感謝辯護團隊與支持者；投下無罪票的參議員艾米・馬可仕指出此案疑涉政治迫害，總統小馬可仕則說審判落幕有助政府專注施政。",
+      "place": {
+        "name": "菲律賓馬尼拉大都會帕賽市（菲律賓參議院所在大樓）",
+        "lat": 14.5522,
+        "lng": 120.9857,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-17",
+      "eventDateNote": "菲律賓當地時間 12 月 17 日（資訊截至台北時間 2026-12-18 07:33）",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612170266.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司",
+          "url": "https://www.bbc.com/news/articles/ck9d77qdlw15o",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-18-4",
+      "category": "technology",
+      "title": "美光宣布在美國紐約州投資 250 億美元，興建首座美國本土先進封裝廠",
+      "summary": "美國紐約州州長侯可當地時間 17 日宣布，記憶體大廠美光科技將在紐約州奧奈達郡馬西鎮的馬西奈米中心投資 250 億美元，興建該公司在美國的首座先進半導體封裝廠，預計 2031 年完工。據紐約州州長辦公室與奧奈達郡政府新聞稿，此案預計在全州創造數千個工作機會，其中包含約 3000 個直接製造職缺。這座封裝廠將串聯美光在紐約州克萊鎮規劃中的大型晶圓廠，強化美國本土半導體供應鏈。",
+      "place": {
+        "name": "美國紐約州奧奈達郡馬西鎮（馬西奈米中心所在城鎮，標在鎮區，約略位置）",
+        "lat": 43.167,
+        "lng": -75.283,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-17",
+      "eventDateNote": "美國當地時間 12 月 17 日",
+      "sources": [
+        {
+          "name": "紐約州州長辦公室（新聞稿）",
+          "url": "https://www.governor.ny.gov/news/micron-doubles-down-new-york-governor-hochul-announces-micron-establish-25-billion",
+          "type": "official"
+        },
+        {
+          "name": "美國紐約州奧奈達郡政府（新聞稿）",
+          "url": "https://oneidacountyny.gov/news/picente-announces-historic-25-billion-micron-investment-at-marcy-nanocenter/",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-18-5",
+      "category": "environment",
+      "title": "國際能源總署估計中東衝突推升天然氣價，2026 年全球煤炭消費將達 89 億公噸新高",
+      "summary": "國際能源總署當地時間 17 日發布年度煤炭報告指出，中東衝突導致液化天然氣價格走高，促使多國增加燃煤發電，2026 年全球煤炭需求預估將達 89 億公噸，創下歷史新高。據該署報告摘要，德國、日本與韓國為減少液化天然氣進口而提高燃煤發電比重，印度則因季風降雨偏弱與用電增加，全年煤炭需求預估成長 7%。據中央通訊社報導，最大消費國中國今年需求大致持平，仍占全球消費量約 55%。",
+      "place": {
+        "name": "法國巴黎（國際能源總署總部所在城市，標在市區，約略位置）",
+        "lat": 48.8566,
+        "lng": 2.3522,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-17",
+      "eventDateNote": "法國當地時間 12 月 17 日",
+      "sources": [
+        {
+          "name": "國際能源總署（報告摘要）",
+          "url": "https://www.iea.org/reports/coal-2026/executive-summary",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612170218.aspx",
+          "type": "wire"
+        }
+      ]
+    }
+  ]
+}
