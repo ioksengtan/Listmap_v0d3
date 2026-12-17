@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-17",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-17-1",
+      "category": "security",
+      "title": "敘利亞南部聯合國維和陣地遭以色列砲彈擊中，尼泊爾籍維和人員四死",
+      "summary": "聯合國證實，駐守敘利亞南部黑門山一帶的聯合國脫離接觸觀察員部隊陣地當地時間 16 日遭以色列國防軍砲火擊中，4 名尼泊爾籍維和人員喪生、另有多人受傷。以色列軍方表示砲彈是在行動中誤擊聯合國設施，對此表示遺憾並展開調查，以色列政府也向尼泊爾表達深切遺憾。尼泊爾外交部與敘利亞外交部則譴責這次攻擊嚴重違反國際法，尼泊爾外交部長也發表譴責。",
+      "place": {
+        "name": "敘利亞南部黑門山一帶（標在黑門山，約略位置）",
+        "lat": 33.4164,
+        "lng": 35.8572,
+        "precision": "region"
+      },
+      "eventDate": "2026-12-16",
+      "eventDateNote": "敘利亞當地時間 12 月 16 日（台北時間 17 日凌晨陸續報導）；受傷人數各方說法不一，資訊截至台北時間 2026-12-17 07:15",
+      "sources": [
+        {
+          "name": "聯合國維和行動",
+          "url": "https://peacekeeping.un.org/en/news/four-nepalese-peacekeepers-killed-after-israeli-military-strikes-un-position-in-the-golan",
+          "type": "official"
+        },
+        {
+          "name": "英國廣播公司",
+          "url": "https://www.bbc.co.uk/news/articles/c6j9mkke711no",
+          "type": "media"
+        },
+        {
+          "name": "半島電視台",
+          "url": "https://www.aljazeera.com/news/2026/12/16/israeli-strike-kills-four-un-peacekeepers-in-syria-what-we-know",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-17-2",
+      "category": "diplomacy",
+      "title": "印度總理莫迪赴布魯塞爾，歐盟與印度完成自由貿易協定簽署",
+      "summary": "歐盟與印度當地時間 16 日在布魯塞爾簽署自由貿易協定，歐盟執委會主席范德賴恩、歐洲理事會主席科斯塔與印度總理莫迪同日舉行領袖會議。據雙方聯合新聞稿，協定涵蓋約全球四分之一的人口與經濟規模，將開放逾 96% 的歐盟對印出口與逾 99% 的印度對歐出口；據中央通訊社，歐洲企業每年可省下約 40 億歐元關稅。據歐洲議會，牛肉、禽肉、乳品、稻米和糖等敏感農產品排除在外，議會預計 2027 年上半年完成同意程序。",
+      "place": {
+        "name": "比利時布魯塞爾（領袖會議與簽署地點，標在市中心，約略位置）",
+        "lat": 50.8503,
+        "lng": 4.3517,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-16",
+      "eventDateNote": "比利時當地時間 12 月 16 日（台北時間 16 日晚間起報導）",
+      "sources": [
+        {
+          "name": "歐盟執委會（歐盟與印度領袖會議聯合新聞稿）",
+          "url": "https://ec.europa.eu/commission/presscorner/detail/en/read_26_2859",
+          "type": "official"
+        },
+        {
+          "name": "歐洲議會（新聞稿）",
+          "url": "https://www.europarl.europa.eu/news/en/press-room/20261216IPR49446/eu-india-lead-meps-welcome-signing-of-largest-trade-agreement-ever",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612170016.aspx",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-17-3",
+      "category": "disaster",
+      "title": "尼泊爾修正 8 月冰川崩塌洪災數字，死亡與失蹤合計 4627 人",
+      "summary": "尼泊爾國家災害管理當局當地時間 16 日公布，8 月中尼邊境高山冰川崩塌引發的洪災造成 4627 人死亡或失蹤，法新社報導稱這是尼泊爾最嚴重的天災之一。據法新社，當局發言人說目前確認死亡 4027 人，包括 12 月初正式宣告死亡的 3915 名失蹤者，其中有 623 名外籍人士，另有 541 人正在辦理死亡宣告。法新社也引述中國官方媒體說，中國境內有 43 人死亡、519 人失蹤。",
+      "place": {
+        "name": "尼泊爾拉蘇瓦縣（洪水沿中尼邊境河谷而下，標在縣境，約略位置）",
+        "lat": 28.108,
+        "lng": 85.295,
+        "precision": "region"
+      },
+      "eventDate": "2026-12-16",
+      "eventDateNote": "尼泊爾當地時間 12 月 16 日公布修正數字（台北時間 16 日晚間報導）；洪災發生於 2026 年 8 月",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612160367.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "法新社（轉載於馬來郵報）",
+          "url": "https://www.malaymail.com/news/world/2026/12/16/nepal-confirms-4627-dead-or-missing-from-august-flood-after-glacier-collapse-on-china-border/247459",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-17-4",
+      "category": "economy",
+      "title": "美國聯邦準備理事會監理副主席鮑曼示警，人工智慧資料中心的複雜融資恐危及金融穩定",
+      "summary": "美國聯邦準備理事會負責金融監理的副主席鮑曼當地時間 16 日在紐約演說指出，資料中心擴建越來越依賴帳外負債、循環融資等複雜安排，外界難以看清風險最終由誰承擔，已對經濟前景與金融穩定構成風險。她說，若投資人認為人工智慧投資報酬追不上融資與投入成本，股市估值可能大幅修正，民間借貸成本也會急升、信貸隨之緊縮。她也表示，多數有相關曝險的金融機構資本充足、資金穩定，應能限制衝擊外溢。",
+      "place": {
+        "name": "美國紐約州紐約市（耶魯執行長峰會演說，標在市中心，約略位置）",
+        "lat": 40.7128,
+        "lng": -74.006,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-16",
+      "eventDateNote": "美國東部當地時間 12 月 16 日上午（台北時間 16 日深夜至 17 日清晨報導）；演說中以「超級智慧」稱呼人工智慧",
+      "sources": [
+        {
+          "name": "美國聯邦準備理事會（鮑曼演說全文）",
+          "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261216a.htm",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612170007.aspx",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-17-5",
+      "category": "technology",
+      "title": "美光與蘋果宣布約 85 億美元直接財務承諾，採購美光美國廠記憶體，用於自行研發的行動數據機",
+      "summary": "美光與蘋果當地時間 16 日宣布擴大合作，雙方的合作包含約 85 億美元的直接財務承諾，用於採購美光維吉尼亞州馬納薩斯廠生產的記憶體，搭配蘋果自行研發的第五代行動通訊數據機。據兩家公司新聞稿，這將是美國首次在本土量產這一代先進低功耗記憶體，預計 2028 年投產並延續到 2030 年以後，美光也將再投資逾 10 億美元擴充該廠產能。據中央通訊社，美光在維吉尼亞州的總投資將因此增至逾 35 億美元。",
+      "place": {
+        "name": "美國維吉尼亞州馬納薩斯（美光記憶體廠所在城市，標在市區，約略位置）",
+        "lat": 38.7509,
+        "lng": -77.4753,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-16",
+      "eventDateNote": "美國當地時間 12 月 16 日（台北時間 16 日深夜報導）",
+      "sources": [
+        {
+          "name": "蘋果（新聞稿）",
+          "url": "https://www.apple.com/newsroom/2026/12/micron-and-apple-expand-partnership-with-american-made-memory/",
+          "type": "official"
+        },
+        {
+          "name": "美光科技（新聞稿）",
+          "url": "https://investors.micron.com/news/press-release/2026/Micron-and-Apple-Expand-Partnership-with-American-made-Memory",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612160375.aspx",
+          "type": "wire"
+        }
+      ]
+    }
+  ]
+}
