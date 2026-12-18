@@ -5,6 +5,93 @@
   if (!D) return;
 
   var STORAGE_KEY = 'listmap-tokyo-prep-v1';
+  var SEEN_BANK_KEY = 'listmap-tokyo-prep-seen-v2';
+
+  function loadSeenBank() {
+    try {
+      var raw = window.localStorage.getItem(SEEN_BANK_KEY);
+      var parsed = raw ? JSON.parse(raw) : null;
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveSeenBank(bank) {
+    try {
+      window.localStorage.setItem(SEEN_BANK_KEY, JSON.stringify(bank));
+    } catch (e) {
+      // ignore storage errors
+    }
+  }
+
+  function shuffleArray(list) {
+    var arr = list.slice();
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function getItemKey(item, fallbackIdx) {
+    return item.id || item.targetId || item.prompt || ('q-' + fallbackIdx);
+  }
+
+  function drawFromPool(poolKey, pool, count) {
+    if (!Array.isArray(pool) || pool.length === 0) return [];
+    var n = Math.min(count, pool.length);
+    var bank = loadSeenBank();
+    var seen = Array.isArray(bank[poolKey]) ? bank[poolKey] : [];
+    var unseen = [];
+    var already = [];
+    pool.forEach(function (item, idx) {
+      var key = getItemKey(item, idx);
+      if (seen.indexOf(key) === -1) unseen.push({ item: item, key: key });
+      else already.push({ item: item, key: key });
+    });
+    var picked = [];
+    var shuffledUnseen = shuffleArray(unseen);
+    if (shuffledUnseen.length >= n) {
+      picked = shuffledUnseen.slice(0, n);
+      bank[poolKey] = seen.concat(picked.map(function (x) { return x.key; }));
+    } else {
+      picked = shuffledUnseen.slice();
+      var need = n - picked.length;
+      var shuffledSeen = shuffleArray(already);
+      var extra = shuffledSeen.slice(0, need);
+      picked = picked.concat(extra);
+      bank[poolKey] = extra.map(function (x) { return x.key; });
+    }
+    saveSeenBank(bank);
+    return picked.map(function (entry) {
+      var q = entry.item;
+      if (Array.isArray(q.options)) {
+        return {
+          id: q.id,
+          scenario: q.scenario,
+          prompt: q.prompt,
+          options: shuffleArray(q.options),
+          correctId: q.correctId,
+          explain: q.explain
+        };
+      }
+      return q;
+    });
+  }
+
+  function getPoolMetaForLevel(lvl) {
+    var counts = D.DRAW_COUNTS || { airport: 3, transit: 3, manner: 3, westPlace: 5, eastPlace: 5, final: 5 };
+    if (lvl === 2) return { key: 'airport', pool: D.AIRPORT_QS, count: counts.airport || 3 };
+    if (lvl === 5) return { key: 'transit', pool: D.TRANSIT_QS, count: counts.transit || 3 };
+    if (lvl === 8) return { key: 'manner', pool: D.MANNER_QS, count: counts.manner || 3 };
+    if (lvl === 9) return { key: 'westPlace', pool: D.WEST_PLACE_QS, count: counts.westPlace || 5 };
+    if (lvl === 10) return { key: 'eastPlace', pool: D.EAST_PLACE_QS, count: counts.eastPlace || 5 };
+    if (lvl === 11) return { key: 'final', pool: D.FINAL_QS, count: counts.final || 5 };
+    return null;
+  }
 
   function emptyResults() {
     return D.LEVELS.map(function () { return 'unplayed'; });
@@ -93,9 +180,18 @@
 
   function initMap() {
     if (!window.ListmapMapCore || !window.L || !elMap) return;
+    var minimalCoastTile = window.L.tileLayer(
+      'https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',
+      {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: 'abcd',
+        maxZoom: 19
+      }
+    );
     map = window.ListmapMapCore.createMap('tokyo-prep-map', {
       center: [35.6852, 139.7528],
-      zoom: 12
+      zoom: 12,
+      tileLayer: minimalCoastTile
     });
     stageLayer = window.L.layerGroup().addTo(map);
   }
@@ -170,33 +266,45 @@
   }
 
   function resetStageState(lvl) {
-    if (lvl === 0) {
-      stageState = { picked: null, solved: false, mistakes: 0 };
-    } else if (lvl === 1) {
-      stageState = { step: 0, placed: {}, wrongSlot: null, solved: false, mistakes: 0 };
-    } else if (lvl === 2 || lvl === 5 || lvl === 8 || lvl === 11) {
-      stageState = { idx: 0, picked: null, wrongIds: [], solved: false, mistakes: 0 };
-    } else if (lvl === 3) {
-      stageState = { selectedArea: null, matched: {}, wrongMsg: null, solved: false, mistakes: 0, focusId: null };
-    } else if (lvl === 4) {
-      stageState = { picked: null, solved: false, mistakes: 0 };
-    } else if (lvl === 6) {
-      stageState = { picked: null, wrongIds: [], solved: false, mistakes: 0 };
-    } else if (lvl === 7) {
-      stageState = { picked: null, solved: false, mistakes: 0 };
-    } else if (lvl === 9 || lvl === 10) {
-      var cards = lvl === 9 ? D.WEST_PLACES : D.EAST_PLACES;
-      stageState = {
-        phase: 'cards',
-        openId: cards[0].id,
-        seen: [cards[0].id],
-        idx: 0,
-        picked: null,
-        wrongIds: [],
-        solved: false,
-        mistakes: 0
-      };
+    var meta = getPoolMetaForLevel(lvl);
+    var drawnQs = meta ? drawFromPool(meta.key, meta.pool, meta.count) : [];
+    var eastPrompt = (lvl === 4 && D.EAST_PROMPTS) ? drawFromPool('eastMap', D.EAST_PROMPTS, 1)[0] : null;
+    var outerPrompt = (lvl === 7 && D.OUTER_PROMPTS) ? drawFromPool('outerMap', D.OUTER_PROMPTS, 1)[0] : null;
+    stageState = {
+      lvl: lvl,
+      mistakes: 0,
+      solved: false,
+      picked: null,
+      idx: 0,
+      wrongIds: [],
+      step: 0,
+      placed: {},
+      wrongSlot: null,
+      matched: {},
+      selectedArea: null,
+      wrongMsg: null,
+      phase: 'cards',
+      openId: lvl === 9 ? D.WEST_PLACES[0].id : (lvl === 10 ? D.EAST_PLACES[0].id : null),
+      seen: lvl === 9 ? [D.WEST_PLACES[0].id] : (lvl === 10 ? [D.EAST_PLACES[0].id] : []),
+      questions: drawnQs,
+      poolSize: meta ? meta.pool.length : 0,
+      mapPrompt: eastPrompt || outerPrompt
+    };
+  }
+
+  function redrawCurrentStage(keepPhase) {
+    var lvl = state.level;
+    var prevPhase = stageState.phase;
+    var prevSeen = stageState.seen ? stageState.seen.slice() : [];
+    var prevOpen = stageState.openId;
+    resetStageState(lvl);
+    if (keepPhase && (lvl === 9 || lvl === 10)) {
+      stageState.phase = prevPhase || 'quiz';
+      stageState.seen = prevSeen;
+      stageState.openId = prevOpen;
     }
+    renderAll();
+    scrollPanelTop();
   }
 
   function finishCurrentLevel(mistakes) {
@@ -277,10 +385,10 @@
   // ========= SVG 示意圖產生器 =========
   function svgShell(inner, mode) {
     var bay = mode === 'outer'
-      ? '<path d="M 165 255 Q 245 255 310 315 L 360 380 L 145 380 Z" fill="#d9eaf7" stroke="#9ec5e5" stroke-width="1"/>' +
-        '<text x="275" y="362" font-size="11" fill="#3a6b94" font-weight="600">東京灣</text>'
-      : '<path d="M 225 300 Q 290 295 360 325 L 360 380 L 205 380 Z" fill="#d9eaf7" stroke="#9ec5e5" stroke-width="1"/>' +
-        '<text x="292" y="364" font-size="11" fill="#3a6b94" font-weight="600">東京灣</text>';
+      ? '<path d="M 196 298 Q 270 298 328 338 L 360 380 L 176 380 Z" fill="#d9eaf7" stroke="#9ec5e5" stroke-width="1"/>' +
+        '<text x="288" y="368" font-size="11" fill="#3a6b94" font-weight="600">東京灣</text>'
+      : '<path d="M 262 332 Q 312 328 360 348 L 360 380 L 244 380 Z" fill="#d9eaf7" stroke="#9ec5e5" stroke-width="1"/>' +
+        '<text x="308" y="368" font-size="11" fill="#3a6b94" font-weight="600">東京灣</text>';
 
     var ring = mode === 'outer'
       ? '<circle cx="182" cy="188" r="40" fill="#e9f7ef" stroke="#2f855a" stroke-width="3"/>' +
@@ -412,7 +520,8 @@
 
     // Level 3: 成田與羽田機場
     if (lvl === 2) {
-      var isNarita = stageState.idx === 1;
+      var curApQ = (stageState.questions && stageState.questions[stageState.idx]) || D.AIRPORT_QS[0];
+      var isNarita = curApQ && ((curApQ.scenario || '') + (curApQ.prompt || '')).indexOf('成田') !== -1 && ((curApQ.scenario || '') + (curApQ.prompt || '')).indexOf('羽田') === -1;
       var ap = D.GEO.airports;
       if (stageLayer) {
         addYamanoteLoop(3);
@@ -652,7 +761,7 @@
     // Level 10 & 11: 名點圖鑑（西半部 8 點 / 東半部 8 點）
     if (lvl === 9 || lvl === 10) {
       var places = lvl === 9 ? D.WEST_PLACES : D.EAST_PLACES;
-      var qs = lvl === 9 ? D.WEST_PLACE_QS : D.EAST_PLACE_QS;
+      var qs = stageState.questions;
       var highlightId = stageState.phase === 'cards'
         ? stageState.openId
         : (stageState.solved ? qs[stageState.idx].correctId : null);
@@ -737,7 +846,7 @@
           setMapCaption('總驗收 3/3：淺草與銀座位在皇居哪一側？');
         }
       }
-      var svg12 = '<text x="180" y="34" text-anchor="middle" font-size="14" font-weight="700" fill="#2c5282">總驗收 第 ' + (stageState.idx + 1) + ' / 3 題</text>';
+      var svg12 = '<text x="180" y="34" text-anchor="middle" font-size="14" font-weight="700" fill="#2c5282">總驗收 第 ' + (stageState.idx + 1) + ' / ' + ((stageState.questions && stageState.questions.length) || 5) + ' 題</text>';
       renderSchematic(svgShell(svg12, 'overview'));
     }
   }
@@ -774,7 +883,8 @@
   function handleLevel5Pick(id) {
     if (stageState.solved) return;
     stageState.picked = id;
-    if (id === 'asakusa') stageState.solved = true;
+    var target5 = (stageState.mapPrompt && stageState.mapPrompt.targetId) || 'asakusa';
+    if (id === target5) stageState.solved = true;
     else stageState.mistakes += 1;
     renderAll();
   }
@@ -782,7 +892,8 @@
   function handleLevel8Pick(id) {
     if (stageState.solved) return;
     stageState.picked = id;
-    if (id === 'fuji') stageState.solved = true;
+    var target8 = (stageState.mapPrompt && stageState.mapPrompt.targetId) || 'fuji';
+    if (id === target8) stageState.solved = true;
     else stageState.mistakes += 1;
     renderAll();
   }
@@ -796,8 +907,13 @@
   // ========= 渲染互動面板 =========
   function renderChoiceBlock(questions, finishLabel) {
     var q = questions[stageState.idx];
+    var totalBank = (D.CITY_META && D.CITY_META.totalQuizBank) || 80;
+    var poolSz = stageState.poolSize || questions.length;
     var html = '<div class="tp-card">';
-    html += '<div class="tp-stage-meta" style="margin-bottom:8px"><span>題目 ' + (stageState.idx + 1) + ' / ' + questions.length + '</span></div>';
+    html += '<div class="tp-bank-bar">' +
+      '<span class="tp-bank-info">第 ' + (stageState.idx + 1) + ' / ' + questions.length + ' 題 · 本關題庫 ' + poolSz + ' 題（總題庫 ' + totalBank + ' 題）</span>' +
+      '<button type="button" class="tp-redraw-btn" id="tp-redraw-stage">換一批新題目</button>' +
+      '</div>';
     if (q.scenario) html += '<p class="tp-scenario">' + esc(q.scenario) + '</p>';
     html += '<p class="tp-prompt">' + esc(q.prompt) + '</p>';
     html += '<div class="tp-options">';
@@ -826,6 +942,12 @@
   }
 
   function bindChoiceBlock(questions) {
+    var redrawBtn = document.getElementById('tp-redraw-stage');
+    if (redrawBtn) {
+      redrawBtn.addEventListener('click', function () {
+        redrawCurrentStage(true);
+      });
+    }
     elStageBody.querySelectorAll('button[data-opt]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         if (stageState.solved) return;
@@ -860,10 +982,17 @@
   function renderPlayView() {
     var lvl = state.level;
     var info = D.LEVELS[lvl];
+    var aiNotice = (D.CITY_META && D.CITY_META.artNotice) || '人工智慧繪製插畫，非實地寫生';
     var html = '<div class="tp-stage-head">' +
       '<div class="tp-stage-meta"><span>第 ' + (lvl + 1) + ' / ' + D.LEVELS.length + ' 關</span><span class="tp-badge">' + esc(info.play) + '</span></div>' +
       '<h2 class="tp-stage-title">' + esc(info.title) + '</h2>' +
       '</div>';
+    if (info.image && !((lvl === 9 || lvl === 10) && stageState.phase === 'cards')) {
+      html += '<figure class="tp-stage-art">' +
+        '<img src="' + esc(info.image) + '" alt="' + esc(info.imageAlt || info.title) + '" loading="lazy">' +
+        '<figcaption class="tp-ai-note">' + esc(aiNotice) + '</figcaption>' +
+        '</figure>';
+    }
 
     // Level 1
     if (lvl === 0) {
@@ -927,9 +1056,9 @@
 
     // Level 3: 機場
     if (lvl === 2) {
-      html += renderChoiceBlock(D.AIRPORT_QS, '完成本關，前往第 4 關 →');
+      html += renderChoiceBlock(stageState.questions, '完成本關，前往第 4 關 →');
       elStageBody.innerHTML = html;
-      bindChoiceBlock(D.AIRPORT_QS);
+      bindChoiceBlock(stageState.questions);
       return;
     }
 
@@ -1000,28 +1129,35 @@
 
     // Level 5: 東側下町
     if (lvl === 4) {
+      var p5 = stageState.mapPrompt || D.EAST_PROMPTS[0];
       html += '<div class="tp-card">' +
-        '<p class="tp-prompt">想看雷門與淺草寺，要點哪一個地方？</p>' +
+        '<div class="tp-bank-bar">' +
+        '<span class="tp-bank-info">東側尋寶題庫（共 ' + D.EAST_PROMPTS.length + ' 題隨機抽）</span>' +
+        '<button type="button" class="tp-redraw-btn" id="tp-redraw-stage">換一題</button>' +
+        '</div>' +
+        '<p class="tp-prompt">' + esc(p5.prompt) + '</p>' +
         '<p class="tp-subhint">地圖東半邊有五個點，可以直接點地圖標記，或點下方按鈕。</p>' +
         '<div class="tp-options tp-options--grid2">';
       D.EAST_SPOTS.forEach(function (s) {
         var cls = 'tp-opt-btn';
-        if (stageState.solved && s.id === 'asakusa') cls += ' is-correct';
+        if (stageState.solved && s.id === p5.targetId) cls += ' is-correct';
         else if (stageState.picked === s.id && !stageState.solved) cls += ' is-wrong';
         html += '<button type="button" class="' + cls + '" data-l5="' + s.id + '"' + (stageState.solved ? ' disabled' : '') + '>' + esc(s.label) + '</button>';
       });
       html += '</div>';
       if (stageState.picked && !stageState.solved) {
-        html += '<div class="tp-feedback tp-feedback--danger"><div class="tp-feedback-title">這裡不是淺草</div>' +
-          esc(D.EAST_NOTES[stageState.picked]) + ' 雷門和淺草寺在更北邊的淺草。</div>';
+        html += '<div class="tp-feedback tp-feedback--danger"><div class="tp-feedback-title">再找找看！</div>' +
+          esc(D.EAST_NOTES[stageState.picked]) + ' ' + esc(p5.wrongHint) + '</div>';
       }
       if (stageState.solved) {
-        html += '<div class="tp-feedback tp-feedback--ok"><div class="tp-feedback-title">找到淺草了！</div>' +
-          '淺草有雷門和淺草寺，在東側下町。順便記住附近：上野有美術館和阿美橫丁，秋葉原是電器與動漫，東京車站是新幹線起點之一，南邊的銀座有老牌百貨。</div>' +
+        html += '<div class="tp-feedback tp-feedback--ok"><div class="tp-feedback-title">' + esc(p5.okTitle) + '</div>' +
+          esc(p5.okBody) + '</div>' +
           '<div class="tp-btn-row"><button type="button" class="tp-btn tp-btn--primary" id="tp-next-lvl">完成本關，前往第 6 關 →</button></div>';
       }
       html += '</div>';
       elStageBody.innerHTML = html;
+      var rd5 = document.getElementById('tp-redraw-stage');
+      if (rd5) rd5.addEventListener('click', function () { redrawCurrentStage(false); });
       elStageBody.querySelectorAll('[data-l5]').forEach(function (b) {
         b.addEventListener('click', function () { handleLevel5Pick(b.getAttribute('data-l5')); });
       });
@@ -1032,9 +1168,9 @@
 
     // Level 6: 交通卡
     if (lvl === 5) {
-      html += renderChoiceBlock(D.TRANSIT_QS, '完成本關，前往第 7 關 →');
+      html += renderChoiceBlock(stageState.questions, '完成本關，前往第 7 關 →');
       elStageBody.innerHTML = html;
-      bindChoiceBlock(D.TRANSIT_QS);
+      bindChoiceBlock(stageState.questions);
       return;
     }
 
@@ -1082,28 +1218,35 @@
 
     // Level 8: 近郊一日遊
     if (lvl === 7) {
+      var p8 = stageState.mapPrompt || D.OUTER_PROMPTS[0];
       html += '<div class="tp-card">' +
-        '<p class="tp-prompt">想看富士山，一日遊要往哪個方向？</p>' +
+        '<div class="tp-bank-bar">' +
+        '<span class="tp-bank-info">近郊一日遊題庫（共 ' + D.OUTER_PROMPTS.length + ' 題隨機抽）</span>' +
+        '<button type="button" class="tp-redraw-btn" id="tp-redraw-stage">換一題</button>' +
+        '</div>' +
+        '<p class="tp-prompt">' + esc(p8.prompt) + '</p>' +
         '<p class="tp-subhint">上方地圖已拉遠到大東京外圍，可直接點地圖標記或點下方按鈕。</p>' +
         '<div class="tp-options tp-options--grid2">';
       D.OUTER_ZONES.forEach(function (z) {
         var cls = 'tp-opt-btn';
-        if (stageState.solved && z.id === 'fuji') cls += ' is-correct';
+        if (stageState.solved && z.id === p8.targetId) cls += ' is-correct';
         else if (stageState.picked === z.id && !stageState.solved) cls += ' is-wrong';
         html += '<button type="button" class="' + cls + '" data-l8="' + z.id + '"' + (stageState.solved ? ' disabled' : '') + '>' + esc(z.name) + '</button>';
       });
       html += '</div>';
       if (stageState.picked && !stageState.solved) {
-        html += '<div class="tp-feedback tp-feedback--danger"><div class="tp-feedback-title">這裡不是看富士山的方向</div>' +
-          esc(D.OUTER_NOTES[stageState.picked]) + ' 看富士山要往西邊的河口湖或箱根。</div>';
+        html += '<div class="tp-feedback tp-feedback--danger"><div class="tp-feedback-title">方向不太對喔</div>' +
+          esc(D.OUTER_NOTES[stageState.picked]) + ' ' + esc(p8.wrongHint) + '</div>';
       }
       if (stageState.solved) {
-        html += '<div class="tp-feedback tp-feedback--ok"><div class="tp-feedback-title">對，往西邊！</div>' +
-          '河口湖和箱根在東京西邊，天氣好時看得到富士山。其他方向：南邊是台場與豐洲，西南是鎌倉，北邊是日光，東邊是東京迪士尼度假區（在千葉縣浦安市）。</div>' +
+        html += '<div class="tp-feedback tp-feedback--ok"><div class="tp-feedback-title">' + esc(p8.okTitle) + '</div>' +
+          esc(p8.okBody) + '</div>' +
           '<div class="tp-btn-row"><button type="button" class="tp-btn tp-btn--primary" id="tp-next-lvl">完成本關，前往第 9 關 →</button></div>';
       }
       html += '</div>';
       elStageBody.innerHTML = html;
+      var rd8 = document.getElementById('tp-redraw-stage');
+      if (rd8) rd8.addEventListener('click', function () { redrawCurrentStage(false); });
       elStageBody.querySelectorAll('[data-l8]').forEach(function (b) {
         b.addEventListener('click', function () { handleLevel8Pick(b.getAttribute('data-l8')); });
       });
@@ -1114,9 +1257,9 @@
 
     // Level 9: 街頭禮儀
     if (lvl === 8) {
-      html += renderChoiceBlock(D.MANNER_QS, '完成本關，前往第 10 關 →');
+      html += renderChoiceBlock(stageState.questions, '完成本關，前往第 10 關 →');
       elStageBody.innerHTML = html;
-      bindChoiceBlock(D.MANNER_QS);
+      bindChoiceBlock(stageState.questions);
       return;
     }
 
@@ -1141,11 +1284,15 @@
           var isSeen = stageState.seen.indexOf(p.id) !== -1;
           html += '<div class="tp-place-card' + (isOpen ? ' is-open' : '') + (isSeen ? ' is-seen' : '') + '">' +
             '<button type="button" class="tp-place-head" data-card="' + esc(p.id) + '">' +
-            '<div><div class="tp-place-name">' + esc(p.name) + '</div><div class="tp-place-vibe">' + esc(p.vibe) + '</div></div>' +
+            '<div class="tp-place-head-left">' +
+            (p.image ? '<img class="tp-place-thumb" src="' + esc(p.image) + '" alt="' + esc(p.name) + '手繪插畫" loading="lazy">' : '') +
+            '<div class="tp-place-text"><div class="tp-place-name">' + esc(p.name) + '</div><div class="tp-place-vibe">' + esc(p.vibe) + '</div></div>' +
+            '</div>' +
             '<span class="tp-place-tag">' + (isOpen ? '地圖聚焦中' : (isSeen ? '已看 ✓' : '在地圖上看')) + '</span>' +
             '</button>';
           if (isOpen) {
             html += '<div class="tp-place-body">' +
+              (p.image ? '<figure class="tp-place-art"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '手繪旅遊插畫" loading="lazy"><figcaption class="tp-ai-note">' + esc(aiNotice) + '</figcaption></figure>' : '') +
               '<div class="tp-place-meta">位置：' + esc(p.where) + '</div>' +
               '<div>' + esc(p.what) + '</div>' +
               '<div class="tp-place-tip">小提醒：' + esc(p.tip) + '</div>' +
@@ -1183,9 +1330,9 @@
 
     // Level 12: 最終總驗收
     if (lvl === 11) {
-      html += renderChoiceBlock(D.FINAL_QS, '完成總驗收，領取通關證 →');
+      html += renderChoiceBlock(stageState.questions, '完成總驗收，領取通關證 →');
       elStageBody.innerHTML = html;
-      bindChoiceBlock(D.FINAL_QS);
+      bindChoiceBlock(stageState.questions);
     }
   }
 
@@ -1193,7 +1340,9 @@
     var score = scoreOf(state.results);
     var firstCount = state.results.filter(function (r) { return r === 'first'; }).length;
     var rank = score >= 105 ? '東京行前達人' : (score >= 85 ? '東京方位熟手' : '東京行前新手通關');
+    var certNotice = (D.CITY_META && D.CITY_META.artNotice) || '人工智慧繪製插畫，非實地寫生';
     var html = '<div class="tp-cert">' +
+      '<figure class="tp-cert-art"><img src="images/tokyo-prep/hero-tokyo.webp" alt="東京行前導覽師通關紀念手繪插畫" loading="lazy"><figcaption class="tp-ai-note">' + esc(certNotice) + '</figcaption></figure>' +
       '<div class="tp-cert-kicker">Listmap · 東京行前認識十二關</div>' +
       '<h2 class="tp-cert-title">' + esc(rank) + '</h2>' +
       '<p class="tp-subhint" style="margin-bottom:0">你已完成全部 12 關，對東京東西方位、山手線四大樞紐、機場、交通卡、順路動線與 16 個名點都有概念了，祝東京旅途順利！</p>' +
@@ -1204,11 +1353,22 @@
       '</div>' +
       '<div class="tp-btn-row">' +
       '<button type="button" class="tp-btn tp-btn--primary" id="tp-cert-cheat">打開東京一頁速查卡</button>' +
+      '<button type="button" class="tp-btn tp-btn--secondary" id="tp-cert-replay">換一批新題目再玩</button>' +
       '<button type="button" class="tp-btn tp-btn--secondary" id="tp-cert-back">回到關卡複習</button>' +
       '</div></div>';
     elStageBody.innerHTML = html;
     document.getElementById('tp-cert-cheat').addEventListener('click', function () {
       state.view = 'cheatsheet';
+      saveState();
+      renderAll();
+      scrollPanelTop();
+    });
+    document.getElementById('tp-cert-replay').addEventListener('click', function () {
+      state.level = 0;
+      state.results = emptyResults();
+      state.unlocked = D.LEVELS.length;
+      state.view = 'play';
+      resetStageState(0);
       saveState();
       renderAll();
       scrollPanelTop();
