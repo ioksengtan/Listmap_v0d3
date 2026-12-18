@@ -83,16 +83,17 @@
 
   <main class="lm-map-split">
     <section class="lm-map-split__map tp-map-pane" aria-label="東京互動地圖框架">
-      <div id="tokyo-prep-map" aria-label="東京實景地圖"></div>
-      <div id="tokyo-prep-schematic" class="tp-schematic" hidden aria-label="東京概念示意圖"></div>
-
-      <div class="tp-map-switcher" role="group" aria-label="切換地圖呈現模式">
-        <button type="button" id="tp-mode-real" class="tp-switch-btn is-active" aria-pressed="true">極簡海岸線圖</button>
-        <button type="button" id="tp-mode-schematic" class="tp-switch-btn" aria-pressed="false">純向量示意圖</button>
+      <div class="tp-map-canvas-wrap">
+        <div id="tokyo-prep-map" aria-label="東京極簡海岸線地圖"></div>
+        <div id="tokyo-prep-schematic" class="tp-schematic" hidden aria-label="東京純向量示意圖"></div>
       </div>
-
-      <button type="button" id="tp-map-reset" class="tp-map-btn lm-map-split__map-btn">重置視野</button>
-      <div id="tp-map-caption" class="tp-map-caption" aria-live="polite">皇居居中，綠圈是山手線</div>
+      <div class="tp-map-toolbar" role="toolbar" aria-label="地圖檢視控制">
+        <div class="tp-map-switcher" role="group" aria-label="切換地圖呈現模式">
+          <button type="button" id="tp-mode-real" class="tp-switch-btn is-active" aria-pressed="true">極簡海岸線</button>
+          <button type="button" id="tp-mode-schematic" class="tp-switch-btn" aria-pressed="false">純向量示意圖</button>
+        </div>
+        <button type="button" id="tp-map-reset" class="tp-map-btn">重置視野</button>
+      </div>
     </section>
 
     <section class="lm-map-split__content tp-panel" aria-label="關卡互動面板">
