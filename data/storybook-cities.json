@@ -2,7 +2,7 @@
   "schema_version": 1,
   "illustrator": "OpenAI Codex",
   "ai_disclaimer": "人工智慧繪製插畫，非實地寫生",
-  "source_note": "地標名稱與座標查證見 research/city-storybook-2026-11-20/fact-check.md（查閱日 2026-11-20）。台北、高雄、河內、雷克雅維克的城市釘點 coord 取該城第一個主地標（台北101、高雄85大樓、還劍湖龜塔、哈爾格林姆教堂）經維基百科查證的座標（查閱日 2026-11-27），與 main_landmarks 的 source 相同。雪梨、齋浦爾的城市釘點 coord 取該城第一個主地標（雪梨歌劇院、風之宮）經維基百科查證的座標（查閱日 2026-12-04），與 main_landmarks 的 source 相同。伊斯坦堡、哈瓦那的城市釘點 coord 取該城第一個主地標（聖索菲亞、古巴國會大廈）經維基百科查證的座標（查閱日 2026-12-11），與 main_landmarks 的 source 相同。欲換圖時，重跑 scripts/build-storybook-images.py 後，只需更新本檔的 version 與 image 路徑。",
+  "source_note": "地標名稱與座標查證見 research/city-storybook-2026-11-20/fact-check.md（查閱日 2026-11-20）。台北、高雄、河內、雷克雅維克的城市釘點 coord 取該城第一個主地標（台北101、高雄85大樓、還劍湖龜塔、哈爾格林姆教堂）經維基百科查證的座標（查閱日 2026-11-27），與 main_landmarks 的 source 相同。雪梨、齋浦爾的城市釘點 coord 取該城第一個主地標（雪梨歌劇院、風之宮）經維基百科查證的座標（查閱日 2026-12-04），與 main_landmarks 的 source 相同。伊斯坦堡、哈瓦那的城市釘點 coord 取該城第一個主地標（聖索菲亞、古巴國會大廈）經維基百科查證的座標（查閱日 2026-12-11），與 main_landmarks 的 source 相同。京都、開普敦的城市釘點 coord 取該城第一個主地標（清水寺、桌山）經英文維基百科查證的座標（查閱日 2026-12-18），與 main_landmarks 的 source 相同。欲換圖時，重跑 scripts/build-storybook-images.py 後，只需更新本檔的 version 與 image 路徑。",
   "cities": [
     {
       "slug": "london",
@@ -389,6 +389,68 @@
         { "name_zh": "哈瓦那主教座堂", "name_orig": "Havana Cathedral", "confirmed": true, "note": "畫中次要地標，本頁不給座標" },
         { "name_zh": "馬雷貢海堤", "name_orig": "Malecón", "confirmed": true, "note": "遠景，畫中次要地標，本頁不給座標" },
         { "name_zh": "老爺車", "name_orig": "classic American car", "confirmed": true, "note": "街景意象，非特定座標" }
+      ]
+    },
+    {
+      "slug": "kyoto",
+      "name_zh": "京都",
+      "name_en": "Kyoto",
+      "country": "日本",
+      "coord": { "lat": 34.995, "lng": 135.785 },
+      "blurb": "楓紅裡的清水寺木造舞台，鳥居沿坡而上，鴨川旁有公車經過。",
+      "drawn_date": "2026-12-18",
+      "version": "v1",
+      "image": {
+        "large": "images/storybook/kyoto/kyoto.webp",
+        "thumb": "images/storybook/kyoto/kyoto-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的京都街景插畫：右上楓林中是架在木柱上、有外挑舞台的清水寺，左側朱紅鳥居沿石階上坡；青綠的鴨川斜穿畫面，低橋橫跨河面，兩岸是木格子立面的町家，遠方屋頂後露出一小片竹林，右岸道路上有一輛米白配綠色橫帶的公車；前景有人整理暖簾、用竹篩揚茶葉、包風呂敷，孩子在河階接楓葉，居民提著白蘿蔔籃沿河階行走。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "",
+      "main_landmarks": [
+        { "name_zh": "清水寺", "name_orig": "Kiyomizu-dera", "lat": 34.995, "lng": 135.785, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Kiyomizu-dera" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "伏見稻荷大社千本鳥居", "name_orig": "Fushimi Inari-taisha", "confirmed": true, "note": "畫中次要地標，本頁不給座標" },
+        { "name_zh": "鴨川", "name_orig": "Kamo River", "confirmed": true, "note": "畫中次要地標，本頁不給座標" },
+        { "name_zh": "祇園町家", "name_orig": "Gion machiya", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "嵐山竹林", "name_orig": "Arashiyama bamboo grove", "confirmed": true, "note": "遠景，畫中次要地標，本頁不給座標" },
+        { "name_zh": "京都市營公車", "name_orig": "Kyoto city bus", "confirmed": true, "note": "街景意象，非特定座標；畫面為想像重組，清水寺、伏見稻荷、祇園與嵐山被收進同一條河岸，實際並不相鄰" }
+      ]
+    },
+    {
+      "slug": "cape-town",
+      "name_zh": "開普敦",
+      "name_en": "Cape Town",
+      "country": "南非",
+      "coord": { "lat": -33.9622, "lng": 18.4099 },
+      "blurb": "桌山平頂下，波卡普的彩色街屋沿著坡道，港灣裡停著帆船。",
+      "drawn_date": "2026-12-18",
+      "version": "v1",
+      "image": {
+        "large": "images/storybook/cape-town/cape-town.webp",
+        "thumb": "images/storybook/cape-town/cape-town-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的開普敦街景插畫：上半部是橫跨畫面的平頂桌山，一輛紅白纜車懸在通往山頂的纜線上；左側坡道排列著青綠、赭黃與珊瑚粉的波卡普（Bo-Kaap）街屋，右側港灣有紅色鐘塔、碼頭與帆船，摩天輪從屋頂後方露出，右下岩石環繞的沙灣有三隻企鵝；前景有人倚門端杯、站在梯子上刷窗板、蹲著畫粉筆畫、在繫船柱旁盤繩，以及在海邊抖開毛巾。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "",
+      "main_landmarks": [
+        { "name_zh": "桌山", "name_orig": "Table Mountain", "lat": -33.9622, "lng": 18.4099, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Table_Mountain" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "波卡普（Bo-Kaap）彩色街屋", "name_orig": "Bo-Kaap", "confirmed": true, "note": "畫中次要地標，本頁不給座標" },
+        { "name_zh": "桌山纜車", "name_orig": "Table Mountain Aerial Cableway", "confirmed": true, "note": "畫中次要地標，本頁不給座標" },
+        { "name_zh": "維多利亞與阿爾弗雷德港灣", "name_orig": "V&A Waterfront", "confirmed": true, "note": "畫中次要地標，本頁不給座標；畫面為想像重組，波卡普、港灣與企鵝海灘在畫中彼此緊鄰，實際並不相鄰" },
+        { "name_zh": "港灣摩天輪", "name_orig": "ferris wheel", "confirmed": true, "note": "遠景，街景意象，非特定座標" },
+        { "name_zh": "非洲企鵝", "name_orig": "African penguin", "confirmed": true, "note": "街景意象，非特定座標" }
       ]
     }
   ]
