@@ -452,9 +452,9 @@
         pe.on('click', function () { handleLevel1Pick('east'); });
         addYamanoteLoop(4);
         addImperialPin();
-        window.L.marker([35.688, 139.701], { icon: makePinIcon('西側（新宿・澀谷）', stageState.picked === 'west' ? 'wrong' : '') })
+        window.L.marker([35.689, 139.688], { icon: makePinIcon('西側', stageState.picked === 'west' ? 'wrong' : '') })
           .on('click', function () { handleLevel1Pick('west'); }).addTo(stageLayer);
-        window.L.marker([35.706, 139.795], { icon: makePinIcon('東側（淺草・上野）', stageState.solved ? 'ok' : '') })
+        window.L.marker([35.703, 139.812], { icon: makePinIcon('東側', stageState.solved ? 'ok' : '') })
           .on('click', function () { handleLevel1Pick('east'); }).addTo(stageLayer);
         fitPoints([[35.64, 139.68], [35.74, 139.82]], [24, 24], 12);
       }
@@ -527,17 +527,17 @@
         if (!isNarita) {
           window.L.polyline([[ap.haneda.lat, ap.haneda.lng], [ap.shinagawa.lat, ap.shinagawa.lng]], { color: '#c0392b', weight: 3.5, dashArray: '7 5' }).addTo(stageLayer);
           window.L.polyline([[ap.haneda.lat, ap.haneda.lng], [ap.hamamatsucho.lat, ap.hamamatsucho.lng]], { color: '#2c5282', weight: 3.5, dashArray: '7 5' }).addTo(stageLayer);
-          window.L.marker([ap.haneda.lat, ap.haneda.lng], { icon: makePinIcon('羽田機場（南邊）', 'active') }).addTo(stageLayer);
-          window.L.marker([ap.shinagawa.lat, ap.shinagawa.lng], { icon: makePinIcon('品川・京急線', 'yamanote') }).addTo(stageLayer);
-          window.L.marker([ap.hamamatsucho.lat, ap.hamamatsucho.lng], { icon: makePinIcon('濱松町・單軌', '') }).addTo(stageLayer);
+          window.L.marker([ap.haneda.lat, ap.haneda.lng], { icon: makePinIcon('羽田機場', 'active') }).addTo(stageLayer);
+          window.L.marker([ap.shinagawa.lat, ap.shinagawa.lng], { icon: makePinIcon('品川', 'yamanote') }).addTo(stageLayer);
+          window.L.marker([ap.hamamatsucho.lat, ap.hamamatsucho.lng], { icon: makePinIcon('濱松町', '') }).addTo(stageLayer);
           fitPoints([[ap.haneda.lat, ap.haneda.lng], [35.6812, 139.7671]], [40, 40], 12);
           setMapCaption('羽田機場位在東京南邊東京灣旁');
         } else {
           window.L.polyline([[ap.narita.lat, ap.narita.lng], [ap.ueno.lat, ap.ueno.lng]], { color: '#2c5282', weight: 3.5, dashArray: '7 5' }).addTo(stageLayer);
           window.L.polyline([[ap.narita.lat, ap.narita.lng], [ap.tokyo.lat, ap.tokyo.lng]], { color: '#c0392b', weight: 3.5, dashArray: '7 5' }).addTo(stageLayer);
-          window.L.marker([ap.narita.lat, ap.narita.lng], { icon: makePinIcon('成田機場（東邊千葉）', 'active') }).addTo(stageLayer);
-          window.L.marker([ap.ueno.lat, ap.ueno.lng], { icon: makePinIcon('上野・Skyliner', 'yamanote') }).addTo(stageLayer);
-          window.L.marker([ap.tokyo.lat, ap.tokyo.lng], { icon: makePinIcon('東京車站・成田特快', '') }).addTo(stageLayer);
+          window.L.marker([ap.narita.lat, ap.narita.lng], { icon: makePinIcon('成田機場', 'active') }).addTo(stageLayer);
+          window.L.marker([ap.ueno.lat, ap.ueno.lng], { icon: makePinIcon('上野', 'yamanote') }).addTo(stageLayer);
+          window.L.marker([ap.tokyo.lat, ap.tokyo.lng], { icon: makePinIcon('東京車站', '') }).addTo(stageLayer);
           fitPoints([[ap.narita.lat, ap.narita.lng], [ap.tokyo.lat, ap.tokyo.lng]], [40, 40], 10);
           setMapCaption('成田機場位在東京東邊的千葉縣');
         }
@@ -823,7 +823,7 @@
           var u = D.GEO.airports.ueno;
           var n = D.GEO.airports.narita;
           window.L.polyline([[u.lat, u.lng], [n.lat, n.lng]], { color: '#2c5282', weight: 4, dashArray: '7 5' }).addTo(stageLayer);
-          window.L.marker([u.lat, u.lng], { icon: makePinIcon('上野（住處）', 'active') }).addTo(stageLayer);
+          window.L.marker([u.lat, u.lng], { icon: makePinIcon('上野', 'active') }).addTo(stageLayer);
           window.L.marker([n.lat, n.lng], { icon: makePinIcon('成田機場', 'ok') }).addTo(stageLayer);
           fitPoints([[u.lat, u.lng], [n.lat, n.lng]], [42, 42], 10);
           setMapCaption('總驗收 1/3：從上野出發前往成田機場');
@@ -838,7 +838,7 @@
         } else {
           var asakusa = D.GEO.eastSpots.asakusa;
           var ginza = D.GEO.eastSpots.ginza;
-          window.L.marker([asakusa.lat, asakusa.lng], { icon: makePinIcon('淺草（雷門・淺草寺）', 'active') }).addTo(stageLayer);
+          window.L.marker([asakusa.lat, asakusa.lng], { icon: makePinIcon('淺草', 'active') }).addTo(stageLayer);
           window.L.marker([ginza.lat, ginza.lng], { icon: makePinIcon('銀座', 'active') }).addTo(stageLayer);
           addImperialPin();
           fitPoints([[asakusa.lat, asakusa.lng], [ginza.lat, ginza.lng], [D.GEO.imperial.lat, D.GEO.imperial.lng]], [44, 44], 13);

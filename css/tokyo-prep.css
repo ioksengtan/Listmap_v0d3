@@ -929,3 +929,186 @@ body.lm-map-split-page .lm-map-split__map #tokyo-prep-schematic {
   color: #8a7f6d;
   text-align: center;
 }
+
+
+/* ========= 2026-12-18 手機版 UI 大瘦身與無遮擋地圖工具列 ========= */
+.tp-map-pane {
+  display: flex;
+  flex-direction: column;
+}
+.tp-map-canvas-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  width: 100%;
+}
+body.lm-map-split-page .lm-map-split__map .tp-map-canvas-wrap #tokyo-prep-map,
+body.lm-map-split-page .lm-map-split__map .tp-map-canvas-wrap #tokyo-prep-schematic {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.tp-schematic {
+  padding: 6px;
+}
+.tp-map-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  background: #f5f2ea;
+  border-top: 1px solid var(--tp-border);
+  border-bottom: 1px solid var(--tp-border);
+  z-index: 10;
+}
+.tp-map-toolbar .tp-map-switcher {
+  position: static;
+  box-shadow: none;
+  padding: 2px;
+  background: #ebe6da;
+  border: 1px solid #dcd4c4;
+}
+.tp-map-toolbar .tp-switch-btn {
+  font-size: 11.5px;
+  padding: 4px 10px;
+}
+.tp-map-toolbar .tp-map-btn {
+  position: static;
+  box-shadow: none;
+  font-size: 11.5px;
+  padding: 4px 10px;
+  background: #ffffff;
+}
+.tp-pin {
+  padding: 3px 8px;
+  border-width: 1.5px;
+  font-size: 11.5px;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.16);
+}
+#tokyo-prep-map .leaflet-control-attribution {
+  font-size: 9.5px;
+  background: rgba(255, 255, 255, 0.72);
+  padding: 0 4px;
+}
+
+@media (max-width: 767.98px) {
+  body.tp-page > .navbar {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    min-height: 34px;
+  }
+  body.tp-page > .navbar .navbar-toggler {
+    padding: 2px 7px;
+    font-size: 0.9rem;
+  }
+  body.tp-page > .lm-map-split > .lm-map-split__map {
+    height: 36%;
+    flex: 0 0 36%;
+  }
+  #tokyo-prep-map .leaflet-control-zoom {
+    display: none;
+  }
+  .tp-pin {
+    padding: 2.5px 7px;
+    font-size: 10.5px;
+  }
+  .tp-hud {
+    padding: 6px 10px 5px;
+    gap: 5px;
+  }
+  .tp-hud-top {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .tp-hud-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+  }
+  .tp-title {
+    font-size: 13.5px;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tp-progress-pill {
+    font-size: 10.5px;
+    padding: 2px 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tp-hud-actions {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .tp-chip-btn {
+    font-size: 11px;
+    padding: 3px 7px;
+  }
+  .tp-stepper {
+    gap: 4px;
+    padding: 1px 0;
+  }
+  .tp-step-dot {
+    min-width: 24px;
+    height: 24px;
+    font-size: 11px;
+    padding: 0 5px;
+  }
+  .tp-stage-body {
+    padding: 8px 10px 14px;
+  }
+  .tp-stage-head {
+    margin-bottom: 6px;
+  }
+  .tp-stage-meta {
+    font-size: 11px;
+    gap: 6px;
+    margin-bottom: 2px;
+  }
+  .tp-stage-title {
+    font-size: 16px;
+    margin: 0;
+    line-height: 1.3;
+  }
+  .tp-stage-art {
+    margin: 0 0 8px;
+    border-radius: 10px;
+  }
+  .tp-stage-art img {
+    aspect-ratio: 16 / 7;
+    max-height: 92px;
+  }
+  .tp-ai-note {
+    padding: 3px 8px;
+    font-size: 10px;
+  }
+  .tp-card {
+    padding: 10px 11px;
+    border-radius: 10px;
+  }
+  .tp-prompt {
+    font-size: 14px;
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+  .tp-subhint {
+    font-size: 11.5px;
+    margin-bottom: 8px;
+    line-height: 1.35;
+  }
+  .tp-opt-btn {
+    padding: 9px 10px;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .tp-options {
+    gap: 7px;
+  }
+}
