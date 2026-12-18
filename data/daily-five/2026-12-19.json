@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-19",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-19-1",
+      "category": "disaster",
+      "title": "日本北海道東方外海發生規模 7.2 地震，當局發布後續地震注意資訊呼籲警戒一週",
+      "summary": "日本北海道東方外海於日本時間 18 日晚間發生地震，日本氣象廳測定規模為 7.2、深度約 40 公里，美國地質調查所測得規模 7.1，北海道別海町觀測到最大震度 5 強。據中央通訊社報導，氣象廳指出沿岸海面僅可能輕微變動、不致引發海嘯災害，並與防災廳於 19 日凌晨發布後續地震注意資訊，呼籲 7 道縣共 182 市町村未來一週防範更大地震。日本原子力規制委員會表示，青森縣東通核電廠未發現異常。",
+      "place": {
+        "name": "日本北海道東方外海（日本氣象廳測定震央，北緯 43.7 度、東經 147.0 度）",
+        "lat": 43.704,
+        "lng": 147,
+        "precision": "region"
+      },
+      "eventDate": "2026-12-18",
+      "eventDateNote": "日本時間 12 月 18 日晚間發生地震，12 月 19 日凌晨發布後續地震注意資訊；資訊截至台北時間 2026 年 12 月 19 日 07:15",
+      "sources": [
+        {
+          "name": "美國地質調查所（地震事件頁）",
+          "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u727",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612180347.aspx",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-19-2",
+      "category": "economy",
+      "title": "日本銀行決議升息 1 碼至 1.5%，創 1995 年以來新高並為 37 年來首見單年三度升息",
+      "summary": "日本銀行當地時間 18 日在金融政策決定會議上以 7 票贊成、2 票反對，決議將無擔保隔夜拆款利率目標由 1.25% 調高 0.25 個百分點至 1.5%，創下 1995 年以來最高水準。據中央通訊社報導，這是日本 37 年來首見單年升息三次，也是總裁植田和男任內第 7 度升息。植田和男在記者會上表示，原油漲價、日圓走弱與人工智慧相關需求推升物價壓力，後續將依每次會議前的經濟與物價數據審慎判斷利率動向。",
+      "place": {
+        "name": "日本東京都中央區（日本銀行總行）",
+        "lat": 35.686,
+        "lng": 139.7704,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-18",
+      "eventDateNote": "日本當地時間 12 月 18 日",
+      "sources": [
+        {
+          "name": "日本銀行（貨幣政策決定公告）",
+          "url": "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612180216.aspx",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-19-3",
+      "category": "security",
+      "title": "歐洲與中東南亞八國外長柏林會晤，發表聯合聲明呼籲維護荷莫茲與曼德海峽航運安全",
+      "summary": "德國、法國、義大利、英國與埃及、巴基斯坦、沙烏地阿拉伯、土耳其八國外長當地時間 18 日在柏林會晤並發表聯合聲明，呼籲透過外交途徑防止波斯灣局勢進一步升級。據德國聯邦外交部公布的聯合聲明與美聯社報導，八國強調依照國際法維護荷莫茲海峽與曼德海峽的自由安全航行至關重要，並呼籲停止攻擊民用基礎設施與商船。聲明指出，海運航道受阻將衝擊全球能源、糧食與肥料供應鏈，影響區域及全球民生。",
+      "place": {
+        "name": "德國柏林（德國聯邦外交部）",
+        "lat": 52.5142,
+        "lng": 13.3992,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-18",
+      "eventDateNote": "德國當地時間 12 月 18 日",
+      "sources": [
+        {
+          "name": "德國聯邦外交部（八國外長聯合聲明）",
+          "url": "https://www.auswaertiges-amt.de/en/newsroom/news/2815980-2815980",
+          "type": "official"
+        },
+        {
+          "name": "美聯社（轉載於維吉尼亞州地方電視台網站）",
+          "url": "https://www.wsls.com/business/2026/12/18/germany-hosts-european-and-regional-powers-to-discuss-maritime-security/",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-19-4",
+      "category": "diplomacy",
+      "title": "聯合國安全理事會秘書長人選僵局難解，預計 21 日開會商議推舉過渡代理首長",
+      "summary": "現任聯合國秘書長古特瑞斯將於 12 月 31 日卸任，但聯合國安全理事會歷經 11 輪非正式投票後，常任理事國仍未能就繼任人選達成共識。據義大利 24 小時太陽報英文版報導，15 個理事國當地時間 18 日開會討論常任理事國提出的過渡方案，巴拿馬駐聯合國大使艾爾法羅表示，安全理事會預定 21 日舉行全體會議決定代理秘書長人選，盼代理期間不超過兩個月。據中央通訊社報導，聯合國成立 81 年來僅 1961 年曾首長懸缺。",
+      "place": {
+        "name": "美國紐約（聯合國總部）",
+        "lat": 40.7489,
+        "lng": -73.968,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-18",
+      "eventDateNote": "美國東部時間 12 月 18 日；資訊截至台北時間 2026 年 12 月 19 日 07:15",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612170282.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "義大利 24 小時太陽報（英文版）",
+          "url": "https://en.ilsole24ore.com/art/the-un-security-council-will-meet-on-monday-to-appoint-guterres-as-regent-AJLM12qC",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-19-5",
+      "category": "technology",
+      "title": "高通在英國監管文件證實正進行全球裁員，反映智慧型手機晶片需求疲弱",
+      "summary": "美國晶片大廠高通當地時間 18 日在向倫敦證券交易所遞交的監管申報文件中揭露，公司正在全球進行裁員，並預估去年收購的英國半導體業者 Alphawave 原有員工約有 5% 將受影響。據中央通訊社報導，高通並未在文件中公布整體集團的裁員人數。高通先前指出，記憶體價格上漲壓抑多處主要市場的消費性電子產品需求，加上智慧型手機晶片銷售與大客戶相關營收下滑，對營運造成壓力。",
+      "place": {
+        "name": "美國加州聖地牙哥（高通總部所在城市，標在市區，約略位置）",
+        "lat": 32.7157,
+        "lng": -117.1611,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-18",
+      "eventDateNote": "英國格林威治時間 12 月 18 日發布監管申報文件",
+      "sources": [
+        {
+          "name": "高通（倫敦證券交易所監管申報公告，轉載於金融時報）",
+          "url": "https://markets.ft.com/data/announce/detail?dockey=1323-6425545-791GOVDJ5QHOFS0T4R4F0PG1SE",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612180332.aspx",
+          "type": "wire"
+        }
+      ]
+    }
+  ]
+}
