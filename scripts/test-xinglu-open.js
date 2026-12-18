@@ -122,10 +122,11 @@ function poolChecks() {
     //      台北實物從 0 筆變成 1 筆（人孔蓋 1）；地點數不變。魚池鄉、鹿港鎮不在台北 80 公里內；日本七枚都不在東京 80 公里內，東京數字不變。
     //   6. 行旅闖關 PM 決定台灣人孔蓋照常進行旅闖關：實物筆數、實物清單與解鎖需求改成依資料計算（dataItems），
     //      不再寫死東京或台北的實物數字；地點數仍照上面的寫法維護。
+    //   7. 新的公開故事 100386「東京與富士山五天」（PR #387）在東京 30 公里圈內新增 14 個釘點、80 公里圈內新增 14 個釘點：東京 34→48、59→73。
     // 資料再變時，請照這個寫法更新數字並寫明原因。
     check('東京地點池', () => {
-        assert.equal(C.poolStats(tokyo, 1).places, 34);
-        assert.equal(C.poolStats(tokyo, 2).places, 59);
+        assert.equal(C.poolStats(tokyo, 1).places, 48);
+        assert.equal(C.poolStats(tokyo, 2).places, 73);
         // 實物筆數、戳章數、人孔蓋數與清單都依資料計算。
         const want1 = dataItems('tokyo', 1), want2 = dataItems('tokyo', 2);
         assert.equal(C.poolStats(tokyo, 1).items, want1.length);

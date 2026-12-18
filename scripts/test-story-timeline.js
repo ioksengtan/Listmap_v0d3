@@ -27,7 +27,7 @@ const STORY = '100329';
 const PLAIN_STORIES = ['100154', '100316', '1024'];
 // 100154 may differ from origin/master when a content fix updates its pictorial sentence.
 // 100373 的分享圖依著作權審查改用預設圖，故事頁因此與 origin/master 不同。
-const CONTENT_FIX_STORIES = new Set(['100154', '100373']);
+const CONTENT_FIX_STORIES = new Set(['100154', '100373', '100386', '100388']);
 const LANDMARK_MAP = { '207700': '216450', '207701': '216451', '207702': '216452', '207703': '216453' };
 const YEARS = ['start', '1859', '1908', '1977', '1982', '1985', '2000', 'present'];
 const FIXED_KEY = 'listmap-story-timeline-fixed-view';
