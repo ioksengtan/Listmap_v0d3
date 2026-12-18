@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <script data-goatcounter="https://ioksengtan.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <meta charset="utf-8">
+  <title>東京行前認識十二關 · Listmap</title>
+  <meta name="description" content="出發去東京前，在 Listmap 地圖上透過十二個互動小關卡，快速熟悉東西方位、山手線四大樞紐、成田與羽田機場、交通卡、順路一日動線、十六個名點圖鑑與街頭禮儀。">
+  <link rel="canonical" href="https://ioksengtan.github.io/Listmap_v0d3/tokyo-prep.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Listmap">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:title" content="東京行前認識十二關 · Listmap">
+  <meta property="og:description" content="在 Listmap 地圖與概念示意圖間一鍵切換，玩完十二關就能掌握東京方位、山手線大站、機場進市區、十六個名點與一頁速查卡。">
+  <meta property="og:url" content="https://ioksengtan.github.io/Listmap_v0d3/tokyo-prep.html">
+  <meta property="og:image" content="https://ioksengtan.github.io/Listmap_v0d3/img/og-home.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="東京行前認識十二關 · Listmap">
+  <meta name="twitter:description" content="在 Listmap 地圖上玩完十二關，出發前把東京方位、山手線、機場、名點圖鑑與交通卡一次搞懂。">
+  <meta name="twitter:image" content="https://ioksengtan.github.io/Listmap_v0d3/img/og-home.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
+     integrity="sha512-xodZBNTC5n17Xt2atTPuE1HxjVMSvLVW9ocqUKLsCC5CXdbqCmblAshOMAS6/keqq/sMZMZ19scR4PsZChSR7A=="
+     crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"
+     integrity="sha512-XQoYMqMTK8LvdxXYG3nZ448hOEQiglfqkJs1NOQV44cWnUrBc8PkAOcXy20w0vlaXaVUearIOBhiXZ5V3ynxwA=="
+     crossorigin=""></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-+0n0xVW2eSR5OomGNYDnhzAbDsOXxcvSN1TPprVMTNDbiYZCxYbOOl7+AMvyTG2x" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/header.css">
+  <link rel="stylesheet" href="css/map-split.css">
+  <link rel="stylesheet" href="css/tokyo-prep.css">
+  <script src="js/map-core.js"></script>
+  <script src="js/tokyo-prep-data.js"></script>
+  <script defer src="js/tokyo-prep.js"></script>
+</head>
+<body class="lm-map-split-page tp-page">
+  <!-- 共用頁首 -->
+  <header class="listmap-shared-header" data-lmsh-variant="map-stories">
+    <div class="listmap-shared-header__inner">
+      <a class="listmap-shared-header__brand" href="https://ioksengtan.github.io/Listmap_v0d3/">Listmap</a>
+      <nav class="listmap-shared-header__nav" aria-label="Listmap 產品">
+        <ul class="listmap-shared-header__list">
+          <li><a class="listmap-shared-header__tab is-active" href="https://ioksengtan.github.io/Listmap_v0d3/" aria-current="page">地圖故事</a></li>
+          <li><a class="listmap-shared-header__tab" href="https://ioksengtan.github.io/season_rail/">賽季軌道</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container-fluid">
+      <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="切換導覽">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="index.html">探索</a></li>
+          <li class="nav-item"><a class="nav-link" href="blog.html">故事</a></li>
+          <li class="nav-item"><a class="nav-link" href="storybook.html">城市繪本集</a></li>
+          <li class="nav-item"><a class="nav-link" href="manhole.html">人孔蓋收集</a></li>
+          <li class="nav-item"><a class="nav-link" href="station-stamps.html">車站戳章集</a></li>
+          <li class="nav-item"><a class="nav-link" href="daily-five.html">每日全球五大事</a></li>
+          <li class="nav-item"><a class="nav-link" href="globe.html">地球儀</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle active" href="#" id="navGames" role="button" data-bs-toggle="dropdown" aria-expanded="false">遊戲</a>
+            <ul class="dropdown-menu" aria-labelledby="navGames">
+              <li><a class="dropdown-item active" aria-current="page" href="tokyo-prep.html">東京行前認識十二關</a></li>
+              <li><a class="dropdown-item" href="game.html">燕雲十六州・圍棋版</a></li>
+              <li><a class="dropdown-item" href="gomoku.html">燕雲十六州・五子棋版</a></li>
+              <li><a class="dropdown-item" href="landmark-guesser.html">地標猜謎</a></li>
+              <li><a class="dropdown-item" href="route-challenge.html">最短路線挑戰</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="about.html">關於</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="lm-map-split">
+    <section class="lm-map-split__map tp-map-pane" aria-label="東京互動地圖框架">
+      <div id="tokyo-prep-map" aria-label="東京實景地圖"></div>
+      <div id="tokyo-prep-schematic" class="tp-schematic" hidden aria-label="東京概念示意圖"></div>
+
+      <div class="tp-map-switcher" role="group" aria-label="切換地圖呈現模式">
+        <button type="button" id="tp-mode-real" class="tp-switch-btn is-active" aria-pressed="true">實景地圖</button>
+        <button type="button" id="tp-mode-schematic" class="tp-switch-btn" aria-pressed="false">示意圖</button>
+      </div>
+
+      <button type="button" id="tp-map-reset" class="tp-map-btn lm-map-split__map-btn">重置視野</button>
+      <div id="tp-map-caption" class="tp-map-caption" aria-live="polite">皇居居中，綠圈是山手線</div>
+    </section>
+
+    <section class="lm-map-split__content tp-panel" aria-label="關卡互動面板">
+      <div class="tp-hud">
+        <div class="tp-hud-top">
+          <div class="tp-hud-title-wrap">
+            <h1 class="tp-title">東京行前認識十二關</h1>
+            <div id="tp-progress-pill" class="tp-progress-pill">已過 0 / 12 關 · 0 分</div>
+          </div>
+          <div class="tp-hud-actions">
+            <button type="button" id="tp-btn-cheatsheet" class="tp-chip-btn">速查卡</button>
+            <button type="button" id="tp-btn-cert" class="tp-chip-btn" hidden>通關證</button>
+            <button type="button" id="tp-btn-restart" class="tp-chip-btn tp-chip-btn--muted">重新開始</button>
+          </div>
+        </div>
+        <div id="tp-stepper" class="tp-stepper" role="tablist" aria-label="十二道關卡進度"></div>
+      </div>
+
+      <div id="tp-stage-body" class="tp-stage-body"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-gtEjrD/SeCtmISkJkNUaaKMoLD0//ElJ19smozuHV6z3Iehds+3Ulb9Bn9Plx0x4" crossorigin="anonymous"></script>
+</body>
+</html>

@@ -26,12 +26,13 @@ const ROOT_HTML = [
   'gomoku.html',
   'landmark-guesser.html',
   'route-challenge.html',
+  'tokyo-prep.html',
 ];
 
 const ROOT_META = ['sitemap.xml', 'robots.txt', 'favicon.ico'];
 
 /** Stylesheets referenced by those pages (link rel=stylesheet). */
-const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css', 'css/header.css', 'css/map-split.css', 'css/storybook.css', 'css/manhole.css', 'css/station-stamps.css', 'css/daily-five.css', 'css/story-timeline.css'];
+const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css', 'css/header.css', 'css/map-split.css', 'css/storybook.css', 'css/manhole.css', 'css/station-stamps.css', 'css/daily-five.css', 'css/story-timeline.css', 'css/tokyo-prep.css'];
 
 /**
  * Scripts referenced by index, about, blog, story pages, and the games.
@@ -61,6 +62,8 @@ const JS_FILES = [
   'js/story-timeline-hub.js',
   'js/ui_engine.js',
   'js/variable_engine.js',
+  'js/tokyo-prep-data.js',
+  'js/tokyo-prep.js',
 ];
 
 /** Experiment pages and the JSON they fetch. */
