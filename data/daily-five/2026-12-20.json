@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-20",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-20-1",
+      "category": "security",
+      "title": "黑海三艘商船遭無人機攻擊，羅馬尼亞總統指控俄羅斯幕後操縱",
+      "summary": "羅馬尼亞總統達恩於當地時間 19 日發表聲明，指控俄羅斯自克里米亞半島發射無人機，於 18 日攻擊黑海羅馬尼亞領海內及附近三艘商船，造成一名船長失蹤與一名船員受傷，歐洲聯盟理事會主席柯斯塔隨後譴責。據英國廣播公司新聞報導，俄羅斯過去否認鎖定黑海民用商船並反控烏克蘭攻擊俄船，截至台北時間 2026 年 12 月 20 日 07:20 未見俄羅斯官方就此次遇襲回應。羅馬尼亞國防部同日指出，該國戰機在黑海上空擊落一架入侵領空的無人機。",
+      "place": {
+        "name": "黑海西部羅馬尼亞近海（約略位置）",
+        "lat": 45.15,
+        "lng": 29.75,
+        "precision": "region"
+      },
+      "eventDate": "2026-12-19",
+      "eventDateNote": "商船遇襲發生於羅馬尼亞當地時間 12 月 18 日，羅馬尼亞總統於 12 月 19 日發表聲明；資訊截至台北時間 2026 年 12 月 20 日 07:20",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612200002.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司新聞",
+          "url": "https://www.bbc.com/news/articles/ck1wrwzzd1vxo",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-20-2",
+      "category": "policy",
+      "title": "美國商務部新增 47 個實體入出口管制清單防堵晶片轉運，台灣經濟部啟動查核",
+      "summary": "美國商務部工業暨安全局於當地時間 18 日透過聯邦公報公開檢視文件，以違反美國國家安全或外交政策利益為由，將涵蓋 12 個國家與地區的 47 個實體納入出口管制清單，當日生效並預定 22 日正式刊登。據中央通訊社報導，美方指出清單中包含台灣名下 10 家企業與 2 名個人，其中兩家因涉轉供先進運算產品至中國的風險而適用更嚴格管制。台灣經濟部於 19 日表示，部分涉案對象先前已遭地檢署起訴，後續將研析出口資料並訪視業者以防堵違規轉運。",
+      "place": {
+        "name": "美國華盛頓特區（商務部總部）",
+        "lat": 38.8936,
+        "lng": -77.0326,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-18",
+      "eventDateNote": "美國東部時間 12 月 18 日公開檢視並生效，台灣經濟部於台北時間 12 月 19 日回應",
+      "sources": [
+        {
+          "name": "美國聯邦公報（商務部工業暨安全局公開檢視文件）",
+          "url": "https://www.federalregister.gov/public-inspection/2026-26009/additions-and-revisions-to-the-entity-list",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/afe/202612190024.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/afe/202612190106.aspx",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-20-3",
+      "category": "health",
+      "title": "國際貨幣基金釋出約 7.55 億美元資金，支援剛果民主共和國因應伊波拉疫情",
+      "summary": "國際貨幣基金於美國東部時間 18 日宣布完成剛果民主共和國兩項貸款計畫審查，釋出約 7.55 億美元資金，並核准增撥 3.9975 億特別提款權，協助當地因應伊波拉疫情與強化公衛應變能力。據路透社與安納杜魯通訊社報導，由罕見本迪布焦病毒株引發的疫情自今年 5 月中旬爆發以來，累計超過 13,000 例感染、逾 6,000 人死亡，目前尚無獲准使用的疫苗或療法。國際貨幣基金同時呼籲該國在東部衝突與疫情衝擊下控制支出並強化財政收入。",
+      "place": {
+        "name": "剛果民主共和國金夏沙（約略位置，標在首都）",
+        "lat": -4.3276,
+        "lng": 15.3136,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-18",
+      "eventDateNote": "美國東部時間 12 月 18 日宣布；病例與死亡數字截至當地報導時間，資訊截至台北時間 2026 年 12 月 20 日 07:20",
+      "sources": [
+        {
+          "name": "路透社（轉載於雅虎財經）",
+          "url": "https://finance.yahoo.com/economy/policy/articles/imf-unlocks-755-million-congo-231432527.html",
+          "type": "wire"
+        },
+        {
+          "name": "安納杜魯通訊社（轉載於土耳其 A News）",
+          "url": "https://www.anews.com.tr/world/2026/12/19/imf-announces-755m-in-support-for-dr-congo-amid-ebola-outbreak",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-20-4",
+      "category": "diplomacy",
+      "title": "美國與南韓領袖佛羅里達會談，聚焦貿易逆差、駐韓美軍費用與造船合作",
+      "summary": "美國總統川普與南韓總統李在明於美國東部時間 18 日下午在佛羅里達州海湖莊園舉行約兩小時會談，雙方重申在軍艦建造等造船領域的戰略合作意願並同意加快推動具體成果。據韓國聯合通訊社與中央通訊社引述南韓國家安保室長魏聖洛簡報指出，李在明呼籲美方協助加速核動力潛艦與核能議題協商，並持續關注朝鮮半島和平。川普則著重討論美國對南韓貿易逆差及駐韓美軍駐紮費用，並重申與北韓對話的意願。",
+      "place": {
+        "name": "美國佛羅里達州棕櫚灘（海湖莊園）",
+        "lat": 26.6771,
+        "lng": -80.037,
+        "precision": "site"
+      },
+      "eventDate": "2026-12-18",
+      "eventDateNote": "美國東部時間 12 月 18 日下午舉行會談",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612190084.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "韓國聯合通訊社",
+          "url": "https://en.yna.co.kr/view/AEN20261219000654315",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-20-5",
+      "category": "technology",
+      "title": "微軟因應人工智慧威脅加速密碼轉型，後量子加密導入目標提前兩年至 2027 年底",
+      "summary": "微軟於美國太平洋時間 18 日發布官方公告指出，鑑於前沿人工智慧研究加速推進密碼學背後的數學運算，該公司將關鍵產品與服務轉換為混合式後量子密碼技術的時程，由 2029 年提前兩年至 2027 年底。據中央通訊社引述路透社報導，微軟此舉緊隨美國國家安全局就人工智慧突破威脅現行加密標準發出警告之後，同日並加入開放原始碼後量子密碼學聯盟。微軟表示將於 2027 年初推出新資安工具，協助企業盤點過時加密技術並排定升級順序。",
+      "place": {
+        "name": "美國華盛頓州雷蒙德（微軟總部）",
+        "lat": 47.6423,
+        "lng": -122.1391,
+        "precision": "site"
+      },
+      "eventDate": "2026-12-18",
+      "eventDateNote": "美國太平洋時間 12 月 18 日發布",
+      "sources": [
+        {
+          "name": "微軟官方公告",
+          "url": "https://news.microsoft.com/microsoft-responds/2026/12/18/microsoft-responds-to-ai-advances-with-an-accelerated-post-quantum-cryptography-timeline/",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612190125.aspx",
+          "type": "wire"
+        }
+      ]
+    }
+  ]
+}
