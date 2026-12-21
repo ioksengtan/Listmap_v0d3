@@ -2743,7 +2743,7 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
 }
 
 // ---- 人孔蓋收集 (manhole.html / data/manhole-covers.json) ----
-// 每週一批：2026-W49、2026-W50 每批日本七枚，2026-W51 起每批日本七枚加台灣三枚，目前共 24 枚；
+// 每週一批：2026-W49、2026-W50 每批日本七枚，2026-W51 起每批日本七枚加台灣三枚，目前共 34 枚；
 // 每個都有 WebP 大圖／縮圖與 CREDITS.md，倉庫不放 JPEG／PNG。
 // 每枚都要有設計理念（design_concept_zh，約 80 到 150 字），頁面不放任何文字或市徽的宣稱。
 {
@@ -2753,11 +2753,12 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
   const MH_BATCHES = {
     '2026-W49': ['chiyoda', 'yokohama', 'kyoto', 'osaka', 'sapporo', 'hiroshima', 'kagoshima'],
     '2026-W50': ['minato', 'sumida', 'shibuya', 'taito', 'beppu', 'nagasaki', 'kitakyushu'],
-    '2026-W51': ['kumamoto', 'sendai', 'nara', 'kanazawa', 'hakodate', 'takayama', 'shirakawa', 'pingxi', 'yuchi', 'lugang']
+    '2026-W51': ['kumamoto', 'sendai', 'nara', 'kanazawa', 'hakodate', 'takayama', 'shirakawa', 'pingxi', 'yuchi', 'lugang'],
+    '2026-W52': ['aomori', 'nikko', 'matsumoto', 'nagoya', 'kobe', 'matsuyama', 'naha', 'ruifang', 'chishang', 'hengchun']
   };
-  const mhExpected = [].concat(MH_BATCHES['2026-W49'], MH_BATCHES['2026-W50'], MH_BATCHES['2026-W51']);
+  const mhExpected = [].concat(MH_BATCHES['2026-W49'], MH_BATCHES['2026-W50'], MH_BATCHES['2026-W51'], MH_BATCHES['2026-W52']);
   assert(slugs.join(',') === mhExpected.join(','),
-    'manhole has the 2026-W49 + 2026-W50 + 2026-W51 towns (' + mhExpected.length + ') in order, got ' + slugs.join(','));
+    'manhole has the 2026-W49 + 2026-W50 + 2026-W51 + 2026-W52 towns (' + mhExpected.length + ') in order, got ' + slugs.join(','));
   assert(new Set(slugs).size === slugs.length, 'manhole slugs are unique');
   const keyShape = Object.keys(mh.towns[0]).join(',');
   const AI = '人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋';
@@ -2816,6 +2817,17 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
     && mBy.lugang.prefecture === '彰化縣' && mBy.lugang.kind === '鎮', 'manhole Taiwan units are 區 / 鄉 / 鎮 with their county or city');
   assert(mBy.pingxi.coord.lat === 25.025797 && mBy.pingxi.coord.lng === 121.739144, 'manhole pingxi pin at the district centre (Wikidata Q570249)');
   assert(mBy.sendai.coord.lat === 38.268222 && mBy.sendai.coord.lng === 140.869417, 'manhole sendai pin at the city centre (Wikidata Q46747)');
+  {
+    const w52 = mh.towns.filter((t) => t.batch === '2026-W52');
+    const jp = w52.filter((t) => t.country === '日本'), tw = w52.filter((t) => t.country === '台灣');
+    assert(jp.length === 7 && tw.length === 3, 'manhole 2026-W52 is seven in Japan plus three in Taiwan');
+    assert(['iron-gray', 'color', 'rust'].every((f) => w52.some((t) => t.finish === f)), 'manhole 2026-W52 mixes all three finishes');
+    assert(new Set(tw.map((t) => t.finish)).size === 3, 'manhole 2026-W52 Taiwan covers use three different finishes');
+  }
+  assert(mBy.ruifang.prefecture === '新北市' && mBy.ruifang.kind === '區' && mBy.chishang.prefecture === '臺東縣' && mBy.chishang.kind === '鄉'
+    && mBy.hengchun.prefecture === '屏東縣' && mBy.hengchun.kind === '鎮', 'manhole 2026-W52 Taiwan units are 區 / 鄉 / 鎮 with their county or city');
+  assert(mBy.ruifang.coord.lat === 25.1 && mBy.ruifang.coord.lng === 121.81667, 'manhole ruifang pin at the district centre (Wikidata Q570254)');
+  assert(mBy.nikko.coord.lat === 36.719833 && mBy.nikko.coord.lng === 139.698167, 'manhole nikko pin at the city centre (Wikidata Q235753)');
 
   const mhJs = fs.readFileSync(path.join(ROOT, 'js', 'manhole.js'), 'utf8');
   assert(/ListmapMapCore\.createMap\('manhole-map'/.test(mhJs), 'manhole.js uses ListmapMapCore');
