@@ -125,6 +125,7 @@ function poolChecks() {
     //   6. 行旅闖關 PM 決定台灣人孔蓋照常進行旅闖關：實物筆數、實物清單與解鎖需求改成依資料計算（dataItems），
     //      不再寫死東京或台北的實物數字；地點數仍照上面的寫法維護。
     //   7. 新的公開故事 100386「東京與富士山五天」（PR #387）在東京 30 公里圈內新增 14 個釘點、80 公里圈內新增 14 個釘點：東京 34→48、59→73。
+    //   8. 新的公開故事 100399「新竹捷運假想圖」（PR #400）在台北 80 公里圈內新增 7 個釘點（新竹車站、清大、陽明交大、竹科、新莊站、高鐵新竹站、竹北台元；距台北中心約 55–62 公里，皆在第二圈）：台北 72→79。30 公里圈仍是 49。100398 山形不在台北或東京圈內。
     // 資料再變時，請照這個寫法更新數字並寫明原因。
     check('東京地點池', () => {
         assert.equal(C.poolStats(tokyo, 1).places, 48);
@@ -163,6 +164,10 @@ function poolChecks() {
         assert.equal(taipei.nodes.filter((n) => n.storyId === '100399' && n.ring === 2).length, 7);
         // 臺灣的車站戳章也進台北地點池：淡水在 30 公里圈內、內灣在 30–80 公里圈內。
         assert.deepEqual(taipei.nodes.filter((n) => n.kind === 'stamp').map((n) => n.id + ':' + n.ring).sort(), ['stamp-neiwan:2', 'stamp-tamsui:1']);
+        // 新故事 100399 的 7 個新竹釘點都在台北 80 公里第二圈，不在 30 公里圈。
+        assert.equal(taipei.nodes.filter((n) => n.storyId === '100399' && n.ring === 1).length, 0);
+        assert.equal(taipei.nodes.filter((n) => n.storyId === '100399' && n.ring === 2).length, 7);
+        assert.equal(taipei.nodes.filter((n) => n.storyId === '100398').length, 0);
     });
     check('只取 public 故事、同一國家、80 公里內', () => {
         const pub = new Set(DATA.staticData.stories.filter((s) => s.visibility === 'public').map((s) => String(s.story_id)));
