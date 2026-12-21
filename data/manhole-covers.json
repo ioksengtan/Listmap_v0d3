@@ -2,7 +2,7 @@
   "schema_version": 1,
   "batch_note": "每週一批；2026-W49、2026-W50 每批日本七枚，2026-W51 起每批日本七枚加台灣三枚；本檔為累積清單，新增一鄉鎮就在 towns 加一筆。",
   "ai_disclaimer": "人工智慧生成的原創人孔蓋圖樣，非實地拍攝，不是任何真實人孔蓋的描摹，圖中沒有市徽、官方標誌或文字。",
-  "source_note": "鄉鎮中心座標取自維基資料（Wikidata）屬性 P625（座標），查閱日 2026-12-05；千代田區 Q214051、橫濱市 Q38283、京都市 Q34600、大阪市 Q35765、札幌市 Q37951、廣島市 Q34664、鹿兒島市 Q15674。2026-W50 七筆查閱日 2026-12-07：港區 Q190088、墨田區 Q235135、澀谷區 Q193638、台東區 Q232641、別府市 Q273880、長崎市 Q38234、北九州市 Q188806。2026-W51 十筆查閱日 2026-12-14：熊本市 Q199889、仙台市 Q46747、奈良市 Q169134、金澤市 Q191130、函館市 Q26418、高山市 Q622594、白川村 Q1203744、平溪區 Q570249、魚池鄉 Q708696、鹿港鎮 Q701693。對應車站取自背包客車站旅程資料（exp/jr-station-stamps-data/network.json）的站名。欲換圖時，重跑 scripts/build-manhole-images.py 後，只需更新本檔的 version 與 image 路徑。",
+  "source_note": "鄉鎮中心座標取自維基資料（Wikidata）屬性 P625（座標），查閱日 2026-12-05；千代田區 Q214051、橫濱市 Q38283、京都市 Q34600、大阪市 Q35765、札幌市 Q37951、廣島市 Q34664、鹿兒島市 Q15674。2026-W50 七筆查閱日 2026-12-07：港區 Q190088、墨田區 Q235135、澀谷區 Q193638、台東區 Q232641、別府市 Q273880、長崎市 Q38234、北九州市 Q188806。2026-W51 十筆查閱日 2026-12-14：熊本市 Q199889、仙台市 Q46747、奈良市 Q169134、金澤市 Q191130、函館市 Q26418、高山市 Q622594、白川村 Q1203744、平溪區 Q570249、魚池鄉 Q708696、鹿港鎮 Q701693。2026-W52 十筆查閱日 2026-12-21：青森市 Q146790、日光市 Q235753、松本市 Q213324、名古屋市 Q11751、神戶市 Q48320、松山市 Q200022、那霸市 Q181966、瑞芳區 Q570254、池上鄉 Q1135297、恆春鎮 Q710268。對應車站取自背包客車站旅程資料（exp/jr-station-stamps-data/network.json）的站名。欲換圖時，重跑 scripts/build-manhole-images.py 後，只需更新本檔的 version 與 image 路徑。",
   "towns": [
     {
       "slug": "chiyoda",
@@ -754,6 +754,306 @@
         "thumb_height": 360
       },
       "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、鏽褐素面，中央是圓形鏤空花窗，橢圓形牛舌餅像花瓣一樣向外放射，其間點綴彎曲小蝦，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "aomori",
+      "name_zh": "青森市",
+      "name_en": "Aomori",
+      "kind": "市",
+      "prefecture": "青森縣",
+      "country": "日本",
+      "coord": {
+        "lat": 40.822778,
+        "lng": 140.746944
+      },
+      "batch": "2026-W52",
+      "finish": "iron-gray",
+      "finish_zh": "素面鐵灰",
+      "theme_zh": "圓蘋果與五瓣蘋果花",
+      "design_concept_zh": "青森以蘋果聞名，春天蘋果花開、秋天果實飽滿。我們把一顆飽滿的圓蘋果放在正中央，四周十朵五瓣蘋果花環繞，花與花之間和外側散布大小圓蘋果，排成家紋般的放射構圖。外圈是小菱形防滑紋。選素面鐵灰，讓蘋果與花瓣的浮雕靠光影和磨損呈現。刻意不畫睡魔祭燈籠，因為燈籠常畫人物面孔，也不使用官方標誌。",
+      "drawn_date": "2026-12-21",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/aomori/aomori.webp",
+        "thumb": "images/manhole-covers/aomori/aomori-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、素面鐵灰，中央是一顆飽滿圓蘋果，四周十朵五瓣蘋果花與大小圓蘋果環繞，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "nikko",
+      "name_zh": "日光市",
+      "name_en": "Nikko",
+      "kind": "市",
+      "prefecture": "栃木縣",
+      "country": "日本",
+      "coord": {
+        "lat": 36.719833,
+        "lng": 139.698167
+      },
+      "batch": "2026-W52",
+      "finish": "rust",
+      "finish_zh": "鏽褐素面",
+      "theme_zh": "同心圓水波紋、楓葉與杉果",
+      "design_concept_zh": "日光位在栃木縣山區，秋天紅葉滿山，杉木並木也是景色，山中有中禪寺湖。我們把同心圓水波紋放在正中央，中心一個小圓點，像湖面漣漪，呼應中禪寺湖；四周八片楓葉向外放射，其間點綴橢圓杉果，組成對稱圖案。外圈是同向人字防滑紋。選鏽褐，呼應紅葉與老木的暖褐色。中央只用圓圈，不畫菊花或花形圓章，也不畫神社或鳥居。",
+      "drawn_date": "2026-12-21",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/nikko/nikko.webp",
+        "thumb": "images/manhole-covers/nikko/nikko-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、鏽褐素面，中央是同心圓水波紋與中心小圓點，四周八片楓葉向外放射，其間點綴橢圓杉果，外圈為同向人字防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "matsumoto",
+      "name_zh": "松本市",
+      "name_en": "Matsumoto",
+      "kind": "市",
+      "prefecture": "長野縣",
+      "country": "日本",
+      "coord": {
+        "lat": 36.238,
+        "lng": 137.971972
+      },
+      "batch": "2026-W52",
+      "finish": "color",
+      "finish_zh": "彩色平塗",
+      "theme_zh": "傳統手毬與雪晶",
+      "design_concept_zh": "松本位在長野縣，傳統手工藝手毬以彩線纏繞出細緻的幾何花紋。我們把一顆大的圓手毬放在正中央，毬面是同心圓、菱形與弧帶組成的對稱纏線圖案，四周八顆小圓手毬環繞，其間點綴雪晶，暗示盆地的冬天。外圈是小菱形防滑紋。選彩色平塗，以靛藍、紫羅蘭與天藍分出色塊，像彩線的顏色。不畫松本城，也不使用官方標誌。",
+      "drawn_date": "2026-12-21",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/matsumoto/matsumoto.webp",
+        "thumb": "images/manhole-covers/matsumoto/matsumoto-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、彩色平塗並以金屬線分隔，中央是一顆大圓手毬，四周八顆小圓手毬與雪晶環繞，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "nagoya",
+      "name_zh": "名古屋市",
+      "name_en": "Nagoya",
+      "kind": "市",
+      "prefecture": "愛知縣",
+      "country": "日本",
+      "coord": {
+        "lat": 35.181389,
+        "lng": 136.906389
+      },
+      "batch": "2026-W52",
+      "finish": "color",
+      "finish_zh": "彩色平塗",
+      "theme_zh": "白飯、帶殼蝦與炸物",
+      "design_concept_zh": "名古屋的名古屋飯裡，炸蝦是很受歡迎的代表料理，常見炸蝦配白飯。我們把一碗俯視的白飯放在正中央，八隻彎曲的帶殼蝦繞著飯碗環狀排列，其間點綴金黃的小團炸物，底色以金屬線分成紅、金黃、米白與深藍綠色塊。外圈是同向人字防滑紋。選彩色平塗，讓蝦殼的橙紅與炸物的金黃更鮮明。不畫名古屋城與金鯱，也不使用官方標誌。",
+      "drawn_date": "2026-12-21",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/nagoya/nagoya.webp",
+        "thumb": "images/manhole-covers/nagoya/nagoya-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、彩色平塗並以金屬線分隔，中央是一碗俯視白飯，四周八隻彎曲的帶殼蝦與金黃小團炸物環繞，外圈為同向人字防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "kobe",
+      "name_zh": "神戶市",
+      "name_en": "Kobe",
+      "kind": "市",
+      "prefecture": "兵庫縣",
+      "country": "日本",
+      "coord": {
+        "lat": 34.690167,
+        "lng": 135.195444
+      },
+      "batch": "2026-W52",
+      "finish": "iron-gray",
+      "finish_zh": "素面鐵灰",
+      "theme_zh": "直立船錨、圓瓣花朵與水波線",
+      "design_concept_zh": "神戶是日本代表性的港都，港口與海洋是城市的重要印象。我們把一具直立的船錨放在正中央，頂端圓環、底部兩臂向上彎起，象徵停泊與出航；四周十朵圓瓣花朵環繞，花與錨之間以彎曲水波線串連，構成左右對稱的圖案。外圈是小菱形防滑紋。選素面鐵灰，呼應船錨與港灣設施的金屬質感。不畫船帆、港口塔或牛，也不使用官方標誌。",
+      "drawn_date": "2026-12-21",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/kobe/kobe.webp",
+        "thumb": "images/manhole-covers/kobe/kobe-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、素面鐵灰，中央是一具直立船錨，四周十朵圓瓣花朵環繞並以彎曲水波線串連，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "matsuyama",
+      "name_zh": "松山市",
+      "name_en": "Matsuyama",
+      "kind": "市",
+      "prefecture": "愛媛縣",
+      "country": "日本",
+      "coord": {
+        "lat": 33.839167,
+        "lng": 132.765639
+      },
+      "batch": "2026-W52",
+      "finish": "rust",
+      "finish_zh": "鏽褐素面",
+      "theme_zh": "蜜柑切片、蜜柑花與小圓蜜柑",
+      "design_concept_zh": "松山市是愛媛縣的縣廳所在地，愛媛以蜜柑聞名，春天開花、秋天結果。我們把俯視的圓形蜜柑切片放在正中央，果瓣由中心向外放射，四周十朵五瓣蜜柑花環繞，其間穿插橢圓葉片，外側再排一圈小圓蜜柑，構成家紋般的圖案。外圈是小菱形防滑紋。選鏽褐，呈現溫暖樸實的鑄鐵色。不畫松山城或道後溫泉建築，也不使用官方標誌。",
+      "drawn_date": "2026-12-21",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/matsuyama/matsuyama.webp",
+        "thumb": "images/manhole-covers/matsuyama/matsuyama-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、鏽褐素面，中央是圓形蜜柑切片，四周十朵五瓣蜜柑花、橢圓葉片與小圓蜜柑環繞，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "naha",
+      "name_zh": "那霸市",
+      "name_en": "Naha",
+      "kind": "市",
+      "prefecture": "沖繩縣",
+      "country": "日本",
+      "coord": {
+        "lat": 26.212222,
+        "lng": 127.679167
+      },
+      "batch": "2026-W52",
+      "finish": "color",
+      "finish_zh": "彩色平塗",
+      "theme_zh": "紅色旋渦狀花朵、藍綠海弧與橘紅圓點",
+      "design_concept_zh": "那霸是沖繩縣的縣廳所在地，刺桐（梯梧）是沖繩代表性的紅花。我們把一朵大型紅色花朵放在正中央，寬而彎曲的花瓣呈旋渦狀展開，四周十個米色圓框環繞，框內各有一朵紅色小花，圓框間以藍綠色彎弧串連，象徵周圍的海，外側一圈橘紅圓點。外圈是同向人字防滑紋。選彩色平塗，以刺桐紅與海水藍綠呈現南國色彩。不畫石獅或城。",
+      "drawn_date": "2026-12-21",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/naha/naha.webp",
+        "thumb": "images/manhole-covers/naha/naha-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、彩色平塗並以金屬線分隔，中央是一朵大型紅色旋渦狀花朵，四周十個米色圓框內各一朵紅色小花，其間以藍綠色彎弧串連，外側一圈橘紅圓點，外圈為同向人字防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "ruifang",
+      "name_zh": "瑞芳區",
+      "name_en": "Ruifang",
+      "kind": "區",
+      "prefecture": "新北市",
+      "country": "台灣",
+      "coord": {
+        "lat": 25.1,
+        "lng": 121.81667
+      },
+      "batch": "2026-W52",
+      "finish": "color",
+      "finish_zh": "彩色平塗",
+      "theme_zh": "空白懸掛式圓燈籠與成串芋圓",
+      "design_concept_zh": "瑞芳區的九份老街掛滿紅燈籠，芋圓也是山城甜品。我們把一盞圓形紅燈籠放在正中央，燈面只有彎曲肋線，四周十二盞紅、藍綠與黃色小圓燈籠環繞，其間點綴成串的圓形芋圓，外圈內側分成紅、黃、藍綠與粉色塊，最外圈是小菱形防滑紋。燈籠全空白。選彩色平塗，呈現燈籠暖光。燈籠有上下圓蓋，屬懸掛式，和平溪區的天燈不同。",
+      "drawn_date": "2026-12-21",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/ruifang/ruifang.webp",
+        "thumb": "images/manhole-covers/ruifang/ruifang-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、彩色平塗並以金屬線分隔，中央是一盞空白的圓形紅燈籠，四周十二盞紅、藍綠與黃色小圓燈籠與成串圓形芋圓環繞，燈籠表面皆空白，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "chishang",
+      "name_zh": "池上鄉",
+      "name_en": "Chishang",
+      "kind": "鄉",
+      "prefecture": "臺東縣",
+      "country": "台灣",
+      "coord": {
+        "lat": 23.1,
+        "lng": 121.216667
+      },
+      "batch": "2026-W52",
+      "finish": "iron-gray",
+      "finish_zh": "素面鐵灰",
+      "theme_zh": "圓形太陽、十串稻穗與縱谷山勢",
+      "design_concept_zh": "池上鄉位在臺東縣花東縱谷，以池上米聞名，稻田在陽光下成熟，兩側有起伏的山。我們把帶短光芒的圓形太陽放在正中央，十串飽滿稻穗向外放射，排成家紋般圖案，稻穗之間是圓潤的大瓣塊面，象徵縱谷兩側的山。外圈是同向斜槓防滑紋。選素面鐵灰，讓稻穀與光芒的浮雕靠明暗和磨損呈現。不畫火車、便當盒或建築，不用官方標誌。",
+      "drawn_date": "2026-12-21",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/chishang/chishang.webp",
+        "thumb": "images/manhole-covers/chishang/chishang-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、素面鐵灰，中央是帶短光芒的圓形太陽，四周十串飽滿稻穗向外放射，其間是圓潤的大瓣山勢塊面，外圈為同向斜槓防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "hengchun",
+      "name_zh": "恆春鎮",
+      "name_en": "Hengchun",
+      "kind": "鎮",
+      "prefecture": "屏東縣",
+      "country": "台灣",
+      "coord": {
+        "lat": 22.0,
+        "lng": 120.75
+      },
+      "batch": "2026-W52",
+      "finish": "rust",
+      "finish_zh": "鏽褐素面",
+      "theme_zh": "飽滿洋蔥、彎曲藤蔓與小圓點",
+      "design_concept_zh": "恆春鎮位在屏東縣恆春半島南端，洋蔥是當地代表性農產，冬季採收的洋蔥飽滿多汁。我們把一顆大洋蔥放在正中央，表面有彎曲條紋，底部留著根鬚，四周十顆洋蔥向外放射，排成家紋般的圖案，洋蔥之間以彎曲藤蔓和小圓點相連。外圈是小菱形防滑紋。選鏽褐，呼應洋蔥外皮的暖褐色。不畫燈塔、城門或風車，也不使用官方標誌。",
+      "drawn_date": "2026-12-21",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/hengchun/hengchun.webp",
+        "thumb": "images/manhole-covers/hengchun/hengchun-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、鏽褐素面，中央是一顆帶條紋與根鬚的大洋蔥，四周十顆洋蔥向外放射，其間以彎曲藤蔓與小圓點相連，外圈為小菱形防滑紋，四周是柏油路面。",
       "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
       "stations": []
     }

@@ -1041,7 +1041,8 @@ async function browserChecks() {
         assert.equal(await api(page, () => window.__xingluOpen.getState().region), 'taipei');
         const tpeRing1 = dataItems('taipei', 1), tpeAll = dataItems('taipei', 2);
         const tpeStatus = await page.locator('#xo-status').innerText();
-        if (tpeAll.length === 0) {
+        // 開局在第一圈（30 公里），狀態列顯示已解鎖範圍內的實物數（tpeRing1）；收集冊則列出整區實物（tpeAll）。
+        if (tpeRing1.length === 0) {
             assert(tpeStatus.includes('實物 0 筆'));
             assert(!tpeStatus.includes('還差實物'), 'taipei has no item shortfall');
         } else {
