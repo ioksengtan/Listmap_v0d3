@@ -252,7 +252,7 @@ function checkReferences(listing) {
   const present = new Set(listing.files);
   const htmlFiles = listing.files.filter((rel) => {
     if (!rel.endsWith('.html')) return false;
-    if (rel === 'index.html' || rel === 'blog.html' || rel === 'about.html' || rel === 'storybook.html' || rel === 'manhole.html' || rel === 'station-stamps.html' || rel === 'daily-five.html') return true;
+    if (rel === 'index.html' || rel === 'blog.html' || rel === 'about.html' || rel === 'storybook.html' || rel === 'manhole.html' || rel === 'station-stamps.html' || rel === 'daily-five.html' || rel === 'gacha.html') return true;
     if (rel.startsWith('stories/')) return true;
     if (rel.startsWith('exp/') && rel.endsWith('.html')) return true;
     if (rel === 'game.html' || rel === 'globe.html' || rel === 'gomoku.html' || rel === 'landmark-guesser.html' || rel === 'route-challenge.html' || rel === 'tokyo-prep.html') return true;

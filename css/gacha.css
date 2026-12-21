@@ -1,0 +1,404 @@
+:root {
+  --gacha-paper: #FBF7F0;
+  --gacha-ink: #2C241E;
+  --gacha-muted: #6d5e50;
+  --gacha-line: #e4d5bf;
+  --gacha-clay: #B5523A;
+  --gacha-matcha: #5E7A45;
+  --gacha-amber: #C4922A;
+  --gacha-card: #fffaf2;
+  --gacha-shadow: 0 16px 40px rgba(44, 36, 30, .12);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body.gacha-page {
+  background: var(--gacha-paper);
+  color: var(--gacha-ink);
+  font: 16px/1.6 "Source Sans 3", "Noto Sans TC", system-ui, sans-serif;
+}
+
+.gacha-wrap {
+  width: min(100%, 980px);
+  margin: 0 auto;
+  padding: 16px 16px 40px;
+}
+
+.gacha-topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gacha-kicker {
+  margin: 0;
+  letter-spacing: .12em;
+  font-size: 12px;
+  color: var(--gacha-muted);
+}
+
+.gacha-wrap h1 {
+  margin: 2px 0 0;
+  font-family: Fraunces, "Noto Sans TC", serif;
+  font-size: clamp(1.45rem, 5vw, 2.2rem);
+  line-height: 1.2;
+}
+
+.gacha-box-btn,
+.gacha-spin,
+.gacha-mute,
+.gacha-btn,
+.gacha-close,
+.gacha-machine-tab,
+.gacha-filter {
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--gacha-line);
+  background: var(--gacha-card);
+  color: var(--gacha-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.gacha-box-btn {
+  flex: none;
+  padding: 0 14px;
+  background: #fff;
+  font-weight: 700;
+}
+
+.gacha-lead {
+  margin: 10px 0 12px;
+  color: var(--gacha-muted);
+}
+
+.gacha-machines,
+.gacha-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.gacha-machine-tab,
+.gacha-filter {
+  padding: 0 12px;
+}
+
+.gacha-machine-tab.is-active,
+.gacha-filter.is-active {
+  background: var(--gacha-ink);
+  border-color: var(--gacha-ink);
+  color: #fbf7f0;
+}
+
+.gacha-stage {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.gacha-machine {
+  position: relative;
+  width: min(100%, 280px);
+}
+
+.gacha-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gacha-machine.is-shaking {
+  animation: gacha-shake .55s ease-in-out;
+}
+
+.gacha-machine.is-spinning .gacha-capsule {
+  animation: gacha-tumble .7s ease-in-out infinite;
+}
+
+.gacha-machine.is-spinning .gacha-knob {
+  transform-origin: 140px 262px;
+  animation: gacha-knob .8s linear;
+}
+
+.gacha-knob-hit {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.gacha-drop {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  width: 42px;
+  height: 42px;
+  margin-left: -21px;
+  pointer-events: none;
+}
+
+.gacha-drop-ball {
+  display: block;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(#B5523A 50%, #F3E2C8 50%);
+  box-shadow: 0 6px 10px rgba(44, 36, 30, .2);
+  animation: gacha-drop .55s ease-in forwards;
+}
+
+.gacha-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.gacha-spin {
+  flex: 1 1 220px;
+  max-width: 360px;
+  padding: 0 18px;
+  background: var(--gacha-clay);
+  border-color: var(--gacha-clay);
+  color: #fffaf2;
+  font-weight: 700;
+}
+
+.gacha-mute { padding: 0 14px; }
+
+.gacha-ticket {
+  margin-top: 18px;
+  padding: 18px 16px 16px;
+  background:
+    linear-gradient(90deg, transparent 18px, rgba(181, 82, 58, .18) 18px, rgba(181, 82, 58, .18) 20px, transparent 20px),
+    var(--gacha-card);
+  border: 1px dashed #c9b394;
+  border-radius: 8px 18px 18px 8px;
+  box-shadow: var(--gacha-shadow);
+  animation: gacha-unfold .45s ease-out;
+}
+
+.gacha-ticket-code {
+  margin: 0;
+  font-family: Fraunces, serif;
+  font-size: 1.4rem;
+  color: var(--gacha-clay);
+}
+
+.gacha-ticket-meta,
+.gacha-ticket-highlight,
+.gacha-ticket-tip {
+  margin: 6px 0;
+}
+
+.gacha-ticket h2 {
+  margin: 4px 0;
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.gacha-ticket-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gacha-ticket-tags span {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #f3e6cf;
+  font-size: 13px;
+}
+
+.gacha-stops {
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gacha-stops li {
+  position: relative;
+  margin: 0 0 10px;
+  padding: 0 0 10px 28px;
+  border-bottom: 1px dashed #d8c7ad;
+}
+
+.gacha-stops li::before {
+  content: attr(data-step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--gacha-ink);
+  color: #fbf7f0;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.gacha-stops strong { display: block; }
+.gacha-stops span { color: var(--gacha-muted); font-size: 14px; }
+
+.gacha-ticket-tip {
+  padding: 10px 12px;
+  background: #f6eedf;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.gacha-ticket-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gacha-btn {
+  padding: 0 14px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gacha-btn-ghost { background: transparent; }
+.gacha-btn-story {
+  background: var(--gacha-matcha);
+  border-color: var(--gacha-matcha);
+  color: #fff;
+}
+
+.gacha-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  background: rgba(44, 36, 30, .45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+
+.gacha-collection {
+  width: min(100%, 560px);
+  max-height: min(86vh, 720px);
+  overflow: auto;
+  background: var(--gacha-paper);
+  border-radius: 18px 18px 12px 12px;
+  padding: 16px;
+}
+
+.gacha-collection-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.gacha-collection h2 { margin: 0; font-size: 1.2rem; }
+
+.gacha-progress {
+  height: 8px;
+  margin: 12px 0 6px;
+  background: #eadcc6;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.gacha-progress span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--gacha-amber);
+}
+
+.gacha-progress-label { margin: 0 0 10px; color: var(--gacha-muted); font-size: 14px; }
+
+.gacha-collection-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gacha-collection-list li { margin: 0 0 8px; }
+
+.gacha-collection-list button {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px dashed #d3c1a6;
+  border-radius: 12px;
+  background: #fff;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.gacha-collection-list button:disabled {
+  color: #9a8b7a;
+  cursor: default;
+}
+
+body[data-machine="tokyo"] .gacha-spin { background: var(--gacha-clay); border-color: var(--gacha-clay); }
+body[data-machine="japan"] .gacha-spin { background: var(--gacha-matcha); border-color: var(--gacha-matcha); }
+body[data-machine="taiwan"] .gacha-spin,
+body[data-machine="all"] .gacha-spin { background: #a56d1d; border-color: #a56d1d; }
+
+@keyframes gacha-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px) rotate(-1deg); }
+  75% { transform: translateX(4px) rotate(1deg); }
+}
+
+@keyframes gacha-tumble {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(3px, -6px) rotate(18deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+@keyframes gacha-knob {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes gacha-drop {
+  0% { transform: translateY(-28px) scale(.7); opacity: 0; }
+  100% { transform: translateY(18px) scale(1); opacity: 1; }
+}
+
+@keyframes gacha-unfold {
+  from { transform: rotateX(18deg) translateY(12px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (min-width: 800px) {
+  .gacha-stage {
+    grid-template-columns: 300px 1fr;
+    align-items: center;
+  }
+  .gacha-controls { justify-content: flex-start; }
+  .gacha-overlay { align-items: center; }
+}
+
+@media (max-width: 390px) {
+  .gacha-wrap { padding: 12px 12px 32px; }
+  .gacha-machine { width: min(100%, 240px); }
+  .gacha-lead { font-size: 14px; }
+}
