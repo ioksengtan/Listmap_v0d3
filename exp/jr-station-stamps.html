@@ -370,7 +370,7 @@
     <div class="dlg-body">
       <p id="book-summary"></p>
       <p class="note">這是遊戲裡的原創圖案，不是實際車站的紀念戳章。現實中日本許多車站備有紀念戳章；本遊戲的圖樣由 Listmap 以程式產生，不是現場或官方圖樣。蓋章代表「遊戲路過」，不是真實到訪。</p>
-      <p class="note stamp-disclaimer">不是官方遊戲，與日本旅客鐵道各公司無關。點戳章可以看大圖。</p>
+      <p class="note stamp-disclaimer">不是官方遊戲，與日本旅客鐵道各公司無關。戳章為 Listmap 原創圖稿。點戳章可以看大圖。</p>
       <ul class="book-grid" id="book-grid"></ul>
     </div>
   </dialog>
@@ -383,7 +383,7 @@
         <button type="button" class="dlg-close" id="stamp-viewer-close">關閉</button>
       </div>
       <div class="sv-art" id="stamp-viewer-art"></div>
-      <p class="sv-note" id="stamp-viewer-note">不是官方遊戲，與日本旅客鐵道各公司無關。</p>
+      <p class="sv-note" id="stamp-viewer-note">不是官方遊戲，與日本旅客鐵道各公司無關。戳章為 Listmap 原創圖稿。</p>
     </div>
   </div>
 
@@ -692,7 +692,9 @@
           if (typeof large !== 'string' || !/^images\/station-stamps\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(large)) return;
           var thumb = st.image.thumb;
           if (typeof thumb !== 'string' || !/^images\/station-stamps\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(thumb)) thumb = null;
-          var names = Array.isArray(st.game_names) && st.game_names.length ? st.game_names : [st.name_zh];
+          // game_names: [] 代表不在本遊戲路網（例如臺灣的站），不退回比對 name_zh，以免撞到同名的日本站
+          if (Array.isArray(st.game_names) && !st.game_names.length) return;
+          var names = Array.isArray(st.game_names) ? st.game_names : [st.name_zh];
           names.forEach(function (n) {
             if (typeof n === 'string' && n && !stampArt.has(n)) stampArt.set(n, { src: '../' + large, thumb: thumb ? '../' + thumb : null, alt: typeof st.alt === 'string' ? st.alt : '' });
           });
@@ -962,7 +964,7 @@
       var last = game.stamps.filter(function (s) { return s.node === game.cur; })[0];
       var label = last && last.kind === 'end' ? '遊戲抵達終點' : game.outcome === 'ended' ? '提早結束路過' : '遊戲路過';
       $('stamp-here').innerHTML = '<div class="stamp-box' + (justArrived ? ' stamp-pop' : '') + '">' +
-        '<div class="stamp-col">' + stampButtonHTML(nd, 140) + '<p class="note stamp-note">不是官方遊戲，與日本旅客鐵道各公司無關。</p></div>' +
+        '<div class="stamp-col">' + stampButtonHTML(nd, 140) + '<p class="note stamp-note">不是官方遊戲，與日本旅客鐵道各公司無關。戳章為 Listmap 原創圖稿。</p></div>' +
         '<div><strong>' + esc(nd.name) + '</strong><br><span class="note">' + label + ' · 原創戳章已收進戳章冊</span>' +
         '<br><span class="note">所屬路線：' + esc(linesAt(game.cur).slice(0, 4).join('、') || '—') + '</span></div></div>' + cityJumpHTML();
       if ($('btn-city-jump')) $('btn-city-jump').onclick = function () {
