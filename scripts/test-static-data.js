@@ -2725,7 +2725,8 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
   }
 
   const html = fs.readFileSync(path.join(ROOT, 'station-stamps.html'), 'utf8');
-  assert(html.includes('不是官方遊戲，與日本旅客鐵道各公司無關。'), 'station stamps disclose unofficial status');
+  assert(html.includes('不是官方遊戲，與日本旅客鐵道各公司、國營臺灣鐵路股份有限公司、臺灣其他鐵路與大眾捷運營運業者及各地方政府無關，也未經其授權或背書。戳章為 Listmap 原創圖稿，不是車站官方紀念章。'), 'station stamps disclose unofficial status (JP + TW operators)');
+  assert(!/臺灣鐵路公司|台灣鐵路/.test(html), 'station stamps use the full operator name');
   assert(html.includes('https://ioksengtan.github.io/Listmap_v0d3/exp/jr-station-stamps.html'), 'station stamps link to the game');
   for (const page of [indexHtml, blogHtml, aboutHtml, storybookHtml, gomokuHtml, page100026, html]) {
     assert(page.includes('href="station-stamps.html" data-i18n="nav.stationStamps"'), 'station stamps are in the public nav');

@@ -2132,7 +2132,7 @@ async function browserChecks() {
     });
     // ---- 戳章大圖檢視 ----
     const stampData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/station-stamps.json'), 'utf8'));
-    const DISCLAIMER = '不是官方遊戲，與日本旅客鐵道各公司無關。';
+    const DISCLAIMER = '不是官方遊戲，與日本旅客鐵道各公司無關。戳章為 Listmap 原創圖稿。';
     const stampWidths = (sel) => page.$$eval(sel, (els) => els.map((e) => e.getBoundingClientRect().width));
     const fitsIn390 = () => page.evaluate(() => document.documentElement.scrollWidth <= 390);
     // 開大圖並檢查：dialog、焦點、免責聲明、圖源；回傳 img src（沒有 img 時為 null）
@@ -2147,16 +2147,22 @@ async function browserChecks() {
     };
     const viewerHidden = () => page.locator('#stamp-viewer').isHidden();
     const returnedTo = (sel) => page.evaluate((s) => document.activeElement === document.querySelector(s), sel);
-    await pcheck('資料：station-stamps.json 每站的 game_names 都對得到遊戲路網站名（每加一站只要加資料）', async () => {
+    // 臺灣的站不在日本遊戲路網裡：game_names 為空陣列，只出現在車站戳章集；日本的站一定要對得到路網
+    const isTaiwanStamp = (st) => st.coord.lat > 21.8 && st.coord.lat < 25.4 && st.coord.lng > 119.3 && st.coord.lng < 122.1;
+    await pcheck('資料：station-stamps.json 日本站的 game_names 都對得到遊戲路網站名、臺灣站為空陣列（每加一站只要加資料）', async () => {
       stampData.stations.forEach((st) => {
-        assert.ok(Array.isArray(st.game_names) && st.game_names.length, st.slug + ' 缺 game_names');
+        assert.ok(Array.isArray(st.game_names), st.slug + ' 缺 game_names');
+        if (isTaiwanStamp(st)) assert.deepEqual(st.game_names, [], st.slug + ' 是臺灣的站，game_names 應為空陣列');
+        else assert.ok(st.game_names.length, st.slug + ' 是日本的站，缺 game_names');
         st.game_names.forEach((n) => assert.ok(RAW.nameIdx.has(n), st.slug + ' 的 game_names「' + n + '」不在路網裡'));
       });
       assert.deepEqual(stampData.stations.find((st) => st.slug === 'tokyo').game_names, ['東京（東海道線）', '東京（京葉線）']);
+      assert.equal(stampData.stations.filter((st) => !st.game_names.length).length, 8, '臺灣站 8 站');
+      assert.ok(!stampData.stations.some((st) => st.slug === 'pingxi'), '平溪不上線');
     });
     await pcheck('資料：車站戳章的地區與座標來源採統一格式', async () => {
       for (const station of stampData.stations) {
-        assert.match(station.region, /^[^・]+・[^・]+[市区]$/, station.slug);
+        assert.match(station.region, /^[^・]+・[^・]+[市区町村區鄉鎮]$/, station.slug);
         assert.match(station.coord_source, /^https:\/\/www\.wikidata\.org\/wiki\/Q[1-9]\d*$/, station.slug);
       }
     });
