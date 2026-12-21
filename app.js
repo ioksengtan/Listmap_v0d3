@@ -9,6 +9,7 @@ const {
   appendCsvRow,
   updateCsvRow,
   softDeleteCsvRow,
+  normalizeCsvText,
 } = require('./scripts/csv-data');
 const { authorForStorage } = require('./scripts/site-config');
 
@@ -338,7 +339,7 @@ app.get('/api', (req, res) => {
     } else if (command === 'getViewStats') {
       const viewsFile = path.join(__dirname, 'data', 'views.csv');
       if (!fs.existsSync(viewsFile)) return res.json({ table: [] });
-      const rows = parse(fs.readFileSync(viewsFile, 'utf8'), { columns: true, skip_empty_lines: true });
+      const rows = parse(normalizeCsvText(fs.readFileSync(viewsFile, 'utf8')), { columns: true, skip_empty_lines: true });
       // 統計每個 story_id 的瀏覽次數
       const counts = {};
       rows.forEach(r => { counts[r.story_id] = (counts[r.story_id] || 0) + 1; });

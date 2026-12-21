@@ -17,7 +17,7 @@
       "created_at": "2026-12-21",
       "start_date": "",
       "end_date": "",
-      "contributor": "ioksengtan\r",
+      "contributor": "ioksengtan",
       "homepage_cover": ""
     }
   ],
@@ -34,7 +34,7 @@
       "tags": "",
       "contributor": "ioksengtan",
       "bounds": "",
-      "geojson_file": "\r"
+      "geojson_file": ""
     },
     {
       "landmark_id": "219951",
@@ -48,7 +48,7 @@
       "tags": "",
       "contributor": "ioksengtan",
       "bounds": "",
-      "geojson_file": "\r"
+      "geojson_file": ""
     },
     {
       "landmark_id": "219952",
@@ -62,7 +62,7 @@
       "tags": "",
       "contributor": "ioksengtan",
       "bounds": "",
-      "geojson_file": "\r"
+      "geojson_file": ""
     },
     {
       "landmark_id": "219953",
@@ -76,7 +76,7 @@
       "tags": "",
       "contributor": "ioksengtan",
       "bounds": "",
-      "geojson_file": "\r"
+      "geojson_file": ""
     },
     {
       "landmark_id": "219954",
@@ -90,7 +90,7 @@
       "tags": "",
       "contributor": "ioksengtan",
       "bounds": "",
-      "geojson_file": "\r"
+      "geojson_file": ""
     },
     {
       "landmark_id": "219955",
@@ -104,7 +104,7 @@
       "tags": "",
       "contributor": "ioksengtan",
       "bounds": "",
-      "geojson_file": "\r"
+      "geojson_file": ""
     },
     {
       "landmark_id": "219956",
@@ -118,7 +118,7 @@
       "tags": "",
       "contributor": "ioksengtan",
       "bounds": "",
-      "geojson_file": "\r"
+      "geojson_file": ""
     }
   ],
   "collections": [],
