@@ -100,14 +100,14 @@
       "eventDateNote": "美聯社 12 月 21 日刊出世界衛生組織秘書長專訪",
       "sources": [
         {
-          "name": "美聯社（轉載於英國獨立電視台新聞）",
-          "url": "https://www.itv.com/news/2026-12-21/who-chief-tedros-speaks-to-ap-about-biggest-challenges-in-congos-ebola-disease-outbreak",
-          "type": "media"
+          "name": "美聯社",
+          "url": "https://apnews.com/article/congo-ebola-disease-outbreak-tedros-who-a08f1fecad8c97d1fa54ae8bb0b78ebc",
+          "type": "wire"
         },
         {
-          "name": "美聯社（轉載於海峽時報）",
-          "url": "https://www.straitstimes.com/world/who-chief-says-violence-could-prolong-record-ebola-outbreak-until-vaccines-treatments-are-ready",
-          "type": "media"
+          "name": "世界衛生組織官方新聞稿",
+          "url": "https://www.who.int/news/item/20-12-2026-who-chief-concludes-dr-congo-visit-with-urgent-appeal-for-peace-to-stop-ebola",
+          "type": "official"
         }
       ]
     },
