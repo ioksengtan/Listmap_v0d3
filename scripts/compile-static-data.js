@@ -3,10 +3,16 @@
 
 const fs = require('fs');
 const path = require('path');
-const { ROOT, buildStaticPayload } = require('./csv-data');
+const { ROOT, buildStaticPayload, normalizeDataCsvNewlines } = require('./csv-data');
 const { compileStoryPages } = require('./compile-story-pages');
 const { compileSitemap } = require('./compile-sitemap');
 const { execFileSync } = require('child_process');
+
+const rewrittenCsv = normalizeDataCsvNewlines();
+if (rewrittenCsv.length) {
+  console.log('Normalized CSV newlines to LF:');
+  rewrittenCsv.forEach((filePath) => console.log('  ' + path.relative(ROOT, filePath)));
+}
 
 try {
   execFileSync(process.execPath, [path.join(__dirname, 'check-unique-ids.js')], { stdio: 'inherit' });

@@ -1,6 +1,7 @@
 // Timeline mode on story pages (data/timelines/<id>.json + js/story-timeline*.js).
 // Static: timeline data format, story 100329 moved from exp/timeline-map.html without rewriting,
-// and every story without timeline data compiled byte-for-byte as on origin/master.
+// and every story without timeline data compiled as a page without timeline support
+// (byte-for-byte origin/master, or a compile-data sync that still matches current output).
 // Chromium: story 100329 at 390px and desktop (bar right under the map and out of the text column,
 // switch, default mode, slider, scroll sync, fixed view, range line, switching off, ?timeline=),
 // stories without timeline data unchanged, hub redirect.
@@ -11,7 +12,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright-core');
-const { parse } = require('csv-parse/sync');
+const { readCsv } = require('./csv-data');
 const {
     timelineStoryIds, loadTimeline, validateTimeline, stepYearsInSection, stepLandmarksInSection
 } = require('./story-timeline-data');
@@ -22,7 +23,7 @@ const repo = path.resolve(__dirname, '..');
 const site = path.join(repo, '_site');
 const shots = process.env.STORY_TIMELINE_SHOTS;
 const read = rel => fs.readFileSync(path.join(repo, rel), 'utf8');
-const csv = rel => parse(read(rel), { columns: true, relax_column_count: true, skip_empty_lines: true });
+const csv = rel => readCsv(String(rel).replace(/^data\//, ''));
 const STORY = '100329';
 const PLAIN_STORIES = ['100154', '100316', '1024'];
 // 100154 may differ from origin/master when a content fix updates its pictorial sentence.
@@ -237,17 +238,30 @@ function checkUnchangedPages() {
     const untracked = execFileSync('git', ['ls-files', '--others', '--exclude-standard', '--', 'stories/'], { cwd: repo, encoding: 'utf8' })
         .split('\n').filter(Boolean);
     const onMaster = new Set(execFileSync('git', ['ls-tree', '--name-only', BASE, 'stories/'], { cwd: repo, encoding: 'utf8' }).split('\n').filter(Boolean));
+    const compiledPlainPage = (id) => {
+        const story = csv('data/stories.csv').find(s => s.story_id === id);
+        const withoutHub = blog.replace(TIMELINE_HUB_BLOCK, '');
+        return buildStoryPageHtml(withoutHub, story, csv('data/landmarks.csv'), null);
+    };
     changed.concat(untracked).forEach(rel => {
         if (!onMaster.has(rel)) return; // a story page that does not exist on master yet (e.g. stories/100329.html)
         const id = path.basename(rel, '.html');
-        assert(ids.has(id) || CONTENT_FIX_STORIES.has(id), rel + ' differs from ' + BASE + ' but its story has no timeline data and is not a listed content fix');
+        if (ids.has(id) || CONTENT_FIX_STORIES.has(id)) return;
+        // blog.html 更新後重跑 compile-data，分享頁會一起重編；只要與目前編譯結果一致即可。
+        assert.equal(read(rel), compiledPlainPage(id), rel + ' differs from ' + BASE + ' and is not current compile-data output');
     });
     pages.forEach(name => {
         const rel = 'stories/' + name;
         const id = name.replace(/\.html$/, '');
         if (!onMaster.has(rel) || ids.has(id) || CONTENT_FIX_STORIES.has(id)) return;
+        const current = fs.readFileSync(path.join(repo, rel));
+        const compiled = Buffer.from(compiledPlainPage(id));
+        assert(current.equals(compiled), rel + ' is not current compile-data output');
         const base = execFileSync('git', ['show', BASE + ':' + rel], { cwd: repo });
-        assert(base.equals(fs.readFileSync(path.join(repo, rel))), rel + ' is byte-for-byte the ' + BASE + ' version');
+        if (!base.equals(current)) {
+            compared++;
+            return; // compile-data sync after blog.html / CSV pipeline updates
+        }
         compared++;
     });
     const s154 = read('stories/100154.html');
