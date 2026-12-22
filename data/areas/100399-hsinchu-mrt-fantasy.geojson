@@ -1,0 +1,1369 @@
+{
+  "type": "FeatureCollection",
+  "name": "新竹捷運假想路網示意",
+  "disclaimer": "粉絲創作假想路網，路線僅供參考，非官方規劃或建設依據。座標依假想圖位置約略描繪，非官方站點。",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "line",
+        "line": "R",
+        "name": "紅線",
+        "color": "#e31c23",
+        "summary": "假想紅線：由高鐵東側經新莊、竹科、光復路、新竹車站，再往西至機場南側。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            121.0446,
+            24.8116
+          ],
+          [
+            121.0419,
+            24.8064
+          ],
+          [
+            121.0392,
+            24.8012
+          ],
+          [
+            121.0357,
+            24.7967
+          ],
+          [
+            121.0322,
+            24.7922
+          ],
+          [
+            121.0273,
+            24.7889
+          ],
+          [
+            121.0224,
+            24.7856
+          ],
+          [
+            121.0202,
+            24.7836
+          ],
+          [
+            121.018,
+            24.7816
+          ],
+          [
+            121.0151,
+            24.7799
+          ],
+          [
+            121.0122,
+            24.7782
+          ],
+          [
+            121.009,
+            24.7807
+          ],
+          [
+            121.0058,
+            24.7832
+          ],
+          [
+            121.0027,
+            24.7858
+          ],
+          [
+            120.9996,
+            24.7884
+          ],
+          [
+            120.9961,
+            24.7912
+          ],
+          [
+            120.9926,
+            24.794
+          ],
+          [
+            120.9876,
+            24.7963
+          ],
+          [
+            120.9826,
+            24.7986
+          ],
+          [
+            120.9771,
+            24.8001
+          ],
+          [
+            120.9716,
+            24.8016
+          ],
+          [
+            120.9711,
+            24.80105
+          ],
+          [
+            120.9706,
+            24.8005
+          ],
+          [
+            120.97,
+            24.79975
+          ],
+          [
+            120.9694,
+            24.799
+          ],
+          [
+            120.9683,
+            24.7979
+          ],
+          [
+            120.9672,
+            24.7968
+          ],
+          [
+            120.9652,
+            24.795
+          ],
+          [
+            120.9632,
+            24.7932
+          ],
+          [
+            120.9597,
+            24.7918
+          ],
+          [
+            120.9562,
+            24.7904
+          ],
+          [
+            120.954,
+            24.7933
+          ],
+          [
+            120.9518,
+            24.7962
+          ],
+          [
+            120.9545,
+            24.8007
+          ],
+          [
+            120.9572,
+            24.8052
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "line",
+        "line": "G",
+        "name": "綠線",
+        "color": "#00a651",
+        "summary": "假想綠線：由南寮漁港沿機場東側南下，再往東經市區北側、頭前溪南岸至新莊。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            120.9232,
+            24.8478
+          ],
+          [
+            120.9278,
+            24.8467
+          ],
+          [
+            120.9324,
+            24.8456
+          ],
+          [
+            120.9365,
+            24.8424
+          ],
+          [
+            120.9406,
+            24.8392
+          ],
+          [
+            120.9437,
+            24.8343
+          ],
+          [
+            120.9468,
+            24.8294
+          ],
+          [
+            120.9482,
+            24.8248
+          ],
+          [
+            120.9496,
+            24.8202
+          ],
+          [
+            120.9512,
+            24.8163
+          ],
+          [
+            120.9528,
+            24.8124
+          ],
+          [
+            120.955,
+            24.8088
+          ],
+          [
+            120.9572,
+            24.8052
+          ],
+          [
+            120.962,
+            24.8067
+          ],
+          [
+            120.9668,
+            24.8082
+          ],
+          [
+            120.9728,
+            24.8088
+          ],
+          [
+            120.9788,
+            24.8094
+          ],
+          [
+            120.9836,
+            24.8078
+          ],
+          [
+            120.9884,
+            24.8062
+          ],
+          [
+            120.9926,
+            24.8092
+          ],
+          [
+            120.9968,
+            24.8122
+          ],
+          [
+            121.0005,
+            24.8078
+          ],
+          [
+            121.0042,
+            24.8034
+          ],
+          [
+            121.0079,
+            24.7996
+          ],
+          [
+            121.0116,
+            24.7958
+          ],
+          [
+            121.0145,
+            24.793
+          ],
+          [
+            121.0174,
+            24.7902
+          ],
+          [
+            121.0199,
+            24.7879
+          ],
+          [
+            121.0224,
+            24.7856
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "line",
+        "line": "BL",
+        "name": "藍線",
+        "color": "#0072ce",
+        "summary": "假想藍線：由高鐵東側經竹北台元，跨頭前溪後南下至新竹車站。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            121.0446,
+            24.8116
+          ],
+          [
+            121.0424,
+            24.8149
+          ],
+          [
+            121.0402,
+            24.8182
+          ],
+          [
+            121.0374,
+            24.8214
+          ],
+          [
+            121.0346,
+            24.8246
+          ],
+          [
+            121.0314,
+            24.8276
+          ],
+          [
+            121.0282,
+            24.8306
+          ],
+          [
+            121.0247,
+            24.8334
+          ],
+          [
+            121.0212,
+            24.8362
+          ],
+          [
+            121.0179,
+            24.8398
+          ],
+          [
+            121.0146,
+            24.8434
+          ],
+          [
+            121.0084,
+            24.8358
+          ],
+          [
+            121.0022,
+            24.8282
+          ],
+          [
+            120.9995,
+            24.8202
+          ],
+          [
+            120.9968,
+            24.8122
+          ],
+          [
+            120.9842,
+            24.8069
+          ],
+          [
+            120.9716,
+            24.8016
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "line",
+        "line": "O",
+        "name": "橘線",
+        "color": "#f58220",
+        "summary": "假想橘線：竹科環狀，於 R3/O1 與 R5/O8 和紅線轉乘。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            121.0122,
+            24.7782
+          ],
+          [
+            121.0159,
+            24.7759
+          ],
+          [
+            121.0196,
+            24.7736
+          ],
+          [
+            121.0204,
+            24.7704
+          ],
+          [
+            121.0212,
+            24.7672
+          ],
+          [
+            121.0172,
+            24.7654
+          ],
+          [
+            121.0132,
+            24.7636
+          ],
+          [
+            121.0092,
+            24.7646
+          ],
+          [
+            121.0052,
+            24.7656
+          ],
+          [
+            121.0019,
+            24.7679
+          ],
+          [
+            120.9986,
+            24.7702
+          ],
+          [
+            120.9974,
+            24.7732
+          ],
+          [
+            120.9962,
+            24.7762
+          ],
+          [
+            120.9979,
+            24.7823
+          ],
+          [
+            120.9996,
+            24.7884
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "G15",
+        "name": "南寮漁港一帶",
+        "lines": [
+          "G"
+        ],
+        "summary": "綠線西北端，靠近南寮漁港與海岸。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9232,
+          24.8478
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "G14",
+        "name": "南寮東側",
+        "lines": [
+          "G"
+        ],
+        "summary": "綠線沿海岸往東的假想站。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9324,
+          24.8456
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "G13",
+        "name": "頭前溪南岸西側",
+        "lines": [
+          "G"
+        ],
+        "summary": "綠線轉往機場東側的假想站。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9406,
+          24.8392
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "G12",
+        "name": "機場東北側",
+        "lines": [
+          "G"
+        ],
+        "summary": "綠線行經新竹機場跑道東側。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9468,
+          24.8294
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "G11",
+        "name": "機場東側",
+        "lines": [
+          "G"
+        ],
+        "summary": "綠線沿機場東側南下。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9496,
+          24.8202
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "G10",
+        "name": "機場東南側",
+        "lines": [
+          "G"
+        ],
+        "summary": "綠線接近機場南側與市區西側。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9528,
+          24.8124
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "R14/G9",
+        "name": "機場南側轉乘",
+        "lines": [
+          "R",
+          "G"
+        ],
+        "summary": "紅線與綠線轉乘，位於機場南側、市區西側。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9572,
+          24.8052
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "G8",
+        "name": "北新竹西側",
+        "lines": [
+          "G"
+        ],
+        "summary": "綠線由西往東進入市區北側。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9668,
+          24.8082
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "G7",
+        "name": "北新竹一帶",
+        "lines": [
+          "G"
+        ],
+        "summary": "綠線行經北新竹、頭前溪南側。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9788,
+          24.8094
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "G6",
+        "name": "東區北側",
+        "lines": [
+          "G"
+        ],
+        "summary": "綠線轉往頭前溪與東區交界。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9884,
+          24.8062
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "G5/BL8",
+        "name": "頭前溪南岸轉乘",
+        "lines": [
+          "G",
+          "BL"
+        ],
+        "summary": "綠線與藍線轉乘，靠近頭前溪南岸。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9968,
+          24.8122
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "G4",
+        "name": "關埔北側",
+        "lines": [
+          "G"
+        ],
+        "summary": "綠線往新莊方向的假想站。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0042,
+          24.8034
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "G3",
+        "name": "關埔東側",
+        "lines": [
+          "G"
+        ],
+        "summary": "綠線續往新莊。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0116,
+          24.7958
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "G2",
+        "name": "新莊北側",
+        "lines": [
+          "G"
+        ],
+        "summary": "綠線接近新莊與竹科北側。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0174,
+          24.7902
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "R1/G1",
+        "name": "新莊轉乘",
+        "lines": [
+          "R",
+          "G"
+        ],
+        "summary": "紅線與綠線轉乘，靠近台鐵新莊站與竹科北側。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0224,
+          24.7856
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "R13",
+        "name": "市區西側南段",
+        "lines": [
+          "R"
+        ],
+        "summary": "紅線由機場南側往南。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9518,
+          24.7962
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "R12",
+        "name": "西門外側",
+        "lines": [
+          "R"
+        ],
+        "summary": "紅線轉入舊城西側。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9562,
+          24.7904
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "R11",
+        "name": "舊城西側",
+        "lines": [
+          "R"
+        ],
+        "summary": "紅線進入舊城區。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9632,
+          24.7932
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "R10",
+        "name": "舊城核心西側",
+        "lines": [
+          "R"
+        ],
+        "summary": "紅線接近新竹車站。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9672,
+          24.7968
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "R9a",
+        "name": "車站西側",
+        "lines": [
+          "R"
+        ],
+        "summary": "紅線進入新竹車站核心。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9694,
+          24.799
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "R9",
+        "name": "車站前",
+        "lines": [
+          "R"
+        ],
+        "summary": "紅線即將抵達新竹車站。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9706,
+          24.8005
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "R8/BL9",
+        "name": "新竹車站轉乘",
+        "lines": [
+          "R",
+          "BL"
+        ],
+        "summary": "紅線與藍線轉乘，對齊台鐵新竹車站核心區。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9716,
+          24.8016
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "R7",
+        "name": "光復路西側",
+        "lines": [
+          "R"
+        ],
+        "summary": "紅線沿光復路往清大方向。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9826,
+          24.7986
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "R6",
+        "name": "清華大學一帶",
+        "lines": [
+          "R"
+        ],
+        "summary": "紅線行經清華大學光復路廊道。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9926,
+          24.794
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "R5/O8",
+        "name": "陽明交大轉乘",
+        "lines": [
+          "R",
+          "O"
+        ],
+        "summary": "紅線與橘線轉乘，靠近陽明交通大學與竹科北側。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9996,
+          24.7884
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "R4",
+        "name": "竹科北側",
+        "lines": [
+          "R"
+        ],
+        "summary": "紅線行經科學園區北側。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0058,
+          24.7832
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "R3/O1",
+        "name": "竹科東側轉乘",
+        "lines": [
+          "R",
+          "O"
+        ],
+        "summary": "紅線與橘線轉乘，橘線由此進入園區環線。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0122,
+          24.7782
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "R2",
+        "name": "新莊西側",
+        "lines": [
+          "R"
+        ],
+        "summary": "紅線接近新莊轉乘站。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.018,
+          24.7816
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "R1a",
+        "name": "高鐵西側南段",
+        "lines": [
+          "R"
+        ],
+        "summary": "紅線由新莊往高鐵新竹站東側北上。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0322,
+          24.7922
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "R1b",
+        "name": "高鐵新竹站一帶",
+        "lines": [
+          "R"
+        ],
+        "summary": "紅線行經高鐵新竹站附近。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0392,
+          24.8012
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "R1c/BL1",
+        "name": "高鐵東側轉乘",
+        "lines": [
+          "R",
+          "BL"
+        ],
+        "summary": "紅線與藍線轉乘，位於高鐵新竹站東側。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0446,
+          24.8116
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "BL2",
+        "name": "竹北東南",
+        "lines": [
+          "BL"
+        ],
+        "summary": "藍線由高鐵東側轉入竹北。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0402,
+          24.8182
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "BL3",
+        "name": "竹北東南生活圈",
+        "lines": [
+          "BL"
+        ],
+        "summary": "藍線行經竹北東南側。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0346,
+          24.8246
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "BL4",
+        "name": "竹北市區東側",
+        "lines": [
+          "BL"
+        ],
+        "summary": "藍線續往竹北北側。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0282,
+          24.8306
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "BL5",
+        "name": "竹北車站東側",
+        "lines": [
+          "BL"
+        ],
+        "summary": "藍線接近竹北車站與台元。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0212,
+          24.8362
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "BL6",
+        "name": "竹北台元一帶",
+        "lines": [
+          "BL"
+        ],
+        "summary": "藍線北端，靠近竹北台元科技園區。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0146,
+          24.8434
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "BL7",
+        "name": "竹北南側",
+        "lines": [
+          "BL"
+        ],
+        "summary": "藍線由台元往南，準備跨頭前溪。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0022,
+          24.8282
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "O2",
+        "name": "園區東側",
+        "lines": [
+          "O"
+        ],
+        "summary": "橘線竹科環狀東段。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0196,
+          24.7736
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "O3",
+        "name": "園區東南",
+        "lines": [
+          "O"
+        ],
+        "summary": "橘線竹科環狀東南段。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0212,
+          24.7672
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "O4",
+        "name": "園區南側",
+        "lines": [
+          "O"
+        ],
+        "summary": "橘線竹科環狀南段。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0132,
+          24.7636
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "O5",
+        "name": "園區西南",
+        "lines": [
+          "O"
+        ],
+        "summary": "橘線竹科環狀西南段。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0052,
+          24.7656
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "O6",
+        "name": "園區西側",
+        "lines": [
+          "O"
+        ],
+        "summary": "橘線竹科環狀西段。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9986,
+          24.7702
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "station",
+        "code": "O7",
+        "name": "園區西北",
+        "lines": [
+          "O"
+        ],
+        "summary": "橘線回到紅線轉乘站前。",
+        "source": "Listmap original sketch",
+        "note": "座標依假想圖位置約略描繪，非官方站點"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.9962,
+          24.7762
+        ]
+      }
+    }
+  ]
+}
