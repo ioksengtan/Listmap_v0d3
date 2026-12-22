@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-23",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-23-1",
+      "category": "technology",
+      "title": "美國太空探索科技公司星艦上節太空船成功著陸，首次完成軌道火箭全機回收",
+      "summary": "美國太空探索科技公司於美國當地時間 12 月 22 日，在德州星際基地以發射塔機械臂接住返回大氣層的星艦上節太空船，繼前一日成功回收下節助推器後，首次在單次任務中完整回收整枚軌道火箭。據中央通訊社與英國衛報（轉載於雅虎科技）報導，這艘星艦完成約 22 小時軌道航程後垂直懸停並落入發射塔機械臂。公司創辦人馬斯克表示，這是邁向完全可重複使用火箭與大幅降低發射成本的關鍵突破。",
+      "place": {
+        "name": "美國德州星際基地（星艦發射與回收場址）",
+        "lat": 25.9972,
+        "lng": -97.1561,
+        "precision": "site"
+      },
+      "eventDate": "2026-12-22",
+      "eventDateNote": "美國當地時間 12 月 22 日完成上節太空船回收",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612230008.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "英國衛報（轉載於雅虎科技）",
+          "url": "https://tech.yahoo.com/science/articles/spacex-starship-fully-caught-upon-213111462.html",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-23-2",
+      "category": "diplomacy",
+      "title": "歐洲聯盟執委會向烏克蘭撥付近 100 億歐元援助貸款，支援防務與公共服務",
+      "summary": "歐洲聯盟執委會於比利時當地時間 12 月 22 日宣布，依 900 億歐元烏克蘭支援貸款機制向烏克蘭撥付 98.2 億歐元。據路透社（轉載於雅虎英國）與烏克蘭真理報報導，這筆款項包含 83.7 億歐元國防經費與 14.5 億歐元總體財政援助，將用於採購防空飛彈等軍備並維持國家與公共服務運作。執委會主席范德賴恩表示，這筆資金將協助烏克蘭持續防衛，並使歐洲聯盟今年度相關撥款接近原定的 450 億歐元。",
+      "place": {
+        "name": "比利時布魯塞爾（歐洲聯盟執委會總部所在城市，標在市區）",
+        "lat": 50.8503,
+        "lng": 4.3517,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-22",
+      "eventDateNote": "比利時當地時間 12 月 22 日宣布撥款",
+      "sources": [
+        {
+          "name": "路透社（轉載於雅虎英國）",
+          "url": "https://uk.news.yahoo.com/eu-transfers-nearly-10-billion-111919383.html",
+          "type": "wire"
+        },
+        {
+          "name": "烏克蘭真理報",
+          "url": "https://www.pravda.com.ua/eng/news/2026/12/22/8068900/",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-23-3",
+      "category": "disaster",
+      "title": "秘魯南部普諾大區強降雨引發土石流，至少 23 人喪生逾百人受傷",
+      "summary": "秘魯政府於當地時間 12 月 22 日證實，南部普諾大區聖加萬鎮前一日晚間因強降雨發生嚴重土石流，沖毀連接秘魯與巴西的公路逾 200 公尺並捲走多輛車，造成至少 23 人喪生、逾百人受傷。據法新社（轉載於雅虎新聞）、英國廣播公司新聞與半島電視台報導，秘魯當局將連日豪雨歸因於聖嬰現象，這也是該國五天內第二起重大土石流。目前大雨持續影響搜救進度，資訊截至台北時間 12 月 23 日上午 7 時。",
+      "place": {
+        "name": "秘魯普諾大區聖加萬鎮（土石流發生地，標在鎮區，約略位置）",
+        "lat": -13.4333,
+        "lng": -70.4167,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-21",
+      "eventDateNote": "當地時間 12 月 21 日晚間發生，秘魯政府於 12 月 22 日公布死傷，搜救數字截至台北時間 2026-12-23 上午 7 時",
+      "sources": [
+        {
+          "name": "法新社（轉載於雅虎新聞）",
+          "url": "https://www.yahoo.com/news/weather-news/articles/least-23-dead-peru-mudslide-200809992.html",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司新聞",
+          "url": "https://www.bbc.co.uk/news/articles/c8755641ylxeo",
+          "type": "media"
+        },
+        {
+          "name": "半島電視台",
+          "url": "https://www.aljazeera.com/news/2026/12/22/at-least-23-killed-after-a-landslide-in-peru-sweeps-vehicles-into-a-river",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-23-4",
+      "category": "security",
+      "title": "塞爾維亞巴里奇炸藥廠爆炸案死亡人數升至 20 人，俄羅斯否認涉案",
+      "summary": "塞爾維亞看守政府內政部長達契奇於當地時間 12 月 22 日表示，巴里奇鎮第一火花炸藥廠本月 12 日連環爆炸的死亡人數已由 16 人增至 20 人，另造成逾 1700 人受傷。據中央通訊社與英國廣播公司新聞報導，美國媒體引述情報單位說法指稱俄羅斯軍事情報局可能涉案，俄羅斯政府則嚴詞否認並稱指控毫無根據。塞爾維亞當局表示尚未公布事故原因，歐洲聯盟司法合作機構已派員協助調查，資訊截至台北時間 12 月 23 日上午 7 時。",
+      "place": {
+        "name": "塞爾維亞巴里奇鎮（炸藥廠所在城鎮，標在鎮區，約略位置）",
+        "lat": 44.6514,
+        "lng": 20.2586,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-22",
+      "eventDateNote": "當地時間 12 月 22 日更新死亡人數與俄方回應，爆炸發生於 12 月 12 日，資訊截至台北時間 2026-12-23 上午 7 時",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612220321.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司新聞",
+          "url": "https://www.bbc.co.uk/news/articles/cm5yy961lk41o",
+          "type": "media"
+        },
+        {
+          "name": "半島電視台",
+          "url": "https://www.aljazeera.com/news/2026/12/22/death-toll-in-serbia-blasts-rises-to-20-as-russia-denies-involvement",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-23-5",
+      "category": "economy",
+      "title": "日本憂美國晶片出口管制法案損及各國自主權，日本晶片設備股承壓",
+      "summary": "日本經濟產業大臣赤澤亮正於當地時間 12 月 22 日在東京表示，美國國會前一日通過加強限制人工智慧晶片與製造設備出口中國的法案，可能損害其他國家在主權範圍內自主決定出口管制的前提。據中央通訊社與日本時報報導，法案涵蓋限制日本與荷蘭設備大廠對中銷售的條款，荷蘭官員先前也已表達反對，日本多家晶片設備商股價隨之承壓。赤澤亮正指出，日本無意直接批評美方，將持續與美國等相關國家合作應對。",
+      "place": {
+        "name": "日本東京（日本經濟產業省所在城市，標在市區）",
+        "lat": 35.6762,
+        "lng": 139.6503,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-22",
+      "eventDateNote": "日本當地時間 12 月 22 日表態",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612223004.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "日本時報",
+          "url": "https://www.japantimes.co.jp/business/2026/12/22/japan-trade-minister-remark-us-chip-curbs/",
+          "type": "media"
+        }
+      ]
+    }
+  ]
+}
