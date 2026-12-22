@@ -12,12 +12,54 @@
     var geoCache = null;
     var loadToken = 0;
     var visibleLines = { R: true, G: true, BL: true, O: true };
+    var originalBaseLayer = null;
+    var activeBasemap = 'satellite';
+    var baseLayers = {};
 
     var LINE_META = {
         R: { name: '紅線', color: '#e31c23' },
         G: { name: '綠線', color: '#00a651' },
         BL: { name: '藍線', color: '#0072ce' },
         O: { name: '橘線', color: '#f58220' }
+    };
+
+    var LABEL_SIDE = {
+        'G15': 'right',
+        'R14/G9': 'left',
+        'G5/BL8': 'top',
+        'R1/G1': 'right',
+        'R8/BL9': 'left',
+        'R5/O8': 'left',
+        'R3/O1': 'bottom',
+        'R1c/BL1': 'left',
+        'BL6': 'left'
+    };
+
+    var BASEMAPS = {
+        satellite: {
+            name: '衛星',
+            url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            options: {
+                attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+                maxZoom: 19
+            }
+        },
+        dark: {
+            name: '深色',
+            url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+            options: {
+                attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, FAO, NOAA, USGS, &copy; OpenStreetMap contributors, and the GIS User Community',
+                maxZoom: 16
+            }
+        },
+        street: {
+            name: '街道',
+            url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            options: {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19
+            }
+        }
     };
 
     function isTargetStory(story) {
@@ -44,21 +86,25 @@
             '</div>';
     }
 
+    function currentZoom() {
+        return (typeof mymap !== 'undefined' && mymap) ? mymap.getZoom() : 12;
+    }
+
     function stationIcon(feature) {
         var props = feature.properties || {};
         var lines = props.lines || [];
         var transfer = lines.length > 1;
-        var color = transfer ? '#222' : lineColor(lines[0]);
+        var color = transfer ? '#111' : lineColor(lines[0]);
         var code = props.code || '';
-        var alwaysLabel = transfer || code === 'G15' || code === 'BL6' || code === 'R1c/BL1';
+        var side = LABEL_SIDE[code] || 'right';
         return L.divIcon({
             className: 'hsinchu-mrt-station-icon',
-            html: '<div class="hsinchu-mrt-station' + (transfer ? ' is-transfer' : '') + (alwaysLabel ? ' always-label' : '') + '" style="--station-color:' + color + '">' +
+            html: '<div class="hsinchu-mrt-station' + (transfer ? ' is-transfer' : '') + '" data-code="' + escapeHtml(code) + '" data-side="' + side + '" style="--station-color:' + color + '">' +
                 '<span class="hsinchu-mrt-dot"></span>' +
                 '<span class="hsinchu-mrt-code">' + escapeHtml(code) + '</span>' +
                 '</div>',
-            iconSize: [78, 28],
-            iconAnchor: [8, 8]
+            iconSize: [86, 28],
+            iconAnchor: [7, 7]
         });
     }
 
@@ -81,6 +127,127 @@
         });
     }
 
+    function lineWeights() {
+        var zoom = currentZoom();
+        if (zoom <= 12) return { halo: 5, line: 3.5 };
+        if (zoom <= 14) return { halo: 7, line: 4.5 };
+        return { halo: 8, line: 5.5 };
+    }
+
+    function refreshLineWeights() {
+        var weights = lineWeights();
+        Object.keys(lineLayers).forEach(function (lineId) {
+            var group = lineLayers[lineId];
+            if (!group) return;
+            var index = 0;
+            group.eachLayer(function (layer) {
+                if (!layer.setStyle) return;
+                layer.setStyle({ weight: index === 0 ? weights.halo : weights.line });
+                index += 1;
+            });
+        });
+    }
+
+    function boxesOverlap(a, b) {
+        return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+    }
+
+    function refreshStationAppearance() {
+        if (typeof mymap === 'undefined' || !mymap) return;
+        var zoom = mymap.getZoom();
+        var compact = zoom <= 12;
+        var mapEl = mymap.getContainer();
+        if (mapEl) {
+            mapEl.classList.toggle('hsinchu-mrt-compact', compact);
+            mapEl.classList.toggle('hsinchu-mrt-darkbase', activeBasemap !== 'street');
+        }
+        var nodes = document.querySelectorAll('.hsinchu-mrt-station');
+        Array.prototype.forEach.call(nodes, function (el) {
+            var transfer = el.classList.contains('is-transfer');
+            if (!compact || transfer) el.classList.add('show-label');
+            else el.classList.remove('show-label');
+        });
+        if (!compact) return;
+
+        var sides = ['right', 'left', 'top', 'bottom'];
+        var shown = [];
+        Array.prototype.forEach.call(document.querySelectorAll('.hsinchu-mrt-station.show-label'), function (station) {
+            var label = station.querySelector('.hsinchu-mrt-code');
+            if (!label) return;
+            var placed = false;
+            for (var i = 0; i < sides.length; i++) {
+                station.setAttribute('data-side', sides[i]);
+                var rect = label.getBoundingClientRect();
+                var hit = shown.some(function (prev) { return boxesOverlap(rect, prev); });
+                if (!hit) {
+                    shown.push(rect);
+                    placed = true;
+                    break;
+                }
+            }
+            if (!placed) station.classList.remove('show-label');
+        });
+    }
+
+    function findCurrentBaseLayer() {
+        var found = null;
+        if (typeof mymap === 'undefined' || !mymap) return null;
+        mymap.eachLayer(function (layer) {
+            if (!found && layer instanceof L.TileLayer) found = layer;
+        });
+        return found;
+    }
+
+    function ensureBaseLayers() {
+        Object.keys(BASEMAPS).forEach(function (key) {
+            if (baseLayers[key]) return;
+            var spec = BASEMAPS[key];
+            baseLayers[key] = L.tileLayer(spec.url, spec.options);
+        });
+    }
+
+    function setBasemap(key) {
+        if (typeof mymap === 'undefined' || !mymap) return;
+        if (!BASEMAPS[key]) key = 'satellite';
+        ensureBaseLayers();
+        if (!originalBaseLayer) originalBaseLayer = findCurrentBaseLayer();
+        Object.keys(baseLayers).forEach(function (name) {
+            if (mymap.hasLayer(baseLayers[name])) mymap.removeLayer(baseLayers[name]);
+        });
+        if (originalBaseLayer && mymap.hasLayer(originalBaseLayer)) {
+            mymap.removeLayer(originalBaseLayer);
+        }
+        activeBasemap = key;
+        baseLayers[key].addTo(mymap);
+        if (baseLayers[key].bringToBack) baseLayers[key].bringToBack();
+        refreshStationAppearance();
+        var buttons = document.querySelectorAll('.hsinchu-mrt-basemap-btn');
+        Array.prototype.forEach.call(buttons, function (btn) {
+            btn.classList.toggle('is-active', btn.getAttribute('data-basemap') === key);
+        });
+    }
+
+    function restoreBasemap() {
+        if (typeof mymap === 'undefined' || !mymap) return;
+        Object.keys(baseLayers).forEach(function (name) {
+            if (baseLayers[name] && mymap.hasLayer(baseLayers[name])) mymap.removeLayer(baseLayers[name]);
+        });
+        if (originalBaseLayer && !mymap.hasLayer(originalBaseLayer)) {
+            originalBaseLayer.addTo(mymap);
+            if (originalBaseLayer.bringToBack) originalBaseLayer.bringToBack();
+        }
+        var mapEl = mymap.getContainer();
+        if (mapEl) {
+            mapEl.classList.remove('hsinchu-mrt-compact');
+            mapEl.classList.remove('hsinchu-mrt-darkbase');
+        }
+        activeBasemap = 'satellite';
+    }
+
+    function isPhoneLegend() {
+        return window.matchMedia && window.matchMedia('(max-width: 767.98px)').matches;
+    }
+
     function buildLegend() {
         var Legend = L.Control.extend({
             options: { position: 'topright' },
@@ -88,7 +255,11 @@
                 var box = L.DomUtil.create('div', 'hsinchu-mrt-legend');
                 box.setAttribute('role', 'region');
                 box.setAttribute('aria-label', '假想路網圖例');
-                var html = '<div class="hsinchu-mrt-legend-title">假想路網示意</div>';
+                var collapsed = isPhoneLegend();
+                if (collapsed) box.classList.add('is-collapsed');
+                var html = '<button type="button" class="hsinchu-mrt-legend-toggle" aria-expanded="' + (collapsed ? 'false' : 'true') + '">圖例／路線</button>';
+                html += '<div class="hsinchu-mrt-legend-body">';
+                html += '<div class="hsinchu-mrt-legend-title">假想路網示意</div>';
                 html += '<div class="hsinchu-mrt-legend-note">僅供參考，非官方規劃</div>';
                 ['R', 'G', 'BL', 'O'].forEach(function (lineId) {
                     var meta = LINE_META[lineId];
@@ -98,9 +269,24 @@
                         meta.name + '</label>';
                 });
                 html += '<div class="hsinchu-mrt-legend-real">圖釘為真實參考地標</div>';
+                html += '<div class="hsinchu-mrt-basemap" role="group" aria-label="底圖切換">';
+                ['satellite', 'dark', 'street'].forEach(function (key) {
+                    html += '<button type="button" class="hsinchu-mrt-basemap-btn' + (key === activeBasemap ? ' is-active' : '') + '" data-basemap="' + key + '">' + BASEMAPS[key].name + '</button>';
+                });
+                html += '</div></div>';
                 box.innerHTML = html;
                 L.DomEvent.disableClickPropagation(box);
                 L.DomEvent.disableScrollPropagation(box);
+                box.addEventListener('click', function (ev) {
+                    var target = ev.target;
+                    if (!target) return;
+                    if (target.classList.contains('hsinchu-mrt-legend-toggle')) {
+                        var collapsedNow = box.classList.toggle('is-collapsed');
+                        target.setAttribute('aria-expanded', collapsedNow ? 'false' : 'true');
+                    }
+                    var basemap = target.getAttribute && target.getAttribute('data-basemap');
+                    if (basemap) setBasemap(basemap);
+                });
                 box.addEventListener('change', function (ev) {
                     var input = ev.target;
                     if (!input || !input.getAttribute) return;
@@ -131,12 +317,28 @@
         return bounds;
     }
 
+    function softenRealPins() {
+        var items = root.storyMarkerItems || [];
+        items.forEach(function (item) {
+            if (item && item.marker && item.marker.setZIndexOffset) {
+                item.marker.setZIndexOffset(-400);
+            }
+        });
+    }
+
+    function onMapViewChange() {
+        refreshLineWeights();
+        refreshStationAppearance();
+    }
+
     function renderGeojson(geojson) {
         if (typeof mymap === 'undefined' || !mymap) return;
-        hide();
+        hide(true);
+        setBasemap(activeBasemap || 'satellite');
         overlayLayer = L.layerGroup().addTo(mymap);
         lineLayers = {};
         stationLayer = L.layerGroup().addTo(overlayLayer);
+        var weights = lineWeights();
 
         (geojson.features || []).forEach(function (feature) {
             var props = feature.properties || {};
@@ -148,16 +350,16 @@
                 var group = L.layerGroup();
                 L.polyline(latlngs, {
                     color: '#ffffff',
-                    weight: 8,
-                    opacity: 0.9,
+                    weight: weights.halo,
+                    opacity: 0.92,
                     lineJoin: 'round',
                     lineCap: 'round',
                     interactive: false
                 }).addTo(group);
                 var line = L.polyline(latlngs, {
                     color: props.color || lineColor(lineId),
-                    weight: 5,
-                    opacity: 0.95,
+                    weight: weights.line,
+                    opacity: 0.96,
                     lineJoin: 'round',
                     lineCap: 'round'
                 });
@@ -179,7 +381,7 @@
                 icon: stationIcon(feature),
                 keyboard: true,
                 title: props.code + ' ' + (props.name || ''),
-                zIndexOffset: 400
+                zIndexOffset: 600
             });
             marker.feature = feature;
             marker.bindPopup(popupHtml(
@@ -192,15 +394,19 @@
         legendControl = buildLegend();
         legendControl.addTo(mymap);
         applyLineVisibility();
-        refreshStationLabels();
-        mymap.off('zoomend', refreshStationLabels);
-        mymap.on('zoomend', refreshStationLabels);
+        softenRealPins();
+        onMapViewChange();
+        mymap.off('zoomend', onMapViewChange);
+        mymap.on('zoomend', onMapViewChange);
+        mymap.off('moveend', refreshStationAppearance);
+        mymap.on('moveend', refreshStationAppearance);
 
         var extra = collectBounds(geojson);
         if (extra.length && typeof currentStoryBounds !== 'undefined') {
             currentStoryBounds = (currentStoryBounds || []).concat(extra);
             if (currentStoryBounds.length) {
                 mymap.fitBounds(currentStoryBounds, { padding: [28, 28], animate: false });
+                onMapViewChange();
             }
         }
     }
@@ -226,19 +432,12 @@
         });
     }
 
-    function refreshStationLabels() {
-        if (typeof mymap === 'undefined' || !mymap) return;
-        var showAll = mymap.getZoom() >= 13;
-        var nodes = document.querySelectorAll('.hsinchu-mrt-station');
-        Array.prototype.forEach.call(nodes, function (el) {
-            if (showAll || el.classList.contains('always-label')) el.classList.add('show-label');
-            else el.classList.remove('show-label');
-        });
-    }
-
-    function hide() {
+    function hide(keepBasemap) {
         loadToken += 1;
-        if (typeof mymap !== 'undefined' && mymap) mymap.off('zoomend', refreshStationLabels);
+        if (typeof mymap !== 'undefined' && mymap) {
+            mymap.off('zoomend', onMapViewChange);
+            mymap.off('moveend', refreshStationAppearance);
+        }
         if (legendControl && typeof mymap !== 'undefined' && mymap) {
             mymap.removeControl(legendControl);
         }
@@ -249,6 +448,7 @@
         overlayLayer = null;
         lineLayers = {};
         stationLayer = null;
+        if (!keepBasemap) restoreBasemap();
     }
 
     function wrapBlogMap() {
@@ -276,6 +476,7 @@
 
     root.ListmapHsinchuMrt = {
         show: show,
-        hide: hide
+        hide: hide,
+        setBasemap: setBasemap
     };
 })(window);
