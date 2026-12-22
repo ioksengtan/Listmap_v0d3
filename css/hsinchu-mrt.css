@@ -1,0 +1,98 @@
+/* Story 100399 fan-made Hsinchu MRT overlay. Scoped class names only. */
+.hsinchu-mrt-station-icon {
+  background: none;
+  border: none;
+}
+.hsinchu-mrt-station {
+  position: relative;
+  width: 72px;
+  height: 28px;
+  pointer-events: auto;
+}
+.hsinchu-mrt-dot {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2.5px solid var(--station-color, #333);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9);
+}
+.hsinchu-mrt-station.is-transfer .hsinchu-mrt-dot {
+  width: 14px;
+  height: 14px;
+  left: 1px;
+  top: 1px;
+  border-width: 3px;
+  background: #fff;
+}
+.hsinchu-mrt-code {
+  display: none;
+  position: absolute;
+  left: 18px;
+  top: 0;
+  font: 700 11px/16px 'Source Sans 3', 'Noto Sans TC', sans-serif;
+  color: #1b1b1b;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff,
+    1px 1px 0 #fff,
+    -1px -1px 0 #fff;
+  white-space: nowrap;
+}
+.hsinchu-mrt-station.show-label .hsinchu-mrt-code,
+.hsinchu-mrt-station.always-label .hsinchu-mrt-code {
+  display: inline;
+}
+.hsinchu-mrt-legend {
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 8px;
+  padding: 8px 10px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+  font: 13px/1.35 'Source Sans 3', 'Noto Sans TC', sans-serif;
+  color: #222;
+  max-width: 168px;
+}
+.hsinchu-mrt-legend-title {
+  font-weight: 700;
+  font-size: 13px;
+}
+.hsinchu-mrt-legend-note,
+.hsinchu-mrt-legend-real,
+.hsinchu-mrt-disclaimer {
+  color: #555;
+  font-size: 11px;
+}
+.hsinchu-mrt-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0;
+  cursor: pointer;
+}
+.hsinchu-mrt-legend-item input {
+  margin: 0;
+}
+.hsinchu-mrt-swatch {
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.hsinchu-mrt-popup {
+  max-width: 240px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+@media (max-width: 767.98px) {
+  .hsinchu-mrt-legend {
+    max-width: 132px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .hsinchu-mrt-code {
+    font-size: 10px;
+  }
+}
