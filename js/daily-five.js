@@ -24,12 +24,24 @@
   var FLY_ZOOM = { site: 12, building: 13, district: 11, city: 9, region: 6 };
   var WEEKDAY = ['日', '一', '二', '三', '四', '五', '六'];
 
-  var state = { index: null, date: null, items: [], markers: {}, active: null, flying: false, requestId: 0, followArmed: false, followPaused: false, ignoreScroll: false };
+  var LEAD_DAILY = '每天選五件全世界最重要的事，標在事件發生的地點。點地圖上的編號或清單上的事件，就能看到地點。';
+  var LEAD_HEAT = '把已刊出的每日五件疊在同一張地圖上，顏色越深代表該處累計事件越多。點熱區或右側排行，可看該處事件並回到那一天。';
+  var CLUSTER_PX = 42;
+  var RANK_KM = 80;
+
+  var state = {
+    index: null, date: null, items: [], markers: {}, active: null, flying: false, requestId: 0,
+    followArmed: false, followPaused: false, ignoreScroll: false,
+    mode: 'daily', heatRange: 'all', heatCategory: '', heatEvents: [], heatDays: 0,
+    heatClusters: [], heatActive: null, heatReady: false, heatLoading: false
+  };
   var map = null;
   var markerLayer = null;
+  var heatLayer = null;
   var finishFlight = null;
   var followObserver = null;
   var followRaf = 0;
+  var dayCache = {};
   var els = {};
 
   function $(id) { return document.getElementById(id); }
@@ -96,9 +108,32 @@
   function syncUrl(date) {
     try {
       var url = new URL(window.location.href);
-      url.searchParams.set('date', date);
-      window.history.replaceState({ date: date }, '', url.pathname + url.search + url.hash);
+      if (date) url.searchParams.set('date', date);
+      if (state.mode === 'heat') url.searchParams.set('view', 'heatmap');
+      else url.searchParams.delete('view');
+      window.history.replaceState({ date: date, mode: state.mode }, '', url.pathname + url.search + url.hash);
     } catch (e) { /* 舊瀏覽器：不同步網址也能看 */ }
+  }
+
+  function addDays(iso, delta) {
+    var date = new Date(iso + 'T00:00:00Z');
+    date.setUTCDate(date.getUTCDate() + delta);
+    return date.toISOString().slice(0, 10);
+  }
+
+  function shortText(text, max) {
+    var chars = Array.from(String(text || ''));
+    if (chars.length <= max) return chars.join('');
+    return chars.slice(0, max).join('') + '…';
+  }
+
+  function haversineKm(aLat, aLng, bLat, bLng) {
+    var toRad = Math.PI / 180;
+    var dLat = (bLat - aLat) * toRad;
+    var dLng = (bLng - aLng) * toRad;
+    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(aLat * toRad) * Math.cos(bLat * toRad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 6371 * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
   }
 
   /* ---------- 地圖 ---------- */
@@ -379,7 +414,7 @@
   }
 
   function onWindowScroll() {
-    if (state.ignoreScroll) return;
+    if (state.mode === 'heat' || state.ignoreScroll) return;
     state.followPaused = false;
     state.followArmed = true;
     if (followRaf) return;
@@ -431,6 +466,520 @@
     map.flyTo(target, zoom, { animate: animate, duration: 1.2 });
   }
 
+  /* ---------- 累計熱度圖 ---------- */
+  function heatColor(t) {
+    var stops = [
+      [0, 253, 230, 138],
+      [0.35, 251, 146, 60],
+      [0.7, 234, 88, 12],
+      [1, 185, 28, 28]
+    ];
+    var i = 0;
+    while (i < stops.length - 2 && t > stops[i + 1][0]) i += 1;
+    var a = stops[i], b = stops[i + 1];
+    var u = (t - a[0]) / (b[0] - a[0] || 1);
+    return [
+      Math.round(a[1] + (b[1] - a[1]) * u),
+      Math.round(a[2] + (b[2] - a[2]) * u),
+      Math.round(a[3] + (b[3] - a[3]) * u)
+    ];
+  }
+
+  var HeatCanvasLayer = typeof L === 'undefined' ? null : L.Layer.extend({
+    initialize: function () {
+      this._points = [];
+    },
+    setPoints: function (points) {
+      this._points = points || [];
+      this._redraw();
+    },
+    onAdd: function (mapInstance) {
+      this._map = mapInstance;
+      if (!this._canvas) {
+        this._canvas = document.createElement('canvas');
+        this._canvas.className = 'df-heat-canvas';
+        this._canvas.setAttribute('aria-hidden', 'true');
+      }
+      mapInstance.getPanes().overlayPane.appendChild(this._canvas);
+      mapInstance.on('move zoom resize viewreset', this._reset, this);
+      mapInstance.on('zoomanim', this._hideForZoom, this);
+      mapInstance.on('zoomend', this._showAfterZoom, this);
+      this._reset();
+    },
+    onRemove: function (mapInstance) {
+      if (this._canvas && this._canvas.parentNode) this._canvas.parentNode.removeChild(this._canvas);
+      mapInstance.off('move zoom resize viewreset', this._reset, this);
+      mapInstance.off('zoomanim', this._hideForZoom, this);
+      mapInstance.off('zoomend', this._showAfterZoom, this);
+      this._map = null;
+    },
+    _hideForZoom: function () {
+      if (this._canvas) this._canvas.style.visibility = 'hidden';
+    },
+    _showAfterZoom: function () {
+      if (this._canvas) this._canvas.style.visibility = '';
+      this._reset();
+    },
+    _reset: function () {
+      if (!this._map || !this._canvas) return;
+      var size = this._map.getSize();
+      var topLeft = this._map.containerPointToLayerPoint([0, 0]);
+      L.DomUtil.setPosition(this._canvas, topLeft);
+      if (this._canvas.width !== size.x) this._canvas.width = size.x;
+      if (this._canvas.height !== size.y) this._canvas.height = size.y;
+      this._redraw();
+    },
+    _redraw: function () {
+      if (!this._map || !this._canvas) return;
+      var ctx = this._canvas.getContext('2d');
+      if (!ctx) return;
+      var width = this._canvas.width;
+      var height = this._canvas.height;
+      ctx.clearRect(0, 0, width, height);
+      if (!this._points.length || width < 2 || height < 2) return;
+      var zoom = this._map.getZoom();
+      var radius = Math.max(22, Math.min(56, 16 + zoom * 7));
+      ctx.globalCompositeOperation = 'lighter';
+      this._points.forEach(function (point) {
+        var pixel = this._map.latLngToContainerPoint([point.lat, point.lng]);
+        var gradient = ctx.createRadialGradient(pixel.x, pixel.y, 0, pixel.x, pixel.y, radius);
+        gradient.addColorStop(0, 'rgba(0,0,0,0.55)');
+        gradient.addColorStop(0.45, 'rgba(0,0,0,0.22)');
+        gradient.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(pixel.x, pixel.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }, this);
+      ctx.globalCompositeOperation = 'source-over';
+      var image = ctx.getImageData(0, 0, width, height);
+      var data = image.data;
+      for (var i = 0; i < data.length; i += 4) {
+        var intensity = data[i + 3] / 255;
+        if (intensity < 0.04) {
+          data[i + 3] = 0;
+          continue;
+        }
+        var rgb = heatColor(Math.min(1, intensity * 1.15));
+        data[i] = rgb[0];
+        data[i + 1] = rgb[1];
+        data[i + 2] = rgb[2];
+        data[i + 3] = Math.round(Math.min(0.58, 0.12 + intensity * 0.5) * 255);
+      }
+      ctx.putImageData(image, 0, 0);
+    }
+  });
+
+  function filteredHeatEvents() {
+    var latest = state.index && state.index.latest;
+    var start = latest;
+    if (state.heatRange === '7' && latest) start = addDays(latest, -6);
+    else if (state.heatRange === '30' && latest) start = addDays(latest, -29);
+    return state.heatEvents.filter(function (event) {
+      if (state.heatRange !== 'all' && latest && (event.date < start || event.date > latest)) return false;
+      if (state.heatCategory && event.category !== state.heatCategory) return false;
+      return true;
+    });
+  }
+
+  function clusterByPixels(events) {
+    var used = events.map(function () { return false; });
+    var clusters = [];
+    events.forEach(function (event, i) {
+      if (used[i] || !map) return;
+      var origin = map.latLngToContainerPoint([event.lat, event.lng]);
+      var group = [event];
+      used[i] = true;
+      events.forEach(function (other, j) {
+        if (used[j]) return;
+        var point = map.latLngToContainerPoint([other.lat, other.lng]);
+        if (Math.hypot(origin.x - point.x, origin.y - point.y) <= CLUSTER_PX) {
+          used[j] = true;
+          group.push(other);
+        }
+      });
+      clusters.push(makeCluster(group));
+    });
+    return clusters;
+  }
+
+  function clusterByKm(events, km) {
+    var used = events.map(function () { return false; });
+    var clusters = [];
+    events.forEach(function (event, i) {
+      if (used[i]) return;
+      var group = [event];
+      used[i] = true;
+      events.forEach(function (other, j) {
+        if (used[j]) return;
+        if (haversineKm(event.lat, event.lng, other.lat, other.lng) <= km) {
+          used[j] = true;
+          group.push(other);
+        }
+      });
+      clusters.push(makeCluster(group));
+    });
+    clusters.sort(function (a, b) {
+      if (b.events.length !== a.events.length) return b.events.length - a.events.length;
+      return a.events[0].date < b.events[0].date ? 1 : -1;
+    });
+    return clusters;
+  }
+
+  function makeCluster(events) {
+    var lat = 0, lng = 0;
+    events.forEach(function (event) { lat += event.lat; lng += event.lng; });
+    var names = {};
+    events.forEach(function (event) {
+      names[event.placeName] = (names[event.placeName] || 0) + 1;
+    });
+    var label = events[0].placeName;
+    Object.keys(names).forEach(function (name) {
+      if (names[name] > names[label] || (names[name] === names[label] && name.length < label.length)) label = name;
+    });
+    var sorted = events.slice().sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return a.rank - b.rank;
+    });
+    return {
+      lat: lat / events.length,
+      lng: lng / events.length,
+      label: label,
+      events: sorted
+    };
+  }
+
+  function heatPopupContent(cluster) {
+    var box = el('div', 'df-heat-popup');
+    box.appendChild(el('strong', 'df-heat-popup__head', cluster.label + '・' + cluster.events.length + ' 則事件'));
+    cluster.events.forEach(function (event) {
+      var item = el('div', 'df-heat-popup__item');
+      item.appendChild(el('span', 'df-heat-popup__date', formatDate(event.date, false) + '・' + category(event.category).label));
+      item.appendChild(el('strong', 'df-heat-popup__title', event.title));
+      item.appendChild(el('span', 'df-heat-popup__place', event.placeName));
+      item.appendChild(el('span', 'df-heat-popup__summary', shortText(event.summary, 72)));
+      var dayBtn = el('button', 'df-heat-popup__day', '看這一天');
+      dayBtn.type = 'button';
+      dayBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openDayFromHeat(event.date);
+      });
+      item.appendChild(dayBtn);
+      box.appendChild(item);
+    });
+    return box;
+  }
+
+  function heatPinIcon(count) {
+    var pin = el('div', 'df-heat-pin', count);
+    return L.divIcon({
+      className: 'df-heat-pin-wrap',
+      html: pin,
+      iconSize: [Math.max(28, 16 + String(count).length * 10), 28],
+      iconAnchor: [14, 14],
+      popupAnchor: [0, -16]
+    });
+  }
+
+  function highlightHeat(index) {
+    state.heatActive = index;
+    Array.prototype.forEach.call(els.heatRank.children, function (li, i) {
+      var btn = li.querySelector('.df-heat-rank__btn');
+      if (btn) btn.classList.toggle('is-active', i === index);
+    });
+    Object.keys(state.markers).forEach(function (key) {
+      var marker = state.markers[key];
+      if (marker.getElement()) marker.getElement().classList.toggle('is-active', Number(key) === index);
+    });
+  }
+
+  function openHeatCluster(index, fly) {
+    var cluster = state.heatClusters[index];
+    if (!cluster) return;
+    highlightHeat(index);
+    if (!map) return;
+    var zoom = Math.max(map.getZoom(), cluster.events.length > 1 ? 4 : (FLY_ZOOM[cluster.events[0].precision] || 6));
+    var animate = fly && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    stopFlight();
+    map.closePopup();
+    state.heatPopup = { lat: cluster.lat, lng: cluster.lng };
+    var show = function () {
+      L.popup({ autoPan: true, className: 'df-leaflet-popup', offset: [0, -14], maxWidth: 280 })
+        .setLatLng([cluster.lat, cluster.lng])
+        .setContent(heatPopupContent(cluster))
+        .openOn(map);
+    };
+    if (!fly) {
+      show();
+      return;
+    }
+    state.flying = true;
+    finishFlight = function () {
+      map.off('moveend', finishFlight);
+      finishFlight = null;
+      state.flying = false;
+      renderHeatClusters(filteredHeatEvents());
+      show();
+    };
+    map.on('moveend', finishFlight);
+    map.flyTo([cluster.lat, cluster.lng], zoom, { animate: animate, duration: 1.1 });
+  }
+
+  function renderHeatRank(events) {
+    els.heatRank.textContent = '';
+    var ranks = clusterByKm(events, RANK_KM);
+    ranks.forEach(function (cluster, index) {
+      var li = el('li', 'df-heat-rank__item');
+      var btn = el('button', 'df-heat-rank__btn');
+      btn.type = 'button';
+      btn.appendChild(el('span', 'df-heat-rank__num', index + 1));
+      var body = el('span', 'df-heat-rank__body');
+      body.appendChild(el('span', 'df-heat-rank__place', cluster.label));
+      body.appendChild(el('span', 'df-heat-rank__meta', cluster.events.length + ' 則事件・最近 ' + formatDate(cluster.events[0].date, false)));
+      body.appendChild(el('span', 'df-heat-rank__latest', cluster.events[0].title));
+      btn.appendChild(body);
+      btn.addEventListener('click', function () {
+        var match = 0;
+        var best = Infinity;
+        state.heatClusters.forEach(function (item, i) {
+          var dist = haversineKm(cluster.lat, cluster.lng, item.lat, item.lng);
+          if (dist < best) { best = dist; match = i; }
+        });
+        openHeatCluster(match, true);
+        if ($('df-map').getBoundingClientRect().bottom <= 0) $('df-map').scrollIntoView({ block: 'start' });
+      });
+      li.appendChild(btn);
+      els.heatRank.appendChild(li);
+    });
+  }
+
+  function renderHeatClusters(events) {
+    if (!map) return;
+    var keepPopup = state.heatPopup;
+    state.reclusterPopup = true;
+    markerLayer.clearLayers();
+    map.closePopup();
+    state.heatPopup = keepPopup;
+    state.markers = {};
+    state.heatClusters = clusterByPixels(events);
+    state.heatClusters.forEach(function (cluster, index) {
+      var marker = L.marker([cluster.lat, cluster.lng], {
+        icon: heatPinIcon(cluster.events.length),
+        title: cluster.label + '・' + cluster.events.length + ' 則事件',
+        alt: cluster.label + '・' + cluster.events.length + ' 則事件',
+        riseOnHover: true
+      });
+      marker.on('click', function () { openHeatCluster(index, false); });
+      marker.addTo(markerLayer);
+      if (marker.getElement()) marker.getElement().setAttribute('aria-label', cluster.label + '・' + cluster.events.length + ' 則事件');
+      state.markers[index] = marker;
+    });
+    if (keepPopup) {
+      var nearest = 0;
+      var best = Infinity;
+      state.heatClusters.forEach(function (cluster, i) {
+        var dist = haversineKm(keepPopup.lat, keepPopup.lng, cluster.lat, cluster.lng);
+        if (dist < best) { best = dist; nearest = i; }
+      });
+      if (state.heatClusters[nearest]) {
+        highlightHeat(nearest);
+        state.heatPopup = { lat: state.heatClusters[nearest].lat, lng: state.heatClusters[nearest].lng };
+        L.popup({ autoPan: false, className: 'df-leaflet-popup', offset: [0, -14], maxWidth: 280 })
+          .setLatLng([state.heatClusters[nearest].lat, state.heatClusters[nearest].lng])
+          .setContent(heatPopupContent(state.heatClusters[nearest]))
+          .openOn(map);
+      }
+    }
+    state.reclusterPopup = false;
+  }
+
+  function fitHeat(events) {
+    if (!map) return;
+    map.invalidateSize();
+    if (!events.length) {
+      map.setView([20, 20], 1, { animate: false });
+      return;
+    }
+    var bounds = L.latLngBounds(events.map(function (event) { return [event.lat, event.lng]; }));
+    map.fitBounds(bounds, { padding: [28, 28], maxZoom: 3, animate: false });
+  }
+
+  function updateHeatStats(events) {
+    var days = {};
+    events.forEach(function (event) { days[event.date] = true; });
+    var dayCount = Object.keys(days).length;
+    var text = '共 ' + dayCount + ' 天・' + events.length + ' 則事件';
+    els.heatStats.textContent = text;
+    els.heading.textContent = '累計熱度圖・' + text;
+  }
+
+  function renderHeat() {
+    var events = filteredHeatEvents();
+    updateHeatStats(events);
+    renderHeatRank(events);
+    if (!map) return;
+    if (!heatLayer && HeatCanvasLayer) {
+      heatLayer = new HeatCanvasLayer();
+      heatLayer.addTo(map);
+    }
+    if (heatLayer) heatLayer.setPoints(events);
+    state.heatPopup = null;
+    fitHeat(events);
+    renderHeatClusters(events);
+    if (heatLayer) heatLayer._reset();
+    document.body.setAttribute('data-heat-ready', 'true');
+    state.heatReady = true;
+  }
+
+  function fillHeatCategories() {
+    var seen = {};
+    state.heatEvents.forEach(function (event) { seen[event.category] = true; });
+    els.heatCategory.textContent = '';
+    var all = el('option', null, '全部類別');
+    all.value = '';
+    els.heatCategory.appendChild(all);
+    Object.keys(CATEGORY).forEach(function (key) {
+      if (!seen[key]) return;
+      var opt = el('option', null, CATEGORY[key].label);
+      opt.value = key;
+      els.heatCategory.appendChild(opt);
+    });
+    els.heatCategory.value = state.heatCategory;
+  }
+
+  function loadDayCached(date) {
+    if (Object.prototype.hasOwnProperty.call(dayCache, date)) return Promise.resolve(dayCache[date]);
+    return fetchJson(DATA_DIR + date + '.json').then(function (data) {
+      if (!data || data.date !== date || !Array.isArray(data.items)) {
+        dayCache[date] = null;
+        return null;
+      }
+      dayCache[date] = data;
+      return data;
+    }).catch(function () {
+      dayCache[date] = null;
+      return null;
+    });
+  }
+
+  function collectHeatEvents(days) {
+    var events = [];
+    var loaded = 0;
+    days.forEach(function (day) {
+      if (!day) return;
+      loaded += 1;
+      day.items.forEach(function (item) {
+        if (!item || !item.place) return;
+        var lat = Number(item.place.lat);
+        var lng = Number(item.place.lng);
+        if (!isFinite(lat) || !isFinite(lng)) return;
+        events.push({
+          date: day.date,
+          rank: item.rank,
+          id: item.id,
+          category: item.category,
+          title: item.title,
+          summary: item.summary,
+          placeName: item.place.name,
+          lat: lat,
+          lng: lng,
+          precision: item.place.precision
+        });
+      });
+    });
+    state.heatDays = loaded;
+    state.heatEvents = events;
+  }
+
+  function loadAllHeatDays() {
+    if (state.heatLoading) return Promise.resolve();
+    state.heatLoading = true;
+    document.body.setAttribute('data-heat-ready', 'false');
+    showNotice('正在載入累計資料…');
+    return Promise.all(state.index.dates.map(loadDayCached)).then(function (days) {
+      collectHeatEvents(days);
+      fillHeatCategories();
+      var skipped = state.index.dates.length - state.heatDays;
+      showNotice(skipped ? '有 ' + skipped + ' 天的資料暫時讀不到，已略過。' : '');
+      state.heatLoading = false;
+      if (state.mode === 'heat') renderHeat();
+    }).catch(function () {
+      state.heatLoading = false;
+      showNotice('累計資料暫時讀不到，請稍後再試。');
+      document.body.setAttribute('data-heat-ready', 'error');
+    });
+  }
+
+  function setModeButtons() {
+    var heat = state.mode === 'heat';
+    els.modeDaily.classList.toggle('is-active', !heat);
+    els.modeHeat.classList.toggle('is-active', heat);
+    els.modeDaily.setAttribute('aria-pressed', heat ? 'false' : 'true');
+    els.modeHeat.setAttribute('aria-pressed', heat ? 'true' : 'false');
+    els.datebar.hidden = heat;
+    els.heatbar.hidden = !heat;
+    els.dailyPanel.hidden = heat;
+    els.heatPanel.hidden = !heat;
+    els.lead.textContent = heat ? LEAD_HEAT : LEAD_DAILY;
+    document.body.setAttribute('data-mode', heat ? 'heat' : 'daily');
+    var mapBox = $('df-map');
+    if (mapBox) mapBox.setAttribute('aria-label', heat ? '每日全球五大事累計熱度圖' : '每日全球五大事地圖：五個編號地點');
+  }
+
+  function enterDailyMode() {
+    state.mode = 'daily';
+    state.heatActive = null;
+    state.heatPopup = null;
+    setModeButtons();
+    if (heatLayer && map) {
+      map.removeLayer(heatLayer);
+      heatLayer = null;
+    }
+    if (map) {
+      markerLayer.clearLayers();
+      map.closePopup();
+    }
+    if (state.date && state.items.length) {
+      renderDateControls();
+      renderList();
+      if (map) renderMarkers();
+      setupFollow();
+      syncUrl(state.date);
+      document.body.setAttribute('data-date', state.date);
+      document.body.setAttribute('data-ready', 'true');
+    }
+  }
+
+  function enterHeatMode() {
+    state.mode = 'heat';
+    resetFollow();
+    setModeButtons();
+    if (map) {
+      markerLayer.clearLayers();
+      map.closePopup();
+    }
+    syncUrl(state.date);
+    if (state.heatEvents.length) renderHeat();
+    else loadAllHeatDays();
+  }
+
+  function openDayFromHeat(date) {
+    enterDailyMode();
+    go(date);
+  }
+
+  function onHeatZoomEnd() {
+    if (state.mode !== 'heat' || !state.heatReady || state.flying) return;
+    renderHeatClusters(filteredHeatEvents());
+    if (state.heatActive != null) highlightHeat(state.heatActive);
+  }
+
+  function onHeatPopupClose() {
+    if (state.reclusterPopup) return;
+    if (state.mode === 'heat') state.heatPopup = null;
+  }
+
   /* ---------- 日期 ---------- */
   function renderDateControls() {
     var dates = state.index.dates;
@@ -466,9 +1015,11 @@
       resetFollow();
       showNotice([notice, map ? '' : '地圖暫時無法載入，仍可閱讀事件清單。'].filter(Boolean).join(' '));
       renderDateControls();
-      renderList();
-      if (map) renderMarkers();
-      setupFollow();
+      if (state.mode !== 'heat') {
+        renderList();
+        if (map) renderMarkers();
+        setupFollow();
+      }
       syncUrl(date);
       document.body.setAttribute('data-date', date);
       document.body.setAttribute('data-ready', 'true');
@@ -492,10 +1043,18 @@
   function start() {
     els = {
       prev: $('df-prev'), next: $('df-next'), select: $('df-date-select'),
-      heading: $('df-date-heading'), notice: $('df-notice'), list: $('df-list')
+      heading: $('df-date-heading'), notice: $('df-notice'), list: $('df-list'),
+      lead: $('df-lead'), modeDaily: $('df-mode-daily'), modeHeat: $('df-mode-heat'),
+      datebar: $('df-datebar'), heatbar: $('df-heatbar'), heatStats: $('df-heat-stats'),
+      heatCategory: $('df-heat-category'), dailyPanel: $('df-daily-panel'),
+      heatPanel: $('df-heat-panel'), heatRank: $('df-heat-rank')
     };
     if (typeof L !== 'undefined') initMap();
     else $('df-map').hidden = true;
+    if (map) {
+      map.on('zoomend', onHeatZoomEnd);
+      map.on('popupclose', onHeatPopupClose);
+    }
 
     els.prev.addEventListener('click', function () {
       var i = state.index.dates.indexOf(state.date);
@@ -506,7 +1065,29 @@
       if (i > 0) go(state.index.dates[i - 1]);
     });
     els.select.addEventListener('change', function () { go(els.select.value); });
+    els.modeDaily.addEventListener('click', function () {
+      if (state.mode !== 'daily') enterDailyMode();
+    });
+    els.modeHeat.addEventListener('click', function () {
+      if (state.mode !== 'heat') enterHeatMode();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.df-range-btn'), function (btn) {
+      btn.addEventListener('click', function () {
+        state.heatRange = btn.getAttribute('data-range') || 'all';
+        Array.prototype.forEach.call(document.querySelectorAll('.df-range-btn'), function (other) {
+          var on = other === btn;
+          other.classList.toggle('is-active', on);
+          other.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        if (state.mode === 'heat' && state.heatEvents.length) renderHeat();
+      });
+    });
+    els.heatCategory.addEventListener('change', function () {
+      state.heatCategory = els.heatCategory.value;
+      if (state.mode === 'heat' && state.heatEvents.length) renderHeat();
+    });
     window.addEventListener('scroll', onWindowScroll, { passive: true });
+    document.body.setAttribute('data-mode', 'daily');
 
     fetchJson('data/daily-five/index.json').then(function (index) {
       var dates = (index && Array.isArray(index.dates) ? index.dates : []).filter(isValidDate);
@@ -527,7 +1108,10 @@
           date = asked;
         }
       }
-      return loadDate(date, notice);
+      var wantHeat = params.get('view') === 'heatmap';
+      return loadDate(date, notice).then(function () {
+        if (wantHeat) enterHeatMode();
+      });
     }).catch(function () {
       showNotice('日期清單暫時讀不到，請稍後重新整理頁面。');
       els.heading.textContent = '';
@@ -542,6 +1126,10 @@
     flying: function () { return state.flying; },
     center: function () { if (!map) return null; var c = map.getCenter(); return { lat: c.lat, lng: c.lng, zoom: map.getZoom() }; },
     markerCount: function () { return Object.keys(state.markers).length; },
+    mode: function () { return state.mode; },
+    heatReady: function () { return state.heatReady; },
+    heatEventCount: function () { return filteredHeatEvents().length; },
+    heatClusterCount: function () { return state.heatClusters.length; },
     scrollWheelZoomEnabled: function () { return !!(map && map.scrollWheelZoom && map.scrollWheelZoom.enabled()); },
     pointOffset: function (lat, lng) {
       if (!map) return null;

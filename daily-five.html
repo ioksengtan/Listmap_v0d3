@@ -80,14 +80,32 @@
       <main class="df-wrap">
          <section class="df-intro">
             <h1>每日全球五大事</h1>
-            <p class="df-lead">每天選五件全世界最重要的事，標在事件發生的地點。點地圖上的編號或清單上的事件，就能看到地點。</p>
-            <div class="df-datebar">
+            <p class="df-lead" id="df-lead">每天選五件全世界最重要的事，標在事件發生的地點。點地圖上的編號或清單上的事件，就能看到地點。</p>
+            <div class="df-modebar" role="group" aria-label="檢視模式">
+               <button type="button" class="df-btn df-mode-btn is-active" id="df-mode-daily" aria-pressed="true">單日五大事</button>
+               <button type="button" class="df-btn df-mode-btn" id="df-mode-heat" aria-pressed="false">累計熱度圖</button>
+            </div>
+            <div class="df-datebar" id="df-datebar">
                <button type="button" class="df-btn" id="df-prev" disabled>‹ 上一天</button>
                <label class="df-select-label">
                   <span class="df-visually-hidden">選擇日期</span>
                   <select id="df-date-select" disabled></select>
                </label>
                <button type="button" class="df-btn" id="df-next" disabled>下一天 ›</button>
+            </div>
+            <div class="df-heatbar" id="df-heatbar" hidden>
+               <div class="df-rangebar" role="group" aria-label="時間區間">
+                  <button type="button" class="df-btn df-range-btn is-active" data-range="all" aria-pressed="true">全部</button>
+                  <button type="button" class="df-btn df-range-btn" data-range="30" aria-pressed="false">近 30 天</button>
+                  <button type="button" class="df-btn df-range-btn" data-range="7" aria-pressed="false">近 7 天</button>
+               </div>
+               <label class="df-select-label">
+                  <span class="df-visually-hidden">篩選類別</span>
+                  <select id="df-heat-category">
+                     <option value="">全部類別</option>
+                  </select>
+               </label>
+               <p class="df-heat-stats" id="df-heat-stats" aria-live="polite"></p>
             </div>
             <p class="df-date-heading" id="df-date-heading" aria-live="polite">載入中…</p>
             <p class="df-notice" id="df-notice" role="status" hidden></p>
@@ -97,9 +115,14 @@
             <div class="df-map-col">
                <div id="df-map" role="region" aria-label="每日全球五大事地圖：五個編號地點"></div>
             </div>
-            <section class="df-list-col" aria-labelledby="df-list-title">
+            <section class="df-list-col" id="df-daily-panel" aria-labelledby="df-list-title">
                <h2 class="df-visually-hidden" id="df-list-title">當日五件</h2>
                <ol class="df-list" id="df-list"></ol>
+            </section>
+            <section class="df-heat-col" id="df-heat-panel" hidden aria-labelledby="df-heat-title">
+               <h2 id="df-heat-title">高頻地區排行</h2>
+               <p class="df-heat-legend">地圖上顏色越深，代表該處累計事件越多。點熱區或排行項目可看該處事件。</p>
+               <ol class="df-heat-rank" id="df-heat-rank"></ol>
             </section>
          </div>
 
