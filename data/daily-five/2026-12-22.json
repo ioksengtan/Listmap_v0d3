@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-22",
+  "timezone": "Asia/Taipei",
+  "generatedAt": "2026-12-22T07:20:00+08:00",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-22-1",
+      "category": "diplomacy",
+      "title": "聯合國安全理事會通過決議，推薦波拉德出任代理秘書長兩個月",
+      "summary": "聯合國安全理事會於美東時間 12 月 21 日通過決議，推薦蓋亞那籍副秘書長波拉德出任代理秘書長，任期自 2027 年 1 月 1 日至 2 月 28 日。現任秘書長古特瑞斯將於 12 月 31 日卸任，因會員國歷經多月協商仍未能敲定繼任人選，安全理事會改推資深官員過渡。此項推薦案仍須送交聯合國大會表決批准，資訊截至台北時間 12 月 22 日上午 7 時。",
+      "place": {
+        "name": "美國紐約市聯合國總部（標在總部大樓）",
+        "lat": 40.7489,
+        "lng": -73.968,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-21",
+      "eventDateNote": "美東時間 12 月 21 日安全理事會通過推薦決議",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612220008.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "路透社（轉載於海峽時報）",
+          "url": "https://www.straitstimes.com/world/un-security-council-recommends-insider-for-caretaker-leader-after-deadlock",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-22-2",
+      "category": "policy",
+      "title": "美國聯邦眾議院 331 比 0 通過晶片出口管制法案，送交總統川普簽署",
+      "summary": "美國聯邦眾議院於美東時間 12 月 21 日以 331 票贊成、0 票反對，一致通過《出口管制現代化法案》，接續前一日聯邦參議院無異議表決通過的進度。法案依運算效能將晶片分級管制，賦予國會監督先進晶片出口的權限、要求企業追蹤晶片流向，並要求美國盟友進一步限制向中國出售晶片製造設備。法案已送交美國總統川普等待簽署生效，資訊截至台北時間 12 月 22 日上午 7 時。",
+      "place": {
+        "name": "美國華盛頓特區國會大廈（標在國會大廈）",
+        "lat": 38.8899,
+        "lng": -77.0091,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-21",
+      "eventDateNote": "美東時間 12 月 21 日聯邦眾議院完成表決",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612220010.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "美國廣播公司新聞",
+          "url": "https://abcnews.com/Politics/house-vote-senate-passed-chip-export-control-package/story?id=139093252",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-22-3",
+      "category": "economy",
+      "title": "歐洲聯盟與英國達成協議，二度延後電動車 10% 關稅以緩解車廠壓力",
+      "summary": "歐洲聯盟與英國於歐洲中部時間 12 月 21 日宣布達成協議，延後原定 2027 年 1 月生效的脫歐後電動車與電池 10% 關稅，這是雙方繼 2023 年後第二度延後。依歐洲聯盟執行委員會方案，供應商原產地聲明有效期延長兩年，2029 年底前車廠亦可用符合當地標準但銷往他國的電池抵銷未達標車輛。英國汽車製造商和貿易商協會表示，此協議讓雙方車廠免於承擔總額 18 億歐元的關稅負擔。",
+      "place": {
+        "name": "比利時布魯塞爾（歐洲聯盟總部所在城市，標在市區，約略位置）",
+        "lat": 50.8503,
+        "lng": 4.3517,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-21",
+      "eventDateNote": "歐洲中部時間 12 月 21 日宣布達成協議",
+      "sources": [
+        {
+          "name": "英國政府商業暨貿易部官方公告",
+          "url": "https://www.gov.uk/government/news/support-for-vital-auto-industry-as-uk-and-eu-agree-electric-vehicles-will-avoid-tariffs",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612220003.aspx",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-22-4",
+      "category": "health",
+      "title": "世界衛生組織警告剛果民主共和國東部衝突助長伊波拉疫情，累計逾 1.35 萬人感染",
+      "summary": "世界衛生組織秘書長譚德塞接受美聯社專訪，專訪於 12 月 21 日刊出，他指出，剛果民主共和國東部武裝衝突助長史上擴散最快的伊波拉疫情，並呼籲停火以利防疫。依剛果政府統計，本波罕見本迪布焦病毒疫情自 5 月爆發以來已逾 13,500 人感染、約半數病故，無衝突的四省已阻斷傳播，但四個戰亂省分仍持續蔓延。譚德塞表示，疫苗初步療效結果最快 2027 年初出爐，疫情恐持續至疫苗與療法問世，資訊截至台北時間 12 月 22 日上午 7 時。",
+      "place": {
+        "name": "剛果民主共和國伊圖里省（主要疫區之一，標在省會布尼亞一帶，約略位置）",
+        "lat": 1.5594,
+        "lng": 30.2522,
+        "precision": "region"
+      },
+      "eventDate": "2026-12-21",
+      "eventDateNote": "美聯社 12 月 21 日刊出世界衛生組織秘書長專訪",
+      "sources": [
+        {
+          "name": "美聯社",
+          "url": "https://apnews.com/article/congo-ebola-disease-outbreak-tedros-who-a08f1fecad8c97d1fa54ae8bb0b78ebc",
+          "type": "wire"
+        },
+        {
+          "name": "世界衛生組織官方新聞稿",
+          "url": "https://www.who.int/news/item/20-12-2026-who-chief-concludes-dr-congo-visit-with-urgent-appeal-for-peace-to-stop-ebola",
+          "type": "official"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-22-5",
+      "category": "security",
+      "title": "沙烏地阿拉伯吉贊港碼頭遇襲致 1 死 2 傷，葉門青年運動宣稱犯案",
+      "summary": "沙烏地阿拉伯能源部透過沙烏地新聞社於當地時間 12 月 21 日宣布，南部吉贊工業港一處碼頭前一日遭敵方發射物擊中引發火警，造成 1 名菲律賓籍工人身亡、2 人受傷。沙烏地當局表示火勢已迅速撲滅且未影響港口運作，沙烏地領導的聯軍則指稱攻擊出自葉門叛軍青年運動。中東觀察報指出，青年運動已承認發動這起攻擊並稱同日鎖定吉達港，資訊截至台北時間 12 月 22 日上午 7 時。",
+      "place": {
+        "name": "沙烏地阿拉伯吉贊市（吉贊港所在城市，標在市區，約略位置）",
+        "lat": 16.8892,
+        "lng": 42.5511,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-20",
+      "eventDateNote": "當地時間 12 月 20 日遇襲，沙烏地能源部於 12 月 21 日公布死傷",
+      "sources": [
+        {
+          "name": "沙烏地新聞社（官方通訊社）",
+          "url": "https://www.spa.gov.sa/en/w2761481",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612210247.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "中東觀察報",
+          "url": "https://www.al-monitor.com/originals/2026/12/why-saudi-arabias-jazan-port-key-maritime-hub-houthis-crosshairs",
+          "type": "media"
+        }
+      ]
+    }
+  ]
+}

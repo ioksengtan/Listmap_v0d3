@@ -193,6 +193,25 @@ function applyTimelineAssets(html, hasTimeline) {
   return String(html || '').replace(TIMELINE_HUB_BLOCK, hasTimeline ? TIMELINE_ASSETS : '');
 }
 
+/** Only story 100399 loads the fan-made MRT overlay; other pages stay unchanged. */
+function applyHsinchuMrtAssets(html, storyId) {
+  if (String(storyId) !== '100399') return String(html || '');
+  let out = String(html || '');
+  if (!out.includes('css/hsinchu-mrt.css')) {
+    out = out.replace(
+      '<link rel="stylesheet" href="css/blog.css">',
+      '<link rel="stylesheet" href="css/blog.css">\n\t  <link rel="stylesheet" href="css/hsinchu-mrt.css">'
+    );
+  }
+  if (!out.includes('js/hsinchu-mrt-overlay.js')) {
+    out = out.replace(
+      '<script src="js/blog.js"></script>',
+      '<script src="js/blog.js"></script>\n\t\t<script src="js/hsinchu-mrt-overlay.js"></script>'
+    );
+  }
+  return out;
+}
+
 /**
  * Load and check data/timelines/<id>.json for every story that has one, against the story's
  * landmarks and the data-step-year order of its blog.html section. Throws on any problem so a
@@ -433,6 +452,7 @@ function buildStoryPageHtml(blogHtml, story, landmarks, timeline) {
   // blog.html carries its own hub share tags; each story page writes its own below.
   html = html.replace(/[ \t]*<!-- hub-share-meta:start[\s\S]*?<!-- hub-share-meta:end -->\r?\n?/, '');
   html = applyTimelineAssets(html, Boolean(tl));
+  html = applyHsinchuMrtAssets(html, story.story_id);
   html = stripOtherStorySections(html, story.story_id);
   html = stripStoryIdCommentsExcept(html, story.story_id);
   html = useVueMinBuild(html);

@@ -1063,7 +1063,7 @@
     function openZoom() { if (!fillZoom()) return false; openModal('xo-zoom'); return true; }
 
     /* ---- 聲明（照已上線頁面的原句，規格第 7.5 節） ---- */
-    var NOTE_STAMP = ['不是官方遊戲，與日本旅客鐵道各公司無關。', '戳章為 Listmap 原創圖稿。'];
+    var NOTE_STAMP = ['不是官方遊戲，與日本旅客鐵道各公司、國營臺灣鐵路股份有限公司、臺灣其他鐵路與大眾捷運營運業者及各地方政府無關，也未經其授權或背書。戳章為 Listmap 原創圖稿，不是車站官方紀念章。'];
     var NOTE_MANHOLE_SHORT = '人工智慧生成的原創圖樣，不是真實人孔蓋';
     var manholeDisclaimer = '';
     var NOTE_MANHOLE_COORD = '鄉鎮中心座標出自維基資料（Wikidata）。';

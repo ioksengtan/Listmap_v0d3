@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-21",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-21-1",
+      "category": "policy",
+      "title": "美國聯邦參議院 56 比 42 擋下 1.15 兆美元國防授權法案審議，恐中斷 65 年來每年通過紀錄",
+      "summary": "美國聯邦參議院於美國東部時間 20 日以 56 票贊成、42 票反對，未達 60 票門檻，擋下規模 1.15 兆美元的明年度國防授權法案審議案。據中央通訊社與美國消費者新聞與商業頻道報導，參議院隨後休會，直到民主黨於明年 1 月 3 日接掌國會多數前未排定復會，該法案恐自 1961 年以來首度未能在年底前完成立法。參議院同日另以 73 比 25 票通過外國情報監聽法第 702 條延長授權案。",
+      "place": {
+        "name": "美國華盛頓特區（美國國會山莊）",
+        "lat": 38.8899,
+        "lng": -77.0091,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-20",
+      "eventDateNote": "美國東部時間 12 月 20 日表決",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612200157.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "美國消費者新聞與商業頻道",
+          "url": "https://www.cnbc.com/2026/12/20/senate-blocks-defense-policy-bill-approves-fisa-renewal.html",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-21-2",
+      "category": "security",
+      "title": "黎巴嫩真主黨於貝魯特發起大規模反政府集會，散場後爆發槍擊致至少 1 死多傷",
+      "summary": "黎巴嫩什葉派武裝組織真主黨於當地時間 20 日在首都貝魯特市中心號召大規模反政府集會，抗議當局解除其武裝的決定，集會散場後附近發生槍擊事件。據中央通訊社與法新社報導，黎巴嫩衛生部與軍方表示槍擊造成至少 1 人死亡、多人受傷，軍方已進駐戒備並逮捕開火嫌犯，總理薩萊姆並下令迅速調查。真主黨領袖卡西姆則表示抗議行動不會設限。",
+      "place": {
+        "name": "黎巴嫩貝魯特（市中心）",
+        "lat": 33.8938,
+        "lng": 35.5018,
+        "precision": "district"
+      },
+      "eventDate": "2026-12-20",
+      "eventDateNote": "黎巴嫩當地時間 12 月 20 日發生；資訊截至台北時間 2026 年 12 月 21 日 07 時 15 分",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612210005.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "法新社",
+          "url": "https://www.afp.com/en/major-beirut-rally-hezbollah-chief-says-protest-movement-has-no-limits",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司",
+          "url": "https://www.bbc.com/news/articles/cq3dd9xlz8x9o",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-21-3",
+      "category": "science",
+      "title": "美國太空探索科技公司星艦第 16 次試飛因地面燃料外洩中止，改期最快 21 日再試",
+      "summary": "美國太空探索科技公司原定於美國中部時間 20 日下午在德州星際基地進行星艦第 16 次試飛，但在推進劑加注途中因地面設備燃料外洩自動中止倒數。據美國有線電視新聞網與美聯社報導，該公司表示考量天候、航道船隻與發射台異常決定順延，並將下次發射窗口調整至美國東部時間 21 日下午 4 時起。這次任務目標為首度在同一次飛行中完整回收上下兩節火箭。",
+      "place": {
+        "name": "美國德州博卡奇卡（星際基地）",
+        "lat": 25.9972,
+        "lng": -97.1561,
+        "precision": "site"
+      },
+      "eventDate": "2026-12-20",
+      "eventDateNote": "美國中部時間 12 月 20 日下午中止發射",
+      "sources": [
+        {
+          "name": "美國太空探索科技公司官方任務頁",
+          "url": "https://www.spacex.com/launches/starship-flight-16/",
+          "type": "official"
+        },
+        {
+          "name": "美國有線電視新聞網",
+          "url": "https://www.cnn.com/2026/12/20/science/live-news/spacex-starship-flight-16-launch",
+          "type": "media"
+        },
+        {
+          "name": "美聯社（轉載於雅虎財經加拿大站）",
+          "url": "https://ca.finance.yahoo.com/news/fuel-leak-halts-launch-countdown-211954418.html",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-21-4",
+      "category": "economy",
+      "title": "伊朗冬季天然氣短缺惡化，內閣宣布 12 月 22 日全國政府機關停擺一天以節能",
+      "summary": "伊朗國營電視台於當地時間 20 日報導，為節約燃料並緩解冬季天然氣供應缺口，伊朗內閣決議全國政府機關與國營機構於 12 月 22 日停止辦公一天。據中央通訊社與法新社報導，當日僅部分銀行維持營業，大學課程改採線上授課，其餘各級學校一律停課。伊朗發電與供暖高度仰賴天然氣，近期能源設施因區域戰事受損，加上寒冬取暖需求攀升，當局近幾週已宣布放假兩天節能。",
+      "place": {
+        "name": "伊朗德黑蘭（標在首都）",
+        "lat": 35.6892,
+        "lng": 51.389,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-20",
+      "eventDateNote": "伊朗當地時間 12 月 20 日宣布",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612210003.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "法新社（轉載於海峽時報）",
+          "url": "https://www.straitstimes.com/world/middle-east/iran-to-shut-government-on-dec-22-over-gas-shortages",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-21-5",
+      "category": "technology",
+      "title": "歐洲之星通報供應商應用程式發生資安事件，稱客戶護照、付款與密碼未外洩",
+      "summary": "歐洲高速鐵路營運商歐洲之星於當地時間 20 日通報，一家外部供應商使用的應用程式於 12 月 17 日發生未經授權存取的資安事件。據中央通訊社與每日電訊報（轉載於雅虎財經英國站）報導，該公司表示已控制影響範圍、展開調查並通知受影響旅客，同時強調客戶的付款資訊、護照資料與密碼並未外洩。歐洲之星並提醒旅客留意假冒行程通知的可疑電子郵件、簡訊或電話。",
+      "place": {
+        "name": "英國倫敦（歐洲之星總部所在城市）",
+        "lat": 51.5319,
+        "lng": -0.1263,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-20",
+      "eventDateNote": "英國當地時間 12 月 20 日通報",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612210006.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "每日電訊報（轉載於雅虎財經英國站）",
+          "url": "https://uk.finance.yahoo.com/news/eurostar-hit-cyber-attack-194620563.html",
+          "type": "media"
+        }
+      ]
+    }
+  ]
+}
