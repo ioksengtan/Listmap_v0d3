@@ -110,8 +110,12 @@ function staticChecks() {
   }
 
   const html = fs.readFileSync(path.join(repo, 'daily-five.html'), 'utf8');
-  for (const id of ['df-prev', 'df-next', 'df-date-select', 'df-date-heading', 'df-notice', 'df-map', 'df-list']) {
+  for (const id of ['df-prev', 'df-next', 'df-date-select', 'df-date-heading', 'df-notice', 'df-map', 'df-list',
+    'df-mode-daily', 'df-mode-heat', 'df-heatbar', 'df-heat-category', 'df-heat-rank', 'df-heat-panel']) {
     assert(html.includes('id="' + id + '"'), 'missing #' + id);
+  }
+  for (const copy of ['單日五大事', '累計熱度圖', '近 30 天', '近 7 天', '高頻地區排行', '全部類別']) {
+    assert(html.includes(copy), 'missing page text: ' + copy);
   }
   assert(/href="daily-five.html" data-i18n="nav.dailyFive">每日全球五大事</.test(html), 'daily-five page includes its shared nav entry');
   assert(html.includes('class="nav-link active"') && html.includes('aria-current="page"'), 'daily-five nav entry is the current page');
@@ -330,6 +334,53 @@ async function browserChecks(browser, base, assets) {
         await page.waitForFunction(() => window.dailyFive.active() === 1 && !window.dailyFive.flying());
         assert.equal(await page.locator('.df-item.is-active').getAttribute('data-rank'), '1');
       }
+      await page.goto(base + '/daily-five.html?date=' + latest);
+      await checkDate(latest);
+      await page.locator('#df-mode-heat').click();
+      await page.locator('body[data-mode="heat"][data-heat-ready="true"]').waitFor();
+      assert.equal(await page.evaluate(() => window.dailyFive.mode()), 'heat');
+      assert.equal(await page.locator('#df-datebar').isVisible(), false);
+      assert.equal(await page.locator('#df-heatbar').isVisible(), true);
+      const heatEvents = dayIndex.dates.length * 5;
+      assert.equal(await page.evaluate(() => window.dailyFive.heatEventCount()), heatEvents);
+      assert.match(await page.locator('#df-date-heading').innerText(), new RegExp('累計熱度圖・共 ' + dayIndex.dates.length + ' 天・' + heatEvents + ' 則事件'));
+      assert.equal(await page.locator('#df-heat-stats').count(), 0);
+      assert(await page.locator('#df-map canvas.df-heat-canvas').count() === 1);
+      assert(await page.locator('#df-map .df-heat-pin').count() > 0);
+      assert(await page.locator('#df-heat-rank > li').count() > 0);
+      assert.equal(await page.locator('#df-map .df-pin').count(), 0);
+      const heatScroll = await page.evaluate(() => document.documentElement.scrollWidth);
+      assert(heatScroll <= width, 'heatmap horizontal overflow: ' + heatScroll + ' at ' + width);
+      await page.locator('#df-map .df-heat-pin-wrap').first().click();
+      await page.locator('.df-heat-popup__head').waitFor();
+      assert.match(await page.locator('.df-heat-popup__head').innerText(), /則事件/);
+      await page.waitForFunction(() => {
+        const popup = document.querySelector('.leaflet-popup');
+        const zoom = document.querySelector('.leaflet-control-zoom');
+        const map = document.querySelector('#df-map');
+        if (!popup || !zoom || !map) return false;
+        const p = popup.getBoundingClientRect();
+        const z = zoom.getBoundingClientRect();
+        const m = map.getBoundingClientRect();
+        const overlap = !(p.right <= z.left || z.right <= p.left || p.bottom <= z.top || z.bottom <= p.top);
+        const inside = p.top >= m.top - 1 && p.left >= m.left - 1 && p.bottom <= m.bottom + 1 && p.right <= m.right + 1;
+        return !overlap && inside && p.height <= 320;
+      });
+      await page.locator('.df-heat-popup__day').first().click();
+      await page.locator('body[data-mode="daily"][data-ready="true"]').waitFor();
+      await checkDate(await page.evaluate(() => window.dailyFive.date()));
+      await page.locator('#df-mode-heat').click();
+      await page.locator('body[data-mode="heat"][data-heat-ready="true"]').waitFor();
+      await page.locator('.df-range-btn[data-range="7"]').click();
+      await page.waitForFunction(total => {
+        const count = window.dailyFive.heatEventCount();
+        return count > 0 && count <= total;
+      }, heatEvents);
+      await page.locator('#df-mode-daily').click();
+      await page.locator('body[data-mode="daily"][data-ready="true"]').waitFor();
+      assert.equal(await page.locator('#df-map .df-pin').count(), 5);
+      assert.equal(await page.locator('#df-list > li').count(), 5);
+
       assert.deepEqual(errors, []);
     } finally {
       await page.close();
