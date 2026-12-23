@@ -649,6 +649,18 @@
     };
   }
 
+  function heatPopupOptions(autoPan) {
+    return {
+      autoPan: autoPan !== false,
+      autoPanPaddingTopLeft: [60, 16],
+      autoPanPaddingBottomRight: [40, 16],
+      className: 'df-leaflet-popup',
+      offset: [0, -14],
+      maxWidth: 260,
+      maxHeight: 260
+    };
+  }
+
   function heatPopupContent(cluster) {
     var box = el('div', 'df-heat-popup');
     box.appendChild(el('strong', 'df-heat-popup__head', cluster.label + '・' + cluster.events.length + ' 則事件'));
@@ -705,7 +717,7 @@
     map.closePopup();
     state.heatPopup = { lat: cluster.lat, lng: cluster.lng };
     var show = function () {
-      L.popup({ autoPan: true, className: 'df-leaflet-popup', offset: [0, -14], maxWidth: 280 })
+      L.popup(heatPopupOptions(true))
         .setLatLng([cluster.lat, cluster.lng])
         .setContent(heatPopupContent(cluster))
         .openOn(map);
@@ -785,7 +797,7 @@
       if (state.heatClusters[nearest]) {
         highlightHeat(nearest);
         state.heatPopup = { lat: state.heatClusters[nearest].lat, lng: state.heatClusters[nearest].lng };
-        L.popup({ autoPan: false, className: 'df-leaflet-popup', offset: [0, -14], maxWidth: 280 })
+        L.popup(heatPopupOptions(true))
           .setLatLng([state.heatClusters[nearest].lat, state.heatClusters[nearest].lng])
           .setContent(heatPopupContent(state.heatClusters[nearest]))
           .openOn(map);
@@ -809,9 +821,7 @@
     var days = {};
     events.forEach(function (event) { days[event.date] = true; });
     var dayCount = Object.keys(days).length;
-    var text = '共 ' + dayCount + ' 天・' + events.length + ' 則事件';
-    els.heatStats.textContent = text;
-    els.heading.textContent = '累計熱度圖・' + text;
+    els.heading.textContent = '累計熱度圖・共 ' + dayCount + ' 天・' + events.length + ' 則事件';
   }
 
   function renderHeat() {
@@ -1045,7 +1055,7 @@
       prev: $('df-prev'), next: $('df-next'), select: $('df-date-select'),
       heading: $('df-date-heading'), notice: $('df-notice'), list: $('df-list'),
       lead: $('df-lead'), modeDaily: $('df-mode-daily'), modeHeat: $('df-mode-heat'),
-      datebar: $('df-datebar'), heatbar: $('df-heatbar'), heatStats: $('df-heat-stats'),
+      datebar: $('df-datebar'), heatbar: $('df-heatbar'),
       heatCategory: $('df-heat-category'), dailyPanel: $('df-daily-panel'),
       heatPanel: $('df-heat-panel'), heatRank: $('df-heat-rank')
     };

@@ -111,7 +111,7 @@ function staticChecks() {
 
   const html = fs.readFileSync(path.join(repo, 'daily-five.html'), 'utf8');
   for (const id of ['df-prev', 'df-next', 'df-date-select', 'df-date-heading', 'df-notice', 'df-map', 'df-list',
-    'df-mode-daily', 'df-mode-heat', 'df-heatbar', 'df-heat-stats', 'df-heat-category', 'df-heat-rank', 'df-heat-panel']) {
+    'df-mode-daily', 'df-mode-heat', 'df-heatbar', 'df-heat-category', 'df-heat-rank', 'df-heat-panel']) {
     assert(html.includes('id="' + id + '"'), 'missing #' + id);
   }
   for (const copy of ['單日五大事', '累計熱度圖', '近 30 天', '近 7 天', '高頻地區排行', '全部類別']) {
@@ -343,7 +343,8 @@ async function browserChecks(browser, base, assets) {
       assert.equal(await page.locator('#df-heatbar').isVisible(), true);
       const heatEvents = dayIndex.dates.length * 5;
       assert.equal(await page.evaluate(() => window.dailyFive.heatEventCount()), heatEvents);
-      assert.match(await page.locator('#df-heat-stats').innerText(), new RegExp('共 ' + dayIndex.dates.length + ' 天・' + heatEvents + ' 則事件'));
+      assert.match(await page.locator('#df-date-heading').innerText(), new RegExp('累計熱度圖・共 ' + dayIndex.dates.length + ' 天・' + heatEvents + ' 則事件'));
+      assert.equal(await page.locator('#df-heat-stats').count(), 0);
       assert(await page.locator('#df-map canvas.df-heat-canvas').count() === 1);
       assert(await page.locator('#df-map .df-heat-pin').count() > 0);
       assert(await page.locator('#df-heat-rank > li').count() > 0);
@@ -353,6 +354,18 @@ async function browserChecks(browser, base, assets) {
       await page.locator('#df-map .df-heat-pin-wrap').first().click();
       await page.locator('.df-heat-popup__head').waitFor();
       assert.match(await page.locator('.df-heat-popup__head').innerText(), /則事件/);
+      await page.waitForFunction(() => {
+        const popup = document.querySelector('.leaflet-popup');
+        const zoom = document.querySelector('.leaflet-control-zoom');
+        const map = document.querySelector('#df-map');
+        if (!popup || !zoom || !map) return false;
+        const p = popup.getBoundingClientRect();
+        const z = zoom.getBoundingClientRect();
+        const m = map.getBoundingClientRect();
+        const overlap = !(p.right <= z.left || z.right <= p.left || p.bottom <= z.top || z.bottom <= p.top);
+        const inside = p.top >= m.top - 1 && p.left >= m.left - 1 && p.bottom <= m.bottom + 1 && p.right <= m.right + 1;
+        return !overlap && inside && p.height <= 320;
+      });
       await page.locator('.df-heat-popup__day').first().click();
       await page.locator('body[data-mode="daily"][data-ready="true"]').waitFor();
       await checkDate(await page.evaluate(() => window.dailyFive.date()));
