@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-25",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-25-1",
+      "category": "technology",
+      "title": "川普表態將簽署美國人工智慧晶片出口管制法案，北京警告堅決反制",
+      "summary": "美國總統川普於美東時間 12 月 24 日接受美國國家廣播公司新聞網電話訪問時表示，儘管法案可能引發許多問題，他仍將簽署國會通過的先進人工智慧晶片出口管制法案、不動用否決權。據美聯社報導，此舉在美中宣布延長貿易休戰六個月後出現，另據中央通訊社與美聯社報導，法案擬收緊先進晶片與製造設備出口限制，可能衝擊多家晶片與設備企業。中國駐美大使館發表聲明敦促美方停止立法進程，並警告，否則將堅決反制。",
+      "place": {
+        "name": "美國華盛頓特區（標在白宮）",
+        "lat": 38.8977,
+        "lng": -77.0365,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-24",
+      "eventDateNote": "美東時間 12 月 24 日受訪表態，資訊截至台北時間 12 月 25 日上午 7 時",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612250011.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "美聯社（轉載於美國公共電視網新聞）",
+          "url": "https://www.pbs.org/newshour/politics/trump-says-hell-sign-chips-export-bill-after-announcing-extension-of-trade-truce-with-china",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-25-2",
+      "category": "diplomacy",
+      "title": "俄烏 48 小時耶誕停火首日大體維持，雙方互控違規，烏克蘭與歐洲盟友籲延長",
+      "summary": "烏克蘭與俄羅斯為期 48 小時的耶誕節停火於 12 月 24 日進入首日，兩國總統均表示停火大體維持、未傳重大空襲，但雙方互控局部違規。據英國廣播公司新聞與中央通訊社報導，烏克蘭總統澤倫斯基稱前線多數平靜，惟零星砲擊與無人機攻擊仍造成平民死傷，並與歐洲盟友呼籲延長停火，烏方參謀總部稱記錄到俄方逾百起違規。俄羅斯總統普丁則稱違規零星且無重大影響，俄國國防部表示嚴格遵守停火並記錄到烏方 346 起違規。",
+      "place": {
+        "name": "烏克蘭基輔（標在基輔市區）",
+        "lat": 50.4501,
+        "lng": 30.5234,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-24",
+      "eventDateNote": "基輔時間 12 月 24 日停火首日通報，資訊截至台北時間 12 月 25 日上午 7 時",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612250005.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司新聞",
+          "url": "https://www.bbc.co.uk/news/articles/cmvggevxrdzno",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-25-3",
+      "category": "security",
+      "title": "巴基斯坦西北部葬禮遭疑似自殺炸彈攻擊，至少 27 人喪生、數十人受傷",
+      "summary": "巴基斯坦西北部開柏普赫圖赫瓦省開柏地區巴拉鎮一場葬禮於當地時間 12 月 24 日遭疑似自殺炸彈攻擊。據中央通訊社引述省府發言人畢魯說法，死亡人數已升至 27 人、另有 37 人受傷，半島電視台則報導數十人受傷。據英國廣播公司新聞報導，當地警方指控巴基斯坦塔利班策動攻擊，但該組織已表示否認，目前尚無任何組織宣稱犯案。",
+      "place": {
+        "name": "巴基斯坦開柏普赫圖赫瓦省開柏地區巴拉鎮（標在巴拉鎮區）",
+        "lat": 33.9147,
+        "lng": 71.4681,
+        "precision": "district"
+      },
+      "eventDate": "2026-12-24",
+      "eventDateNote": "巴基斯坦當地時間 12 月 24 日遇襲，資訊截至台北時間 12 月 25 日上午 7 時",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612240325.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "半島電視台",
+          "url": "https://www.aljazeera.com/news/2026/12/24/bomb-kills-at-least-10-people-at-funeral-ceremony-in-northwestern-pakistan",
+          "type": "media"
+        },
+        {
+          "name": "英國廣播公司新聞",
+          "url": "https://www.bbc.co.uk/news/articles/c3j44v14x8wzo",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-25-4",
+      "category": "disaster",
+      "title": "秘魯南部強降雨引發土石流罹難人數攀升至 64 人，跨洋公路交通中斷",
+      "summary": "秘魯南部普諾大區聖加萬一帶因與強勁聖嬰現象相關的豪雨引發大規模土石流，地方檢察官與大區當局於當地時間 12 月 24 日通報，罹難人數已由前一日的 54 人攀升至至少 64 人。據路透社轉載於雅虎新聞的報導，土石流掩埋跨洋公路約 200 公尺路段，切斷普諾大區與亞馬遜地區馬德雷德迪奧斯大區之間的陸路交通。英國廣播公司新聞另指約 19 棟民宅被毀並有客運巴士遭掩埋，秘魯總統藤森慶子已取消出訪美國留國指揮救災。",
+      "place": {
+        "name": "秘魯普諾大區聖加萬（標在聖加萬鎮區）",
+        "lat": -13.4833,
+        "lng": -70.4167,
+        "precision": "district"
+      },
+      "eventDate": "2026-12-24",
+      "eventDateNote": "秘魯當地時間 12 月 21 日夜發生土石流、12 月 24 日更新傷亡統計，資訊截至台北時間 12 月 25 日上午 7 時",
+      "sources": [
+        {
+          "name": "路透社（轉載於雅虎新聞）",
+          "url": "https://www.yahoo.com/news/weather-news/articles/death-toll-landslide-southern-peru-194757364.html",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司新聞",
+          "url": "https://www.bbc.co.uk/news/articles/c84gg2pgvzgzo",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-25-5",
+      "category": "science",
+      "title": "美國國家航空暨太空總署參考 1981 年紀錄修復「旅行家 1 號」，恢復傳回科學資料",
+      "summary": "美國國家航空暨太空總署於 12 月 22 日通報，正在星際空間航行的「旅行家 1 號」探測器中斷傳輸逾一個月後，已於 12 月 19 日重新向深空網路傳回科學資料。據該署公告與中央通訊社報導，位於加州帕薩迪納噴射推進實驗室的團隊比對 1981 年類似故障的歷史紀錄，在恢復飛行資料子系統的正常設定後，於 12 月 8 日恢復工程遙測資料，其後重啟科學傳輸。任務團隊表示，將於 2027 年初進一步校正機載電腦時鐘與天線指向排程。",
+      "place": {
+        "name": "美國加州帕薩迪納噴射推進實驗室（標在噴射推進實驗室）",
+        "lat": 34.2011,
+        "lng": -118.1714,
+        "precision": "site"
+      },
+      "eventDate": "2026-12-22",
+      "eventDateNote": "美國太平洋時間 12 月 22 日官方通報，台北時間 12 月 24 日獲中央通訊社報導",
+      "sources": [
+        {
+          "name": "美國國家航空暨太空總署",
+          "url": "https://science.nasa.gov/blogs/voyager/2026/12/22/nasas-voyager-1-returns-science-data-to-earth-again/",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/ait/202612240116.aspx",
+          "type": "wire"
+        }
+      ]
+    }
+  ]
+}
