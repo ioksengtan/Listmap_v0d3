@@ -241,8 +241,10 @@ async function browserChecks(browser, base, assets) {
         }
         await page.locator('.df-item__main').first().click();
         await page.waitForFunction(place => {
-          const { lat, lng } = window.dailyFive.center();
-          return !window.dailyFive.flying() && Math.abs(lat - place.lat) < .005 && Math.abs(lng - place.lng) < .005;
+          const { lat, lng, zoom } = window.dailyFive.center();
+          // 低縮放（如 region 的 zoom 6）地圖中心會對齊到整數像素，容許 1 像素的經緯度誤差；高縮放維持 0.005 度。
+          const tol = Math.max(.005, 360 / (256 * Math.pow(2, zoom)));
+          return !window.dailyFive.flying() && Math.abs(lat - place.lat) < tol && Math.abs(lng - place.lng) < tol;
         }, latestFirst.place);
         assert.equal(await page.locator('.df-item.is-active').getAttribute('data-rank'), '1');
         assert.equal(await page.locator('.df-popup__title').textContent(),
