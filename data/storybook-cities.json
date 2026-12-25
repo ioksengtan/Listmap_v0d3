@@ -2,7 +2,7 @@
   "schema_version": 1,
   "illustrator": "OpenAI Codex",
   "ai_disclaimer": "人工智慧繪製插畫，非實地寫生",
-  "source_note": "地標名稱與座標查證見 research/city-storybook-2026-11-20/fact-check.md（查閱日 2026-11-20）。台北、高雄、河內、雷克雅維克的城市釘點 coord 取該城第一個主地標（台北101、高雄85大樓、還劍湖龜塔、哈爾格林姆教堂）經維基百科查證的座標（查閱日 2026-11-27），與 main_landmarks 的 source 相同。雪梨、齋浦爾的城市釘點 coord 取該城第一個主地標（雪梨歌劇院、風之宮）經維基百科查證的座標（查閱日 2026-12-04），與 main_landmarks 的 source 相同。伊斯坦堡、哈瓦那的城市釘點 coord 取該城第一個主地標（聖索菲亞、古巴國會大廈）經維基百科查證的座標（查閱日 2026-12-11），與 main_landmarks 的 source 相同。京都、開普敦的城市釘點 coord 取該城第一個主地標（清水寺、桌山）經英文維基百科查證的座標（查閱日 2026-12-18），與 main_landmarks 的 source 相同。欲換圖時，重跑 scripts/build-storybook-images.py 後，只需更新本檔的 version 與 image 路徑。",
+  "source_note": "地標名稱與座標查證見 research/city-storybook-2026-11-20/fact-check.md（查閱日 2026-11-20）。台北、高雄、河內、雷克雅維克的城市釘點 coord 取該城第一個主地標（台北101、高雄85大樓、還劍湖龜塔、哈爾格林姆教堂）經維基百科查證的座標（查閱日 2026-11-27），與 main_landmarks 的 source 相同。雪梨、齋浦爾的城市釘點 coord 取該城第一個主地標（雪梨歌劇院、風之宮）經維基百科查證的座標（查閱日 2026-12-04），與 main_landmarks 的 source 相同。伊斯坦堡、哈瓦那的城市釘點 coord 取該城第一個主地標（聖索菲亞、古巴國會大廈）經維基百科查證的座標（查閱日 2026-12-11），與 main_landmarks 的 source 相同。京都、開普敦的城市釘點 coord 取該城第一個主地標（清水寺、桌山）經英文維基百科查證的座標（查閱日 2026-12-18），與 main_landmarks 的 source 相同。布拉格、溫哥華的城市釘點 coord 取該城第一個主地標（查理大橋、蓋斯鎮蒸汽鐘）的座標：查理大橋經英文維基百科查證，蓋斯鎮蒸汽鐘因英文維基百科條目轉址至蓋斯鎮、未列該鐘座標，改以維基數據 Q107352564 查證並與開放街圖一致（查閱日 2026-12-25），與 main_landmarks 的 source 相同。欲換圖時，重跑 scripts/build-storybook-images.py 後，只需更新本檔的 version 與 image 路徑。",
   "cities": [
     {
       "slug": "london",
@@ -451,6 +451,66 @@
         { "name_zh": "維多利亞與阿爾弗雷德港灣", "name_orig": "V&A Waterfront", "confirmed": true, "note": "畫中次要地標，本頁不給座標；畫面為想像重組，波卡普、港灣與企鵝海灘在畫中彼此緊鄰，實際並不相鄰" },
         { "name_zh": "港灣摩天輪", "name_orig": "ferris wheel", "confirmed": true, "note": "遠景，街景意象，非特定座標" },
         { "name_zh": "非洲企鵝", "name_orig": "African penguin", "confirmed": true, "note": "街景意象，非特定座標" }
+      ]
+    },
+    {
+      "slug": "prague",
+      "name_zh": "布拉格",
+      "name_en": "Prague",
+      "country": "捷克",
+      "coord": { "lat": 50.0864, "lng": 14.4119 },
+      "blurb": "查理大橋的石拱橫過伏爾塔瓦河，舊城天文鐘立在岸邊，紅白電車沿河岸轉彎。",
+      "drawn_date": "2026-12-25",
+      "version": "v1",
+      "image": {
+        "large": "images/storybook/prague/prague.webp",
+        "thumb": "images/storybook/prague/prague-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的布拉格街景插畫：畫面中段是連續石拱、橋上立著雕像的查理大橋，左端有一座深色尖頂的哥德式橋塔；右側石牆是舊城廣場天文鐘，上方為藍金色天文盤、下方為圓形曆盤；河對岸山丘上，布拉格城堡的長列宮殿與聖維特主教座堂尖塔從紅瓦屋頂和樹冠後方露出，青綠色的伏爾塔瓦河流過橋下；一輛紅白電車沿石板路彎入河岸；前景有人在窗邊晾格紋布、把彎月形麵包裝袋、蹲著修腳踏車、撿地上的栗子、坐在石階綁鞋帶，攤販整理木箱裡的蘋果。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "",
+      "main_landmarks": [
+        { "name_zh": "查理大橋", "name_orig": "Charles Bridge / Karlův most", "lat": 50.0864, "lng": 14.4119, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Charles_Bridge" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "舊城廣場天文鐘", "name_orig": "Prague Astronomical Clock", "confirmed": true, "note": "畫中次要地標，本頁不給座標" },
+        { "name_zh": "布拉格城堡", "name_orig": "Prague Castle", "confirmed": true, "note": "遠景，畫中次要地標，本頁不給座標" },
+        { "name_zh": "伏爾塔瓦河", "name_orig": "Vltava", "confirmed": true, "note": "畫中次要地標，本頁不給座標" },
+        { "name_zh": "紅白電車", "name_orig": "Prague tram", "confirmed": true, "note": "街景意象，非特定座標；畫面為想像重組，天文鐘在畫中緊鄰河岸，實際位於舊城廣場" }
+      ]
+    },
+    {
+      "slug": "vancouver",
+      "name_zh": "溫哥華",
+      "name_en": "Vancouver",
+      "country": "加拿大",
+      "coord": { "lat": 49.2844, "lng": -123.1089 },
+      "blurb": "蓋斯鎮蒸汽鐘冒著白煙，格蘭維爾島市場的棚下擺著蔬果，港灣裡有海上巴士。",
+      "drawn_date": "2026-12-25",
+      "version": "v1",
+      "image": {
+        "large": "images/storybook/vancouver/vancouver.webp",
+        "thumb": "images/storybook/vancouver/vancouver-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的溫哥華街景插畫：左側紅磚街屋前立著深色的蓋斯鎮蒸汽鐘，兩面圓形鐘盤、玻璃柱身與頂部冒出的蒸汽可辨；右側山形屋棚是格蘭維爾島市場，條紋棚布下的蔬果攤擺著藍莓與蘋果；蒸汽鐘後方是史丹利公園的常綠林木與彎曲海堤，港灣中段有一艘白底配磚紅色帶的海上巴士，遠方北岸雪山從天際線後方升起；前景有碼頭工把繩索拉向繫纜柱、居民握著收攏的花紋傘、孩子跨過積水、居民把葉菜收進帆布袋、顧客舉起一顆梨查看，攤販端著一盤藍莓。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "",
+      "main_landmarks": [
+        { "name_zh": "蓋斯鎮蒸汽鐘", "name_orig": "Gastown Steam Clock", "lat": 49.2844, "lng": -123.1089, "confirmed": true, "source": "https://www.wikidata.org/wiki/Q107352564" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "格蘭維爾島市場", "name_orig": "Granville Island Public Market", "confirmed": true, "note": "畫中次要地標，本頁不給座標" },
+        { "name_zh": "史丹利公園", "name_orig": "Stanley Park", "confirmed": true, "note": "畫中次要地標，本頁不給座標" },
+        { "name_zh": "海上巴士", "name_orig": "SeaBus", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "北岸雪山", "name_orig": "North Shore Mountains", "confirmed": true, "note": "遠景，畫中次要地標，本頁不給座標；畫面為想像重組，蓋斯鎮與格蘭維爾島市場在畫中被收進同一條濱水步道，實際隔著福溪（False Creek）" }
       ]
     }
   ]
