@@ -126,10 +126,12 @@ function poolChecks() {
     //      不再寫死東京或台北的實物數字；地點數仍照上面的寫法維護。
     //   7. 新的公開故事 100386「東京與富士山五天」（PR #387）在東京 30 公里圈內新增 14 個釘點、80 公里圈內新增 14 個釘點：東京 34→48、59→73。
     //   8. 新的公開故事 100399「新竹捷運假想圖」（PR #400）在台北 80 公里圈內新增 7 個釘點（新竹車站、清大、陽明交大、竹科、新莊站、高鐵新竹站、竹北台元；距台北中心約 55–62 公里，皆在第二圈）：台北 72→79。30 公里圈仍是 49。100398 山形不在台北或東京圈內。
+    //   9. 故事 100386 更新為最終版東京行程（兩國為基地、箱根日歸）：東京 30 公里圈內釘點 14→15、
+    //      80 公里圈內 14→18（箱根湯寮、舊街道石畳、甘酒茶屋在第二圈，成川美術館在 80 公里外）：東京 48→49、73→77。
     // 資料再變時，請照這個寫法更新數字並寫明原因。
     check('東京地點池', () => {
-        assert.equal(C.poolStats(tokyo, 1).places, 48);
-        assert.equal(C.poolStats(tokyo, 2).places, 73);
+        assert.equal(C.poolStats(tokyo, 1).places, 49);
+        assert.equal(C.poolStats(tokyo, 2).places, 77);
         // 實物筆數、戳章數、人孔蓋數與清單都依資料計算。
         const want1 = dataItems('tokyo', 1), want2 = dataItems('tokyo', 2);
         assert.equal(C.poolStats(tokyo, 1).items, want1.length);
