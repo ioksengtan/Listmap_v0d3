@@ -27,12 +27,13 @@ const ROOT_HTML = [
   'landmark-guesser.html',
   'route-challenge.html',
   'tokyo-prep.html',
+  'gacha.html',
 ];
 
 const ROOT_META = ['sitemap.xml', 'robots.txt', 'favicon.ico'];
 
 /** Stylesheets referenced by those pages (link rel=stylesheet). */
-const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css', 'css/header.css', 'css/map-split.css', 'css/storybook.css', 'css/manhole.css', 'css/station-stamps.css', 'css/daily-five.css', 'css/story-timeline.css', 'css/tokyo-prep.css', 'css/hsinchu-mrt.css'];
+const CSS_FILES = ['css/index.css', 'css/about.css', 'css/blog.css', 'css/header.css', 'css/map-split.css', 'css/storybook.css', 'css/manhole.css', 'css/station-stamps.css', 'css/daily-five.css', 'css/story-timeline.css', 'css/tokyo-prep.css', 'css/hsinchu-mrt.css', 'css/gacha.css'];
 
 /**
  * Scripts referenced by index, about, blog, story pages, and the games.
@@ -65,6 +66,7 @@ const JS_FILES = [
   'js/variable_engine.js',
   'js/tokyo-prep-data.js',
   'js/tokyo-prep.js',
+  'js/gacha.js',
 ];
 
 /** Experiment pages and the JSON they fetch. */
@@ -236,6 +238,7 @@ const DATA_FILES = [
   'data/storybook-cities.json',
   'data/manhole-covers.json',
   'data/station-stamps.json',
+  'data/gacha-itineraries.json',
   'data/site-config.json',
   'data/story-i18n.json',
   'data/regions/tokyo_metro.geojson',

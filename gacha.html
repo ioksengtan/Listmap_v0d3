@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+   <head>
+      <meta charset="utf-8">
+      <script data-goatcounter="https://ioksengtan.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+      <title>行程扭蛋機 · Listmap</title>
+      <meta name="description" content="數位行程扭蛋機：從 Listmap 真實地圖故事轉出一條半日或一日路線，收藏行程籤，再點進完整地圖故事。">
+      <link rel="canonical" href="https://ioksengtan.github.io/Listmap_v0d3/gacha.html">
+      <meta property="og:type" content="website">
+      <meta property="og:site_name" content="Listmap">
+      <meta property="og:locale" content="zh_TW">
+      <meta property="og:title" content="行程扭蛋機 · Listmap">
+      <meta property="og:description" content="轉一顆行程扭蛋，抽出 Listmap 故事裡的散步路線，收藏後再打開完整地圖。">
+      <meta property="og:url" content="https://ioksengtan.github.io/Listmap_v0d3/gacha.html">
+      <meta property="og:image" content="https://ioksengtan.github.io/Listmap_v0d3/img/og-home.png">
+      <meta name="twitter:card" content="summary_large_image">
+      <meta name="twitter:title" content="行程扭蛋機 · Listmap">
+      <meta name="twitter:description" content="轉一顆行程扭蛋，抽出 Listmap 故事裡的散步路線，收藏後再打開完整地圖。">
+      <meta name="twitter:image" content="https://ioksengtan.github.io/Listmap_v0d3/img/og-home.png">
+      <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+      <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-+0n0xVW2eSR5OomGNYDnhzAbDsOXxcvSN1TPprVMTNDbiYZCxYbOOl7+AMvyTG2x" crossorigin="anonymous">
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+      <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+      <link rel="stylesheet" href="css/header.css">
+      <link rel="stylesheet" href="css/gacha.css">
+      <script src="js/language.js"></script>
+      <script src="js/gacha.js" defer></script>
+   </head>
+   <body class="gacha-page">
+      <header class="listmap-shared-header" data-lmsh-variant="map-stories">
+         <div class="listmap-shared-header__inner">
+            <a class="listmap-shared-header__brand" href="https://ioksengtan.github.io/Listmap_v0d3/">Listmap</a>
+            <nav class="listmap-shared-header__nav" aria-label="Listmap 產品">
+               <ul class="listmap-shared-header__list">
+                  <li><a class="listmap-shared-header__tab is-active" href="https://ioksengtan.github.io/Listmap_v0d3/" aria-current="page">地圖故事</a></li>
+                  <li><a class="listmap-shared-header__tab" href="https://ioksengtan.github.io/season_rail/">賽季軌道</a></li>
+               </ul>
+            </nav>
+         </div>
+      </header>
+      <nav class="navbar navbar-expand-lg navbar-light bg-light">
+         <div class="container-fluid">
+            <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="切換導覽" data-i18n-aria="nav.toggle">
+            <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+               <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                  <li class="nav-item"><a class="nav-link" href="index.html" data-i18n="nav.explore">探索</a></li>
+                  <li class="nav-item"><a class="nav-link" href="blog.html" data-i18n="nav.stories">故事</a></li>
+                  <li class="nav-item"><a class="nav-link" href="storybook.html" data-i18n="nav.cityStorybooks">城市繪本集</a></li>
+                  <li class="nav-item"><a class="nav-link" href="manhole.html" data-i18n="nav.manholeCovers">人孔蓋收集</a></li>
+                  <li class="nav-item"><a class="nav-link" href="station-stamps.html" data-i18n="nav.stationStamps">車站戳章集</a></li>
+                  <li class="nav-item"><a class="nav-link" href="daily-five.html" data-i18n="nav.dailyFive">每日全球五大事</a></li>
+                  <li class="nav-item"><a class="nav-link active" aria-current="page" href="gacha.html" data-i18n="nav.tripGacha">行程扭蛋機</a></li>
+                  <li class="nav-item"><a class="nav-link" href="globe.html">地球儀</a></li>
+                  <li class="nav-item dropdown">
+                     <a class="nav-link dropdown-toggle" href="#" id="navGames" role="button" data-bs-toggle="dropdown" aria-expanded="false">遊戲</a>
+                     <ul class="dropdown-menu" aria-labelledby="navGames">
+                        <li><a class="dropdown-item" href="game.html">燕雲十六州・圍棋版</a></li>
+                        <li><a class="dropdown-item" href="gomoku.html">燕雲十六州・五子棋版</a></li>
+                        <li><a class="dropdown-item" href="landmark-guesser.html">地標猜謎</a></li>
+                        <li><a class="dropdown-item" href="route-challenge.html">最短路線挑戰</a></li>
+                     </ul>
+                  </li>
+                  <li class="nav-item"><a class="nav-link" href="about.html" data-i18n="nav.about">關於</a></li>
+               </ul>
+               <div class="lang-switch" role="group" aria-label="Language">
+                  <button type="button" class="lang-btn is-active" data-lang="zh-TW" data-i18n="lang.zhTW">繁中</button>
+                  <button type="button" class="lang-btn" data-lang="en" data-i18n="lang.en">EN</button>
+               </div>
+            </div>
+         </div>
+      </nav>
+
+      <main class="gacha-wrap">
+         <div class="gacha-topbar">
+            <div>
+               <p class="gacha-kicker">Listmap</p>
+               <h1>數位行程扭蛋機</h1>
+            </div>
+            <button type="button" class="gacha-box-btn" id="gacha-box-open" aria-haspopup="dialog">收藏盒 <span id="gacha-box-count">0/21</span></button>
+         </div>
+         <p class="gacha-lead" id="gacha-machine-lead">二十一顆行程扭蛋混在同一座機台，東京、日本各地與台灣半日線都可能轉出來。</p>
+
+         <div class="gacha-machines" id="gacha-machines" role="tablist" aria-label="選擇機台"></div>
+
+         <section class="gacha-stage" aria-label="扭蛋機台">
+            <div class="gacha-machine" id="gacha-machine">
+               <svg class="gacha-svg" viewBox="0 0 280 360" role="img" aria-labelledby="gacha-svg-title">
+                  <title id="gacha-svg-title">復古雙色扭蛋機，圓頂內有十一顆扭蛋</title>
+                  <defs>
+                     <linearGradient id="gacha-body" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#d76a4e"/>
+                        <stop offset="1" stop-color="#9a3d2c"/>
+                     </linearGradient>
+                     <linearGradient id="gacha-glass" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+                        <stop offset=".45" stop-color="#fff" stop-opacity=".08"/>
+                        <stop offset="1" stop-color="#d9c7a4" stop-opacity=".25"/>
+                     </linearGradient>
+                  </defs>
+                  <ellipse cx="140" cy="338" rx="92" ry="12" fill="#2c241e" opacity=".12"/>
+                  <rect x="58" y="188" width="164" height="132" rx="18" fill="url(#gacha-body)"/>
+                  <rect x="70" y="204" width="140" height="18" rx="6" fill="#f3e2c0"/>
+                  <text x="140" y="217" text-anchor="middle" font-size="11" fill="#7a3b2e" font-family="Noto Sans TC, sans-serif">TRIP GACHA</text>
+                  <circle class="gacha-knob" id="gacha-knob" cx="140" cy="262" r="28" fill="#f4d27a" stroke="#8a6230" stroke-width="4"/>
+                  <circle cx="140" cy="262" r="8" fill="#8a6230"/>
+                  <rect x="136" y="236" width="8" height="18" rx="2" fill="#8a6230"/>
+                  <rect x="96" y="292" width="88" height="22" rx="11" fill="#2c241e"/>
+                  <rect class="gacha-chute" x="108" y="296" width="64" height="14" rx="7" fill="#1a1512"/>
+                  <path d="M62 188 C62 108, 218 108, 218 188 Z" fill="#f7f1e4" opacity=".35"/>
+                  <path d="M62 188 C62 108, 218 108, 218 188 Z" fill="url(#gacha-glass)" stroke="#efe4cc" stroke-width="4"/>
+                  <g id="gacha-capsules"></g>
+               </svg>
+               <button type="button" class="gacha-knob-hit" id="gacha-knob-hit" aria-label="轉動扭蛋轉鈕"></button>
+               <div class="gacha-drop" id="gacha-drop" hidden>
+                  <span class="gacha-drop-ball" id="gacha-drop-ball"></span>
+               </div>
+            </div>
+            <div class="gacha-controls">
+               <button type="button" class="gacha-spin" id="gacha-spin">投幣轉一顆行程扭蛋</button>
+               <button type="button" class="gacha-mute" id="gacha-mute" aria-pressed="false">音效開</button>
+            </div>
+         </section>
+
+         <article class="gacha-ticket" id="gacha-ticket" hidden>
+            <p class="gacha-ticket-code" id="gacha-ticket-code">#01</p>
+            <p class="gacha-ticket-meta"><span id="gacha-ticket-machine"></span> · <span id="gacha-ticket-area"></span></p>
+            <h2 id="gacha-ticket-title"></h2>
+            <p class="gacha-ticket-highlight" id="gacha-ticket-highlight"></p>
+            <p class="gacha-ticket-tags"><span id="gacha-ticket-duration"></span><span id="gacha-ticket-pace"></span></p>
+            <ol class="gacha-stops" id="gacha-ticket-stops"></ol>
+            <p class="gacha-ticket-tip" id="gacha-ticket-tip"></p>
+            <div class="gacha-ticket-actions">
+               <button type="button" class="gacha-btn" id="gacha-collect">收藏這張行程籤</button>
+               <button type="button" class="gacha-btn gacha-btn-ghost" id="gacha-again">再扭一顆</button>
+               <a class="gacha-btn gacha-btn-story" id="gacha-story-link" href="blog.html">打開完整地圖故事</a>
+            </div>
+         </article>
+      </main>
+
+      <div class="gacha-overlay" id="gacha-overlay" hidden>
+         <div class="gacha-collection" role="dialog" aria-modal="true" aria-labelledby="gacha-collection-title">
+            <div class="gacha-collection-head">
+               <h2 id="gacha-collection-title">收藏盒</h2>
+               <button type="button" class="gacha-close" id="gacha-box-close">關閉</button>
+            </div>
+            <div class="gacha-progress" aria-hidden="true"><span id="gacha-progress-bar"></span></div>
+            <p class="gacha-progress-label" id="gacha-progress-label">已收藏 0 / 21</p>
+            <div class="gacha-filters" id="gacha-filters" role="tablist" aria-label="收藏盒機台篩選"></div>
+            <ul class="gacha-collection-list" id="gacha-collection-list"></ul>
+         </div>
+      </div>
+
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-gtEjrD/SeCtmISkJkNUaaKMoLD0//ElJ19smozuHV6z3Iehds+3Ulb9Bn9Plx0x4" crossorigin="anonymous"></script>
+   </body>
+</html>

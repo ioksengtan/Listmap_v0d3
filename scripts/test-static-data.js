@@ -1560,9 +1560,11 @@ I18n.setLocale('en', { persist: false, force: true });
 assert(I18n.t('field.entry') === 'FIELD ENTRY', 'en field note label');
 assert(I18n.t('nav.cityStorybooks') === 'City Storybooks', 'en city storybooks nav label');
 assert(I18n.t('nav.dailyFive') === 'Daily World Five', 'en daily world five nav label');
+assert(I18n.t('nav.tripGacha') === 'Trip Gacha', 'en trip gacha nav label');
 I18n.setLocale('zh-TW', { persist: false, force: true });
 assert(I18n.t('nav.cityStorybooks') === '城市繪本集', 'zh-TW city storybooks nav label');
 assert(I18n.t('nav.dailyFive') === '每日全球五大事', 'zh-TW daily world five nav label');
+assert(I18n.t('nav.tripGacha') === '行程扭蛋機', 'zh-TW trip gacha nav label');
 
 const storyI18nPath = path.join(ROOT, 'data', 'story-i18n.json');
 assert(fs.existsSync(storyI18nPath), 'data/story-i18n.json missing');
@@ -2745,6 +2747,35 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
   assert(/<a class="nav-link active" aria-current="page" href="daily-five.html" data-i18n="nav.dailyFive">每日全球五大事<\/a>/.test(dailyFiveHtml),
     'daily-five.html keeps its own 每日全球五大事 entry active + aria-current + data-i18n');
   assert(sitemapXml.includes('https://ioksengtan.github.io/Listmap_v0d3/daily-five.html'), 'sitemap lists daily world five');
+}
+
+// ---- 行程扭蛋機 (gacha.html / data/gacha-itineraries.json) ----
+{
+  const gachaHtml = fs.readFileSync(path.join(ROOT, 'gacha.html'), 'utf8');
+  const dailyFiveHtml = fs.readFileSync(path.join(ROOT, 'daily-five.html'), 'utf8');
+  const gachaData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'gacha-itineraries.json'), 'utf8'));
+  assert(gachaHtml.includes('css/gacha.css') && gachaHtml.includes('js/gacha.js'), 'gacha.html loads its css and js');
+  assert(/<a class="nav-link active" aria-current="page" href="gacha.html" data-i18n="nav.tripGacha">行程扭蛋機<\/a>/.test(gachaHtml),
+    'gacha.html keeps its own 行程扭蛋機 entry active + aria-current + data-i18n');
+  assert(indexHtml.includes('href="gacha.html" data-i18n="nav.tripGacha"'), 'homepage nav links to trip gacha');
+  assert(indexHtml.includes('visitor-action visitor-action-secondary" href="gacha.html" data-i18n="nav.tripGacha"'),
+    'homepage visitor actions include trip gacha');
+  for (const page of [indexHtml, blogHtml, aboutHtml, storybookHtml, gomokuHtml, page100026, manholeHtml, dailyFiveHtml, gachaHtml]) {
+    const dailyPos = page.indexOf('data-i18n="nav.dailyFive"');
+    const gachaPos = page.indexOf('data-i18n="nav.tripGacha"');
+    const gamesPos = page.indexOf('id="navGames"');
+    assert(gachaPos !== -1, 'trip gacha is in the public nav');
+    assert(dailyPos !== -1 && gachaPos > dailyPos, 'trip gacha appears after daily world five');
+    assert(gamesPos !== -1 && gachaPos < gamesPos, 'trip gacha sits before the 遊戲 dropdown');
+  }
+  assert(Array.isArray(gachaData.machines) && gachaData.machines.length === 4, 'gacha has four machines');
+  assert(Array.isArray(gachaData.itineraries) && gachaData.itineraries.length === 21, 'gacha has 21 itineraries');
+  const storyIds = new Set(payload.stories.map((story) => String(story.story_id)));
+  gachaData.itineraries.forEach((item) => {
+    assert(storyIds.has(String(item.storyId)), 'gacha itinerary ' + item.id + ' points at a public story');
+    assert(fs.existsSync(path.join(ROOT, 'stories', item.storyId + '.html')), 'gacha story page exists: ' + item.storyId);
+  });
+  assert(sitemapXml.includes('https://ioksengtan.github.io/Listmap_v0d3/gacha.html'), 'sitemap lists trip gacha');
 }
 
 // ---- 人孔蓋收集 (manhole.html / data/manhole-covers.json) ----
