@@ -650,13 +650,24 @@
   }
 
   function heatPopupOptions(autoPan) {
+    var mapW = map ? map.getSize().x : 360;
+    var maxWidth = 260;
+    var padRight = 40;
+    // 窄地圖（手機寬度）：Leaflet 會把內容寬設成 maxWidth + 1，外框再加上左右內距與邊框約 40 像素，
+    // 原本外框約 301 像素，加上左側避開縮放按鈕的 60 像素已超過地圖寬度，右緣會超出地圖。
+    // 右側留白改為 16 像素，並依地圖寬度縮小 maxWidth，讓外框加上左 60、右 16 仍在地圖內。
+    // 地圖夠寬（外框加左 60、右 12 仍放得下）時維持原本設定；桌機版面（視窗寬 800 像素以上）地圖較窄，也維持原本設定。
+    if (!isDesktop() && mapW < 60 + maxWidth + 1 + 40 + 12) {
+      padRight = 16;
+      maxWidth = Math.max(120, Math.min(240, mapW - 60 - padRight - 1 - 40 - 4));
+    }
     return {
       autoPan: autoPan !== false,
       autoPanPaddingTopLeft: [60, 16],
-      autoPanPaddingBottomRight: [40, 16],
+      autoPanPaddingBottomRight: [padRight, 16],
       className: 'df-leaflet-popup',
       offset: [0, -14],
-      maxWidth: 260,
+      maxWidth: maxWidth,
       maxHeight: 260
     };
   }
