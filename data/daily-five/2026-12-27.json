@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-27",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-27-1",
+      "category": "security",
+      "title": "以色列空襲貝魯特以南住宅大樓，稱目標為真主黨參謀長，死傷結果仍待確認",
+      "summary": "以色列軍方於當地時間 12 月 26 日晚間表示，已空襲黎巴嫩首都貝魯特以南杜哈特胡斯一帶一棟住宅大樓，目標是真主黨參謀長比拉勒．阿布．伊薩，並稱此舉是為了排除立即威脅。據路透社報導，這是 6 月停火以來以軍最接近貝魯特的一次打擊，一名以色列軍方官員表示當時尚無法確定阿布．伊薩是否喪生；路透社指出真主黨與黎巴嫩衛生部當時未立即發表聲明，截至台北時間 12 月 27 日上午 7 時 20 分，未見真主黨公開回應。",
+      "place": {
+        "name": "黎巴嫩貝魯特以南杜哈特胡斯（標在杜哈特胡斯一帶）",
+        "lat": 33.7627,
+        "lng": 35.4607,
+        "precision": "district"
+      },
+      "eventDate": "2026-12-26",
+      "eventDateNote": "黎巴嫩當地時間 12 月 26 日晚間遇襲；資訊截至台北時間 12 月 27 日上午 7 時 20 分",
+      "sources": [
+        {
+          "name": "路透社（轉載於雅虎新聞）",
+          "url": "https://www.yahoo.com/news/articles/israeli-military-says-struck-senior-193702130.html",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司新聞",
+          "url": "https://www.bbc.co.uk/news/articles/cw5yy4l24873o",
+          "type": "media"
+        },
+        {
+          "name": "哥倫比亞廣播公司新聞（含法新社內容）",
+          "url": "https://www.cbsnews.com/news/israel-strike-targets-hezbollah-chief-bilal-abu-issa/",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-27-2",
+      "category": "security",
+      "title": "俄烏耶誕停火結束後俄軍飛彈再襲基輔，數千棟公寓斷暖，澤倫斯基示警跨年前恐遭大規模攻擊",
+      "summary": "俄烏為期 48 小時的耶誕停火於基輔時間 12 月 25 日深夜屆滿後，俄羅斯隨即以彈道飛彈與無人機攻擊烏克蘭首都基輔等地，據中央通訊社引述法新社報導，澤倫斯基表示基輔至少 3000 棟公寓大樓因此斷暖，並警告跨年前幾天可能有大規模空襲。俄國國防部表示停火到期後俄軍繼續執行特別軍事行動，並稱擊中基輔一座供應烏克蘭軍方的熱電廠；半島電視台報導，基輔當局稱這波攻擊造成 1 人死亡、13 人送醫。",
+      "place": {
+        "name": "烏克蘭基輔（標在基輔市區）",
+        "lat": 50.4501,
+        "lng": 30.5234,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-26",
+      "eventDateNote": "基輔時間 12 月 26 日凌晨起遭攻擊；資訊截至台北時間 12 月 27 日上午 7 時 20 分",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612270004.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "半島電視台（含美聯社內容）",
+          "url": "https://www.aljazeera.com/news/2026/12/26/ukraine-accuses-russia-of-firing-north-korean-missiles-at-kyiv-power-plant",
+          "type": "media"
+        },
+        {
+          "name": "英國廣播公司新聞",
+          "url": "https://www.bbc.co.uk/news/articles/cqlyyvv34eydo",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-27-3",
+      "category": "security",
+      "title": "沙烏地阿拉伯首都利雅德遭攔截飛彈殘骸波及，兩名婦女喪生、24 人受傷",
+      "summary": "沙烏地阿拉伯當局表示，葉門胡塞組織發射的一枚飛彈遭攔截後，殘骸於當地時間 12 月 26 日墜落首都利雅德，造成兩名婦女死亡、24 人受傷，據中央通訊社引述法新社報導，死者分別為埃及籍與敘利亞籍。半島電視台報導，胡塞組織同日表示曾攻擊利雅德兩座發電站，並警告除非沙烏地阿拉伯停止在葉門的攻擊並解除港口限制，否則將進一步升級；葉門政府軍方發言人另表示，胡塞組織攻擊塔伊茲一所收容流離失所者的學校，造成 7 死 60 傷。",
+      "place": {
+        "name": "沙烏地阿拉伯利雅德（標在利雅德市區，當局未說明殘骸墜落確切位置）",
+        "lat": 24.7136,
+        "lng": 46.6753,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-26",
+      "eventDateNote": "沙烏地阿拉伯當地時間 12 月 26 日；資訊截至台北時間 12 月 27 日上午 7 時 20 分",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612270011.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "半島電視台（含美聯社與路透社內容）",
+          "url": "https://www.aljazeera.com/news/2026/12/26/missile-debris-kills-two-women-in-riyadh-as-yemen-fighting-intensifies",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-27-4",
+      "category": "diplomacy",
+      "title": "美國駐聯合國大使稱古巴政權動搖，兩黨議員反對未經國會同意對古巴動武",
+      "summary": "美國駐聯合國大使瓦爾茲於美東時間 12 月 26 日發布影片，表示古巴政權正在失去立足之地、處境動搖，當時美國總統川普正權衡是否對古巴採取軍事行動。據中央通訊社報導，共和黨與民主黨多名國會議員反對在未見立即威脅下對古巴動武；英國廣播公司新聞指出，美國南方司令部表示加勒比海相關活動屬於持續進行的訓練，古巴駐聯合國大使則表示古巴是主權國家，已準備因應美國可能的軍事行動。",
+      "place": {
+        "name": "古巴哈瓦那（標在哈瓦那市區）",
+        "lat": 23.1136,
+        "lng": -82.3666,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-26",
+      "eventDateNote": "美國與古巴當地時間 12 月 26 日；資訊截至台北時間 12 月 27 日上午 7 時 20 分",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612270010.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司新聞",
+          "url": "https://www.bbc.co.uk/news/articles/cmn44xd9ndxzo",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-27-5",
+      "category": "disaster",
+      "title": "奈及利亞包奇州政府大樓耶誕物資發放發生推擠踩踏，至少 20 人喪生",
+      "summary": "奈及利亞東北部包奇州政府大樓於當地時間 12 月 26 日發放耶誕食物與禮物時發生人群推擠踩踏，州政府與警方表示至少 20 名婦女死亡，據中央通訊社引述美聯社報導，這是奈及利亞近日發放耶誕節食物期間第二起踩踏事件。英國廣播公司新聞引述警方說法稱至少 21 人死亡、多人受傷，警方已下令調查事發經過並確認傷亡人數，前一日南部城市卡拉巴也發生踩踏，至少 19 人喪生。",
+      "place": {
+        "name": "奈及利亞包奇州包奇（標在包奇州政府大樓）",
+        "lat": 10.307,
+        "lng": 9.8114,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-26",
+      "eventDateNote": "奈及利亞當地時間 12 月 26 日發生；資訊截至台北時間 12 月 27 日上午 7 時 20 分",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612270002.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司新聞",
+          "url": "https://www.bbc.co.uk/news/articles/cwp883p2qeg5o",
+          "type": "media"
+        }
+      ]
+    }
+  ]
+}
