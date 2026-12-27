@@ -1,0 +1,166 @@
+{
+  "date": "2026-12-28",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-28-1",
+      "category": "technology",
+      "title": "川普拒簽晶片出口管制法案但不否決，新規定將於元旦自動生效",
+      "summary": "美國總統川普於美東時間 12 月 27 日在社群平台發文，表示不會簽署國會一致通過的《2026 年出口管制現代化法案》，認為法案沒有必要，且會傷害美中關係與美國農民。據美聯社報導，川普同時選擇不行使否決權，這套限制先進晶片與製造設備輸往對手國家的新規定將在 1 月 1 日成為法律。這是他在 12 月 24 日表態願意簽署之後再度改變立場。",
+      "place": {
+        "name": "美國佛羅里達州西棕櫚灘（美聯社報導發稿地，標在市區）",
+        "lat": 26.7153,
+        "lng": -80.0534,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-27",
+      "eventDateNote": "美國東部時間 12 月 27 日發文（台北時間 12 月 28 日清晨）；1 月 1 日生效依美聯社報導",
+      "sources": [
+        {
+          "name": "美聯社",
+          "url": "https://apnews.com/article/trump-china-chips-nvidia-controls-c71d4ef00d5decd2a4ab04734edd265d",
+          "type": "wire"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612280009.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司新聞",
+          "url": "https://www.bbc.co.uk/news/articles/cr4ggw79p2qvo",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-28-2",
+      "category": "security",
+      "title": "蘇丹宣布衣索比亞為侵略國，衣索比亞否認協助快速支援部隊越境",
+      "summary": "據半島電視台與蘇丹時報報導，蘇丹安全暨國防委員會於當地時間 12 月 27 日在喀土穆開會後宣布衣索比亞為侵略國，指稱準軍事組織快速支援部隊 12 月 25 日從衣索比亞境內攻擊東部加達里夫州。衣索比亞外交部 12 月 26 日表示，斷然拒絕把快速支援部隊的行動歸咎於衣索比亞，並呼籲立即停火。國際移民組織說，邊境城鎮加拉巴特 12 月 25 日單日約有 4,975 人逃離。",
+      "place": {
+        "name": "蘇丹加達里夫州加拉巴特（蘇衣邊境城鎮，標在鎮區，約略位置）",
+        "lat": 12.96,
+        "lng": 36.15,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-27",
+      "eventDateNote": "蘇丹當地時間 12 月 27 日宣布；衣索比亞外交部聲明為 12 月 26 日",
+      "sources": [
+        {
+          "name": "半島電視台（含安納杜魯通訊社內容）",
+          "url": "https://www.aljazeera.com/news/2026/12/27/thousands-flee-sudans-gallabat-as-army-rsf-battle-near-ethiopia-border",
+          "type": "media"
+        },
+        {
+          "name": "路透社",
+          "url": "https://www.reuters.com/world/africa/ethiopia-calls-sudan-border-conflict-alarming-denies-attacks-came-its-territory-2026-12-26/",
+          "type": "wire"
+        },
+        {
+          "name": "蘇丹時報",
+          "url": "https://thesudantimes.com/sudan/saf-government-declares-ethiopia-aggressor-state/",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-28-3",
+      "category": "policy",
+      "title": "塞爾維亞總統選舉學運推派的化學教授賽契奇大幅領先，學運宣布勝選",
+      "summary": "塞爾維亞於當地時間 12 月 27 日舉行總統選舉，學生運動「學生名單」推派的貝爾格勒大學化學教授賽契奇，據獨立選舉監察組織預估得票率約 83.7%，可望免去第二輪投票。學運已宣布勝選，前總統武契奇領導的塞爾維亞進步黨則抵制這次選舉。截至台北時間 12 月 28 日上午 7 時，選舉委員會尚未公布正式結果。",
+      "place": {
+        "name": "塞爾維亞貝爾格勒（標在首都市區）",
+        "lat": 44.8125,
+        "lng": 20.4612,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-27",
+      "eventDateNote": "塞爾維亞當地時間 12 月 27 日投票；得票率為初步預估，資訊截至台北時間 12 月 28 日上午 7 時",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612280007.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "路透社",
+          "url": "https://www.reuters.com/world/serbia-choose-president-vote-overshadowed-by-deadly-munitions-plant-explosion-2026-12-26/",
+          "type": "wire"
+        },
+        {
+          "name": "半島電視台（含法新社、美聯社與路透社內容）",
+          "url": "https://www.aljazeera.com/news/2026/12/27/serbias-student-backed-saicic-projected-to-win-presidential-election",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-28-4",
+      "category": "disaster",
+      "title": "喀麥隆首都體育場演唱會入場推擠，至少 21 人喪生",
+      "summary": "法國饒舌歌手提亞柯拉原定當地時間 12 月 26 日晚間在喀麥隆首都雅恩德的軍方體育場演出，數千名觀眾從狹窄入口擠進場時發生推擠踩踏。據路透社引述喀麥隆總理辦公室 12 月 27 日的聲明，至少 21 人死亡、31 人受傷，當局已展開調查。目擊者說，入口逐一驗票，讓後方群眾失去耐性往前擠。",
+      "place": {
+        "name": "喀麥隆雅恩德恩果阿埃凱勒軍方體育場（標在體育場一帶，約略位置）",
+        "lat": 3.8606,
+        "lng": 11.4996,
+        "precision": "district"
+      },
+      "eventDate": "2026-12-26",
+      "eventDateNote": "喀麥隆當地時間 12 月 26 日晚間發生；死傷為 12 月 27 日官方暫定數字，資訊截至台北時間 12 月 28 日上午 7 時",
+      "sources": [
+        {
+          "name": "路透社",
+          "url": "https://www.reuters.com/world/africa/crush-rappers-concert-cameroon-results-some-casualties-minister-says-2026-12-27/",
+          "type": "wire"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612270079.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "半島電視台（含美聯社與路透社內容）",
+          "url": "https://www.aljazeera.com/news/2026/12/27/crowd-crush-kills-at-least-21-before-rapper-tiakolas-concert-in-cameroon",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-28-5",
+      "category": "environment",
+      "title": "強烈聖嬰現象衝擊玻利維亞，南部熱浪三天奪 13 命、豪雨洪災也釀死傷",
+      "summary": "玻利維亞總統巴斯於當地時間 12 月 26 日表示，南部達里哈省連日高溫、氣溫最高約攝氏 40 度，三天內造成貝爾梅霍 8 人、蒙特斯鎮 5 人死亡，並將極端高溫歸因於今年強烈的聖嬰現象。據美聯社報導，熱浪加上豪雨洪災，玻利維亞六天內至少 22 人喪生。今年聖嬰現象的強盛期預計延續到明年 2 月。",
+      "place": {
+        "name": "玻利維亞達里哈省貝爾梅霍（標在市區）",
+        "lat": -22.7322,
+        "lng": -64.3425,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-26",
+      "eventDateNote": "玻利維亞當地時間 12 月 26 日總統發文；六天累計 22 人為美聯社 12 月 27 日報導數字",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612270095.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "美聯社",
+          "url": "https://apnews.com/article/bolivia-rodrigo-paz-el-nino-639d9a062977ed760d169a5d3da00033",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司新聞",
+          "url": "https://www.bbc.co.uk/news/articles/c3y0085rxvlko",
+          "type": "media"
+        }
+      ]
+    }
+  ]
+}
