@@ -1,0 +1,112 @@
+{
+  "stories": [
+    {
+      "story_id": "100421",
+      "collection_id": "",
+      "title": "嘉義半日：阿里山林鐵新列車元旦上路，從舊監獄走到北門車站，等「森里號」經過",
+      "type": "blog",
+      "link": "",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "嘉義市，半天。阿里山林鐵新列車「森里號」2027 年 1 月 1 日正式載客，每天 11:30 從嘉義車站發車，第一個停靠站是北門。早上先看台灣唯一完整保存的日治時期監獄「嘉義舊監獄」，中午前走到北門車站等森里號，再逛嘉義車庫園區的老火車和檜意森活村的林業宿舍，最後走回車站旁的嘉義市立美術館。舊監獄和美術館星期一休館。想去，尚未去過；2026-12-28 查證。",
+      "avatar": "",
+      "tags": "想去",
+      "thumbnail": "images/stories/100421/cover-221051-beimen-tracks-commons-huang-ting-fu.jpg",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-12-28",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "ioksengtan",
+      "homepage_cover": "images/stories/100421/cover-221051-beimen-tracks-commons-huang-ting-fu.jpg"
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "221050",
+      "story_id": "100421",
+      "name": "嘉義舊監獄",
+      "lat": "23.4861302",
+      "lng": "120.4585514",
+      "content": "路線第一站。東區維新路 140 號，免費。1919 年動工、1922 年啟用，國定古蹟，看中央台放射出去的智、仁、勇三排舍房。星期一休館；開放時間各網站寫法不同，出發前請先確認。想去，尚未去過。",
+      "link": "https://cyop.mjac.moj.gov.tw/",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "221051",
+      "story_id": "100421",
+      "name": "北門車站",
+      "lat": "23.4876235",
+      "lng": "120.4546635",
+      "content": "路線第二站。東區忠孝路 306 號，旁邊是 1912 年的木造舊站「北門驛」（市定古蹟）。森里號上山第 5 次車 11:30 從嘉義車站發車，第一個停靠站就是這裡。想去，尚未去過。",
+      "link": "https://afrch.forest.gov.tw/0000082",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "221052",
+      "story_id": "100421",
+      "name": "嘉義車庫園區",
+      "lat": "23.4860637",
+      "lng": "120.4517872",
+      "content": "路線第三站。東區林森西路 2 號，每天 8:00 到 18:00，辦公區域不開放。前身是 1912 年啟用的北門修理工場，看林鐵的退休火車。想去，尚未去過。",
+      "link": "https://afrch.forest.gov.tw/0000149",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "221053",
+      "story_id": "100421",
+      "name": "檜意森活村",
+      "lat": "23.4857328",
+      "lng": "120.454568",
+      "content": "路線第四站。東區共和路 356 巷 3 號，每天 10:00 到 18:00。1914 年起興建的林業宿舍群。營林俱樂部和眠月廬內部整修中，暫停開放。想去，尚未去過。",
+      "link": "https://afrch.forest.gov.tw/0000271",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "221054",
+      "story_id": "100421",
+      "name": "嘉義市立美術館",
+      "lat": "23.477139",
+      "lng": "120.44056",
+      "content": "路線第五站。西區廣寧街 101 號，星期二到星期日 9:00 到 17:00，星期一休館。古蹟棟是 1936 年的專賣局嘉義支局。「觀物視野」展到 2027 年 3 月 7 日，全票 50 元。想去，尚未去過。",
+      "link": "https://chiayiartmuseum.chiayi.gov.tw/cp.aspx?n=13504",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "221055",
+      "story_id": "100421",
+      "name": "嘉義車站",
+      "lat": "23.4791568",
+      "lng": "120.4411975",
+      "content": "路線終點。森里號下山第 2 次車 14:36 到站，2027 年 1 月 2 日開始行駛。上山第 5 次車每天 11:30 從這裡發車。想去，尚未去過。",
+      "link": "https://afrch.forest.gov.tw/AllNews/0079807",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}
