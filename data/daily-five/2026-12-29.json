@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-29",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-29-1",
+      "category": "security",
+      "title": "美軍空襲哈瓦那港軍事設施與造船廠，古巴宣布與美國斷交",
+      "summary": "據美聯社報導，美軍於古巴當地時間 12 月 28 日清晨空襲首都哈瓦那港，美國總統川普聲稱當地正在製造威脅美國的攻擊無人機。古巴外交部長羅德里格斯宣布與美國斷交，並表示遭襲地點沒有攻擊性武器；古巴總統迪亞士卡奈爾則說有 1 人受傷，且古巴從未取得或研發用來攻擊美國領土的攻擊性武器。中央通訊社報導，古巴駐聯合國代表已要求聯合國安全理事會與聯合國大會召開緊急會議。",
+      "place": {
+        "name": "古巴哈瓦那（標在哈瓦那市區）",
+        "lat": 23.1136,
+        "lng": -82.3666,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-28",
+      "eventDateNote": "古巴當地時間 12 月 28 日清晨（台北時間同日下午）；1 人受傷為古巴總統公布的數字，事態仍在發展；資訊截至台北時間 12 月 29 日上午 7 時 18 分",
+      "sources": [
+        {
+          "name": "美聯社（轉載於美國廣播公司新聞）",
+          "url": "https://abcnews.com/US/wireStory/trump-us-launched-strikes-cubas-drone-missile-program-139204916",
+          "type": "wire"
+        },
+        {
+          "name": "半島電視台",
+          "url": "https://www.aljazeera.com/news/2026/12/28/cuba-warns-it-will-respond-forcefully-to-any-further-us-attacks",
+          "type": "media"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612290010.aspx",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-29-2",
+      "category": "diplomacy",
+      "title": "川普暗示台灣屬於中國，台灣外交部重申台灣與中國互不隸屬",
+      "summary": "據中央通訊社英文網站報導，美國總統川普在反對晶片出口管制法案的社群貼文中，暗示台灣是中國的一部分。台灣外交部 12 月 28 日發表聲明，表示這類說法錯誤，無助於台灣與美國共同維持人工智慧供應鏈的領先地位，並強調台灣就是台灣。半島電視台報導，中國外交部發言人毛寧則表示台灣問題是中國內政，要求美國謹慎處理。",
+      "place": {
+        "name": "台灣台北（標在台北市區）",
+        "lat": 25.033,
+        "lng": 121.5654,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-28",
+      "eventDateNote": "台灣外交部於台北時間 12 月 28 日發表聲明；資訊截至台北時間 12 月 29 日上午 7 時 18 分",
+      "sources": [
+        {
+          "name": "中央通訊社（英文網站）",
+          "url": "https://focustaiwan.tw/politics/202612280007",
+          "type": "wire"
+        },
+        {
+          "name": "半島電視台",
+          "url": "https://www.aljazeera.com/news/2026/12/28/taiwan-rejects-erroneous-remarks-after-trump-post-calls-it-part-of-china",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-29-3",
+      "category": "security",
+      "title": "普丁承認俄羅斯巡弋飛彈進入芬蘭領空，芬蘭表示將決定後續措施",
+      "summary": "據美聯社報導，俄羅斯總統普丁 12 月 28 日與芬蘭總統史塔布通話後，承認一枚俄羅斯巡弋飛彈上週進入芬蘭領空，並稱原因是技術故障、並非故意，俄羅斯將展開調查。英國廣播公司新聞報導，芬蘭戰機已於 12 月 23 日擊落該飛彈，史塔布辦公室表示芬蘭要求俄羅斯完整說明經過並配合芬蘭方面。史塔布指出這次事件很危險、責任在俄羅斯，芬蘭將很快決定本國措施，以及與歐洲聯盟和北大西洋公約組織夥伴的共同措施。",
+      "place": {
+        "name": "芬蘭赫爾辛基（標在芬蘭首都）",
+        "lat": 60.1699,
+        "lng": 24.9384,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-28",
+      "eventDateNote": "俄羅斯總統於 12 月 28 日證實；飛彈越境發生於 12 月 23 日；資訊截至台北時間 12 月 29 日上午 7 時 18 分",
+      "sources": [
+        {
+          "name": "美聯社（轉載於美國廣播公司新聞）",
+          "url": "https://abcnews.com/International/wireStory/putin-confirms-russian-missile-crossed-finland-week-unintentional-139215568",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司新聞",
+          "url": "https://www.bbc.com/news/articles/c9m223jg817po",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-29-4",
+      "category": "technology",
+      "title": "美國國防部將中國記憶體製造商長鑫存儲移出中國軍方企業名單",
+      "summary": "美國國防部一份預定 12 月 29 日在聯邦公報刊登的公告，已於 12 月 28 日公開供檢視；公告將中國記憶體製造商長鑫存儲從其認定在美國營運的中國軍方企業名單中移除，並表示此舉是為了遵循美國哥倫比亞特區聯邦上訴法院 8 月 18 日的一項判決。公告指出，美國國防部仍保留日後依據其他或補充理由，把該公司重新列入名單的權利。中央通訊社報導，長鑫存儲是中國營收最高的動態隨機存取記憶體製造商。",
+      "place": {
+        "name": "美國維吉尼亞州阿靈頓（標在美國國防部所在地五角大廈）",
+        "lat": 38.871,
+        "lng": -77.056,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-28",
+      "eventDateNote": "美國東部時間 12 月 28 日提交聯邦公報公開；預定 12 月 29 日正式刊登",
+      "sources": [
+        {
+          "name": "美國國防部（美國聯邦公報）",
+          "url": "https://public-inspection.federalregister.gov/2026-26493.pdf",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612290011.aspx",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-29-5",
+      "category": "policy",
+      "title": "孟加拉前總理哈西娜自印度返國未果，表示很快會再次嘗試",
+      "summary": "據西班牙埃菲通訊社報導，流亡印度的孟加拉前總理哈西娜 12 月 28 日抵達印度與孟加拉邊境的佩特拉波爾口岸，表示孟加拉當局不讓她入境，並說很快會再次嘗試返國。西班牙埃菲通訊社指出，孟加拉政府已封鎖口岸、暫停貨運列車，並在邊境地區部署軍隊阻止她入境。英國廣播公司新聞報導，孟加拉政府先前拒絕發給哈西娜護照，並要求印度將她引渡；她去年在孟加拉遭缺席判處死刑，本人則表示該案是捏造的。",
+      "place": {
+        "name": "印度西孟加拉邦佩特拉波爾（標在印度與孟加拉邊境口岸一帶）",
+        "lat": 23.0385,
+        "lng": 88.88,
+        "precision": "district"
+      },
+      "eventDate": "2026-12-28",
+      "eventDateNote": "印度與孟加拉當地時間 12 月 28 日；事態仍在發展；資訊截至台北時間 12 月 29 日上午 7 時 18 分",
+      "sources": [
+        {
+          "name": "西班牙埃菲通訊社",
+          "url": "https://efe.com/english/latest-news/2026-12-28/sheikh-hasina-bangladesh-border-vows-return/",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司新聞",
+          "url": "https://www.bbc.co.uk/news/articles/cm755z9y31plo",
+          "type": "media"
+        }
+      ]
+    }
+  ]
+}
