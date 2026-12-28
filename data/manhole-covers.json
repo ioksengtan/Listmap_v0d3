@@ -2,7 +2,7 @@
   "schema_version": 1,
   "batch_note": "每週一批；2026-W49、2026-W50 每批日本七枚，2026-W51 起每批日本七枚加台灣三枚；本檔為累積清單，新增一鄉鎮就在 towns 加一筆。",
   "ai_disclaimer": "人工智慧生成的原創人孔蓋圖樣，非實地拍攝，不是任何真實人孔蓋的描摹，圖中沒有市徽、官方標誌或文字。",
-  "source_note": "鄉鎮中心座標取自維基資料（Wikidata）屬性 P625（座標），查閱日 2026-12-05；千代田區 Q214051、橫濱市 Q38283、京都市 Q34600、大阪市 Q35765、札幌市 Q37951、廣島市 Q34664、鹿兒島市 Q15674。2026-W50 七筆查閱日 2026-12-07：港區 Q190088、墨田區 Q235135、澀谷區 Q193638、台東區 Q232641、別府市 Q273880、長崎市 Q38234、北九州市 Q188806。2026-W51 十筆查閱日 2026-12-14：熊本市 Q199889、仙台市 Q46747、奈良市 Q169134、金澤市 Q191130、函館市 Q26418、高山市 Q622594、白川村 Q1203744、平溪區 Q570249、魚池鄉 Q708696、鹿港鎮 Q701693。2026-W52 十筆查閱日 2026-12-21：青森市 Q146790、日光市 Q235753、松本市 Q213324、名古屋市 Q11751、神戶市 Q48320、松山市 Q200022、那霸市 Q181966、瑞芳區 Q570254、池上鄉 Q1135297、恆春鎮 Q710268。對應車站取自背包客車站旅程資料（exp/jr-station-stamps-data/network.json）的站名。欲換圖時，重跑 scripts/build-manhole-images.py 後，只需更新本檔的 version 與 image 路徑。",
+  "source_note": "鄉鎮中心座標取自維基資料（Wikidata）屬性 P625（座標），查閱日 2026-12-05；千代田區 Q214051、橫濱市 Q38283、京都市 Q34600、大阪市 Q35765、札幌市 Q37951、廣島市 Q34664、鹿兒島市 Q15674。2026-W50 七筆查閱日 2026-12-07：港區 Q190088、墨田區 Q235135、澀谷區 Q193638、台東區 Q232641、別府市 Q273880、長崎市 Q38234、北九州市 Q188806。2026-W51 十筆查閱日 2026-12-14：熊本市 Q199889、仙台市 Q46747、奈良市 Q169134、金澤市 Q191130、函館市 Q26418、高山市 Q622594、白川村 Q1203744、平溪區 Q570249、魚池鄉 Q708696、鹿港鎮 Q701693。2026-W52 十筆查閱日 2026-12-21：青森市 Q146790、日光市 Q235753、松本市 Q213324、名古屋市 Q11751、神戶市 Q48320、松山市 Q200022、那霸市 Q181966、瑞芳區 Q570254、池上鄉 Q1135297、恆春鎮 Q710268。2026-W53 十筆查閱日 2026-12-28：盛岡市 Q200077、水戶市 Q204249、靜岡市 Q174691、富山市 Q204266、岡山市 Q200078、高知市 Q200251、宮崎市 Q204308、礁溪鄉 Q706720、美濃區 Q706754、馬公市 Q701428。對應車站取自背包客車站旅程資料（exp/jr-station-stamps-data/network.json）的站名。欲換圖時，重跑 scripts/build-manhole-images.py 後，只需更新本檔的 version 與 image 路徑。",
   "towns": [
     {
       "slug": "chiyoda",
@@ -1054,6 +1054,306 @@
         "thumb_height": 360
       },
       "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、鏽褐素面，中央是一顆帶條紋與根鬚的大洋蔥，四周十顆洋蔥向外放射，其間以彎曲藤蔓與小圓點相連，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "morioka",
+      "name_zh": "盛岡市",
+      "name_en": "Morioka",
+      "kind": "市",
+      "prefecture": "岩手縣",
+      "country": "日本",
+      "coord": {
+        "lat": 39.702083,
+        "lng": 141.1545
+      },
+      "batch": "2026-W53",
+      "finish": "iron-gray",
+      "finish_zh": "素面鐵灰",
+      "theme_zh": "圓形鐵瓶、十個圓碗與圓潤卵石",
+      "design_concept_zh": "盛岡以南部鐵器聞名，鐵瓶是代表性工藝，碗子蕎麥也是鄉土飲食。我們把俯視的圓形鐵瓶放在正中央，中央有圓形蓋鈕，左右是短壺嘴與彎把手；四周十個俯視圓碗環繞，其間散布圓潤卵石，排成家紋般的放射構圖。外圈是小菱形防滑紋。選素面鐵灰，呼應鐵器的金屬色，讓浮雕靠光影呈現。刻意不畫城跡或建築，也不使用官方標誌。",
+      "drawn_date": "2026-12-28",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/morioka/morioka.webp",
+        "thumb": "images/manhole-covers/morioka/morioka-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、素面鐵灰，中央是帶圓形蓋鈕、短壺嘴與彎把手的圓形鐵瓶，四周十個圓碗環繞，其間散布圓潤卵石，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "mito",
+      "name_zh": "水戶市",
+      "name_en": "Mito",
+      "kind": "市",
+      "prefecture": "茨城縣",
+      "country": "日本",
+      "coord": {
+        "lat": 36.365833,
+        "lng": 140.47125
+      },
+      "batch": "2026-W53",
+      "finish": "rust",
+      "finish_zh": "鏽褐素面",
+      "theme_zh": "大圓梅果、彎曲梅枝與圓形花苞",
+      "design_concept_zh": "水戶以偕樂園的梅樹聞名，早春梅花與夏季梅果都是代表印象。我們把一顆帶短梗的大圓梅果放在正中央，四周十二顆圓梅果沿著彎曲梅枝分布，枝上點綴圓形花苞，只畫果實與花苞。外圈是同向人字防滑紋。選鏽褐，呼應老梅枝幹的暖褐色。刻意不畫梅花，避免多瓣圓花或花形圓章，也不畫建築或官方標誌。",
+      "drawn_date": "2026-12-28",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/mito/mito.webp",
+        "thumb": "images/manhole-covers/mito/mito-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、鏽褐素面，中央是一顆帶短梗的大圓梅果，四周十二顆圓梅果沿彎曲梅枝分布，枝上點綴圓形花苞，沒有花瓣，外圈為同向人字防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "shizuoka",
+      "name_zh": "靜岡市",
+      "name_en": "Shizuoka",
+      "kind": "市",
+      "prefecture": "靜岡縣",
+      "country": "日本",
+      "coord": {
+        "lat": 34.975556,
+        "lng": 138.3825
+      },
+      "batch": "2026-W53",
+      "finish": "color",
+      "finish_zh": "彩色平塗",
+      "theme_zh": "富士山、水波與放射狀茶葉",
+      "design_concept_zh": "靜岡位在駿河灣畔，可以望見富士山，也以茶葉聞名。我們把左右對稱的富士山放在中央圓框裡，山頂覆白雪，山腳下是彎曲水波；四周十片尖橢圓茶葉向外放射，其間點綴圓形茶芽。底色以金屬線分成藍、白與綠色塊。外圈是小菱形防滑紋。選彩色平塗並以金屬線分隔，用茶綠、雪白與天藍呈現山與茶。不畫建築、列車或官方標誌。",
+      "drawn_date": "2026-12-28",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/shizuoka/shizuoka.webp",
+        "thumb": "images/manhole-covers/shizuoka/shizuoka-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、彩色平塗並以金屬線分隔，中央圓框內是山頂覆白雪的富士山與山腳下的彎曲水波，四周十片綠色茶葉向外放射，其間點綴圓形茶芽，底色分成藍、白與綠色塊，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "toyama",
+      "name_zh": "富山市",
+      "name_en": "Toyama",
+      "kind": "市",
+      "prefecture": "富山縣",
+      "country": "日本",
+      "coord": {
+        "lat": 36.695917,
+        "lng": 137.213694
+      },
+      "batch": "2026-W53",
+      "finish": "iron-gray",
+      "finish_zh": "素面鐵灰",
+      "theme_zh": "雪山群與八隻彎曲的蝦",
+      "design_concept_zh": "富山背倚立山連峰，面向富山灣，白蝦是富山灣的代表海產。我們把左右對稱的雪山放在正中央，中峰較高，山脊分明並帶白雪；四周八隻彎曲的蝦圍成一圈，蝦身分節、尾端有尾扇，其間散布小圓點。外圈是同心排列的小圓點防滑紋。選素面鐵灰，讓雪山與蝦的浮雕靠光影呈現。刻意不畫船、列車或建築，也不使用官方標誌。",
+      "drawn_date": "2026-12-28",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/toyama/toyama.webp",
+        "thumb": "images/manhole-covers/toyama/toyama-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、素面鐵灰，中央是左右對稱、山脊分明、山頂帶雪紋的雪山群，四周八隻身體分節、帶尾扇的彎曲蝦圍成一圈，其間散布小圓點，外圈為同心排列的小圓點防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "okayama",
+      "name_zh": "岡山市",
+      "name_en": "Okayama",
+      "kind": "市",
+      "prefecture": "岡山縣",
+      "country": "日本",
+      "coord": {
+        "lat": 34.655111,
+        "lng": 133.919583
+      },
+      "batch": "2026-W53",
+      "finish": "rust",
+      "finish_zh": "鏽褐素面",
+      "theme_zh": "大圓桃與八串葡萄",
+      "design_concept_zh": "岡山氣候溫暖，以桃子與葡萄等水果聞名，有「水果王國」之稱。我們把一顆帶彎曲縱溝、頂端有小葉的大圓桃放在正中央，四周八串由圓粒組成的葡萄向外放射，每串帶著葉片，其間散布小葉，組成對稱圖案。外圈是小菱形防滑紋。選鏽褐，呼應果園土壤與熟果的暖褐色。刻意不畫岡山城或橋，也不使用官方標誌。",
+      "drawn_date": "2026-12-28",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/okayama/okayama.webp",
+        "thumb": "images/manhole-covers/okayama/okayama-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、鏽褐素面，中央是一顆帶縱溝、頂端有小葉的大圓桃，四周八串圓粒葡萄向外放射，每串帶葉片，其間散布小葉，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "kochi",
+      "name_zh": "高知市",
+      "name_en": "Kochi",
+      "kind": "市",
+      "prefecture": "高知縣",
+      "country": "日本",
+      "coord": {
+        "lat": 33.558833,
+        "lng": 133.531222
+      },
+      "batch": "2026-W53",
+      "finish": "color",
+      "finish_zh": "彩色平塗",
+      "theme_zh": "大圓柚子與八尾鰹魚",
+      "design_concept_zh": "高知面向太平洋，鰹魚是代表食物，柚子也是代表水果。我們把一顆表皮有細點、頂端帶葉的大圓柚子放在正中央，四周八尾鰹魚頭尾相接繞成一圈，柚子與魚之間有小弧形水波。外圈內側是分成綠、黃、紅、藍色塊的環帶，最外圈是同向斜槓防滑紋。選彩色平塗並以金屬線分隔，用柚黃與海藍呈現果物與海洋。不畫船、人物或官方標誌。",
+      "drawn_date": "2026-12-28",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/kochi/kochi.webp",
+        "thumb": "images/manhole-covers/kochi/kochi-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、彩色平塗並以金屬線分隔，中央是一顆表皮有細點、頂端帶葉的黃色大圓柚子，四周八尾銀色鰹魚頭尾相接繞成一圈，其間有小弧形水波，外圈內側分成綠、黃、紅、藍色塊，最外圈為同向斜槓防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "miyazaki",
+      "name_zh": "宮崎市",
+      "name_en": "Miyazaki",
+      "kind": "市",
+      "prefecture": "宮崎縣",
+      "country": "日本",
+      "coord": {
+        "lat": 31.907722,
+        "lng": 131.420194
+      },
+      "batch": "2026-W53",
+      "finish": "color",
+      "finish_zh": "彩色平塗",
+      "theme_zh": "橢圓芒果與放射狀棕櫚葉",
+      "design_concept_zh": "宮崎位在九州東南部，氣候溫暖，芒果是代表水果，海岸常見棕櫚樹。我們把帶短彎梗的橢圓芒果放在正中央，四周十片棕櫚葉向外展開成扇形，其間有四顆小橢圓芒果。底色以金屬線分成橘、紅、綠、藍色塊。外圈是同心排列的小圓點防滑紋。選彩色平塗，用芒果橙黃與棕櫚綠呈現南國色彩。不畫神社、雕像或鳥，也不使用官方標誌。",
+      "drawn_date": "2026-12-28",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/miyazaki/miyazaki.webp",
+        "thumb": "images/manhole-covers/miyazaki/miyazaki-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、彩色平塗並以金屬線分隔，中央是一顆帶短彎梗的橢圓芒果，四周十片綠色棕櫚葉向外放射，其間有四顆小橢圓芒果，底色分成橘、紅、綠、藍色塊，外圈為同心排列的小圓點防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "jiaoxi",
+      "name_zh": "礁溪鄉",
+      "name_en": "Jiaoxi",
+      "kind": "鄉",
+      "prefecture": "宜蘭縣",
+      "country": "台灣",
+      "coord": {
+        "lat": 24.816667,
+        "lng": 121.733333
+      },
+      "batch": "2026-W53",
+      "finish": "color",
+      "finish_zh": "彩色平塗",
+      "theme_zh": "溫泉漣漪、蔥束與圓環氣泡",
+      "design_concept_zh": "礁溪以溫泉聞名，是宜蘭代表性的溫泉鄉；蔥也是宜蘭常見農產。我們把同心圓水波紋放在正中央，中心一個小圓點，像溫泉池面的漣漪；四周以放射狀扇形色塊分隔，交替放入八束蔥與八組三個圓環排成的氣泡。外圈是小菱形防滑紋。選彩色平塗，用溫泉藍綠與蔥綠呈現。中央只用圓圈，蒸氣以圓氣泡表示，不畫花形或官方標誌。",
+      "drawn_date": "2026-12-28",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/jiaoxi/jiaoxi.webp",
+        "thumb": "images/manhole-covers/jiaoxi/jiaoxi-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、彩色平塗並以金屬線分隔，中央是藍綠色同心圓水波紋與中心小圓點，四周放射狀扇形色塊交替放入八束綠莖白頭的蔥與八組三個圓環排成的氣泡，外圈為小菱形防滑紋，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "meinong",
+      "name_zh": "美濃區",
+      "name_en": "Meinong",
+      "kind": "區",
+      "prefecture": "高雄市",
+      "country": "台灣",
+      "coord": {
+        "lat": 22.9,
+        "lng": 120.54
+      },
+      "batch": "2026-W53",
+      "finish": "rust",
+      "finish_zh": "鏽褐素面",
+      "theme_zh": "俯視油紙傘、細長竹葉與小圓點",
+      "design_concept_zh": "美濃以手工油紙傘聞名。中央是一把俯視的大圓油紙傘，直線傘骨把傘面分成空白扇形，中央是小圓傘頭；四周環繞十把較小的俯視油紙傘，傘間點綴細長竹葉與小圓點，呼應竹骨。外圈只有小菱形防滑紋與同心圓凸稜，不用斜槓或折線，避免類字母形狀。質感選鏽褐，呼應傘骨的暖褐色。傘面空白，不畫花形，也不放官方標誌。",
+      "drawn_date": "2026-12-28",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/meinong/meinong.webp",
+        "thumb": "images/manhole-covers/meinong/meinong-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、鏽褐素面，中央是一把以直線傘骨分成空白扇形、中央有小圓傘頭的俯視大圓油紙傘，四周十把較小的俯視油紙傘環繞，傘間點綴細長竹葉與小圓點，外圈為小菱形防滑紋與同心圓凸稜，四周是柏油路面。",
+      "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
+      "stations": []
+    },
+    {
+      "slug": "magong",
+      "name_zh": "馬公市",
+      "name_en": "Magong",
+      "kind": "市",
+      "prefecture": "澎湖縣",
+      "country": "台灣",
+      "coord": {
+        "lat": 23.565278,
+        "lng": 119.586389
+      },
+      "batch": "2026-W53",
+      "finish": "iron-gray",
+      "finish_zh": "素面鐵灰",
+      "theme_zh": "仙人掌果、仙人掌莖片與六角形玄武岩柱",
+      "design_concept_zh": "馬公是澎湖的行政中心，澎湖以仙人掌與仙人掌果聞名，海岸也常見柱狀玄武岩。我們把一顆帶細點、頂端有小圓凹的橢圓仙人掌果放在正中央，四周八片帶細點的橢圓仙人掌莖片向外放射，其間是成簇的六角形玄武岩柱頂面。外圈是同心排列的小圓點防滑紋。選素面鐵灰，呼應玄武岩的深灰色。不畫廟宇、燈塔或船，也不使用官方標誌。",
+      "drawn_date": "2026-12-28",
+      "version": "v1",
+      "image": {
+        "large": "images/manhole-covers/magong/magong.webp",
+        "thumb": "images/manhole-covers/magong/magong-thumb.webp",
+        "width": 1024,
+        "height": 1024,
+        "thumb_width": 360,
+        "thumb_height": 360
+      },
+      "alt": "人工智慧生成的原創鑄鐵人孔蓋圖樣：正圓、素面鐵灰，中央是一顆帶細點、頂端有小圓凹的橢圓仙人掌果，四周八片帶細點的橢圓仙人掌莖片向外放射，其間是成簇的六角形玄武岩柱頂面，外圈為同心排列的小圓點防滑紋，四周是柏油路面。",
       "ai_note": "人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋",
       "stations": []
     }

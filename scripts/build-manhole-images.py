@@ -72,6 +72,16 @@ COVERS = [
     ("ruifang",   "ruifang-color.jpg",       "彩色平塗", "2026-12-21", "v1"),
     ("chishang",  "chishang-iron-gray.jpg",  "素面鐵灰", "2026-12-21", "v1"),
     ("hengchun",  "hengchun-rust.jpg",       "鏽褐素面", "2026-12-21", "v1"),
+    ("morioka",   "morioka-iron-gray.jpg",   "素面鐵灰", "2026-12-28", "v1"),
+    ("mito",      "mito-rust.jpg",           "鏽褐素面", "2026-12-28", "v1"),
+    ("shizuoka",  "shizuoka-color.jpg",      "彩色平塗", "2026-12-28", "v1"),
+    ("toyama",    "toyama-iron-gray.jpg",    "素面鐵灰", "2026-12-28", "v1"),
+    ("okayama",   "okayama-rust.jpg",        "鏽褐素面", "2026-12-28", "v1"),
+    ("kochi",     "kochi-color.jpg",         "彩色平塗", "2026-12-28", "v1"),
+    ("miyazaki",  "miyazaki-color.jpg",      "彩色平塗", "2026-12-28", "v1"),
+    ("jiaoxi",    "jiaoxi-color.jpg",        "彩色平塗", "2026-12-28", "v1"),
+    ("meinong",   "meinong-rust.jpg",        "鏽褐素面", "2026-12-28", "v1"),
+    ("magong",    "magong-iron-gray.jpg",    "素面鐵灰", "2026-12-28", "v1"),
 ]
 
 
