@@ -15,7 +15,8 @@
 // scripts/csv-data.js's mergeCsv, which is why the id ranges below don't need
 // to stay clear of that file too.
 
-const { readCsv } = require('./csv-data');
+const path = require('path');
+const { ROOT, readCsv, dataCsvPaths, findCsvCarriageReturns } = require('./csv-data');
 
 function findDuplicates(rows, idField, label) {
   const seen = new Map();
@@ -45,6 +46,19 @@ const landmarksOk = findDuplicates(readCsv('landmarks.csv'), 'landmark_id', 'lan
 
 if (!storiesOk || !landmarksOk) {
   console.error('\nRenumber one side using the highest id on origin/master, not a stale local checkout.');
+  process.exit(1);
+}
+
+const crlfHits = [];
+dataCsvPaths().forEach((filePath) => {
+  const lines = findCsvCarriageReturns(filePath);
+  if (lines.length) {
+    crlfHits.push(path.relative(ROOT, filePath) + ' lines ' + lines.slice(0, 20).join(', ') + (lines.length > 20 ? '…' : ''));
+  }
+});
+if (crlfHits.length) {
+  console.error('CSV files must use LF line endings; found CR (\\r):');
+  crlfHits.forEach((hit) => console.error('  ' + hit));
   process.exit(1);
 }
 

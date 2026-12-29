@@ -23,9 +23,65 @@ function normalizeStoryTags(raw) {
   return out.join(',');
 }
 
+/** CRLF / lone CR → LF so a trailing \\r never leaks into the last CSV field. */
+function normalizeCsvText(content) {
+  return String(content).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+}
+
+function stripCarriageReturns(value) {
+  return typeof value === 'string' ? value.replace(/\r/g, '') : value;
+}
+
+function normalizeCsvRow(row) {
+  const out = {};
+  Object.keys(row || {}).forEach((key) => {
+    out[stripCarriageReturns(key)] = stripCarriageReturns(row[key]);
+  });
+  return out;
+}
+
 function readCsvFile(filePath) {
-  const content = fs.readFileSync(filePath, 'utf8');
-  return parse(content, { columns: true, skip_empty_lines: true, relax_quotes: true, relax_column_count: true });
+  const content = normalizeCsvText(fs.readFileSync(filePath, 'utf8'));
+  return parse(content, { columns: true, skip_empty_lines: true, relax_quotes: true, relax_column_count: true })
+    .map(normalizeCsvRow);
+}
+
+/** Rewrite CR/CRLF in a CSV file to LF. Returns true when the file changed. */
+function normalizeCsvFileNewlines(filePath) {
+  if (!fs.existsSync(filePath)) return false;
+  const raw = fs.readFileSync(filePath);
+  if (!raw.includes(0x0d)) return false;
+  fs.writeFileSync(filePath, normalizeCsvText(raw.toString('utf8')), 'utf8');
+  return true;
+}
+
+function dataCsvPaths() {
+  const files = [
+    path.join(ROOT, 'data', 'stories.csv'),
+    path.join(ROOT, 'data', 'landmarks.csv'),
+    path.join(ROOT, 'data', 'collections.csv'),
+    path.join(ROOT, 'data', 'routes.csv'),
+    path.join(ROOT, 'data', 'views.csv'),
+    path.join(ROOT, 'listmap - stories.csv'),
+    path.join(ROOT, 'listmap - landmarks.csv'),
+  ];
+  return files.filter((filePath) => fs.existsSync(filePath));
+}
+
+function normalizeDataCsvNewlines() {
+  return dataCsvPaths().filter((filePath) => normalizeCsvFileNewlines(filePath));
+}
+
+function findCsvCarriageReturns(filePath) {
+  if (!fs.existsSync(filePath)) return [];
+  const buf = fs.readFileSync(filePath);
+  const lines = [];
+  let line = 1;
+  for (let i = 0; i < buf.length; i += 1) {
+    if (buf[i] === 0x0d) lines.push(line);
+    else if (buf[i] === 0x0a) line += 1;
+  }
+  return lines;
 }
 
 function csvEscape(value) {
@@ -218,6 +274,11 @@ module.exports = {
   ROOT,
   ALLOWED_STORY_TAGS,
   normalizeStoryTags,
+  normalizeCsvText,
+  normalizeCsvFileNewlines,
+  normalizeDataCsvNewlines,
+  findCsvCarriageReturns,
+  dataCsvPaths,
   isPublicRow,
   homepageCover,
   readCsv,

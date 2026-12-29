@@ -33,6 +33,12 @@
 | 100265-boston-marathon.geojson | https://www.openstreetmap.org/relation/11680552 （擷取時第 106 版） |
 | 100265-london-marathon-red.geojson | https://www.openstreetmap.org/relation/2086183 （擷取時第 646 版），交叉口以 https://www.openstreetmap.org/way/11549339 、https://www.openstreetmap.org/way/1046714325 、https://www.openstreetmap.org/way/210409889 （Salter Street）補接 |
 
+## 非 OpenStreetMap 的示意檔
+
+| 檔案 | 說明 |
+| --- | --- |
+| 100399-hsinchu-mrt-fantasy.geojson | 故事 100399 的新竹捷運假想路網示意。線與站點座標由 Listmap 依公開假想圖的相對位置自行描繪，不是 OpenStreetMap 路線，也不是官方規劃。授權與本資料夾其他 OpenStreetMap 檔不同，僅供本站地圖示意。 |
+
 ## 下載
 
 本資料夾的檔案可免費從 https://ioksengtan.github.io/Listmap_v0d3/data/areas/ 加上檔名直接下載，例如 https://ioksengtan.github.io/Listmap_v0d3/data/areas/100262-central-park-reservoir.geojson 。

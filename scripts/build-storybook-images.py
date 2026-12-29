@@ -59,6 +59,8 @@ CITIES = [
     ("havana",        "havana-storybook/havana-v1.png",             "2026-12-01", "v1", None),
     ("kyoto",         "kyoto-storybook/kyoto-v1.png",               "2026-12-18", "v1", None),
     ("cape-town",     "cape-town-storybook/cape-town-v1.png",       "2026-12-18", "v1", None),
+    ("prague",        "prague-storybook/prague-v1.png",             "2026-12-25", "v1", None),
+    ("vancouver",     "vancouver-storybook/vancouver-v1.png",       "2026-12-25", "v1", None),
 ]
 
 TARGET_RATIO = THUMB_SIZE[0] / THUMB_SIZE[1]  # 0.8 (width/height)

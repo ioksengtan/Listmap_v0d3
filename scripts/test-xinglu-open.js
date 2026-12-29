@@ -47,6 +47,8 @@ function dataItems(regionId, ring) {
 const itemNeed = (n) => Math.min(Math.ceil(n * C.UNLOCK_ITEM_RATIO), C.UNLOCK_ITEM_CAP);
 
 // 車站戳章遊戲（背包客車站旅程）的四個鍵與第 1 版的鍵：本遊戲絕不可讀、寫、刪或列舉。
+// 車站戳章集混有日本與臺灣的站，戳章聲明沿用車站戳章集的核定原句
+const STAMP_NOTE = '不是官方遊戲，與日本旅客鐵道各公司、國營臺灣鐵路股份有限公司、臺灣其他鐵路與大眾捷運營運業者及各地方政府無關，也未經其授權或背書。戳章為 Listmap 原創圖稿，不是車站官方紀念章。';
 const FORBIDDEN_KEYS = ['listmap-jr-stamps-game-v1', 'listmap-jr-stamps-book-v1', 'listmap-jr-stamps-test-game-v1', 'listmap-jr-stamps-test-book-v1'];
 const V1_KEY = 'listmap-exp-xinglu-v1';
 const OWN_KEYS = ['listmap-exp-xinglu-open-v1', 'listmap-exp-xinglu-open-album-v1'];
@@ -123,10 +125,13 @@ function poolChecks() {
     //   6. 行旅闖關 PM 決定台灣人孔蓋照常進行旅闖關：實物筆數、實物清單與解鎖需求改成依資料計算（dataItems），
     //      不再寫死東京或台北的實物數字；地點數仍照上面的寫法維護。
     //   7. 新的公開故事 100386「東京與富士山五天」（PR #387）在東京 30 公里圈內新增 14 個釘點、80 公里圈內新增 14 個釘點：東京 34→48、59→73。
+    //   8. 新的公開故事 100399「新竹捷運假想圖」（PR #400）在台北 80 公里圈內新增 7 個釘點（新竹車站、清大、陽明交大、竹科、新莊站、高鐵新竹站、竹北台元；距台北中心約 55–62 公里，皆在第二圈）：台北 72→79。30 公里圈仍是 49。100398 山形不在台北或東京圈內。
+    //   9. 故事 100386 更新為最終版東京行程（兩國為基地、箱根日歸）：東京 30 公里圈內釘點 14→15、
+    //      80 公里圈內 14→18（箱根湯寮、舊街道石畳、甘酒茶屋在第二圈，成川美術館在 80 公里外）：東京 48→49、73→77。
     // 資料再變時，請照這個寫法更新數字並寫明原因。
     check('東京地點池', () => {
-        assert.equal(C.poolStats(tokyo, 1).places, 48);
-        assert.equal(C.poolStats(tokyo, 2).places, 73);
+        assert.equal(C.poolStats(tokyo, 1).places, 49);
+        assert.equal(C.poolStats(tokyo, 2).places, 77);
         // 實物筆數、戳章數、人孔蓋數與清單都依資料計算。
         const want1 = dataItems('tokyo', 1), want2 = dataItems('tokyo', 2);
         assert.equal(C.poolStats(tokyo, 1).items, want1.length);
@@ -140,7 +145,7 @@ function poolChecks() {
     });
     check('台北地點池：排除 100289、100291 後的數字，實物筆數依資料計算', () => {
         assert.equal(C.poolStats(taipei, 1).places, 49);
-        assert.equal(C.poolStats(taipei, 2).places, 72);
+        assert.equal(C.poolStats(taipei, 2).places, 79);
         // 實物筆數與清單依資料計算（不寫死台北實物筆數）。
         const want1 = dataItems('taipei', 1), want2 = dataItems('taipei', 2);
         assert.equal(C.poolStats(taipei, 1).items, want1.length);
@@ -157,6 +162,14 @@ function poolChecks() {
         assert.equal(taipei.nodes.filter((n) => n.storyId === '100329' && n.ring === 1).length, 4);
         // 新故事 100366 在台北 30 公里圈內 6 個點。
         assert.equal(taipei.nodes.filter((n) => n.storyId === '100366' && n.ring === 1).length, 6);
+        // 新故事 100399（新竹）在台北 30–80 公里圈內 7 個點（72 → 79 的原因）。
+        assert.equal(taipei.nodes.filter((n) => n.storyId === '100399' && n.ring === 2).length, 7);
+        // 臺灣的車站戳章也進台北地點池：淡水在 30 公里圈內、內灣在 30–80 公里圈內。
+        assert.deepEqual(taipei.nodes.filter((n) => n.kind === 'stamp').map((n) => n.id + ':' + n.ring).sort(), ['stamp-neiwan:2', 'stamp-tamsui:1']);
+        // 新故事 100399 的 7 個新竹釘點都在台北 80 公里第二圈，不在 30 公里圈。
+        assert.equal(taipei.nodes.filter((n) => n.storyId === '100399' && n.ring === 1).length, 0);
+        assert.equal(taipei.nodes.filter((n) => n.storyId === '100399' && n.ring === 2).length, 7);
+        assert.equal(taipei.nodes.filter((n) => n.storyId === '100398').length, 0);
     });
     check('只取 public 故事、同一國家、80 公里內', () => {
         const pub = new Set(DATA.staticData.stories.filter((s) => s.visibility === 'public').map((s) => String(s.story_id)));
@@ -654,7 +667,7 @@ function albumChecks() {
     });
     check('聲明用規格第 7.5 節原句', () => {
         const ui = fs.readFileSync(path.join(dir, 'xinglu-open.js'), 'utf8');
-        ['不是官方遊戲，與日本旅客鐵道各公司無關。', '戳章為 Listmap 原創圖稿。', '人工智慧生成的原創圖樣，不是真實人孔蓋', '鄉鎮中心座標出自維基資料（Wikidata）。']
+        [STAMP_NOTE, '人工智慧生成的原創圖樣，不是真實人孔蓋', '鄉鎮中心座標出自維基資料（Wikidata）。']
             .forEach((t) => assert(ui.includes(t), t));
         assert.equal(DATA.manholes.ai_disclaimer, '人工智慧生成的原創人孔蓋圖樣，非實地拍攝，不是任何真實人孔蓋的描摹，圖中沒有市徽、官方標誌或文字。');
         assert(!/也在背包客車站旅程蓋過/.test(ui));
@@ -859,7 +872,8 @@ async function browserChecks() {
                     clientW: document.documentElement.clientWidth,
                 };
             });
-            ['實物 0／' + tokyoAll + ' 件', '委託 0／3 篇', '還差實物 ' + itemNeed(tokyoRing1) + ' 件', '委託 2 篇'].forEach((t) => assert(bar.text.includes(t), 'status bar shows ' + t + ': ' + bar.text));
+            // 狀態列只算已解鎖的 30 公里圈（川越、鎌倉戳章在 30–80 公里圈，解鎖前不計入）
+            ['實物 0／' + tokyoRing1 + ' 件', '委託 0／3 篇', '還差實物 ' + itemNeed(tokyoRing1) + ' 件', '委託 2 篇'].forEach((t) => assert(bar.text.includes(t), 'status bar shows ' + t + ': ' + bar.text));
             assert.equal(bar.progCount, 2, 'progress and shortfall lines');
             assert.deepEqual(bar.clipped, [], 'status bar segments not clipped');
             assert.deepEqual(bar.overlap, [], 'status bar does not cover map tools');
@@ -953,14 +967,14 @@ async function browserChecks() {
         else assert.equal(await page.locator('#xo-album .xo-pager').count(), 0, 'no pager when Tokyo items fit one page');
         assert.equal(await page.locator('#xo-album [data-empty] img[src*="/images/"], #xo-album .xo-legend img[src*="/images/"]').count(), 0, 'uncollected items show no picture');
         const albumText = await page.locator('#xo-album').innerText();
-        assert(albumText.includes('不是官方遊戲，與日本旅客鐵道各公司無關。') && albumText.includes('戳章為 Listmap 原創圖稿。'));
+        assert(albumText.includes(STAMP_NOTE));
         assert(albumText.includes('人工智慧生成的原創圖樣，不是真實人孔蓋'));
         assert.equal(await page.locator('#xo-album a[href="../../station-stamps.html"][target="_blank"]').count(), 1);
         await noSideScroll(page, 'album');
         await page.click('#xo-album [data-item="stamp-ueno"]');
         assert.equal(await api(page, () => window.__xingluOpen.overlay()), 'xo-item');
         const itemText = await page.locator('#xo-item').innerText();
-        assert(itemText.includes('不是官方遊戲，與日本旅客鐵道各公司無關。') && itemText.includes('戳章為 Listmap 原創圖稿。'), 'item view disclaimer');
+        assert(itemText.includes(STAMP_NOTE), 'item view disclaimer');
         await page.click('#xo-item .xo-close');
         assert.equal(await api(page, () => window.__xingluOpen.overlay()), 'xo-album', 'back to album');
         await page.click('#xo-album .xo-close');
@@ -1029,11 +1043,12 @@ async function browserChecks() {
         assert.equal(await api(page, () => window.__xingluOpen.getState().region), 'taipei');
         const tpeRing1 = dataItems('taipei', 1), tpeAll = dataItems('taipei', 2);
         const tpeStatus = await page.locator('#xo-status').innerText();
-        if (tpeAll.length === 0) {
+        // 開局在第一圈（30 公里），狀態列顯示已解鎖範圍內的實物數（tpeRing1）；收集冊則列出整區實物（tpeAll）。
+        if (tpeRing1.length === 0) {
             assert(tpeStatus.includes('實物 0 筆'));
             assert(!tpeStatus.includes('還差實物'), 'taipei has no item shortfall');
         } else {
-            assert(tpeStatus.includes('實物 0／' + tpeAll.length + ' 件'), 'taipei status items: ' + tpeStatus);
+            assert(tpeStatus.includes('實物 0／' + tpeRing1.length + ' 件'), 'taipei status items: ' + tpeStatus);
             if (itemNeed(tpeRing1.length) > 0) assert(tpeStatus.includes('還差實物 ' + itemNeed(tpeRing1.length) + ' 件'), 'taipei shortfall from data: ' + tpeStatus);
         }
         await page.click('#xo-btn-album');

@@ -1,0 +1,1207 @@
+{
+  "stories": [
+    {
+      "story_id": "100399",
+      "collection_id": "",
+      "title": "新竹捷運假想圖：粉絲畫的路網，與真實輕軌走到哪一步",
+      "type": "blog",
+      "link": "",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "台灣新竹縣市：台灣駅假想捷運路網圖對照大新竹輕軌紅藍線真實規劃。2026年3月紅藍線整合可行性研究決標、地下化優先、目標2027年送中央審查、朝2031年動工，尚未動工通車。地標新竹車站、清大、陽明交大、竹科、新莊站、高鐵新竹站、竹北台元。2026-12-21查證。",
+      "avatar": "",
+      "tags": "整理",
+      "thumbnail": "",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-12-21",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "ioksengtan",
+      "homepage_cover": ""
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "219950",
+      "story_id": "100399",
+      "name": "台鐵新竹車站",
+      "lat": "24.8016",
+      "lng": "120.9715",
+      "content": "1913年巴洛克式站房，國定古蹟。真實規劃紅線串聯舊城區與台鐵轉乘；假想圖也以此為核心節點。座標約略。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "219951",
+      "story_id": "100399",
+      "name": "國立清華大學",
+      "lat": "24.795",
+      "lng": "120.993",
+      "content": "光復路廊道。紅線規劃經清大、陽明交大往竹科，是通勤與學生運量核心。座標約略。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "219952",
+      "story_id": "100399",
+      "name": "國立陽明交通大學",
+      "lat": "24.787",
+      "lng": "121.001",
+      "content": "光復路廊道，與清大相鄰。地下化優先的理由之一就是光復路車流大、路幅有限。座標約略。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "219953",
+      "story_id": "100399",
+      "name": "新竹科學園區",
+      "lat": "24.774",
+      "lng": "121.005",
+      "content": "就業人口最密集處，塞車痛點核心。橘線預留園區方向分階段評估。座標約略。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "219954",
+      "story_id": "100399",
+      "name": "台鐵新莊車站",
+      "lat": "24.783",
+      "lng": "121.017",
+      "content": "紅線與台鐵銜接點之一，綠線南寮方向也由此評估。座標約略。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "219955",
+      "story_id": "100399",
+      "name": "高鐵新竹站",
+      "lat": "24.808",
+      "lng": "121.040",
+      "content": "竹北市。2022年紅線送審被退的關鍵之一就是未與高鐵銜接，整合研究補上紅藍線直通與高鐵轉乘。座標約略。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "219956",
+      "story_id": "100399",
+      "name": "竹北台元一帶",
+      "lat": "24.834",
+      "lng": "121.012",
+      "content": "竹北生活圈，藍線規劃經光明六路、台知園區、竹北市區跨頭前溪接回光復路。座標約略。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": [
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "1",
+      "lat": "24.811600",
+      "lng": "121.044600"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "2",
+      "lat": "24.806400",
+      "lng": "121.041900"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "3",
+      "lat": "24.801200",
+      "lng": "121.039200"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "4",
+      "lat": "24.796700",
+      "lng": "121.035700"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "5",
+      "lat": "24.792200",
+      "lng": "121.032200"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "6",
+      "lat": "24.788900",
+      "lng": "121.027300"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "7",
+      "lat": "24.785600",
+      "lng": "121.022400"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "8",
+      "lat": "24.783600",
+      "lng": "121.020200"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "9",
+      "lat": "24.781600",
+      "lng": "121.018000"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "10",
+      "lat": "24.779900",
+      "lng": "121.015100"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "11",
+      "lat": "24.778200",
+      "lng": "121.012200"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "12",
+      "lat": "24.780700",
+      "lng": "121.009000"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "13",
+      "lat": "24.783200",
+      "lng": "121.005800"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "14",
+      "lat": "24.785800",
+      "lng": "121.002700"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "15",
+      "lat": "24.788400",
+      "lng": "120.999600"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "16",
+      "lat": "24.791200",
+      "lng": "120.996100"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "17",
+      "lat": "24.794000",
+      "lng": "120.992600"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "18",
+      "lat": "24.796300",
+      "lng": "120.987600"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "19",
+      "lat": "24.798600",
+      "lng": "120.982600"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "20",
+      "lat": "24.800100",
+      "lng": "120.977100"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "21",
+      "lat": "24.801600",
+      "lng": "120.971600"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "22",
+      "lat": "24.801050",
+      "lng": "120.971100"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "23",
+      "lat": "24.800500",
+      "lng": "120.970600"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "24",
+      "lat": "24.799750",
+      "lng": "120.970000"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "25",
+      "lat": "24.799000",
+      "lng": "120.969400"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "26",
+      "lat": "24.797900",
+      "lng": "120.968300"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "27",
+      "lat": "24.796800",
+      "lng": "120.967200"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "28",
+      "lat": "24.795000",
+      "lng": "120.965200"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "29",
+      "lat": "24.793200",
+      "lng": "120.963200"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "30",
+      "lat": "24.791800",
+      "lng": "120.959700"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "31",
+      "lat": "24.790400",
+      "lng": "120.956200"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "32",
+      "lat": "24.793300",
+      "lng": "120.954000"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "33",
+      "lat": "24.796200",
+      "lng": "120.951800"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "34",
+      "lat": "24.800700",
+      "lng": "120.954500"
+    },
+    {
+      "route_id": "1003991",
+      "story_id": "100399",
+      "name": "假想紅線",
+      "type": "line",
+      "color": "#e31c23",
+      "sequence": "35",
+      "lat": "24.805200",
+      "lng": "120.957200"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "1",
+      "lat": "24.847800",
+      "lng": "120.923200"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "2",
+      "lat": "24.846700",
+      "lng": "120.927800"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "3",
+      "lat": "24.845600",
+      "lng": "120.932400"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "4",
+      "lat": "24.842400",
+      "lng": "120.936500"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "5",
+      "lat": "24.839200",
+      "lng": "120.940600"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "6",
+      "lat": "24.834300",
+      "lng": "120.943700"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "7",
+      "lat": "24.829400",
+      "lng": "120.946800"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "8",
+      "lat": "24.824800",
+      "lng": "120.948200"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "9",
+      "lat": "24.820200",
+      "lng": "120.949600"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "10",
+      "lat": "24.816300",
+      "lng": "120.951200"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "11",
+      "lat": "24.812400",
+      "lng": "120.952800"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "12",
+      "lat": "24.808800",
+      "lng": "120.955000"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "13",
+      "lat": "24.805200",
+      "lng": "120.957200"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "14",
+      "lat": "24.806700",
+      "lng": "120.962000"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "15",
+      "lat": "24.808200",
+      "lng": "120.966800"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "16",
+      "lat": "24.808800",
+      "lng": "120.972800"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "17",
+      "lat": "24.809400",
+      "lng": "120.978800"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "18",
+      "lat": "24.807800",
+      "lng": "120.983600"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "19",
+      "lat": "24.806200",
+      "lng": "120.988400"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "20",
+      "lat": "24.809200",
+      "lng": "120.992600"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "21",
+      "lat": "24.812200",
+      "lng": "120.996800"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "22",
+      "lat": "24.807800",
+      "lng": "121.000500"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "23",
+      "lat": "24.803400",
+      "lng": "121.004200"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "24",
+      "lat": "24.799600",
+      "lng": "121.007900"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "25",
+      "lat": "24.795800",
+      "lng": "121.011600"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "26",
+      "lat": "24.793000",
+      "lng": "121.014500"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "27",
+      "lat": "24.790200",
+      "lng": "121.017400"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "28",
+      "lat": "24.787900",
+      "lng": "121.019900"
+    },
+    {
+      "route_id": "1003992",
+      "story_id": "100399",
+      "name": "假想綠線",
+      "type": "line",
+      "color": "#00a651",
+      "sequence": "29",
+      "lat": "24.785600",
+      "lng": "121.022400"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "1",
+      "lat": "24.811600",
+      "lng": "121.044600"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "2",
+      "lat": "24.810432",
+      "lng": "121.043527"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "3",
+      "lat": "24.810156",
+      "lng": "121.043135"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "4",
+      "lat": "24.809986",
+      "lng": "121.042553"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "5",
+      "lat": "24.810021",
+      "lng": "121.041865"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "6",
+      "lat": "24.810444",
+      "lng": "121.040074"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "7",
+      "lat": "24.810876",
+      "lng": "121.038833"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "8",
+      "lat": "24.811615",
+      "lng": "121.037083"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "9",
+      "lat": "24.812590",
+      "lng": "121.035327"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "10",
+      "lat": "24.813501",
+      "lng": "121.034037"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "11",
+      "lat": "24.814574",
+      "lng": "121.032848"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "12",
+      "lat": "24.815765",
+      "lng": "121.031824"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "13",
+      "lat": "24.818039",
+      "lng": "121.030401"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "14",
+      "lat": "24.818902",
+      "lng": "121.029571"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "15",
+      "lat": "24.819401",
+      "lng": "121.028921"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "16",
+      "lat": "24.819768",
+      "lng": "121.028268"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "17",
+      "lat": "24.822428",
+      "lng": "121.020135"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "18",
+      "lat": "24.823493",
+      "lng": "121.017139"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "19",
+      "lat": "24.824439",
+      "lng": "121.014909"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "20",
+      "lat": "24.827228",
+      "lng": "121.009343"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "21",
+      "lat": "24.827672",
+      "lng": "121.008369"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "22",
+      "lat": "24.831568",
+      "lng": "121.002618"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "23",
+      "lat": "24.827157",
+      "lng": "120.998044"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "24",
+      "lat": "24.826660",
+      "lng": "120.997633"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "25",
+      "lat": "24.818945",
+      "lng": "120.995320"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "26",
+      "lat": "24.817508",
+      "lng": "120.994458"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "27",
+      "lat": "24.812200",
+      "lng": "120.996800"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "28",
+      "lat": "24.806900",
+      "lng": "120.984200"
+    },
+    {
+      "route_id": "1003993",
+      "story_id": "100399",
+      "name": "假想藍線",
+      "type": "line",
+      "color": "#0072ce",
+      "sequence": "29",
+      "lat": "24.801600",
+      "lng": "120.971600"
+    },
+    {
+      "route_id": "1003994",
+      "story_id": "100399",
+      "name": "假想橘線",
+      "type": "line",
+      "color": "#f58220",
+      "sequence": "1",
+      "lat": "24.778200",
+      "lng": "121.012200"
+    },
+    {
+      "route_id": "1003994",
+      "story_id": "100399",
+      "name": "假想橘線",
+      "type": "line",
+      "color": "#f58220",
+      "sequence": "2",
+      "lat": "24.775900",
+      "lng": "121.015900"
+    },
+    {
+      "route_id": "1003994",
+      "story_id": "100399",
+      "name": "假想橘線",
+      "type": "line",
+      "color": "#f58220",
+      "sequence": "3",
+      "lat": "24.773600",
+      "lng": "121.019600"
+    },
+    {
+      "route_id": "1003994",
+      "story_id": "100399",
+      "name": "假想橘線",
+      "type": "line",
+      "color": "#f58220",
+      "sequence": "4",
+      "lat": "24.770400",
+      "lng": "121.020400"
+    },
+    {
+      "route_id": "1003994",
+      "story_id": "100399",
+      "name": "假想橘線",
+      "type": "line",
+      "color": "#f58220",
+      "sequence": "5",
+      "lat": "24.767200",
+      "lng": "121.021200"
+    },
+    {
+      "route_id": "1003994",
+      "story_id": "100399",
+      "name": "假想橘線",
+      "type": "line",
+      "color": "#f58220",
+      "sequence": "6",
+      "lat": "24.765400",
+      "lng": "121.017200"
+    },
+    {
+      "route_id": "1003994",
+      "story_id": "100399",
+      "name": "假想橘線",
+      "type": "line",
+      "color": "#f58220",
+      "sequence": "7",
+      "lat": "24.763600",
+      "lng": "121.013200"
+    },
+    {
+      "route_id": "1003994",
+      "story_id": "100399",
+      "name": "假想橘線",
+      "type": "line",
+      "color": "#f58220",
+      "sequence": "8",
+      "lat": "24.764600",
+      "lng": "121.009200"
+    },
+    {
+      "route_id": "1003994",
+      "story_id": "100399",
+      "name": "假想橘線",
+      "type": "line",
+      "color": "#f58220",
+      "sequence": "9",
+      "lat": "24.765600",
+      "lng": "121.005200"
+    },
+    {
+      "route_id": "1003994",
+      "story_id": "100399",
+      "name": "假想橘線",
+      "type": "line",
+      "color": "#f58220",
+      "sequence": "10",
+      "lat": "24.767900",
+      "lng": "121.001900"
+    },
+    {
+      "route_id": "1003994",
+      "story_id": "100399",
+      "name": "假想橘線",
+      "type": "line",
+      "color": "#f58220",
+      "sequence": "11",
+      "lat": "24.770200",
+      "lng": "120.998600"
+    },
+    {
+      "route_id": "1003994",
+      "story_id": "100399",
+      "name": "假想橘線",
+      "type": "line",
+      "color": "#f58220",
+      "sequence": "12",
+      "lat": "24.773200",
+      "lng": "120.997400"
+    },
+    {
+      "route_id": "1003994",
+      "story_id": "100399",
+      "name": "假想橘線",
+      "type": "line",
+      "color": "#f58220",
+      "sequence": "13",
+      "lat": "24.776200",
+      "lng": "120.996200"
+    },
+    {
+      "route_id": "1003994",
+      "story_id": "100399",
+      "name": "假想橘線",
+      "type": "line",
+      "color": "#f58220",
+      "sequence": "14",
+      "lat": "24.782300",
+      "lng": "120.997900"
+    },
+    {
+      "route_id": "1003994",
+      "story_id": "100399",
+      "name": "假想橘線",
+      "type": "line",
+      "color": "#f58220",
+      "sequence": "15",
+      "lat": "24.788400",
+      "lng": "120.999600"
+    }
+  ]
+}

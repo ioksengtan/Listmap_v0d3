@@ -14,12 +14,9 @@
     const prev = byId('prev');
     const next = byId('next');
     const dialog = byId('dialog');
-    const disclaimer = byId('disclaimer').textContent;
-    const artworkCredit = book.querySelector('.stamps-disclaimer').textContent;
-    const stampNotice = disclaimer + ' ' + artworkCredit;
-    for (const note of document.querySelectorAll('.stamps-disclaimer')) {
-      note.textContent = stampNotice;
-    }
+    // The full notice (JP + TW operators, original artwork) is written once in
+    // the HTML; popups reuse it verbatim instead of concatenating fragments.
+    const stampNotice = byId('disclaimer').textContent.trim();
     const gameLink = book.querySelector('.sb-storylink');
     const coords = stations.map((station) => station.coord);
     let current = 0;

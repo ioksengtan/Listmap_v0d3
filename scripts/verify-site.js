@@ -789,13 +789,13 @@ async function smoke(port) {
       const byId = (suffix) => document.getElementById('stamps-' + suffix);
       const first = await wait(() => pins().length === ${stations.length} && loaded(byId('image')));
       if (!first) return { first, pins: pins().length };
-      const disclaimer = '不是官方遊戲，與日本旅客鐵道各公司無關。';
-      const artworkCredit = '戳章為 Listmap 原創圖稿。';
+      const notice = '不是官方遊戲，與日本旅客鐵道各公司、國營臺灣鐵路股份有限公司、臺灣其他鐵路與大眾捷運營運業者及各地方政府無關，也未經其授權或背書。戳章為 Listmap 原創圖稿，不是車站官方紀念章。';
+      // Exactly one copy of the approved notice per surface (no concatenated duplicates).
       const showsNotices = (section) => {
         const note = section?.querySelector('.stamps-disclaimer');
-        return note && note.getClientRects().length > 0 &&
-          note.innerText.includes(disclaimer) && note.innerText.includes(artworkCredit);
+        return note && note.getClientRects().length > 0 && note.innerText.trim() === notice;
       };
+      if (byId('disclaimer')?.innerText.trim() !== notice) return { first, notices: 'page header' };
       const dialog = byId('dialog');
       for (const pin of pins()) {
         const station = pin.getAttribute('aria-label');

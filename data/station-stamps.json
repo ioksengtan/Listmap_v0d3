@@ -323,6 +323,788 @@
         "large": "images/station-stamps/hiroshima/hiroshima.webp",
         "thumb": "images/station-stamps/hiroshima/hiroshima-thumb.webp"
       }
+    },
+    {
+      "slug": "kyoto",
+      "name_zh": "京都",
+      "game_names": [
+        "京都"
+      ],
+      "region": "京都・京都市下京区",
+      "coord": {
+        "lat": 34.985556,
+        "lng": 135.758611
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q801046",
+      "blurb": "從京都站往西南步行約 15 分鐘到東寺一帶；戳章畫的是一座五重塔、庭園池和楓葉，塔和庭園都是示意畫，不是某一座寺院的實景。",
+      "alt": "臙脂色京都站戳章，圖案是五重塔、庭園池、石燈籠和楓葉。",
+      "image": {
+        "large": "images/station-stamps/kyoto/kyoto.webp",
+        "thumb": "images/station-stamps/kyoto/kyoto-thumb.webp"
+      }
+    },
+    {
+      "slug": "sagaarashiyama",
+      "name_zh": "嵯峨嵐山",
+      "game_names": [
+        "嵯峨嵐山"
+      ],
+      "region": "京都・京都市右京区",
+      "coord": {
+        "lat": 35.018742,
+        "lng": 135.681308
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q1044127",
+      "blurb": "從嵯峨嵐山站步行約 10 分鐘到河邊的渡月橋；戳章把長木橋、竹林和對岸的山印在一起，畫面是示意。",
+      "alt": "竹綠色嵯峨嵐山站戳章，圖案是長木橋、竹林和山。",
+      "image": {
+        "large": "images/station-stamps/sagaarashiyama/sagaarashiyama.webp",
+        "thumb": "images/station-stamps/sagaarashiyama/sagaarashiyama-thumb.webp"
+      }
+    },
+    {
+      "slug": "osaka",
+      "name_zh": "大阪",
+      "game_names": [
+        "大阪"
+      ],
+      "region": "大阪・大阪市北区",
+      "coord": {
+        "lat": 34.7025,
+        "lng": 135.496111
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q801694",
+      "blurb": "從大阪站往西北步行約 10 分鐘可見頂部相連的雙塔高樓；戳章把雙塔高樓、摩天輪和河上的拱橋收進同一個圓框，是把幾處景色集中的示意，沒有畫出樓名。",
+      "alt": "藍色大阪站戳章，圖案是頂部相連的雙塔高樓、摩天輪、拱橋和柳枝。",
+      "image": {
+        "large": "images/station-stamps/osaka/osaka.webp",
+        "thumb": "images/station-stamps/osaka/osaka-thumb.webp"
+      }
+    },
+    {
+      "slug": "shinjuku",
+      "name_zh": "新宿",
+      "game_names": [
+        "新宿"
+      ],
+      "region": "東京・新宿区",
+      "coord": {
+        "lat": 35.690833,
+        "lng": 139.700278
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q801447",
+      "blurb": "新宿西口一帶高樓林立，往東南步行約 15 分鐘是一座庭園；戳章把高樓群、庭園裡的池、石橋和亭子印在一起，畫面是示意，沒有畫出樓名。",
+      "alt": "鈍灰紫色新宿站戳章，圖案是高樓群、庭園池、石橋、亭子和櫻花。",
+      "image": {
+        "large": "images/station-stamps/shinjuku/shinjuku.webp",
+        "thumb": "images/station-stamps/shinjuku/shinjuku-thumb.webp"
+      }
+    },
+    {
+      "slug": "nagoya",
+      "name_zh": "名古屋",
+      "game_names": [
+        "名古屋"
+      ],
+      "region": "愛知・名古屋市中村区",
+      "coord": {
+        "lat": 35.170772,
+        "lng": 136.881603
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q49381",
+      "blurb": "從名古屋站去名古屋城，直線距離約 2.3 公里，步行約 30 分鐘或搭地鐵再走一段；戳章畫的是石垣上的天守，屋脊兩端有一對魚形裝飾，旁邊是松樹，天守是示意畫。",
+      "alt": "金茶色名古屋站戳章，圖案是天守、魚形屋脊裝飾、石垣、護城河和松樹。",
+      "image": {
+        "large": "images/station-stamps/nagoya/nagoya.webp",
+        "thumb": "images/station-stamps/nagoya/nagoya-thumb.webp"
+      }
+    },
+    {
+      "slug": "kanazawa",
+      "name_zh": "金沢",
+      "game_names": [
+        "金沢"
+      ],
+      "region": "石川・金沢市",
+      "coord": {
+        "lat": 36.578269,
+        "lng": 136.647761
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q1136378",
+      "blurb": "從金沢站去兼六園，直線距離約 2.2 公里，搭公車約 20 分鐘；戳章畫的是冬天庭園裡的兩腳石燈籠、用繩索撐住枝葉的松樹和一座小石橋，畫面是示意，不是園內某一處的實景。",
+      "alt": "深松綠色金沢站戳章，圖案是兩腳石燈籠、雪吊松、石橋、池和雪花。",
+      "image": {
+        "large": "images/station-stamps/kanazawa/kanazawa.webp",
+        "thumb": "images/station-stamps/kanazawa/kanazawa-thumb.webp"
+      }
+    },
+    {
+      "slug": "atami",
+      "name_zh": "熱海",
+      "game_names": [
+        "熱海"
+      ],
+      "region": "静岡・熱海市",
+      "coord": {
+        "lat": 35.103333,
+        "lng": 139.077778
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q800412",
+      "blurb": "從熱海站步行約 20 分鐘（途中有上坡）到來宮神社，也可搭一站電車到來宮站再走約 5 分鐘；戳章畫的是一棵巨大的古樟樹、旁邊的小社殿和海灣，社殿是示意畫。",
+      "alt": "珊瑚紅色熱海站戳章，圖案是巨大樟樹、小社殿、海灣和溫泉煙。",
+      "image": {
+        "large": "images/station-stamps/atami/atami.webp",
+        "thumb": "images/station-stamps/atami/atami-thumb.webp"
+      }
+    },
+    {
+      "slug": "hakodate",
+      "name_zh": "函館",
+      "game_names": [
+        "函館"
+      ],
+      "region": "北海道・函館市",
+      "coord": {
+        "lat": 41.773736,
+        "lng": 140.726398
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q1151274",
+      "blurb": "從函館站步行約 15 分鐘到港邊的紅磚倉庫；戳章把倉庫、後方的山和掛著燈的漁船印在一起，畫面是示意。",
+      "alt": "紅磚色函館站戳章，圖案是紅磚倉庫、山、漁船和海鷗。",
+      "image": {
+        "large": "images/station-stamps/hakodate/hakodate.webp",
+        "thumb": "images/station-stamps/hakodate/hakodate-thumb.webp"
+      }
+    },
+    {
+      "slug": "furano",
+      "name_zh": "富良野",
+      "game_names": [
+        "富良野"
+      ],
+      "region": "北海道・富良野市",
+      "coord": {
+        "lat": 43.346872,
+        "lng": 142.391278
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q898913",
+      "blurb": "富良野盆地有名的薰衣草花田多在車站北邊 8 公里以上的中富良野一帶，要再搭電車或公車；戳章畫的是成排的花田、小農舍和遠方雪山，是示意畫，不是某一座農場的實景。",
+      "alt": "薰衣草紫富良野站戳章，圖案是成排花田、農舍、雪山和花穗。",
+      "image": {
+        "large": "images/station-stamps/furano/furano.webp",
+        "thumb": "images/station-stamps/furano/furano-thumb.webp"
+      }
+    },
+    {
+      "slug": "matsushimakaigan",
+      "name_zh": "松島海岸",
+      "game_names": [
+        "松島海岸"
+      ],
+      "region": "宮城・宮城郡松島町",
+      "coord": {
+        "lat": 38.368142,
+        "lng": 141.058789
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q6788203",
+      "blurb": "走出松島海岸站就能望見灣裡長著松樹的小島；戳章畫的是松樹小島和一座長拱木橋，畫面是示意。",
+      "alt": "海青色松島海岸站戳章，圖案是松樹小島和長拱木橋。",
+      "image": {
+        "large": "images/station-stamps/matsushimakaigan/matsushimakaigan.webp",
+        "thumb": "images/station-stamps/matsushimakaigan/matsushimakaigan-thumb.webp"
+      }
+    },
+    {
+      "slug": "matsuyama",
+      "name_zh": "松山",
+      "game_names": [
+        "松山"
+      ],
+      "region": "愛媛・松山市",
+      "coord": {
+        "lat": 33.839667,
+        "lng": 132.750778
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q1058202",
+      "blurb": "從松山站往道後溫泉方向，直線距離約 3.5 公里，要在站前轉搭路面電車；戳章畫的是一座三層木造公共浴場和山茶花，浴場是示意畫，不是某一棟建築的實景。",
+      "alt": "蜜柑橘色松山站戳章，圖案是三層木造浴場和山茶花。",
+      "image": {
+        "large": "images/station-stamps/matsuyama/matsuyama.webp",
+        "thumb": "images/station-stamps/matsuyama/matsuyama-thumb.webp"
+      }
+    },
+    {
+      "slug": "oboke",
+      "name_zh": "大歩危",
+      "game_names": [
+        "大歩危"
+      ],
+      "region": "徳島・三好市",
+      "coord": {
+        "lat": 33.8765,
+        "lng": 133.767264
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q900681",
+      "blurb": "大歩危峽就在車站附近；戳章畫的是峽谷和一座藤蔓吊橋——那座橋實際在祖谷，要再坐車前往，不是站前景觀。",
+      "alt": "翡翠綠色大歩危站戳章，圖案是峽谷、藤蔓吊橋和山。",
+      "image": {
+        "large": "images/station-stamps/oboke/oboke.webp",
+        "thumb": "images/station-stamps/oboke/oboke-thumb.webp"
+      }
+    },
+    {
+      "slug": "hakata",
+      "name_zh": "博多",
+      "game_names": [
+        "博多"
+      ],
+      "region": "福岡・福岡市博多区",
+      "coord": {
+        "lat": 33.589803,
+        "lng": 130.420681
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q800875",
+      "blurb": "從博多站步行約 20 分鐘到中洲一帶的河邊屋台；戳章畫的是一排木造小攤、無字紙燈籠、柳枝和河面倒影，布簾和燈籠都沒有字。",
+      "alt": "夜藍色博多站戳章，圖案是河邊屋台、無字紙燈籠和柳枝。",
+      "image": {
+        "large": "images/station-stamps/hakata/hakata.webp",
+        "thumb": "images/station-stamps/hakata/hakata-thumb.webp"
+      }
+    },
+    {
+      "slug": "yufuin",
+      "name_zh": "由布院",
+      "game_names": [
+        "由布院"
+      ],
+      "region": "大分・由布市",
+      "coord": {
+        "lat": 33.2624,
+        "lng": 131.355
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q8060317",
+      "blurb": "從由布院站步行約 20 分鐘到金鱗湖；戳章畫的是雙峰火山、湖上的晨霧和茅草屋頂的農家，畫面是示意。",
+      "alt": "霧藍色由布院站戳章，圖案是雙峰火山、湖面晨霧和茅草屋。",
+      "image": {
+        "large": "images/station-stamps/yufuin/yufuin.webp",
+        "thumb": "images/station-stamps/yufuin/yufuin-thumb.webp"
+      }
+    },
+    {
+      "slug": "otaru",
+      "name_zh": "小樽",
+      "game_names": [
+        "小樽"
+      ],
+      "region": "北海道・小樽市",
+      "coord": {
+        "lat": 43.197778,
+        "lng": 140.993889
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q1152093",
+      "blurb": "從小樽站往海邊步行約 10 分鐘到運河；戳章畫的是運河、岸邊一排石造倉庫和老式街燈，倉庫是示意畫，沒有畫出店名。",
+      "alt": "運河藍小樽站戳章，圖案是運河、石造倉庫、老式街燈和積雪樹枝。",
+      "image": {
+        "large": "images/station-stamps/otaru/otaru.webp",
+        "thumb": "images/station-stamps/otaru/otaru-thumb.webp"
+      }
+    },
+    {
+      "slug": "yamadera",
+      "name_zh": "山寺",
+      "game_names": [
+        "山寺"
+      ],
+      "region": "山形・山形市",
+      "coord": {
+        "lat": 38.309889,
+        "lng": 140.435139
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q8047609",
+      "blurb": "從山寺站過河就是山腳的寺院入口，要爬很長的石階才到山上的佛堂；戳章畫的是岩壁上的小佛堂、杉樹和石階，佛堂是示意畫。",
+      "alt": "杉綠色山寺站戳章，圖案是岩壁上的小佛堂、杉樹、山巒和石階。",
+      "image": {
+        "large": "images/station-stamps/yamadera/yamadera.webp",
+        "thumb": "images/station-stamps/yamadera/yamadera-thumb.webp"
+      }
+    },
+    {
+      "slug": "kamakura",
+      "name_zh": "鎌倉",
+      "game_names": [
+        "鎌倉"
+      ],
+      "region": "神奈川・鎌倉市",
+      "coord": {
+        "lat": 35.319072,
+        "lng": 139.550436
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q932895",
+      "blurb": "從鎌倉站步行約 15 分鐘，沿參道走到山坡上的神社；戳章畫的是鳥居、兩旁有櫻花的石板參道、石階上的社殿和繡球花，畫面是示意。",
+      "alt": "朱紅色鎌倉站戳章，圖案是鳥居、石板參道、櫻花、社殿和繡球花。",
+      "image": {
+        "large": "images/station-stamps/kamakura/kamakura.webp",
+        "thumb": "images/station-stamps/kamakura/kamakura-thumb.webp"
+      }
+    },
+    {
+      "slug": "nikko",
+      "name_zh": "日光",
+      "game_names": [
+        "日光"
+      ],
+      "region": "栃木・日光市",
+      "coord": {
+        "lat": 36.747222,
+        "lng": 139.622222
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q1048777",
+      "blurb": "從日光站往山的方向約 1.8 公里、步行約 25 分鐘或搭公車，可到河上的紅色拱橋一帶；戳章畫的是石墩上的拱橋、白浪山溪和高大杉樹，橋是示意畫。",
+      "alt": "江戶紫日光站戳章，圖案是拱橋、山溪、杉樹和山巒。",
+      "image": {
+        "large": "images/station-stamps/nikko/nikko.webp",
+        "thumb": "images/station-stamps/nikko/nikko-thumb.webp"
+      }
+    },
+    {
+      "slug": "matsumoto",
+      "name_zh": "松本",
+      "game_names": [
+        "松本"
+      ],
+      "region": "長野・松本市",
+      "coord": {
+        "lat": 36.2305,
+        "lng": 137.9639
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q843167",
+      "blurb": "從松本站步行約 15 分鐘到松本城；戳章畫的是石垣上的天守、護城河、小橋和遠方雪山，天守是示意畫。",
+      "alt": "烏紫色松本站戳章，圖案是天守、護城河、小橋、松樹和雪山。",
+      "image": {
+        "large": "images/station-stamps/matsumoto/matsumoto.webp",
+        "thumb": "images/station-stamps/matsumoto/matsumoto-thumb.webp"
+      }
+    },
+    {
+      "slug": "takayama",
+      "name_zh": "高山",
+      "game_names": [
+        "高山"
+      ],
+      "region": "岐阜・高山市",
+      "coord": {
+        "lat": 36.1412,
+        "lng": 137.251
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q874020",
+      "blurb": "從高山站往東步行約 10 分鐘到老街；戳章畫的是兩側木格子町家、深出簷、街邊水溝和屋簷下的杉葉球，畫面是示意，沒有畫出店名。",
+      "alt": "栗褐色高山站戳章，圖案是木格子町家老街、水溝、杉葉球和櫻花。",
+      "image": {
+        "large": "images/station-stamps/takayama/takayama.webp",
+        "thumb": "images/station-stamps/takayama/takayama-thumb.webp"
+      }
+    },
+    {
+      "slug": "nara",
+      "name_zh": "奈良",
+      "game_names": [
+        "奈良"
+      ],
+      "region": "奈良・奈良市",
+      "coord": {
+        "lat": 34.680661,
+        "lng": 135.819022
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q1150978",
+      "blurb": "從奈良站往東約 1.5 到 2.3 公里進入奈良公園一帶，步行約 20 到 30 分鐘或搭公車；戳章畫的是公園裡的鹿、石燈籠、松樹和草山，畫面是示意。",
+      "alt": "鹿茶色奈良站戳章，圖案是兩隻鹿、石燈籠、松樹和草山。",
+      "image": {
+        "large": "images/station-stamps/nara/nara.webp",
+        "thumb": "images/station-stamps/nara/nara-thumb.webp"
+      }
+    },
+    {
+      "slug": "himeji",
+      "name_zh": "姫路",
+      "game_names": [
+        "姫路"
+      ],
+      "region": "兵庫・姫路市",
+      "coord": {
+        "lat": 34.827639,
+        "lng": 134.69085
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q119301",
+      "blurb": "從姫路站沿大街往北步行約 20 分鐘到姫路城；戳章畫的是石垣上層層屋頂的白色城郭和櫻花，城是示意畫。",
+      "alt": "櫻粉色姫路站戳章，圖案是白色城郭、石垣和櫻花。",
+      "image": {
+        "large": "images/station-stamps/himeji/himeji.webp",
+        "thumb": "images/station-stamps/himeji/himeji-thumb.webp"
+      }
+    },
+    {
+      "slug": "kurashiki",
+      "name_zh": "倉敷",
+      "game_names": [
+        "倉敷"
+      ],
+      "region": "岡山・倉敷市",
+      "coord": {
+        "lat": 34.6018,
+        "lng": 133.7657
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q844677",
+      "blurb": "從倉敷站往東南步行約 10 分鐘到運河邊的老街區；戳章畫的是垂柳、白牆倉庫和小石拱橋，畫面是示意，沒有畫出店名。",
+      "alt": "倉灰褐色倉敷站戳章，圖案是運河、垂柳、白牆倉庫和石拱橋。",
+      "image": {
+        "large": "images/station-stamps/kurashiki/kurashiki.webp",
+        "thumb": "images/station-stamps/kurashiki/kurashiki-thumb.webp"
+      }
+    },
+    {
+      "slug": "naruto",
+      "name_zh": "鳴門",
+      "game_names": [
+        "鳴門"
+      ],
+      "region": "徳島・鳴門市",
+      "coord": {
+        "lat": 34.1788,
+        "lng": 134.6088
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q6966484",
+      "blurb": "海峽的漩渦和大吊橋離鳴門站約 7.6 公里，要再搭公車前往，不是站前景觀；戳章畫的是海面大漩渦、浪花和橫跨海峽的吊橋，畫面是示意。",
+      "alt": "渦潮青鳴門站戳章，圖案是海面大漩渦、浪花、吊橋和松樹小島。",
+      "image": {
+        "large": "images/station-stamps/naruto/naruto.webp",
+        "thumb": "images/station-stamps/naruto/naruto-thumb.webp"
+      }
+    },
+    {
+      "slug": "neiwan",
+      "name_zh": "內灣",
+      "game_names": [],
+      "region": "新竹・橫山鄉",
+      "coord": {
+        "lat": 24.7052,
+        "lng": 121.183
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q10891352",
+      "blurb": "從內灣站步行約 5 分鐘到溪上的人行吊橋，旁邊就是老街；戳章畫的是吊橋、溪谷、山和對岸的老屋，畫面是示意，沒有畫出店名。",
+      "alt": "山青色內灣站戳章，圖案是人行吊橋、溪谷、森林山巒和瓦頂老屋。",
+      "image": {
+        "large": "images/station-stamps/neiwan/neiwan.webp",
+        "thumb": "images/station-stamps/neiwan/neiwan-thumb.webp"
+      }
+    },
+    {
+      "slug": "jiji",
+      "name_zh": "集集",
+      "game_names": [],
+      "region": "南投・集集鎮",
+      "coord": {
+        "lat": 23.8272,
+        "lng": 120.783
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q11659344",
+      "blurb": "集集站往西約 2 公里起，縣道 152 號有一段長約 4.5 公里的老樟樹夾道，鐵道就在路旁，要騎車或開車前往；騎車請注意來車。戳章畫的是樟樹綠色隧道、路旁的鐵軌和香蕉葉，畫面是示意。",
+      "alt": "樟綠色集集站戳章，圖案是樟樹綠色隧道、筆直道路、路旁鐵軌和香蕉葉。",
+      "image": {
+        "large": "images/station-stamps/jiji/jiji.webp",
+        "thumb": "images/station-stamps/jiji/jiji-thumb.webp"
+      }
+    },
+    {
+      "slug": "fangliao",
+      "name_zh": "枋寮",
+      "game_names": [],
+      "region": "屏東・枋寮鄉",
+      "coord": {
+        "lat": 22.368333,
+        "lng": 120.595
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q5433848",
+      "blurb": "枋寮站靠海，往南步行約 10 到 15 分鐘可到漁港，傍晚看得到海上夕陽；戳章畫的是漁港裡的漁船、椰子樹、浪和夕陽，漁船上沒有字，畫面是示意。",
+      "alt": "夕陽橙枋寮站戳章，圖案是漁港漁船、椰子樹、海浪和夕陽。",
+      "image": {
+        "large": "images/station-stamps/fangliao/fangliao.webp",
+        "thumb": "images/station-stamps/fangliao/fangliao-thumb.webp"
+      }
+    },
+    {
+      "slug": "chishang",
+      "name_zh": "池上",
+      "game_names": [],
+      "region": "臺東・池上鄉",
+      "coord": {
+        "lat": 23.1267,
+        "lng": 121.22
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q11135655",
+      "blurb": "池上站四周是大片稻田，往南騎腳踏車約 3 到 4 公里，就能進到田間小路最集中的稻作區；戳章畫的是整齊的稻田、筆直小路、路旁一棵大樹和後方山脈，樹是示意畫，不是特定的名樹。",
+      "alt": "稻金色池上站戳章，圖案是稻田、筆直田間小路、一棵大樹、山脈和稻穗。",
+      "image": {
+        "large": "images/station-stamps/chishang/chishang.webp",
+        "thumb": "images/station-stamps/chishang/chishang-thumb.webp"
+      }
+    },
+    {
+      "slug": "kushiro",
+      "name_zh": "釧路",
+      "game_names": [
+        "釧路"
+      ],
+      "region": "北海道・釧路市",
+      "coord": {
+        "lat": 42.990559,
+        "lng": 144.382111
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q1073704",
+      "blurb": "釧路濕原在釧路站北邊，直線距離約 9 公里，要再搭電車或公車前往；戳章畫的是蜿蜒穿過濕地的河川、兩岸蘆葦、兩隻丹頂鶴和遠方低丘，畫面是示意。",
+      "alt": "濕原褐色釧路站戳章，圖案是蜿蜒河川、蘆葦、兩隻丹頂鶴、低丘和雲。",
+      "image": {
+        "large": "images/station-stamps/kushiro/kushiro.webp",
+        "thumb": "images/station-stamps/kushiro/kushiro-thumb.webp"
+      }
+    },
+    {
+      "slug": "hirosaki",
+      "name_zh": "弘前",
+      "game_names": [
+        "弘前"
+      ],
+      "region": "青森・弘前市",
+      "coord": {
+        "lat": 40.59895,
+        "lng": 140.485033
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q5770722",
+      "blurb": "從弘前站往西北西約 2 公里可到弘前城一帶，步行約 25 到 30 分鐘；戳章畫的是石垣上的天守、滿開的櫻花和後方的山，天守是示意畫。",
+      "alt": "櫻花粉弘前站戳章，圖案是天守、石垣、櫻花、山和護城河。",
+      "image": {
+        "large": "images/station-stamps/hirosaki/hirosaki.webp",
+        "thumb": "images/station-stamps/hirosaki/hirosaki-thumb.webp"
+      }
+    },
+    {
+      "slug": "kawagoe",
+      "name_zh": "川越",
+      "game_names": [
+        "川越"
+      ],
+      "region": "埼玉・川越市",
+      "coord": {
+        "lat": 35.906944,
+        "lng": 139.482778
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q800995",
+      "blurb": "從川越站往北約 1.8 公里，可到有木造鐘樓的老街一帶；戳章畫的是老街兩側的黑牆倉庫、右側的木造鐘樓和上方的柳枝，畫面是示意，沒有畫出店名。",
+      "alt": "藏青色川越站戳章，圖案是老街兩側的倉庫建築、木造鐘樓和柳枝。",
+      "image": {
+        "large": "images/station-stamps/kawagoe/kawagoe.webp",
+        "thumb": "images/station-stamps/kawagoe/kawagoe-thumb.webp"
+      }
+    },
+    {
+      "slug": "iseshi",
+      "name_zh": "伊勢市",
+      "game_names": [
+        "伊勢市"
+      ],
+      "region": "三重・伊勢市",
+      "coord": {
+        "lat": 34.4918,
+        "lng": 136.7098
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q6079748",
+      "blurb": "伊勢神宮內宮在伊勢市站南南東，直線距離約 4.3 公里，要搭公車或電車再步行前往；戳章畫的是大鳥居、兩旁有石燈籠的參道、杉林和參道盡頭的社殿屋頂，畫面是示意。",
+      "alt": "杉綠色伊勢市站戳章，圖案是大鳥居、參道、石燈籠、杉樹和社殿屋頂。",
+      "image": {
+        "large": "images/station-stamps/iseshi/iseshi.webp",
+        "thumb": "images/station-stamps/iseshi/iseshi-thumb.webp"
+      }
+    },
+    {
+      "slug": "kinosakionsen",
+      "name_zh": "城崎温泉",
+      "game_names": [
+        "城崎温泉"
+      ],
+      "region": "兵庫・豊岡市",
+      "coord": {
+        "lat": 35.623764,
+        "lng": 134.813436
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q1055689",
+      "blurb": "城崎溫泉街在城崎溫泉站西北西約 1.3 公里；戳章畫的是兩岸垂柳的小河、石拱橋、兩旁的木造旅館和後方山谷，畫面是示意，沒有畫出店名。",
+      "alt": "溫泉藍綠色城崎溫泉站戳章，圖案是垂柳、小河、石拱橋、木造旅館和山谷。",
+      "image": {
+        "large": "images/station-stamps/kinosakionsen/kinosakionsen.webp",
+        "thumb": "images/station-stamps/kinosakionsen/kinosakionsen-thumb.webp"
+      }
+    },
+    {
+      "slug": "tottori",
+      "name_zh": "鳥取",
+      "game_names": [
+        "鳥取"
+      ],
+      "region": "鳥取・鳥取市",
+      "coord": {
+        "lat": 35.4943,
+        "lng": 134.225
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q858295",
+      "blurb": "鳥取砂丘在鳥取站北邊，直線距離約 5 公里，要再搭公車前往；戳章畫的是起伏的沙丘、沙上的風紋、海浪和右側的岩壁，畫面是示意。",
+      "alt": "砂丘黃色鳥取站戳章，圖案是沙丘、風紋、海浪、岩壁和雲。",
+      "image": {
+        "large": "images/station-stamps/tottori/tottori.webp",
+        "thumb": "images/station-stamps/tottori/tottori-thumb.webp"
+      }
+    },
+    {
+      "slug": "iwakuni",
+      "name_zh": "岩国",
+      "game_names": [
+        "岩国"
+      ],
+      "region": "山口・岩国市",
+      "coord": {
+        "lat": 34.171858,
+        "lng": 132.225639
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q5358387",
+      "blurb": "五連拱的木橋在岩國站西邊，直線距離約 4.4 公里，要再搭公車前往；戳章畫的是橫跨河面的五連拱木橋、兩岸松樹和後方山巒，畫面是示意。",
+      "alt": "暗紅褐色岩國站戳章，圖案是五連拱木橋、河面、松樹、山巒和雲。",
+      "image": {
+        "large": "images/station-stamps/iwakuni/iwakuni.webp",
+        "thumb": "images/station-stamps/iwakuni/iwakuni-thumb.webp"
+      }
+    },
+    {
+      "slug": "takamatsu",
+      "name_zh": "高松",
+      "game_names": [
+        "高松（香川縣）"
+      ],
+      "region": "香川・高松市",
+      "coord": {
+        "lat": 34.3508,
+        "lng": 134.046
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q860503",
+      "blurb": "從高松站往南約 2.4 公里到一座大庭園，可搭公車前往；戳章畫的是庭園池、拱橋、松樹、池邊的茅草屋頂亭子和後方山丘，畫面是示意。",
+      "alt": "庭園藍色高松站戳章，圖案是庭園池、拱橋、松樹、茅草亭和山丘。",
+      "image": {
+        "large": "images/station-stamps/takamatsu/takamatsu.webp",
+        "thumb": "images/station-stamps/takamatsu/takamatsu-thumb.webp"
+      }
+    },
+    {
+      "slug": "kochi",
+      "name_zh": "高知",
+      "game_names": [
+        "高知"
+      ],
+      "region": "高知・高知市",
+      "coord": {
+        "lat": 33.56693,
+        "lng": 133.543527
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q869293",
+      "blurb": "從高知站往西南西約 1.3 公里到高知城；戳章畫的是石垣上的城樓、兩側的城牆、松樹、河流和遠山，城是示意畫。",
+      "alt": "城綠色高知站戳章，圖案是石垣上的城樓、城牆、松樹、河流和山。",
+      "image": {
+        "large": "images/station-stamps/kochi/kochi.webp",
+        "thumb": "images/station-stamps/kochi/kochi-thumb.webp"
+      }
+    },
+    {
+      "slug": "nagasaki",
+      "name_zh": "長崎",
+      "game_names": [
+        "長崎"
+      ],
+      "region": "長崎・長崎市",
+      "coord": {
+        "lat": 32.75275,
+        "lng": 129.869078
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q1076315",
+      "blurb": "從長崎站往東南東約 1.2 公里，可到河上的石拱橋一帶；戳章畫的是雙拱石橋和橋下的圓形倒影、兩側山坡上的房屋、港灣和幾艘小船，畫面是示意。",
+      "alt": "港藍色長崎站戳章，圖案是雙拱石橋、圓形倒影、山坡房屋、港灣和小船。",
+      "image": {
+        "large": "images/station-stamps/nagasaki/nagasaki.webp",
+        "thumb": "images/station-stamps/nagasaki/nagasaki-thumb.webp"
+      }
+    },
+    {
+      "slug": "tamsui",
+      "name_zh": "淡水",
+      "game_names": [],
+      "region": "新北・淡水區",
+      "coord": {
+        "lat": 25.168053,
+        "lng": 121.445194
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q698442",
+      "blurb": "從淡水站往西北西約 1.5 公里，可到河邊的紅磚古堡一帶；戳章畫的是紅磚古堡、木棧橋、對岸山巒和河面夕陽，畫面是示意。",
+      "alt": "磚紅色淡水站戳章，圖案是紅磚古堡、木棧橋、山巒、夕陽和雲。",
+      "image": {
+        "large": "images/station-stamps/tamsui/tamsui.webp",
+        "thumb": "images/station-stamps/tamsui/tamsui-thumb.webp"
+      }
+    },
+    {
+      "slug": "sanyi",
+      "name_zh": "三義",
+      "game_names": [],
+      "region": "苗栗・三義鄉",
+      "coord": {
+        "lat": 24.421422,
+        "lng": 120.774036
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q7420792",
+      "blurb": "舊鐵道的磚造拱橋遺跡在三義站南方，直線距離約 7 公里，要再搭車前往，不是站前景觀；戳章畫的是山谷間的磚造拱橋、橋下樹叢和後方山林，畫面是示意。",
+      "alt": "磚拱褐色三義站戳章，圖案是磚造拱橋、樹叢、山林和葉枝。",
+      "image": {
+        "large": "images/station-stamps/sanyi/sanyi.webp",
+        "thumb": "images/station-stamps/sanyi/sanyi-thumb.webp"
+      }
+    },
+    {
+      "slug": "chaozhou",
+      "name_zh": "潮州",
+      "game_names": [],
+      "region": "屏東・潮州鎮",
+      "coord": {
+        "lat": 22.5503,
+        "lng": 120.536
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q11565699",
+      "blurb": "潮州站位在屏東平原的農業地帶；戳章畫的是前景的甘蔗葉、左側垂著氣根的大榕樹、田地、右側燕尾脊的磚造老屋和後方山巒，畫面是示意，不是特定建築。",
+      "alt": "甘蔗綠色潮州站戳章，圖案是甘蔗葉、大榕樹、田地、燕尾脊老屋和山巒。",
+      "image": {
+        "large": "images/station-stamps/chaozhou/chaozhou.webp",
+        "thumb": "images/station-stamps/chaozhou/chaozhou-thumb.webp"
+      }
+    },
+    {
+      "slug": "luye",
+      "name_zh": "鹿野",
+      "game_names": [],
+      "region": "臺東・鹿野鄉",
+      "coord": {
+        "lat": 22.9122,
+        "lng": 121.137
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q11175142",
+      "blurb": "鹿野高台在鹿野站西邊，直線距離約 1.8 公里，可從那裡俯瞰河谷；戳章畫的是河谷上空的兩顆熱氣球、兩側山脈、蜿蜒河流和河岸田地，畫面是示意。",
+      "alt": "天空藍色鹿野站戳章，圖案是兩顆熱氣球、河谷、河流、山脈、田地和雲。",
+      "image": {
+        "large": "images/station-stamps/luye/luye.webp",
+        "thumb": "images/station-stamps/luye/luye-thumb.webp"
+      }
     }
   ]
 }

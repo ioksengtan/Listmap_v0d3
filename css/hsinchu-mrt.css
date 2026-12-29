@@ -1,0 +1,177 @@
+/* Story 100399 fan-made Hsinchu MRT overlay. Scoped class names only. */
+.hsinchu-mrt-station-icon {
+  background: none;
+  border: none;
+}
+.hsinchu-mrt-station {
+  position: relative;
+  width: 86px;
+  height: 28px;
+  pointer-events: auto;
+}
+.hsinchu-mrt-dot {
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--station-color, #333);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+.hsinchu-mrt-station.is-transfer .hsinchu-mrt-dot {
+  width: 12px;
+  height: 12px;
+  border-width: 2.5px;
+}
+.leaflet-container.hsinchu-mrt-compact .hsinchu-mrt-dot {
+  width: 7px;
+  height: 7px;
+  left: 3px;
+  top: 3px;
+  border-width: 1.5px;
+}
+.leaflet-container.hsinchu-mrt-compact .hsinchu-mrt-station.is-transfer .hsinchu-mrt-dot {
+  width: 8px;
+  height: 8px;
+  left: 2px;
+  top: 2px;
+  border-width: 2px;
+}
+.hsinchu-mrt-code {
+  display: none;
+  position: absolute;
+  left: 16px;
+  top: -1px;
+  font: 700 11px/15px 'Source Sans 3', 'Noto Sans TC', sans-serif;
+  color: #1b1b1b;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.72);
+  text-shadow:
+    0 0 3px #fff,
+    0 0 4px #fff,
+    1px 1px 0 #fff,
+    -1px -1px 0 #fff;
+  white-space: nowrap;
+}
+.leaflet-container.hsinchu-mrt-darkbase .hsinchu-mrt-code {
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  text-shadow:
+    0 0 3px #000,
+    0 0 4px #000,
+    1px 1px 0 #000,
+    -1px -1px 0 #000;
+}
+.hsinchu-mrt-station.show-label .hsinchu-mrt-code {
+  display: inline;
+}
+.hsinchu-mrt-station[data-side="left"] .hsinchu-mrt-code {
+  left: auto;
+  right: 72px;
+}
+.hsinchu-mrt-station[data-side="top"] .hsinchu-mrt-code {
+  left: -8px;
+  top: -16px;
+}
+.hsinchu-mrt-station[data-side="bottom"] .hsinchu-mrt-code {
+  left: -6px;
+  top: 14px;
+}
+.hsinchu-mrt-legend {
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 8px;
+  padding: 6px 8px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+  font: 12px/1.3 'Source Sans 3', 'Noto Sans TC', sans-serif;
+  color: #222;
+  max-width: 148px;
+  z-index: 1200;
+}
+.hsinchu-mrt-legend-toggle {
+  display: none;
+  border: 0;
+  background: #1f2933;
+  color: #fff;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font: 700 12px/1.2 'Source Sans 3', 'Noto Sans TC', sans-serif;
+  cursor: pointer;
+}
+.hsinchu-mrt-legend-title {
+  font-weight: 700;
+  font-size: 12px;
+}
+.hsinchu-mrt-legend-note,
+.hsinchu-mrt-legend-real,
+.hsinchu-mrt-disclaimer {
+  color: #555;
+  font-size: 11px;
+}
+.hsinchu-mrt-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+  cursor: pointer;
+}
+.hsinchu-mrt-legend-item input {
+  margin: 0;
+}
+.hsinchu-mrt-swatch {
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.hsinchu-mrt-basemap {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+.hsinchu-mrt-basemap-btn {
+  border: 1px solid #c5cdd6;
+  background: #fff;
+  border-radius: 999px;
+  padding: 2px 7px;
+  font: 600 11px/1.3 'Source Sans 3', 'Noto Sans TC', sans-serif;
+  cursor: pointer;
+}
+.hsinchu-mrt-basemap-btn.is-active {
+  background: #1f2933;
+  border-color: #1f2933;
+  color: #fff;
+}
+.hsinchu-mrt-popup {
+  max-width: 240px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+@media (max-width: 767.98px) {
+  .hsinchu-mrt-legend {
+    max-width: 148px;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    margin-top: 8px;
+  }
+  .hsinchu-mrt-legend-toggle {
+    display: inline-block;
+  }
+  .hsinchu-mrt-legend.is-collapsed .hsinchu-mrt-legend-body {
+    display: none;
+  }
+  .hsinchu-mrt-legend:not(.is-collapsed) {
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+    padding: 6px 8px;
+  }
+  .hsinchu-mrt-legend:not(.is-collapsed) .hsinchu-mrt-legend-toggle {
+    margin-bottom: 6px;
+  }
+  .hsinchu-mrt-code {
+    font-size: 10px;
+  }
+}

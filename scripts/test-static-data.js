@@ -1776,7 +1776,7 @@ assert(fs.statSync(path.join(ROOT, DEFAULT_OG_IMAGE)).size < 500000, 'default OG
 
 const shareable = shareableStories(payload.stories, blogHtml);
 const shareableIds = shareable.map(s => s.story_id);
-const expectedShareIds = ['100388', '100386', '1024', '1025', '1027', '1028', '1029', '1030', '1031', '1032', '1033', '1034', '100023', '100024', '100026', '100030', '100032', '100033', '100034', '100035', '100036', '100037', '100038', '100039', '100040', '100041', '100042', '100043', '100044', '100045', '100046', '100047', '100048', '100049', '100050', '100051', '100052', '100053', '100054', '100055', '100057', '100059', '100060', '100062', '100063', '100064', '100065', '100066', '100067', '100068', '100069', '100070', '100071', '100072', '100073', '100074', '100075', '100078', '100079', '100080', '100081', '100082', '100083', '100084', '100085', '100086', '100088', '100092', '100093', '100094', '100099', '100102', '100104', '100106', '100105', '100111', '100110', '100116', '100117', '100118', '100112', '100122', '100121', '100126', '100124', '100128', '100129', '100132', '100131', '100135', '100147', '100146', '100149', '100148', '100155', '100156', '100159', '100160', '100161', '100168', '100163', '100164', '100166', '100170', '100174', '100158', '100177', '100172', '100184', '100191', '100192', '100195', '100189', '100197', '100203', '100205', '100207', '100209', '100211', '100213', '100215', '100217', '100219', '100221', '100223', '100228', '100230', '100225', '100232', '100238', '100241', '100243', '100246', '100248', '100252', '100257', '100262', '100265', '100274', '100154', '100285', '100289', '100291', '100295', '100304', '100316', '100329', '100351', '100349', '100366', '100346', '100373', '100380'];
+const expectedShareIds = ['100421', '100403', '100399', '100398', '100388', '100386', '1024', '1025', '1027', '1028', '1029', '1030', '1031', '1032', '1033', '1034', '100023', '100024', '100026', '100030', '100032', '100033', '100034', '100035', '100036', '100037', '100038', '100039', '100040', '100041', '100042', '100043', '100044', '100045', '100046', '100047', '100048', '100049', '100050', '100051', '100052', '100053', '100054', '100055', '100057', '100059', '100060', '100062', '100063', '100064', '100065', '100066', '100067', '100068', '100069', '100070', '100071', '100072', '100073', '100074', '100075', '100078', '100079', '100080', '100081', '100082', '100083', '100084', '100085', '100086', '100088', '100092', '100093', '100094', '100099', '100102', '100104', '100106', '100105', '100111', '100110', '100116', '100117', '100118', '100112', '100122', '100121', '100126', '100124', '100128', '100129', '100132', '100131', '100135', '100147', '100146', '100149', '100148', '100155', '100156', '100159', '100160', '100161', '100168', '100163', '100164', '100166', '100170', '100174', '100158', '100177', '100172', '100184', '100191', '100192', '100195', '100189', '100197', '100203', '100205', '100207', '100209', '100211', '100213', '100215', '100217', '100219', '100221', '100223', '100228', '100230', '100225', '100232', '100238', '100241', '100243', '100246', '100248', '100252', '100257', '100262', '100265', '100274', '100154', '100285', '100289', '100291', '100295', '100304', '100316', '100329', '100351', '100349', '100366', '100346', '100373', '100380'];
 
 expectedShareIds.forEach(id => {
   assert(shareableIds.indexOf(id) !== -1, 'shareable list must include public story ' + id);
@@ -2624,14 +2624,14 @@ marathonMap.flyScrollyStep({ view: 'all' });
 assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'return to overview clears the route');
 
 // ---- 城市繪本集 (storybook.html / data/storybook-cities.json) ----
-// 十五座城市；每城都有 WebP 大圖／縮圖與 CREDITS.md，倉庫不放 PNG。
+// 十七座城市；每城都有 WebP 大圖／縮圖與 CREDITS.md，倉庫不放 PNG。
 // 台北、高雄、河內、雷克雅維克的城市釘點 coord 必須等於該城第一個已查證主地標
 // （真實座標，不再靠 PIN_SPREAD 只錯開圖示）。
 {
   const sb = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'storybook-cities.json'), 'utf8'));
   const slugs = sb.cities.map((c) => c.slug);
-  assert(slugs.join(',') === 'london,taipei,kaohsiung,lisbon,mexico-city,marrakech,buenos-aires,hanoi,reykjavik,sydney,jaipur,istanbul,havana,kyoto,cape-town',
-    'storybook has the fifteen cities in order, got ' + slugs.join(','));
+  assert(slugs.join(',') === 'london,taipei,kaohsiung,lisbon,mexico-city,marrakech,buenos-aires,hanoi,reykjavik,sydney,jaipur,istanbul,havana,kyoto,cape-town,prague,vancouver',
+    'storybook has the seventeen cities in order, got ' + slugs.join(','));
   const keyShape = Object.keys(sb.cities[0]).join(',');
   sb.cities.forEach((c) => {
     assert(Object.keys(c).join(',') === keyShape, 'storybook ' + c.slug + ' uses the shared field shape');
@@ -2658,7 +2658,7 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
     });
   });
   const bySlug = Object.fromEntries(sb.cities.map((c) => [c.slug, c]));
-  ['taipei', 'kaohsiung', 'hanoi', 'reykjavik', 'sydney', 'jaipur', 'istanbul', 'havana', 'kyoto', 'cape-town'].forEach((slug) => {
+  ['taipei', 'kaohsiung', 'hanoi', 'reykjavik', 'sydney', 'jaipur', 'istanbul', 'havana', 'kyoto', 'cape-town', 'prague', 'vancouver'].forEach((slug) => {
     const c = bySlug[slug];
     const lm = c.main_landmarks[0];
     assert(c.coord.lat === lm.lat && c.coord.lng === lm.lng,
@@ -2682,6 +2682,10 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
   assert(bySlug['cape-town'].coord.lat === -33.9622 && bySlug['cape-town'].coord.lng === 18.4099, 'storybook cape-town pin at Table Mountain');
   assert(bySlug.kyoto.version === 'v1' && bySlug['cape-town'].version === 'v1', 'storybook kyoto v1 / cape-town v1');
   assert(bySlug.kyoto.drawn_date === '2026-12-18' && bySlug['cape-town'].drawn_date === '2026-12-18', 'storybook kyoto and cape-town drawn 2026-12-18');
+  assert(bySlug.prague.coord.lat === 50.0864 && bySlug.prague.coord.lng === 14.4119, 'storybook prague pin at Charles Bridge');
+  assert(bySlug.vancouver.coord.lat === 49.2844 && bySlug.vancouver.coord.lng === -123.1089, 'storybook vancouver pin at Gastown Steam Clock');
+  assert(bySlug.prague.version === 'v1' && bySlug.vancouver.version === 'v1', 'storybook prague v1 / vancouver v1');
+  assert(bySlug.prague.drawn_date === '2026-12-25' && bySlug.vancouver.drawn_date === '2026-12-25', 'storybook prague and vancouver drawn 2026-12-25');
 
   const sbJs = fs.readFileSync(path.join(ROOT, 'js', 'storybook.js'), 'utf8');
   assert(sbJs.indexOf('PIN_SPREAD') === -1, 'storybook.js no longer fakes pin positions with PIN_SPREAD');
@@ -2690,8 +2694,8 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
   assert(/map\.on\('zoomend', refreshMarkers\)/.test(sbJs), 'storybook.js switches labels on zoom');
   assert(/addEventListener\('resize'[\s\S]*fitAllPins\(\)/.test(sbJs), 'storybook.js refits all pins on resize');
   const sbHtmlText = fs.readFileSync(path.join(ROOT, 'storybook.html'), 'utf8');
-  assert(sbHtmlText.indexOf('七座城市') === -1 && sbHtmlText.indexOf('九座城市') === -1 && sbHtmlText.indexOf('十一座城市') === -1 && sbHtmlText.indexOf('十三座城市') === -1 && sbHtmlText.indexOf('十五座城市') !== -1, 'storybook.html says 十五座城市');
-  assert(sbHtmlText.indexOf('雪梨') !== -1 && sbHtmlText.indexOf('齋浦爾') !== -1 && sbHtmlText.indexOf('伊斯坦堡') !== -1 && sbHtmlText.indexOf('哈瓦那') !== -1 && sbHtmlText.indexOf('京都') !== -1 && sbHtmlText.indexOf('開普敦') !== -1, 'storybook.html meta lists 雪梨、齋浦爾、伊斯坦堡、哈瓦那、京都、開普敦');
+  assert(!/(^|[^十])七座城市/.test(sbHtmlText) && sbHtmlText.indexOf('九座城市') === -1 && sbHtmlText.indexOf('十一座城市') === -1 && sbHtmlText.indexOf('十三座城市') === -1 && sbHtmlText.indexOf('十五座城市') === -1 && sbHtmlText.indexOf('十七座城市') !== -1, 'storybook.html says 十七座城市');
+  assert(sbHtmlText.indexOf('雪梨') !== -1 && sbHtmlText.indexOf('齋浦爾') !== -1 && sbHtmlText.indexOf('伊斯坦堡') !== -1 && sbHtmlText.indexOf('哈瓦那') !== -1 && sbHtmlText.indexOf('京都') !== -1 && sbHtmlText.indexOf('開普敦') !== -1 && sbHtmlText.indexOf('布拉格') !== -1 && sbHtmlText.indexOf('溫哥華') !== -1, 'storybook.html meta lists 雪梨、齋浦爾、伊斯坦堡、哈瓦那、京都、開普敦、布拉格、溫哥華');
   assert(sbHtmlText.indexOf('手繪插畫') === -1, 'storybook.html uses 手繪風插畫, not 手繪插畫');
   const verifySiteJs = fs.readFileSync(path.join(ROOT, 'scripts', 'verify-site.js'), 'utf8');
   assert(verifySiteJs.indexOf('lat: ' + bySlug.taipei.coord.lat + ', lng: ' + bySlug.taipei.coord.lng) !== -1,
@@ -2725,7 +2729,8 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
   }
 
   const html = fs.readFileSync(path.join(ROOT, 'station-stamps.html'), 'utf8');
-  assert(html.includes('不是官方遊戲，與日本旅客鐵道各公司無關。'), 'station stamps disclose unofficial status');
+  assert(html.includes('不是官方遊戲，與日本旅客鐵道各公司、國營臺灣鐵路股份有限公司、臺灣其他鐵路與大眾捷運營運業者及各地方政府無關，也未經其授權或背書。戳章為 Listmap 原創圖稿，不是車站官方紀念章。'), 'station stamps disclose unofficial status (JP + TW operators)');
+  assert(!/臺灣鐵路公司|台灣鐵路/.test(html), 'station stamps use the full operator name');
   assert(html.includes('https://ioksengtan.github.io/Listmap_v0d3/exp/jr-station-stamps.html'), 'station stamps link to the game');
   for (const page of [indexHtml, blogHtml, aboutHtml, storybookHtml, gomokuHtml, page100026, html]) {
     assert(page.includes('href="station-stamps.html" data-i18n="nav.stationStamps"'), 'station stamps are in the public nav');
@@ -2743,7 +2748,7 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
 }
 
 // ---- 人孔蓋收集 (manhole.html / data/manhole-covers.json) ----
-// 每週一批：2026-W49、2026-W50 每批日本七枚，2026-W51 起每批日本七枚加台灣三枚，目前共 24 枚；
+// 每週一批：2026-W49、2026-W50 每批日本七枚，2026-W51 起每批日本七枚加台灣三枚，目前五批共 44 枚；
 // 每個都有 WebP 大圖／縮圖與 CREDITS.md，倉庫不放 JPEG／PNG。
 // 每枚都要有設計理念（design_concept_zh，約 80 到 150 字），頁面不放任何文字或市徽的宣稱。
 {
@@ -2753,11 +2758,14 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
   const MH_BATCHES = {
     '2026-W49': ['chiyoda', 'yokohama', 'kyoto', 'osaka', 'sapporo', 'hiroshima', 'kagoshima'],
     '2026-W50': ['minato', 'sumida', 'shibuya', 'taito', 'beppu', 'nagasaki', 'kitakyushu'],
-    '2026-W51': ['kumamoto', 'sendai', 'nara', 'kanazawa', 'hakodate', 'takayama', 'shirakawa', 'pingxi', 'yuchi', 'lugang']
+    '2026-W51': ['kumamoto', 'sendai', 'nara', 'kanazawa', 'hakodate', 'takayama', 'shirakawa', 'pingxi', 'yuchi', 'lugang'],
+    '2026-W52': ['aomori', 'nikko', 'matsumoto', 'nagoya', 'kobe', 'matsuyama', 'naha', 'ruifang', 'chishang', 'hengchun'],
+    '2026-W53': ['morioka', 'mito', 'shizuoka', 'toyama', 'okayama', 'kochi', 'miyazaki', 'jiaoxi', 'meinong', 'magong']
   };
-  const mhExpected = [].concat(MH_BATCHES['2026-W49'], MH_BATCHES['2026-W50'], MH_BATCHES['2026-W51']);
+  const mhExpected = [].concat(MH_BATCHES['2026-W49'], MH_BATCHES['2026-W50'], MH_BATCHES['2026-W51'], MH_BATCHES['2026-W52'], MH_BATCHES['2026-W53']);
+  assert(mhExpected.length === 44, 'manhole expects five batches totalling 44 covers, got ' + mhExpected.length);
   assert(slugs.join(',') === mhExpected.join(','),
-    'manhole has the 2026-W49 + 2026-W50 + 2026-W51 towns (' + mhExpected.length + ') in order, got ' + slugs.join(','));
+    'manhole has the 2026-W49 + 2026-W50 + 2026-W51 + 2026-W52 + 2026-W53 towns (' + mhExpected.length + ') in order, got ' + slugs.join(','));
   assert(new Set(slugs).size === slugs.length, 'manhole slugs are unique');
   const keyShape = Object.keys(mh.towns[0]).join(',');
   const AI = '人工智慧生成的原創圖樣，非實地拍攝，不是真實人孔蓋';
@@ -2768,10 +2776,11 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
       'manhole ' + t.slug + ' is a municipality-level unit');
     assert(MH_BATCHES[t.batch] && MH_BATCHES[t.batch].indexOf(t.slug) !== -1, 'manhole ' + t.slug + ' is in its batch, got ' + t.batch);
     assert(['iron-gray', 'color', 'rust'].indexOf(t.finish) !== -1, 'manhole ' + t.slug + ' finish is one of the three');
+    // 台灣經度下限放寬到 119.0，涵蓋澎湖離島（馬公市經度約 119.586）；本島最西約 120.0。
     assert(typeof t.coord.lat === 'number' && typeof t.coord.lng === 'number'
       && (t.country === '日本'
         ? t.coord.lat > 24 && t.coord.lat < 46 && t.coord.lng > 122 && t.coord.lng < 146
-        : t.coord.lat > 21.8 && t.coord.lat < 25.4 && t.coord.lng > 119.9 && t.coord.lng < 122.1),
+        : t.coord.lat > 21.8 && t.coord.lat < 25.4 && t.coord.lng > 119.0 && t.coord.lng < 122.1),
       'manhole ' + t.slug + ' coord is inside ' + t.country);
     assert(t.ai_note === AI, 'manhole ' + t.slug + ' ai_note');
     assert(typeof t.design_concept_zh === 'string'
@@ -2816,6 +2825,34 @@ assert(displayedRoutes.size === 0 && zoomCalls.at(-1).bounds.length === 7, 'retu
     && mBy.lugang.prefecture === '彰化縣' && mBy.lugang.kind === '鎮', 'manhole Taiwan units are 區 / 鄉 / 鎮 with their county or city');
   assert(mBy.pingxi.coord.lat === 25.025797 && mBy.pingxi.coord.lng === 121.739144, 'manhole pingxi pin at the district centre (Wikidata Q570249)');
   assert(mBy.sendai.coord.lat === 38.268222 && mBy.sendai.coord.lng === 140.869417, 'manhole sendai pin at the city centre (Wikidata Q46747)');
+  {
+    const w52 = mh.towns.filter((t) => t.batch === '2026-W52');
+    const jp = w52.filter((t) => t.country === '日本'), tw = w52.filter((t) => t.country === '台灣');
+    assert(jp.length === 7 && tw.length === 3, 'manhole 2026-W52 is seven in Japan plus three in Taiwan');
+    assert(['iron-gray', 'color', 'rust'].every((f) => w52.some((t) => t.finish === f)), 'manhole 2026-W52 mixes all three finishes');
+    assert(new Set(tw.map((t) => t.finish)).size === 3, 'manhole 2026-W52 Taiwan covers use three different finishes');
+  }
+  assert(mBy.ruifang.prefecture === '新北市' && mBy.ruifang.kind === '區' && mBy.chishang.prefecture === '臺東縣' && mBy.chishang.kind === '鄉'
+    && mBy.hengchun.prefecture === '屏東縣' && mBy.hengchun.kind === '鎮', 'manhole 2026-W52 Taiwan units are 區 / 鄉 / 鎮 with their county or city');
+  assert(mBy.ruifang.coord.lat === 25.1 && mBy.ruifang.coord.lng === 121.81667, 'manhole ruifang pin at the district centre (Wikidata Q570254)');
+  assert(mBy.nikko.coord.lat === 36.719833 && mBy.nikko.coord.lng === 139.698167, 'manhole nikko pin at the city centre (Wikidata Q235753)');
+  {
+    const w53 = mh.towns.filter((t) => t.batch === '2026-W53');
+    const jp = w53.filter((t) => t.country === '日本'), tw = w53.filter((t) => t.country === '台灣');
+    assert(jp.length === 7 && tw.length === 3, 'manhole 2026-W53 is seven in Japan plus three in Taiwan');
+    assert(['iron-gray', 'color', 'rust'].every((f) => w53.some((t) => t.finish === f)), 'manhole 2026-W53 mixes all three finishes');
+    assert(new Set(tw.map((t) => t.finish)).size === 3, 'manhole 2026-W53 Taiwan covers use three different finishes');
+    assert(w53.every((t) => t.drawn_date === '2026-12-28' && t.version === 'v1'), 'manhole 2026-W53 drawn 2026-12-28 as v1');
+  }
+  assert(mBy.jiaoxi.prefecture === '宜蘭縣' && mBy.jiaoxi.kind === '鄉' && mBy.meinong.prefecture === '高雄市' && mBy.meinong.kind === '區'
+    && mBy.magong.prefecture === '澎湖縣' && mBy.magong.kind === '市', 'manhole 2026-W53 Taiwan units are 鄉 / 區 / 縣轄市 with their county or city');
+  assert(mBy.shizuoka.kind === '市' && mBy.okayama.kind === '市', 'manhole designated cities shizuoka / okayama stay whole cities, not wards');
+  assert(mBy.morioka.coord.lat === 39.702083 && mBy.morioka.coord.lng === 141.1545, 'manhole morioka pin at the city centre (Wikidata Q200077)');
+  assert(mBy.shizuoka.coord.lat === 34.975556 && mBy.shizuoka.coord.lng === 138.3825, 'manhole shizuoka pin at the city centre (Wikidata Q174691)');
+  assert(mBy.toyama.coord.lat === 36.695917 && mBy.toyama.coord.lng === 137.213694, 'manhole toyama pin at the city centre (Wikidata Q204266)');
+  assert(mBy.jiaoxi.coord.lat === 24.816667 && mBy.jiaoxi.coord.lng === 121.733333, 'manhole jiaoxi pin at the preferred township coord (Wikidata Q706720)');
+  assert(mBy.meinong.coord.lat === 22.9 && mBy.meinong.coord.lng === 120.54, 'manhole meinong pin at the district coord (Wikidata Q706754)');
+  assert(mBy.magong.coord.lat === 23.565278 && mBy.magong.coord.lng === 119.586389, 'manhole magong pin in Penghu (Wikidata Q701428)');
 
   const mhJs = fs.readFileSync(path.join(ROOT, 'js', 'manhole.js'), 'utf8');
   assert(/ListmapMapCore\.createMap\('manhole-map'/.test(mhJs), 'manhole.js uses ListmapMapCore');
