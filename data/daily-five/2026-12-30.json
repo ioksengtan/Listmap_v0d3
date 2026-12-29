@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-30",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2026-12-30-1",
+      "category": "diplomacy",
+      "title": "聯合國安全理事會緊急討論美國軍事打擊古巴，多國要求避免局勢升高",
+      "summary": "聯合國安全理事會於美國東部時間 12 月 29 日召開緊急會議；聯合國秘書長古特瑞斯表示，前一天美國對古巴的軍事打擊違反國際法，並呼籲雙方透過外交途徑緩和情勢。英國廣播公司新聞報導，古巴代表表示該國對任何國家都不構成威脅，並譴責這次行動。據中央通訊社報導，美國駐聯合國大使瓦爾茲則表示，這次軍事行動是為了保護美國本土免受日益增加的攻擊性軍事威脅。",
+      "place": {
+        "name": "美國紐約（標在聯合國總部）",
+        "lat": 40.7494,
+        "lng": -73.968,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-29",
+      "eventDateNote": "美國東部時間 12 月 29 日舉行會議（台北時間 12 月 30 日清晨）；事態仍在發展；資訊截至台北時間 12 月 30 日上午 7 時 16 分",
+      "sources": [
+        {
+          "name": "聯合國秘書長辦公室",
+          "url": "https://www.un.org/sg/en/content/sg/statements/2026-12-29/secretary-generals-remarks-the-security-council-cuba",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612300010.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司新聞",
+          "url": "https://www.bbc.co.uk/news/articles/cm4gg0p7ljnyo",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-30-2",
+      "category": "security",
+      "title": "俄羅斯與烏克蘭預定跨年前再互換 1,400 名戰俘，新年停火隨後展開",
+      "summary": "中央通訊社報導，美國總統川普 12 月 29 日表示，俄羅斯與烏克蘭將依美國斡旋的協議，在 12 月 30 日及 31 日於白俄羅斯各釋放 700 名戰俘，這將是這場戰爭中規模最大的一次交換。據美聯社報導，烏克蘭執政黨國會黨團負責人和俄羅斯首席談判代表梅丁斯基均證實將進行交換，梅丁斯基指出交換期間為 12 月 30 日至 31 日。川普並表示，雙方的新年停火將於莫斯科時間 12 月 31 日開始，他希望兩國遵守停火承諾。",
+      "place": {
+        "name": "白俄羅斯（交換預定在白俄羅斯進行，確切地點未公布，標在首都明斯克，約略位置）",
+        "lat": 53.9006,
+        "lng": 27.559,
+        "precision": "region"
+      },
+      "eventDate": "2026-12-29",
+      "eventDateNote": "12 月 29 日宣布；預定 12 月 30 日至 31 日執行交換；事態仍在發展；資訊截至台北時間 12 月 30 日上午 7 時 16 分",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612300002.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "美聯社（轉載於美國廣播公司新聞）",
+          "url": "https://abcnews.com/International/wireStory/russia-ukraine-set-swap-700-pows-kyiv-braces-139229104",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-30-3",
+      "category": "technology",
+      "title": "Google 披露測試環境遭入侵，兩款 Gemini 人工智慧模型程式碼遭複製",
+      "summary": "Google 於美國當地時間 12 月 29 日表示，有外部人士利用涉及員工登入憑證的漏洞，在 12 月 24 日與 25 日侵入獨立的雲端測試環境，取得兩款已廣泛提供的第四代 Gemini 人工智慧模型程式碼副本。Google 指出，已切斷入侵者存取，並正與執法機關調查；據公司說法，目前沒有跡象顯示模型遭竄改，或客戶、使用者及訓練資料遭未經授權存取。",
+      "place": {
+        "name": "美國加州山景城（標在 Google 總部一帶，實際測試環境所在地未公布）",
+        "lat": 37.422,
+        "lng": -122.0841,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-29",
+      "eventDateNote": "美國當地時間 12 月 29 日公布；Google 表示入侵發生於 12 月 24 日與 25 日；事態仍在發展；資訊截至台北時間 12 月 30 日上午 7 時 16 分",
+      "sources": [
+        {
+          "name": "Google 官方部落格",
+          "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/ait/202612300006.aspx",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-30-4",
+      "category": "disaster",
+      "title": "美國東部暴風造成至少 4 人死亡，加州準備迎接下波強降雨",
+      "summary": "美聯社與英國廣播公司新聞均報導，襲擊美國東部的冬季暴風至少造成 4 人死亡；據英國廣播公司新聞報導，4 人都是因為樹木倒塌而喪生。英國廣播公司新聞指出，東部仍有超過 60 萬名電力用戶無法用電，維吉尼亞州長也宣布進入緊急狀態。據美聯社與英國廣播公司新聞報導，美國國家氣象局表示，加州接下來將接連遭遇暴風雨，部分地區雨量可能超過 30 公分，並可能發生洪水及大量降雪。",
+      "place": {
+        "name": "美國維吉尼亞州（東部受災地區之一，標在州首府里奇蒙，約略位置）",
+        "lat": 37.5407,
+        "lng": -77.436,
+        "precision": "region"
+      },
+      "eventDate": "2026-12-29",
+      "eventDateNote": "美國東部暴風自 12 月 29 日前的週末開始；死亡 4 人為美國當地時間 12 月 29 日報導的暫定數字；事態仍在發展；資訊截至台北時間 12 月 30 日上午 7 時 16 分",
+      "sources": [
+        {
+          "name": "美聯社（轉載於美國廣播公司新聞）",
+          "url": "https://abcnews.com/US/wireStory/monster-storms-aim-california-huge-amounts-rain-snow-139239918",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司新聞",
+          "url": "https://www.bbc.co.uk/news/articles/cmeqqj05qlj4o",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-30-5",
+      "category": "policy",
+      "title": "象牙海岸首度向非洲以外派兵，750 名軍人陸續前往海地",
+      "summary": "據美聯社轉述象牙海岸官方媒體的報導，該國於 12 月 29 日開始派遣總計 750 名軍人前往海地首都太子港，協助海地警方對抗幫派，這是象牙海岸首次將部隊部署到非洲以外。合眾國際社報導，這批陸軍與特種部隊人員經過 9 個月訓練，將加入聯合國授權的多國部隊。美聯社指出，這支多國部隊的目標包括恢復治安、保護平民及支援當地政府。",
+      "place": {
+        "name": "海地太子港（部隊預定前往地，標在海地首都）",
+        "lat": 18.5944,
+        "lng": -72.3074,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-29",
+      "eventDateNote": "象牙海岸當地時間 12 月 29 日；首批出發人數未明，事態仍在發展；資訊截至台北時間 12 月 30 日上午 7 時 16 分",
+      "sources": [
+        {
+          "name": "美聯社（轉載於美國廣播公司新聞）",
+          "url": "https://abcnews.com/International/wireStory/ivory-coast-starts-sending-750-troops-fight-gangs-139233313",
+          "type": "wire"
+        },
+        {
+          "name": "合眾國際社",
+          "url": "https://www.upi.com/Top_News/World-News/2026/12/29/1671798559056/",
+          "type": "wire"
+        }
+      ]
+    }
+  ]
+}
