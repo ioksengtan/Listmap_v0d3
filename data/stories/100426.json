@@ -1,0 +1,84 @@
+{
+  "stories": [
+    {
+      "story_id": "100426",
+      "collection_id": "",
+      "title": "山梨西山溫泉住一晚：從身延站沿早川進山，看赤澤宿與湯島大杉，住進元湯蓬萊館",
+      "type": "blog",
+      "link": "",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "山梨縣南巨摩郡早川町的西山溫泉，住一晚。從東海旅客鐵道身延線的身延站，沿早川進山，經過七面山參道上的赤澤宿與下湯島的湯島大杉，住進元湯蓬萊館。搭早川町路線巴士的話班次少，可第一天直達溫泉，第二天回程挑一站下車。想去，尚未去過。",
+      "avatar": "",
+      "tags": "想去",
+      "thumbnail": "images/stories/100426/cover-221301-akasawa-commons-sablier.jpg",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-12-30",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "ioksengtan",
+      "homepage_cover": "images/stories/100426/cover-221301-akasawa-commons-sablier.jpg"
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "221300",
+      "story_id": "100426",
+      "name": "東海旅客鐵道身延站",
+      "lat": "35.3614072",
+      "lng": "138.4531094",
+      "content": "路線第一站。山梨縣南巨摩郡身延町。從身延線轉搭往奈良田溫泉的早川町路線巴士，如 11:25 發車、12:51 到西山溫泉；車資只收現金。出處：早川町公所巴士時刻表與公共交通頁。想去，尚未去過。",
+      "link": "https://www.town.hayakawa.yamanashi.jp/people/images/2026-0407-1627.pdf",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "221301",
+      "story_id": "100426",
+      "name": "赤澤宿",
+      "lat": "35.3973017",
+      "lng": "138.3766146",
+      "content": "路線第二站。山梨縣早川町赤澤，身延山通往七面山參道上的舊宿場，1993 年選為日本國家重要傳統建築群保存地區。可自由參觀，請勿進入私人土地與建築。地圖標在聚落內的清水屋；巴士站名是「七面山登山口・赤沢入口」。出處：早川町公所赤澤宿頁與巴士時刻表。想去，尚未去過。",
+      "link": "https://www.town.hayakawa.yamanashi.jp/tour/spot/cultural/kenzoubutu.html",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "221302",
+      "story_id": "100426",
+      "name": "湯島大杉",
+      "lat": "35.5243995",
+      "lng": "138.3137842",
+      "content": "路線第三站。山梨縣早川町下湯島的山王神社，1958 年指定為山梨縣天然紀念物。從崖頂地面算起高 45 公尺，可自由參觀。附近有早川町路線巴士「下湯島」站。出處：早川町公所湯島大杉頁與巴士時刻表。想去，尚未去過。",
+      "link": "https://www.town.hayakawa.yamanashi.jp/tour/spot/cultural/cedar01.html",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "221303",
+      "story_id": "100426",
+      "name": "西山溫泉元湯蓬萊館",
+      "lat": "35.554036",
+      "lng": "138.306462",
+      "content": "路線終點，住一晚。山梨縣南巨摩郡早川町湯島 73。自然湧出的溫泉約 35 到 38 度，有金黃色湯花；住宿基本上是混浴，也可安排男女分開或包場。入住時間與休息日請事先向旅館確認。出處：早川町公所、早川町觀光協會、山梨縣官方觀光網站。想去，尚未去過。",
+      "link": "https://hayakawakankou.jp/archives/spot/houraikan/",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}
