@@ -131,6 +131,8 @@ function poolChecks() {
     //  10. 補授權圖後公開的故事 100321「東京去了不後悔的18個景點」在東京 30 公里圈內新增 18 個釘點，
     //      故事 100314「2026金點設計獎的六個獲獎空間」在東京 30 公里圈內新增 Nishiogi Comichi Terrace 1 個釘點、
     //      在台北 30 公里圈內新增台灣設計館 1 個釘點：東京 49→68、77→96；台北 49→50、79→80。
+    //  11. 車站戳章集新增 2026-12-28 批臺灣站 鶯歌、后里、後壁、頭城：鶯歌（30 公里圈）與頭城（30–80 公里圈）兩枚戳章進台北實物清單；
+    //      后里、後壁不在台北 80 公里內。實物依資料計算、地點數不變，只更新下方台北戳章清單。
     // 資料再變時，請照這個寫法更新數字並寫明原因。
     check('東京地點池', () => {
         assert.equal(C.poolStats(tokyo, 1).places, 68);
@@ -168,7 +170,8 @@ function poolChecks() {
         // 新故事 100399（新竹）在台北 30–80 公里圈內 7 個點（72 → 79 的原因）。
         assert.equal(taipei.nodes.filter((n) => n.storyId === '100399' && n.ring === 2).length, 7);
         // 臺灣的車站戳章也進台北地點池：淡水在 30 公里圈內、內灣在 30–80 公里圈內。
-        assert.deepEqual(taipei.nodes.filter((n) => n.kind === 'stamp').map((n) => n.id + ':' + n.ring).sort(), ['stamp-neiwan:2', 'stamp-tamsui:1']);
+        // 新增 2026-12-28 批臺灣站 鶯歌、后里、後壁、頭城：鶯歌在 30 公里圈內、頭城在 30–80 公里圈內；后里、後壁不在台北 80 公里內。
+        assert.deepEqual(taipei.nodes.filter((n) => n.kind === 'stamp').map((n) => n.id + ':' + n.ring).sort(), ['stamp-neiwan:2', 'stamp-tamsui:1', 'stamp-toucheng:2', 'stamp-yingge:1']);
         // 新故事 100399 的 7 個新竹釘點都在台北 80 公里第二圈，不在 30 公里圈。
         assert.equal(taipei.nodes.filter((n) => n.storyId === '100399' && n.ring === 1).length, 0);
         assert.equal(taipei.nodes.filter((n) => n.storyId === '100399' && n.ring === 2).length, 7);

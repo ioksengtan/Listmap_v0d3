@@ -2157,7 +2157,8 @@ async function browserChecks() {
         st.game_names.forEach((n) => assert.ok(RAW.nameIdx.has(n), st.slug + ' 的 game_names「' + n + '」不在路網裡'));
       });
       assert.deepEqual(stampData.stations.find((st) => st.slug === 'tokyo').game_names, ['東京（東海道線）', '東京（京葉線）']);
-      assert.equal(stampData.stations.filter((st) => !st.game_names.length).length, 8, '臺灣站 8 站');
+      // 臺灣站 8→12：新增 2026-12-28 批臺灣站 鶯歌、后里、後壁、頭城
+      assert.equal(stampData.stations.filter((st) => !st.game_names.length).length, 12, '臺灣站 12 站');
       assert.ok(!stampData.stations.some((st) => st.slug === 'pingxi'), '平溪不上線');
     });
     await pcheck('資料：車站戳章的地區與座標來源採統一格式', async () => {

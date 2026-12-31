@@ -1105,6 +1105,264 @@
         "large": "images/station-stamps/luye/luye.webp",
         "thumb": "images/station-stamps/luye/luye-thumb.webp"
       }
+    },
+    {
+      "slug": "abashiri",
+      "name_zh": "網走",
+      "game_names": [
+        "網走"
+      ],
+      "region": "北海道・網走市",
+      "coord": {
+        "lat": 44.019908,
+        "lng": 144.253892
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q848265",
+      "blurb": "能取岬的燈塔在網走站北邊，直線距離約 10.3 公里；戳章畫的是布滿碎裂流冰的海面、前景站在冰塊上的一隻大型海鳥、右側崖上的燈塔和左側雪丘，畫面是示意。",
+      "alt": "海藍色網走站戳章，圖案是流冰、一隻大型海鳥、崖上的燈塔、雪丘和雲。",
+      "image": {
+        "large": "images/station-stamps/abashiri/abashiri.webp",
+        "thumb": "images/station-stamps/abashiri/abashiri-thumb.webp"
+      }
+    },
+    {
+      "slug": "kakunodate",
+      "name_zh": "角館",
+      "game_names": [
+        "角館"
+      ],
+      "region": "秋田・仙北市",
+      "coord": {
+        "lat": 39.591722,
+        "lng": 140.571
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q1137025",
+      "blurb": "角館的武家屋敷街道在角館站西北方，直線距離約 1.3 公里；戳章畫的是兩側有木板圍牆和屋頂門的老街、垂在圍牆上的枝垂櫻花枝和後方杉樹，畫面是示意。",
+      "alt": "櫻桃紅色角館站戳章，圖案是武家屋敷老街、木板圍牆、屋頂門、枝垂櫻和杉樹。",
+      "image": {
+        "large": "images/station-stamps/kakunodate/kakunodate.webp",
+        "thumb": "images/station-stamps/kakunodate/kakunodate-thumb.webp"
+      }
+    },
+    {
+      "slug": "morioka",
+      "name_zh": "盛岡",
+      "game_names": [
+        "盛岡"
+      ],
+      "region": "岩手・盛岡市",
+      "coord": {
+        "lat": 39.701442,
+        "lng": 141.136378
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q785390",
+      "blurb": "從岩石裂縫中長出的老櫻樹在盛岡站東北東，直線距離約 1.3 公里；戳章畫的是從巨岩裂縫長出的盛開櫻樹、周圍的低矮石欄、河流和左側積雪的山峰，畫面是示意。",
+      "alt": "松綠色盛岡站戳章，圖案是從巨岩裂縫長出的櫻樹、石欄、河流、雪山和櫻花枝。",
+      "image": {
+        "large": "images/station-stamps/morioka/morioka.webp",
+        "thumb": "images/station-stamps/morioka/morioka-thumb.webp"
+      }
+    },
+    {
+      "slug": "nagano",
+      "name_zh": "長野",
+      "game_names": [
+        "長野"
+      ],
+      "region": "長野・長野市",
+      "coord": {
+        "lat": 36.643114,
+        "lng": 138.188058
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q374916",
+      "blurb": "善光寺在長野站北邊，直線距離約 2.1 公里；戳章畫的是大屋頂的寺院本堂、前方的兩層木造山門、石板參道、香爐、石燈籠和兩側松樹，畫面是示意。",
+      "alt": "木褐色長野站戳章，圖案是寺院本堂、山門、石板參道、香爐、石燈籠和松樹。",
+      "image": {
+        "large": "images/station-stamps/nagano/nagano.webp",
+        "thumb": "images/station-stamps/nagano/nagano-thumb.webp"
+      }
+    },
+    {
+      "slug": "toyama",
+      "name_zh": "富山",
+      "game_names": [
+        "富山"
+      ],
+      "region": "富山・富山市",
+      "coord": {
+        "lat": 36.7012,
+        "lng": 137.213
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q1053070",
+      "blurb": "從富山市區可以遠望東南方的立山連峰；戳章畫的是前景的河川、岸邊草地與樹木、屋舍，以及橫貫後方的連綿雪山，畫面是示意。",
+      "alt": "藍色富山站戳章，圖案是河川、岸邊樹木、屋舍、連綿雪山和雲。",
+      "image": {
+        "large": "images/station-stamps/toyama/toyama.webp",
+        "thumb": "images/station-stamps/toyama/toyama-thumb.webp"
+      }
+    },
+    {
+      "slug": "hikone",
+      "name_zh": "彦根",
+      "game_names": [
+        "彦根"
+      ],
+      "region": "滋賀・彦根市",
+      "coord": {
+        "lat": 35.272531,
+        "lng": 136.263428
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q1131151",
+      "blurb": "彦根城在彦根站西北西，直線距離約 1.2 公里；戳章畫的是石垣上的三層城樓、前景護城河、兩側松樹，以及左側湖面和遠山，城是示意畫。",
+      "alt": "靛藍色彦根站戳章，圖案是石垣上的城樓、護城河、松樹、湖面、遠山和雲。",
+      "image": {
+        "large": "images/station-stamps/hikone/hikone.webp",
+        "thumb": "images/station-stamps/hikone/hikone-thumb.webp"
+      }
+    },
+    {
+      "slug": "miyajimaguchi",
+      "name_zh": "宮島口",
+      "game_names": [
+        "宮島口"
+      ],
+      "region": "広島・廿日市市",
+      "coord": {
+        "lat": 34.311994,
+        "lng": 132.302942
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q875417",
+      "blurb": "嚴島神社的海上大鳥居在宮島口站東南方，直線距離約 2.2 公里，要從宮島口搭船前往；戳章畫的是立在淺海中的大鳥居、後方的山林島影和上方松枝，畫面是示意。",
+      "alt": "朱紅色宮島口站戳章，圖案是海上大鳥居、山林島影、松枝和雲。",
+      "image": {
+        "large": "images/station-stamps/miyajimaguchi/miyajimaguchi.webp",
+        "thumb": "images/station-stamps/miyajimaguchi/miyajimaguchi-thumb.webp"
+      }
+    },
+    {
+      "slug": "onomichi",
+      "name_zh": "尾道",
+      "game_names": [
+        "尾道"
+      ],
+      "region": "広島・尾道市",
+      "coord": {
+        "lat": 34.404833,
+        "lng": 133.193667
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q861547",
+      "blurb": "尾道的山坡寺院一帶在尾道站東北方，直線距離約 0.8 公里；戳章畫的是山坡上層疊的瓦頂房屋與石階、左側小塔、坡上的寺院、前方水道和對岸山丘，畫面是示意。",
+      "alt": "灰藍色尾道站戳章，圖案是山坡房屋、石階、小塔、寺院、水道、對岸山丘和雲。",
+      "image": {
+        "large": "images/station-stamps/onomichi/onomichi.webp",
+        "thumb": "images/station-stamps/onomichi/onomichi-thumb.webp"
+      }
+    },
+    {
+      "slug": "kotohira",
+      "name_zh": "琴平",
+      "game_names": [
+        "琴平"
+      ],
+      "region": "香川・琴平町",
+      "coord": {
+        "lat": 34.192116,
+        "lng": 133.821264
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q899906",
+      "blurb": "金刀比羅宮在琴平站西南方，直線距離約 1.4 公里；戳章畫的是通往山上社殿的長石階、兩側成排的石燈籠、杉樹和後方山巒，畫面是示意。",
+      "alt": "金茶色琴平站戳章，圖案是長石階、石燈籠、社殿、杉樹和山巒。",
+      "image": {
+        "large": "images/station-stamps/kotohira/kotohira.webp",
+        "thumb": "images/station-stamps/kotohira/kotohira-thumb.webp"
+      }
+    },
+    {
+      "slug": "ibusuki",
+      "name_zh": "指宿",
+      "game_names": [
+        "指宿"
+      ],
+      "region": "鹿児島・指宿市",
+      "coord": {
+        "lat": 31.237358,
+        "lng": 130.642661
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q872956",
+      "blurb": "開聞岳在指宿站西南西，直線距離約 12.6 公里；戳章畫的是右側海上的圓錐形火山、弧形沙灘與海浪、兩側棕櫚，以及岸邊沙地上升起的蒸氣，畫面是示意。",
+      "alt": "青綠色指宿站戳章，圖案是圓錐形火山、沙灘、海浪、棕櫚、蒸氣和雲。",
+      "image": {
+        "large": "images/station-stamps/ibusuki/ibusuki.webp",
+        "thumb": "images/station-stamps/ibusuki/ibusuki-thumb.webp"
+      }
+    },
+    {
+      "slug": "yingge",
+      "name_zh": "鶯歌",
+      "game_names": [],
+      "region": "新北・鶯歌區",
+      "coord": {
+        "lat": 24.954417,
+        "lng": 121.355417
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q8053709",
+      "blurb": "鶯歌陶瓷老街在鶯歌站西南西，直線距離約 0.8 公里；戳章畫的是高低不一的方形磚造窯煙囪、山坡上的長窯、前景的陶甕與陶瓶，以及右側山丘上的大石，畫面是示意。",
+      "alt": "陶土褐色鶯歌站戳章，圖案是磚造窯煙囪、長窯、陶甕、陶瓶和山丘上的大石。",
+      "image": {
+        "large": "images/station-stamps/yingge/yingge.webp",
+        "thumb": "images/station-stamps/yingge/yingge-thumb.webp"
+      }
+    },
+    {
+      "slug": "houli",
+      "name_zh": "后里",
+      "game_names": [],
+      "region": "臺中・后里區",
+      "coord": {
+        "lat": 24.309389,
+        "lng": 120.732944
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q10917988",
+      "blurb": "后里馬場在后里站西南方，直線距離約 0.4 公里；戳章畫的是前景成排的百合花、木柵欄後的兩匹馬、兩側大樹和後方丘陵，畫面是示意。",
+      "alt": "紫藤色后里站戳章，圖案是百合花、木柵欄、兩匹馬、大樹和丘陵。",
+      "image": {
+        "large": "images/station-stamps/houli/houli.webp",
+        "thumb": "images/station-stamps/houli/houli-thumb.webp"
+      }
+    },
+    {
+      "slug": "houbi",
+      "name_zh": "後壁",
+      "game_names": [],
+      "region": "臺南・後壁區",
+      "coord": {
+        "lat": 23.366222,
+        "lng": 120.360389
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q11070214",
+      "blurb": "後壁站位在臺南市後壁區的稻作平原；戳章畫的是前景稻田、站在田中的水牛、左側弧形屋頂的農舍和右側大樹，畫面是示意，不是特定建築。",
+      "alt": "稻綠色後壁站戳章，圖案是稻田、水牛、弧形屋頂農舍、大樹和雲。",
+      "image": {
+        "large": "images/station-stamps/houbi/houbi.webp",
+        "thumb": "images/station-stamps/houbi/houbi-thumb.webp"
+      }
+    },
+    {
+      "slug": "toucheng",
+      "name_zh": "頭城",
+      "game_names": [],
+      "region": "宜蘭・頭城鎮",
+      "coord": {
+        "lat": 24.859,
+        "lng": 121.822
+      },
+      "coord_source": "https://www.wikidata.org/wiki/Q6129154",
+      "blurb": "龜山島在頭城站東方海面，直線距離約 13.2 公里，要再前往港口搭船；戳章畫的是海面上輪廓像海龜的島、前景捲浪、左側海岸丘陵和下方濱海植物，畫面是示意。",
+      "alt": "海藍色頭城站戳章，圖案是像海龜的島、捲浪、海岸丘陵、濱海植物和雲。",
+      "image": {
+        "large": "images/station-stamps/toucheng/toucheng.webp",
+        "thumb": "images/station-stamps/toucheng/toucheng-thumb.webp"
+      }
     }
   ]
 }
