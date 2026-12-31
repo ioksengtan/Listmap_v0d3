@@ -212,6 +212,18 @@ function ogCreditSuffix(storyId) {
   return '（本站裁切）';
 }
 
+/** Story page address written on the credit strip of share images made from CC BY / CC BY-SA photos.
+ *  The story page carries the full credit with source and license links. No scheme, no shortener. */
+const STORY_PAGE_URL_PREFIX = 'ioksengtan.github.io/Listmap_v0d3/stories/';
+function storyPageCreditUrl(storyId) {
+  return STORY_PAGE_URL_PREFIX + storyId + '.html';
+}
+
+/** True for a burned-in photo credit under CC BY or CC BY-SA (any version). CC0 and public domain do not need it. */
+function creditNeedsSourceUrl(photoLine) {
+  return /CC BY/.test(String(photoLine || ''));
+}
+
 /** Lines burned into images/og/<id>.jpg: an optional third-party photo credit, then the site signature. */
 function coverCreditLines(storyId, blogHtml, srcPath) {
   const src = srcPath || pickSourceImage(storyId, blogHtml);
@@ -226,6 +238,7 @@ function coverCreditLines(storyId, blogHtml, srcPath) {
   if (photo && ogCroppedBySite(storyId) && photo.indexOf('本站裁切') === -1) photo += ogCreditSuffix(storyId);
   const lines = [];
   if (photo) lines.push(photo);
+  if (photo && creditNeedsSourceUrl(photo)) lines.push(storyPageCreditUrl(storyId));
   lines.push(SITE_SIGNATURE);
   if (lines.some((line) => FORBIDDEN_NAME.test(line))) return [SITE_SIGNATURE];
   return lines;
@@ -441,6 +454,8 @@ function destAlreadyPresent(destPath) {
  *  only runs when a crop is missing and ffmpeg is available, unless options.force is set. */
 function compileOgImages(stories, blogHtml, options) {
   const force = !!(options && options.force);
+  // options.only: regenerate just these story ids (implies force for them) and never delete other share images.
+  const only = options && options.only && options.only.length ? new Set(options.only.map(String)) : null;
   const ogDir = path.join(ROOT, OG_DIR_REL);
   if (!fs.existsSync(ogDir)) fs.mkdirSync(ogDir, { recursive: true });
 
@@ -455,7 +470,14 @@ function compileOgImages(stories, blogHtml, options) {
     const rel = generatedOgRel(story.story_id);
     const dest = path.join(ROOT, rel);
     const credit = creditName(story);
-    if (force || !destAlreadyPresent(dest)) {
+    if (only && !only.has(String(story.story_id))) {
+      if (destAlreadyPresent(dest)) {
+        keep.add(path.basename(dest));
+        written.push(story.story_id);
+      }
+      return;
+    }
+    if (force || only || !destAlreadyPresent(dest)) {
       if (canWrite === null) canWrite = hasFfmpeg();
       if (canWrite) writeOgJpeg(src, dest, coverCreditLines(story.story_id, blogHtml, src), credit);
     }
@@ -464,6 +486,7 @@ function compileOgImages(stories, blogHtml, options) {
     written.push(story.story_id);
   });
 
+  if (only) return written;
   fs.readdirSync(ogDir).forEach((name) => {
     if (!/^\d+\.jpg$/.test(name)) return;
     if (keep.has(name)) return;
@@ -484,6 +507,8 @@ module.exports = {
   pickSourceImage,
   destAlreadyPresent,
   coverCreditLines,
+  storyPageCreditUrl,
+  creditNeedsSourceUrl,
   ogCroppedBySite,
   creditName,
   compileOgImages,
@@ -491,6 +516,11 @@ module.exports = {
 
 if (require.main === module) {
   const blogHtml = fs.readFileSync(path.join(ROOT, 'blog.html'), 'utf8');
-  const written = compileOgImages(buildStaticPayload().stories, blogHtml);
+  const args = process.argv.slice(2);
+  const onlyIdx = args.indexOf('--only');
+  const options = {};
+  if (args.indexOf('--force') !== -1) options.force = true;
+  if (onlyIdx !== -1) options.only = (args[onlyIdx + 1] || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const written = compileOgImages(buildStaticPayload().stories, blogHtml, options);
   console.log('OG images ready: ' + written.length);
 }
