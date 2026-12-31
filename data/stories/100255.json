@@ -1,0 +1,42 @@
+{
+  "stories": [
+    {
+      "story_id": "100255",
+      "collection_id": "",
+      "title": "五座紅磚塔圍著泳池：哥本哈根 KAI 水上文化中心",
+      "type": "blog",
+      "link": "",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "Denmark",
+      "avatar": "",
+      "tags": "想去",
+      "thumbnail": "images/stories/100255/cover-212750-kai-commons-kallerna.jpg",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-11-15",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "ioksengtan",
+      "homepage_cover": "images/stories/100255/cover-212750-kai-commons-kallerna.jpg"
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "212750",
+      "story_id": "100255",
+      "name": "KAI 水上文化中心（紙島）",
+      "lat": "55.688",
+      "lng": "12.599",
+      "content": "丹麥哥本哈根紙島（Papirøen），地址 Trangravsvej 10, 1436 København K。隈研吾建築都市設計事務所設計，據 designboom：5,800平方公尺、10座泳池、5座紅磚塔、約30萬塊手工磚，預定2026年12月5日開幕，港灣游泳區預計2027年初開放。座標是我依紙島的位置大略標示，沒有核對。我沒去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}
