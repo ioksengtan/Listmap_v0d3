@@ -16,6 +16,37 @@
     (arrive within 50 km, "one more step" applies automatically, renamed extend card).
     Optional URL parameter ?seed=<number> makes a game repeatable.
   -->
+  <style>
+    /* leaflet.css 沒載到時的後備：逐字照抄 Leaflet 1.7.1 的 required styles、control positioning 與署名 margin，
+       讓圖磚、縮放動畫層和署名留在地圖框內，不會把手機頁面撐寬。放在 leaflet.css 之前：選擇器與特異度相同，
+       leaflet.css 載入時原規則在後面一律勝出，畫面不變；頁面自己的 <style> 在更後面，覆蓋關係也不變。
+       這裡只能放 1.7.1 原有的規則，不要改值、不要加新選擇器。 */
+    .leaflet-pane,
+    .leaflet-tile,
+    .leaflet-marker-icon,
+    .leaflet-marker-shadow,
+    .leaflet-tile-container,
+    .leaflet-pane > svg,
+    .leaflet-pane > canvas,
+    .leaflet-zoom-box,
+    .leaflet-image-layer,
+    .leaflet-layer { position: absolute; left: 0; top: 0; }
+    .leaflet-container { overflow: hidden; }
+    .leaflet-control { position: relative; z-index: 800; pointer-events: visiblePainted; pointer-events: auto; }
+    .leaflet-top,
+    .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+    .leaflet-top { top: 0; }
+    .leaflet-right { right: 0; }
+    .leaflet-bottom { bottom: 0; }
+    .leaflet-left { left: 0; }
+    .leaflet-control { float: left; clear: both; }
+    .leaflet-right .leaflet-control { float: right; }
+    .leaflet-top .leaflet-control { margin-top: 10px; }
+    .leaflet-bottom .leaflet-control { margin-bottom: 10px; }
+    .leaflet-left .leaflet-control { margin-left: 10px; }
+    .leaflet-right .leaflet-control { margin-right: 10px; }
+    .leaflet-container .leaflet-control-attribution { margin: 0; }
+  </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
     integrity="sha512-xodZBNTC5n17Xt2atTPuE1HxjVMSvLVW9ocqUKLsCC5CXdbqCmblAshOMAS6/keqq/sMZMZ19scR4PsZChSR7A=="
     crossorigin=""/>
