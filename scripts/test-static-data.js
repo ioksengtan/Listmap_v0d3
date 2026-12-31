@@ -1786,15 +1786,15 @@ assert(shareableIds.indexOf('258') === -1, 'NY test story must not get a public 
 assert(shareableIds.length === expectedShareIds.length,
   'shareable set must be exactly the public blog stories, got ' + shareableIds.join(','));
 
-assert(coverCreditLines('100156', blogHtml)[0] === '照片：皓月旗／Wikimedia Commons／CC BY-SA 4.0', '100156 cover credit');
-assert(coverCreditLines('100158', blogHtml)[0] === '照片：Jakub Hałun／Wikimedia Commons／CC BY-SA 4.0', '100158 cover credit strips the work title');
-assert(coverCreditLines('100174', blogHtml)[0] === '照片：Maulits／Wikimedia Commons／CC BY-SA 4.0', '100174 cover credit');
-assert(coverCreditLines('100184', blogHtml)[0] === '照片：Suicasmo／Wikimedia Commons／CC BY-SA 4.0（本站裁切）', '100184 cropped share image says 本站裁切 (CREDITS.md og row)');
-assert(coverCreditLines('100189', blogHtml)[0] === '照片：Suicasmo／Wikimedia Commons／CC BY-SA 4.0（本站裁切）', '100189 cropped share image says 本站裁切 (CREDITS.md og row)');
+assert(coverCreditLines('100156', blogHtml)[0] === '照片：皓月旗／Wikimedia Commons／CC BY-SA 4.0（本站裁切並加署名條）', '100156 cover credit states the crop and credit strip');
+assert(coverCreditLines('100158', blogHtml)[0] === '照片：Jakub Hałun／Wikimedia Commons／CC BY-SA 4.0（本站裁切並加署名條）', '100158 cover credit strips the work title');
+assert(coverCreditLines('100174', blogHtml)[0] === '照片：Maulits／Wikimedia Commons／CC BY-SA 4.0（本站裁切並加署名條）', '100174 cover credit');
+assert(coverCreditLines('100184', blogHtml)[0] === '照片：Suicasmo／Wikimedia Commons／CC BY-SA 4.0（本站裁切並加署名條）', '100184 CC BY-SA share image says 本站裁切並加署名條');
+assert(coverCreditLines('100189', blogHtml)[0] === '照片：Suicasmo／Wikimedia Commons／CC BY-SA 4.0（本站裁切並加署名條）', '100189 CC BY-SA share image says 本站裁切並加署名條');
 assert(coverCreditLines('100228', blogHtml)[0] === '照片：Soica2001／Wikimedia Commons／公有領域（本站裁切）', '100228 cropped share image says 本站裁切 (CREDITS.md og row)');
-assert(coverCreditLines('100248', blogHtml)[0] === '照片：Triglav／Wikimedia Commons／CC BY-SA 3.0（本站裁切）', '100248 cropped share image says 本站裁切 (CREDITS.md og row)');
+assert(coverCreditLines('100248', blogHtml)[0] === '照片：Triglav／Wikimedia Commons／CC BY-SA 3.0（本站裁切並加署名條）', '100248 CC BY-SA share image says 本站裁切並加署名條');
 assert(coverCreditLines('100316', blogHtml)[0] === '照片：Qurren／Wikimedia Commons／CC BY-SA 4.0（本站裁切並加署名條）', '100316 share image says 本站裁切並加署名條 (CREDITS.md og row)');
-assert(coverCreditLines('1024', blogHtml)[0] === '照片：Jirka Matousek／Wikimedia Commons／CC BY 2.0', '1024 caption credit');
+assert(coverCreditLines('1024', blogHtml)[0] === '照片：Jirka Matousek／Wikimedia Commons／CC BY 2.0（本站裁切並加署名條）', '1024 caption credit states the crop and credit strip');
 assert(coverCreditLines('100085', blogHtml)[0] === '照片：Photos of Japan／Wikimedia Commons／CC0', '100085 credit comes from CREDITS.md');
 assert(coverCreditLines('100131', blogHtml)[0] === '照片：別府市（別府画像ライブラリー）', '100131 keeps the caption credit without inventing a license');
 expectedShareIds.forEach(id => {

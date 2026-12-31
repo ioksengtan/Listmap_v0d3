@@ -235,7 +235,13 @@ function coverCreditLines(storyId, blogHtml, srcPath) {
     if (!photo) photo = creditLineFromCredits(storyId, filename);
     if (!photo) photo = looseCreditFromPlain(caption);
   }
-  if (photo && ogCroppedBySite(storyId) && photo.indexOf('本站裁切') === -1) photo += ogCreditSuffix(storyId);
+  // Every share image is scaled and cropped to 1200×630 with a credit strip burned in, so a
+  // CC BY / CC BY-SA photo credit always states that modification, whatever CREDITS.md records.
+  if (photo && creditNeedsSourceUrl(photo)) {
+    if (photo.indexOf(OG_CROP_AND_STRIP_SUFFIX) === -1) {
+      photo = photo.replace(/（本站裁切）$/, '') + OG_CROP_AND_STRIP_SUFFIX;
+    }
+  } else if (photo && ogCroppedBySite(storyId) && photo.indexOf('本站裁切') === -1) photo += ogCreditSuffix(storyId);
   const lines = [];
   if (photo) lines.push(photo);
   if (photo && creditNeedsSourceUrl(photo)) lines.push(storyPageCreditUrl(storyId));
@@ -382,12 +388,22 @@ function creditName(story) {
   return author;
 }
 
+/** Share images whose crop is not centred. 100304 keeps the bottom part of the cover
+ *  (see images/stories/100304/CREDITS.md: 從封面取下方 1600×840), so the building stays in view. */
+const OG_CROP_ANCHOR = { '100304': 'bottom' };
+function ogCropFilter(srcPath) {
+  const id = path.basename(path.dirname(String(srcPath || '')));
+  const anchor = OG_CROP_ANCHOR[id];
+  const y = anchor === 'bottom' ? 'ih-oh' : anchor === 'top' ? '0' : '(ih-oh)/2';
+  return 'scale=' + OG_WIDTH + ':' + OG_HEIGHT + ':force_original_aspect_ratio=increase,crop=' + OG_WIDTH + ':' + OG_HEIGHT + ':(iw-ow)/2:' + y;
+}
+
 function writeOgJpeg(srcPath, destPath, lines, credit) {
   const textLines = (lines && lines.length) ? lines : [SITE_SIGNATURE];
   const layout = layoutOverlay(textLines);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'og-credit-'));
   const filters = [
-    'scale=' + OG_WIDTH + ':' + OG_HEIGHT + ':force_original_aspect_ratio=increase,crop=' + OG_WIDTH + ':' + OG_HEIGHT,
+    ogCropFilter(srcPath),
     'drawbox=x=0:y=' + (OG_HEIGHT - layout.bar) + ':w=' + OG_WIDTH + ':h=' + layout.bar + ':color=black@0.55:t=fill',
   ];
   try {
