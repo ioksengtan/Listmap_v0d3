@@ -1,0 +1,151 @@
+{
+  "date": "2027-01-01",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2027-01-01-1",
+      "category": "economy",
+      "title": "美加貿易再起波瀾，汽車及核心零件將課徵 35% 關稅",
+      "summary": "據白宮公告，美國總統川普 12 月 31 日簽署措施，將自加拿大進口的乘用車關稅由 25% 提高至 35%，核心汽車零組件也將按 35% 課稅，生效時間為美國商務部在聯邦公報刊登公告後一週內。白宮表示，此舉是為了維護美國汽車產業，並回應加拿大的報復性關稅。加拿大總理卡尼則表示，美國的決定基於錯誤事實，若新關稅實施，加拿大將毫不猶豫地反擊。",
+      "place": {
+        "name": "美國華盛頓（標在白宮）",
+        "lat": 38.8977,
+        "lng": -77.0365,
+        "precision": "building"
+      },
+      "eventDate": "2026-12-31",
+      "eventDateNote": "美國東部時間 12 月 31 日宣布（台北時間 2027 年 1 月 1 日清晨）；新關稅生效日期尚未確定；事態仍在發展；資訊截至台北時間 2027 年 1 月 1 日上午 7 時 13 分",
+      "sources": [
+        {
+          "name": "白宮",
+          "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-takes-action-to-bolster-the-american-automobile-sector-by-increasing-tariffs-on-canadian-passenger-vehicles-and-core-automobile-parts/",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202701010019.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "美國國家廣播公司新聞網",
+          "url": "https://www.nbcnews.com/business/economy/trump-hit-canadian-cars-auto-parts-35-tariff-rcna617286",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2027-01-01-2",
+      "category": "security",
+      "title": "俄烏換俘趕上新年休戰，零星交火仍未完全停歇",
+      "summary": "據中央通訊社轉述兩國官方說法，俄羅斯與烏克蘭 12 月 31 日在白俄羅斯又各交出 350 名戰俘，延續前一天的相同規模交換。美聯社報導，兩國自莫斯科時間當天零時起停火 48 小時，但仍有零星交火消息：俄羅斯國防部聲稱烏克蘭軍隊在部分地區動用大砲與無人機，烏克蘭哈爾科夫市長則表示，俄羅斯無人機擊中該市一輛汽車，造成一名男子死亡。截至台北時間 2027 年 1 月 1 日上午 7 時 13 分，未見兩國分別回應對方上述說法。",
+      "place": {
+        "name": "白俄羅斯（標在該國中部，僅代表換俘所在國家）",
+        "lat": 53.7098,
+        "lng": 27.9534,
+        "precision": "region"
+      },
+      "eventDate": "2026-12-31",
+      "eventDateNote": "白俄羅斯、俄羅斯與烏克蘭當地時間 12 月 31 日；美聯社表示無法獨立查證零星違反停火的消息；事態仍在發展；資訊截至台北時間 2027 年 1 月 1 日上午 7 時 13 分",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612310284.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "美聯社（轉載於安克拉治每日新聞）",
+          "url": "https://www.adn.com/nation-world/2026/12/31/russia-ukraine-enter-2-day-new-years-ceasefire-and-swap-hundreds-more-prisoners/",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2027-01-01-3",
+      "category": "disaster",
+      "title": "大雪隔絕克什米爾山村，雪崩傷亡數字各有不同",
+      "summary": "中央通訊社報導，印度控制的克什米爾古雷茲山谷因強降雪與外界失去聯繫，直到倖存者出走求援，當地一座山村遭雪崩掩埋的消息才在 12 月 31 日傳出；印度國務部長辛赫表示至少 65 人死亡，仍有多人失蹤。印度快報引述警方說法指出，已尋獲至少 31 具遺體，當地首席部長歐瑪·阿布杜拉則表示確切死亡人數未定，初步估計可能約 60 人。據英國廣播公司新聞報導，大雪和低能見度讓救援受阻，當局已疏散山谷內其他危險地區的 233 名民眾。",
+      "place": {
+        "name": "印度控制的克什米爾古雷茲山谷（標在山谷一帶，約略位置）",
+        "lat": 34.64,
+        "lng": 74.83,
+        "precision": "region"
+      },
+      "eventDate": "2026-12-31",
+      "eventDateNote": "印度當地時間 12 月 31 日首次傳出災情；印度國務部長表示雪崩可能發生於前兩三天；確切死亡人數尚無定論；事態仍在發展；資訊截至台北時間 2027 年 1 月 1 日上午 7 時 13 分",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202612310317.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "印度快報",
+          "url": "https://indianexpress.com/article/india/jammu-kashmir-gurez-avalanche-tulail-rescue-death-toll-11028757/",
+          "type": "media"
+        },
+        {
+          "name": "英國廣播公司新聞",
+          "url": "https://www.bbc.co.uk/news/articles/cwlyy8dexke3o",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2027-01-01-4",
+      "category": "health",
+      "title": "烏魯木齊中東呼吸症候群確診者的同住家人檢出抗體",
+      "summary": "世界衛生組織 12 月 31 日通報，中國新疆烏魯木齊一名中東呼吸症候群確診者的同住家人驗出針對該病毒的中和抗體，這名家人沒有症狀，該組織仍在調查這個結果代表什麼。世界衛生組織指出，當地確診數仍為 3 例，其中包括 1 名死亡病例，尚需進一步調查是否有人傳人的情形。據中國國家疾病預防控制局提供的資訊，3 名確診者在出現症狀前的兩週內都未曾離開烏魯木齊。",
+      "place": {
+        "name": "中國新疆烏魯木齊（標在市區）",
+        "lat": 43.8256,
+        "lng": 87.6168,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-31",
+      "eventDateNote": "2026 年 12 月 31 日由世界衛生組織公布；中國當局資料截至 2026 年 12 月 23 日；事態仍在發展；資訊截至台北時間 2027 年 1 月 1 日上午 7 時 13 分",
+      "sources": [
+        {
+          "name": "世界衛生組織",
+          "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON639",
+          "type": "official"
+        },
+        {
+          "name": "路透社（轉載於海峽時報）",
+          "url": "https://www.straitstimes.com/asia/east-asia/who-says-household-contact-of-mers-patient-in-china-tests-positive",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2027-01-01-5",
+      "category": "diplomacy",
+      "title": "聯合國駐黎巴嫩維和任務近五十年後落幕，新年開始逐步撤離",
+      "summary": "聯合國駐黎巴嫩臨時部隊宣布，這支 1978 年成立的部隊在 2026 年 12 月 31 日結束原有任務，並從 2027 年元旦起開始撤離黎巴嫩南部，依安全理事會要求應於一年內完成。該部隊表示，過渡期間仍會協助黎巴嫩軍隊處理地雷和未爆彈，但將停止原本依第 1701 號決議進行的監測與報告。據美聯社報導，外界擔心撤軍後出現安全真空，安全理事會須在 2027 年 3 月底前就當地後續的安全部署達成協議。",
+      "place": {
+        "name": "黎巴嫩南部納古拉（標在聯合國駐黎巴嫩臨時部隊所在地一帶）",
+        "lat": 33.1167,
+        "lng": 35.1375,
+        "precision": "city"
+      },
+      "eventDate": "2026-12-31",
+      "eventDateNote": "黎巴嫩當地時間 12 月 31 日結束原有任務；2027 年 1 月 1 日開始撤離",
+      "sources": [
+        {
+          "name": "聯合國駐黎巴嫩臨時部隊",
+          "url": "https://unifil.unmissions.org/en/news/unifils-drawdown-and-withdrawal-what-will-continue-and-what-comes-next",
+          "type": "official"
+        },
+        {
+          "name": "美聯社（轉載於費城詢問報）",
+          "url": "https://www.inquirer.com/wires/ap/un-peacekeepers-nearly-50-year-mandate-lebanon-is-ending-other-mideast-news-20261231.html",
+          "type": "media"
+        }
+      ]
+    }
+  ]
+}
