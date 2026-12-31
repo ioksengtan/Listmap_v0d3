@@ -475,6 +475,42 @@ async function main() {
         assert.notEqual(attr.cardOverflow, 'hidden', '.map-card does not clip on a wide screen');
         await page.setViewportSize(viewport);
 
+        // leaflet.css (a separate unpkg request) may fail while leaflet.js loads. The page's own fallback rules must
+        // keep the map's panes, zoom proxy and attribution inside #map, so the phone page never scrolls sideways.
+        // Seeds 1126 and 1000 open a story card on the confirm screen; without the fallback they measured 991 / 1016px.
+        const noCss = await browser.newContext({ viewport, locale: 'zh-TW', hasTouch: true, isMobile: true });
+        try {
+            await noCss.route(/tile\.openstreetmap\.org/, route => route.abort());
+            await noCss.route(/leaflet\.css/, route => route.abort());
+            const p = await noCss.newPage();
+            const noCssErrors = [];
+            p.on('pageerror', e => noCssErrors.push(e));
+            for (const seed of [1126, 1000]) {
+                const label = 'without leaflet.css, seed ' + seed;
+                await p.goto(base + '/exp/route-game.html?seed=' + seed, { waitUntil: 'load' });
+                await p.waitForFunction(() => !document.getElementById('btn-new').disabled, null, { timeout: 30000 });
+                await p.click('#btn-new');
+                await p.waitForSelector('#screen-confirm:not([hidden])');
+                // leaflet.js built the map, but leaflet.css's grey .leaflet-container background is absent.
+                assert(await p.evaluate(() => !!window.L && document.getElementById('map').classList.contains('leaflet-container') &&
+                    getComputedStyle(document.getElementById('map')).backgroundColor !== 'rgb(221, 221, 221)'),
+                    label + ': leaflet.js loaded and leaflet.css did not');
+                const r = await p.evaluate(() => {
+                    const a = document.querySelector('#map .leaflet-control-attribution');
+                    const ar = a && a.getBoundingClientRect(), m = document.getElementById('map').getBoundingClientRect();
+                    return { w: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+                        attr: !!a, text: a ? a.textContent : '', aw: ar ? ar.width : 0, ah: ar ? ar.height : 0,
+                        inside: !!ar && ar.left >= m.left && ar.right <= m.right && ar.top >= m.top && ar.bottom <= m.bottom };
+                });
+                assert(r.w <= viewport.width, label + ': page is ' + r.w + 'px wide at ' + viewport.width + 'px (horizontal scroll)');
+                assert(r.attr && r.text.includes('OpenStreetMap'), label + ': tile attribution control exists');
+                assert(r.aw > 0 && r.ah > 0 && r.inside, label + ': attribution is fully inside the visible map area');
+            }
+            assert.deepEqual(noCssErrors.map(String), [], 'no page errors without leaflet.css');
+        } finally {
+            await noCss.close();
+        }
+
         assert.deepEqual(errors.map(String), [], 'no page errors');
         assert(storySeen >= Math.ceil(longGames * 0.8), 'story card shown in most games that walked 5+ legs (' +
             storySeen + '/' + longGames + ')');
