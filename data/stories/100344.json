@@ -1,0 +1,56 @@
+{
+  "stories": [
+    {
+      "story_id": "100344",
+      "collection_id": "",
+      "title": "十二月跳進蘇黎世的冰河：聖誕老人泳渡 Samichlausschwimmen",
+      "type": "blog",
+      "link": "",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "Switzerland",
+      "avatar": "",
+      "tags": "想去",
+      "thumbnail": "images/stories/100344/cover-217201-frauenbad-commons-gfreihalter.jpg",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-12-06",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "ioksengtan",
+      "homepage_cover": "images/stories/100344/cover-217201-frauenbad-commons-gfreihalter.jpg"
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "217200",
+      "story_id": "100344",
+      "name": "Pier 7（往年起點）",
+      "lat": "47.3689",
+      "lng": "8.5438",
+      "content": "泳渡的起點在利馬特河邊的 Restaurant Pier 7，地址 Limmatquai 7。蘇黎世旅遊局寫，從2000年起每年有約300人從這裡下水，為了捐款而游。 Pier 7 的門牌在 OpenStreetMap 查不到，座標標的是 Limmatquai 街段的位置，沒有實地核對；我沒有去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "217201",
+      "story_id": "100344",
+      "name": "Frauenbad Stadthausquai（往年終點）",
+      "lat": "47.3685",
+      "lng": "8.5420",
+      "content": "終點在 Frauenbad Stadthausquai（地址 Stadthausquai 12），這座女子浴場在活動當天也讓男生進去。主辦單位公布的2026年票價是一般票25瑞郎、慈善票45瑞郎，沒有另列觀眾票，官網寫歡迎觀眾到場。2025年的資料寫游兩種距離，95公尺或140公尺；2026年在 Oberer Letten 游約100公尺。上岸後有熱茶和傳統的大麥湯。這一屆的貼文說從2011年起活動都支持一個慈善夥伴，2026年的售票在11月30日開始。 座標取自 OpenStreetMap 依地址查到的位置，沒有實地核對；我沒有去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}

@@ -1,0 +1,112 @@
+{
+  "stories": [
+    {
+      "story_id": "100314",
+      "collection_id": "",
+      "title": "2026金點設計獎的六個獲獎空間：從高雄車站到輕井澤木屋",
+      "type": "blog",
+      "link": "",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "World",
+      "avatar": "",
+      "tags": "想去",
+      "thumbnail": "images/stories/100314/cover-215700-kaohsiung-station-commons-a-wen.jpg",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-11-30",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "ioksengtan",
+      "homepage_cover": "images/stories/100314/cover-215700-kaohsiung-station-commons-a-wen.jpg"
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "215700",
+      "story_id": "100314",
+      "name": "高雄車站",
+      "lat": "22.6394",
+      "lng": "120.3022",
+      "content": "貼文說荷蘭 Mecanoo 與泰興工程顧問參與設計，以廟埕為概念做下沉廣場，整合交通、綠色地景與文資保存，除了趕路的旅客，也讓居民歇腳、見面、參加活動。這裡只引用貼文的說法。 座標是我依地區大略標示，沒有核對；我沒有去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "215701",
+      "story_id": "100314",
+      "name": "hontoka（新潟小千谷）",
+      "lat": "37.306",
+      "lng": "138.795",
+      "content": "貼文說平田晃久建築設計事務所、小千谷市和跨領域團隊，在舊醫院基地蓋了結合圖書館與社區交流的公共設施，透過和居民持續對話，把建築、資訊與服務一起規劃，讓閱讀、學習和街坊交流都有可以停留的空間。座標只在小千谷市附近。 座標是我依地區大略標示，沒有核對；我沒有去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "215702",
+      "story_id": "100314",
+      "name": "Dib Bangkok（曼谷）",
+      "lat": "13.716",
+      "lng": "100.587",
+      "content": "WHY Architecture 把1980年代的倉庫改造成當代藝術博物館，保留工業建築結構，用庭院、展間和天窗重新安排光線。Time Out 寫地址是 111 Soi Sukhumvit 40, Phra Khanong, Khlong Toei。官網寫開放時間是週四到週二10:00到19:00（週三休），一般票700泰銖、泰國居民550泰銖，只收信用卡或銀行轉帳；2026年12月展出的是「Giving Life」，展到2027年5月3日（票價與時間以官方為準）。 座標是我依地區大略標示，沒有核對；我沒有去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "215703",
+      "story_id": "100314",
+      "name": "Nishiogi Comichi Terrace（東京）",
+      "lat": "35.704",
+      "lng": "139.599",
+      "content": "貼文說 NARUSE．INOKUMA ARCHITECTS 把集合住宅拆成小尺度的兩層樓棟，用共享小徑、植栽和退縮露台兼顧隱私與開放，居民的日常沿著小徑展開，回家途中多了跟鄰居碰面的機會。我沒找到確切地址，座標只標西荻窪一帶。 座標是我依地區大略標示，沒有核對；我沒有去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "215704",
+      "story_id": "100314",
+      "name": "Three Roofs Timber Hall（輕井澤）",
+      "lat": "36.348",
+      "lng": "138.597",
+      "content": "貼文說 OOTT 在輕井澤的森林裡，用木構做休憩與室內活動空間，三層交疊的屋頂之間引進柔和日光，兩端開口讓視線延伸到林間。我沒找到確切地址，座標只標輕井澤一帶。 座標是我依地區大略標示，沒有核對；我沒有去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    },
+    {
+      "landmark_id": "215705",
+      "story_id": "100314",
+      "name": "台灣設計館（松山文創園區）",
+      "lat": "25.0437",
+      "lng": "121.5606",
+      "content": "2026金點設計獎的精選得獎作品展在這裡，使用01、02、04號展館，展到2027年4月25日，週二到週日10:00到18:00，週一休館。新聞稿寫展覽涵蓋產品、傳達、空間與整合設計，但我沒看到它列出上面這些空間作品是否在展，要去之前請先確認。 座標是我依地區大略標示，沒有核對；我沒有去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}

@@ -1,0 +1,42 @@
+{
+  "stories": [
+    {
+      "story_id": "100312",
+      "collection_id": "",
+      "title": "同一個家族守了三十三代：德國埃爾茨城堡",
+      "type": "blog",
+      "link": "",
+      "author": "ioksengtan",
+      "what": "blog",
+      "where": "Germany",
+      "avatar": "",
+      "tags": "想去",
+      "thumbnail": "images/stories/100312/cover-215600-eltz-castle-commons-prashanta-guha.jpg",
+      "language": "",
+      "visibility": "public",
+      "created_at": "2026-11-30",
+      "start_date": "",
+      "end_date": "",
+      "contributor": "ioksengtan",
+      "homepage_cover": "images/stories/100312/cover-215600-eltz-castle-commons-prashanta-guha.jpg"
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_id": "215600",
+      "story_id": "100312",
+      "name": "埃爾茨城堡 Burg Eltz",
+      "lat": "50.2054",
+      "lng": "7.3367",
+      "content": "地址是 Burg Eltz 1, 56294 Wierschem，在埃爾茨河谷（Elzbach），靠近摩澤爾河，位置介於科布倫茨與科赫姆之間。Atlas Obscura 寫埃爾茨家族12世紀搬進來、住了超過850年、傳了33代，城堡是1490到1540年之間完工，是約80個房間、現在仍有人居住的城堡。城堡官網寫2026年開放季是3月29日到11月1日，冬季休館到2027年3月20日，2027年3月21日起重新開放，每天9:30開門；導覽約40分鐘，每10到15分鐘一場，會看到起居室、臥室、武器庫、騎士廳、狩獵室和廚房，地下室保險庫裡還有私人寶物室，收藏金銀器、珠寶、瓷器、槍和盔甲。車停在約800公尺外的威爾斯海姆停車場，可以搭接駁車，或走約1.3公里的林間步道。 座標是我依地區大略標示，沒有核對；我沒有去過。",
+      "link": "",
+      "address": "",
+      "tags": "",
+      "contributor": "ioksengtan",
+      "bounds": "",
+      "geojson_file": ""
+    }
+  ],
+  "collections": [],
+  "routes": []
+}
