@@ -7,6 +7,8 @@
 // stories without timeline data unchanged, hub redirect.
 // STORY_TIMELINE_SHOTS=<dir> also saves screenshots.
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const os = require('node:os');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
@@ -279,6 +281,65 @@ function checkUnchangedPages() {
     console.log('  story pages without timeline data identical to ' + BASE + ': ' + compared + ' (content-fix stories skipped: ' + [...CONTENT_FIX_STORIES].join(', ') + ')');
 }
 
+// 頁面會從 unpkg、jsDelivr、code.jquery.com、Google Fonts 載入程式庫、樣式與字型，也會載入 GoatCounter 計數與 Wikimedia 圖片。
+// page.goto 等到 load 事件，任何一個外部請求卡住超過 30 秒，就會出現「page.goto: Timeout 30000ms exceeded」。
+// 這裡把外部程式庫與樣式改由本機快取提供（第一次下載後保存，內容用頁面上的 integrity 或首次下載的雜湊核對），
+// 字型樣式改成空白、計數程式直接中止，讓測試不依賴外部網路。地圖圖磚維持原本的處理。
+const externalCache = path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'listmap', 'story-timeline-external');
+const libraryHosts = /^(unpkg\.com|cdn\.jsdelivr\.net|code\.jquery\.com|(.*\.)?wikimedia\.org)$/;
+const externalTypes = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml' };
+const integrityByUrl = new Map();
+function collectIntegrity() {
+    const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
+    for (const file of walk(site).filter(f => f.endsWith('.html'))) {
+        const html = fs.readFileSync(file, 'utf8');
+        for (const m of html.matchAll(/<(?:script|link)\b[^>]*>/g)) {
+            const url = (m[0].match(/(?:src|href)="(https:\/\/[^"]+)"/) || [])[1];
+            const integrity = (m[0].match(/integrity="(sha(?:256|384|512))-[^"]+"/));
+            if (url && integrity) integrityByUrl.set(url, m[0].match(/integrity="([^"]+)"/)[1]);
+        }
+    }
+}
+function digest(algorithm, bytes) { return algorithm + '-' + crypto.createHash(algorithm).update(bytes).digest('base64'); }
+function download(url) {
+    return execFileSync('curl', ['-fsSL', '--max-time', '20', url], { maxBuffer: 64 * 1024 * 1024 });
+}
+function cachedExternal(url) {
+    const file = path.join(externalCache, crypto.createHash('sha256').update(url).digest('hex'));
+    const integrity = integrityByUrl.get(url);
+    const valid = bytes => {
+        if (integrity) return integrity.split(/\s+/).some(token => digest(token.split('-')[0], bytes) === token);
+        const sidecar = file + '.sha256';
+        return fs.existsSync(sidecar) && fs.readFileSync(sidecar, 'utf8').trim() === digest('sha256', bytes);
+    };
+    if (fs.existsSync(file)) {
+        const bytes = fs.readFileSync(file);
+        if (valid(bytes)) return bytes;
+    }
+    const bytes = download(url);
+    assert(integrity ? valid(bytes) : true, 'integrity mismatch: ' + url);
+    fs.mkdirSync(externalCache, { recursive: true });
+    // 多份測試同時跑時，先寫暫存檔再改名，避免讀到只寫了一半的快取。
+    const temp = file + '.' + process.pid + '.tmp';
+    fs.writeFileSync(temp, bytes);
+    fs.renameSync(temp, file);
+    if (!integrity) fs.writeFileSync(file + '.sha256', digest('sha256', bytes));
+    return bytes;
+}
+async function serveExternalLocally(context) {
+    await context.route(url => url.protocol === 'http:' || url.protocol === 'https:' ? !/^127\.0\.0\.1$|^localhost$/.test(url.hostname) : false, async route => {
+        const url = new URL(route.request().url());
+        if (/(^|\.)tile\.openstreetmap\.org$/.test(url.hostname)) return route.fallback();
+        if (/(^|\.)gc\.zgo\.at$/.test(url.hostname)) return route.abort();
+        if (url.hostname === 'fonts.googleapis.com') return route.fulfill({ status: 200, contentType: 'text/css; charset=utf-8', body: '' });
+        if (url.hostname === 'fonts.gstatic.com') return route.abort();
+        if (libraryHosts.test(url.hostname)) {
+            const body = cachedExternal(url.href);
+            return route.fulfill({ status: 200, contentType: externalTypes[path.extname(url.pathname)] || 'application/octet-stream', headers: { 'access-control-allow-origin': '*' }, body });
+        }
+        return route.fallback();
+    });
+}
 // ---------------------------------------------------------------- browser
 const mime = {
     '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -287,6 +348,7 @@ const mime = {
 };
 
 async function browserChecks() {
+    collectIntegrity();
     const executablePath = process.env.CHROMIUM_PATH || chromium.executablePath();
     assert(fs.existsSync(executablePath), 'Chromium binary unavailable at ' + executablePath);
     assert(fs.existsSync(path.join(site, 'stories', STORY + '.html')), 'run npm run build:site first');
@@ -308,6 +370,7 @@ async function browserChecks() {
     const desktop = { viewport: { width: 1280, height: 800 }, locale: 'zh-TW' };
     async function open(ctxOpts, url, ready) {
         const context = await browser.newContext(ctxOpts);
+        if (!shots) await serveExternalLocally(context);
         if (!shots) await context.route(/tile\.openstreetmap\.org/, route => route.abort());
         const page = await context.newPage();
         page.on('pageerror', e => errors.push(url + ': ' + e));
