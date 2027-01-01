@@ -1,0 +1,151 @@
+{
+  "date": "2027-01-02",
+  "timezone": "Asia/Taipei",
+  "items": [
+    {
+      "rank": 1,
+      "id": "2027-01-02-1",
+      "category": "security",
+      "title": "伊朗多座城市傳出爆炸，以色列全國響起警報",
+      "summary": "據路透社轉述伊朗國營電視台報導，伊朗當地時間 1 月 2 日凌晨，德黑蘭、馬什哈德、伊斯法罕等城市傳出爆炸聲，馬什哈德一名伊朗國營電視台記者聲稱當地住宅區遭到攻擊。路透社指出，美國媒體報導稱美國與以色列再次打擊伊朗，白宮沒有立即回應詢問；德國之聲也報導，美國與以色列尚未承認發動這些攻擊。據英國廣播公司新聞報導，以色列國防軍表示全國響起警報，是為了讓民眾預先防範可能射向以色列的飛彈。",
+      "place": {
+        "name": "伊朗德黑蘭（標在首都，多座城市均傳出爆炸）",
+        "lat": 35.6892,
+        "lng": 51.389,
+        "precision": "city"
+      },
+      "eventDate": "2027-01-02",
+      "eventDateNote": "伊朗當地時間 1 月 2 日凌晨；攻擊範圍與目標尚待確認；事態仍在發展；資訊截至台北時間 2027 年 1 月 2 日上午 7 時 20 分",
+      "sources": [
+        {
+          "name": "路透社（轉載於雅虎）",
+          "url": "https://www.yahoo.com/news/articles/iran-renews-threats-hit-global-222838035.html",
+          "type": "wire"
+        },
+        {
+          "name": "英國廣播公司新聞",
+          "url": "https://www.bbc.com/news/live/cm9wwgg2vnk9t",
+          "type": "media"
+        },
+        {
+          "name": "德國之聲",
+          "url": "https://www.dw.com/en/iran-explosions-hit-tehran-mashhad-state-media/a-80333203",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2027-01-02-2",
+      "category": "economy",
+      "title": "美國立法禁止中國汽車，中國商務部表示將採取反制措施",
+      "summary": "據路透社報導，美國總統川普簽署的新法禁止中國汽車進入美國市場，至少到 2042 年，美國商務部還可以不限期延長禁令。據路透社報導，美國議員表示這項法律是為了保障美國就業與國家安全，美國汽車業者大力支持。據新華社報導，中國商務部發言人表示，這項措施違反世界貿易組織原則，中國將堅決採取反制措施，細節另行公布。",
+      "place": {
+        "name": "中國北京（標在首都，代表中國商務部的回應）",
+        "lat": 39.9042,
+        "lng": 116.4074,
+        "precision": "city"
+      },
+      "eventDate": "2027-01-01",
+      "eventDateNote": "中國於 2027 年 1 月 1 日回應；反制措施細節尚未公布；事態仍在發展；資訊截至台北時間 2027 年 1 月 2 日上午 7 時 20 分",
+      "sources": [
+        {
+          "name": "路透社（轉載於雅虎）",
+          "url": "https://www.yahoo.com/news/politics/articles/china-vows-countermeasures-over-us-050141917.html",
+          "type": "wire"
+        },
+        {
+          "name": "新華社（英文版）",
+          "url": "https://english.news.cn/20270101/f1710d1da1b946e8a98cb596906d420f/c.html",
+          "type": "media"
+        },
+        {
+          "name": "哥倫比亞廣播公司新聞",
+          "url": "https://www.cbsnews.com/news/connected-vehicle-security-act-china-car-ban/",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2027-01-02-3",
+      "category": "policy",
+      "title": "歐洲聯盟元旦起全面停止進口俄羅斯液化天然氣",
+      "summary": "據中央通訊社報導，歐洲聯盟從 2027 年 1 月 1 日起禁止進口俄羅斯液化天然氣；歐洲聯盟能源事務執行委員約根森表示，此舉是為了維護歐洲的主權與安全。據中央通訊社引述法新社報導指出，俄羅斯管線天然氣暫時仍可輸入歐洲聯盟。據基輔獨立報報導，匈牙利與斯洛伐克仍高度依賴俄羅斯管線天然氣，兩國已對這項減少俄羅斯能源依賴的法規提出法律挑戰。",
+      "place": {
+        "name": "比利時布魯塞爾（標在歐洲聯盟執委會總部）",
+        "lat": 50.8446,
+        "lng": 4.3822,
+        "precision": "building"
+      },
+      "eventDate": "2027-01-01",
+      "eventDateNote": "2027 年 1 月 1 日起生效",
+      "sources": [
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202701010225.aspx",
+          "type": "wire"
+        },
+        {
+          "name": "基輔獨立報（轉載於雅虎）",
+          "url": "https://www.yahoo.com/news/world/articles/russia-loses-largest-lng-market-084727642.html",
+          "type": "media"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2027-01-02-4",
+      "category": "technology",
+      "title": "美國紐約州新法生效，先進人工智慧業者須限期通報安全事件",
+      "summary": "據美國紐約州州長辦公室公告，該州的負責任人工智慧安全與教育法自 1 月 1 日起施行，在州內營運的先進人工智慧開發者必須在 72 小時內通報重大安全事件，若有立即危及生命或造成重傷的風險，須在 24 小時內通知主管機關。據路透社報導，大型開發者還須向州政府登記、公開安全架構並每季提交災難性風險評估，Google、微軟、OpenAI 等 6 家公司已經完成登記。",
+      "place": {
+        "name": "美國紐約州首府奧本尼（標在該州政府所在城市）",
+        "lat": 42.6526,
+        "lng": -73.7562,
+        "precision": "city"
+      },
+      "eventDate": "2027-01-01",
+      "eventDateNote": "美國紐約州當地時間 1 月 1 日起生效（台北時間同日下午）",
+      "sources": [
+        {
+          "name": "紐約州州長辦公室（新聞稿）",
+          "url": "https://www.governor.ny.gov/news/governor-hochul-holds-ai-developers-accountable-new-yorks-nation-leading-raise-act-now-effect",
+          "type": "official"
+        },
+        {
+          "name": "路透社（轉載於雅虎）",
+          "url": "https://www.yahoo.com/news/articles/york-ai-safety-law-takes-111012785.html",
+          "type": "wire"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2027-01-02-5",
+      "category": "health",
+      "title": "英國元旦起實施新制，終身禁止向 2009 年起出生者販售菸品",
+      "summary": "英國政府宣布，自 2027 年 1 月 1 日起，英國實體商店和網路商店都不得把菸草製品賣給 2009 年 1 月 1 日或之後出生的人，這項限制在這些人成年後仍然適用。據中央通訊社報導，英國是歐洲第一個實施此類規定的國家；英國政府表示，希望防止年輕人染上菸癮、減輕醫療負擔。據中央通訊社報導，新法本身沒有禁止吸菸，菸草公司與零售業者則警告，規定可能帶動非法交易。",
+      "place": {
+        "name": "英國倫敦（標在首都，禁令適用於全英國）",
+        "lat": 51.5072,
+        "lng": -0.1276,
+        "precision": "city"
+      },
+      "eventDate": "2027-01-01",
+      "eventDateNote": "英國當地時間 1 月 1 日起生效（台北時間同日上午）",
+      "sources": [
+        {
+          "name": "英國政府",
+          "url": "https://www.gov.uk/government/news/historic-day-in-fight-against-harms-of-smoking",
+          "type": "official"
+        },
+        {
+          "name": "中央通訊社",
+          "url": "https://www.cna.com.tw/news/aopl/202701010200.aspx",
+          "type": "wire"
+        }
+      ]
+    }
+  ]
+}
