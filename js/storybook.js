@@ -68,7 +68,9 @@
       marrakech: [2, 18],
       reykjavik: [-16, -2],
       'mexico-city': [4, 26],
-      'buenos-aires': [16, 0]
+      'buenos-aires': [16, 0],
+      // 薩馬爾罕預設往右的標籤在 390 像素寬世界全圖上會壓到伊斯坦堡與齋浦爾的標籤，改往下拉。
+      samarkand: [0, 36]
     };
     var DEFAULT_OFFSET = [16, 0];
 

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "illustrator": "OpenAI Codex",
   "ai_disclaimer": "人工智慧繪製插畫，非實地寫生",
-  "source_note": "地標名稱與座標查證見 research/city-storybook-2026-11-20/fact-check.md（查閱日 2026-11-20）。台北、高雄、河內、雷克雅維克的城市釘點 coord 取該城第一個主地標（台北101、高雄85大樓、還劍湖龜塔、哈爾格林姆教堂）經維基百科查證的座標（查閱日 2026-11-27），與 main_landmarks 的 source 相同。雪梨、齋浦爾的城市釘點 coord 取該城第一個主地標（雪梨歌劇院、風之宮）經維基百科查證的座標（查閱日 2026-12-04），與 main_landmarks 的 source 相同。伊斯坦堡、哈瓦那的城市釘點 coord 取該城第一個主地標（聖索菲亞、古巴國會大廈）經維基百科查證的座標（查閱日 2026-12-11），與 main_landmarks 的 source 相同。京都、開普敦的城市釘點 coord 取該城第一個主地標（清水寺、桌山）經英文維基百科查證的座標（查閱日 2026-12-18），與 main_landmarks 的 source 相同。布拉格、溫哥華的城市釘點 coord 取該城第一個主地標（查理大橋、蓋斯鎮蒸汽鐘）的座標：查理大橋經英文維基百科查證，蓋斯鎮蒸汽鐘因英文維基百科條目轉址至蓋斯鎮、未列該鐘座標，改以維基數據 Q107352564 查證並與開放街圖一致（查閱日 2026-12-25），與 main_landmarks 的 source 相同。欲換圖時，重跑 scripts/build-storybook-images.py 後，只需更新本檔的 version 與 image 路徑。",
+  "source_note": "地標名稱與座標查證見 research/city-storybook-2026-11-20/fact-check.md（查閱日 2026-11-20）。台北、高雄、河內、雷克雅維克的城市釘點 coord 取該城第一個主地標（台北101、高雄85大樓、還劍湖龜塔、哈爾格林姆教堂）經維基百科查證的座標（查閱日 2026-11-27），與 main_landmarks 的 source 相同。雪梨、齋浦爾的城市釘點 coord 取該城第一個主地標（雪梨歌劇院、風之宮）經維基百科查證的座標（查閱日 2026-12-04），與 main_landmarks 的 source 相同。伊斯坦堡、哈瓦那的城市釘點 coord 取該城第一個主地標（聖索菲亞、古巴國會大廈）經維基百科查證的座標（查閱日 2026-12-11），與 main_landmarks 的 source 相同。京都、開普敦的城市釘點 coord 取該城第一個主地標（清水寺、桌山）經英文維基百科查證的座標（查閱日 2026-12-18），與 main_landmarks 的 source 相同。布拉格、溫哥華的城市釘點 coord 取該城第一個主地標（查理大橋、蓋斯鎮蒸汽鐘）的座標：查理大橋經英文維基百科查證，蓋斯鎮蒸汽鐘因英文維基百科條目轉址至蓋斯鎮、未列該鐘座標，改以維基數據 Q107352564 查證並與開放街圖一致（查閱日 2026-12-25），與 main_landmarks 的 source 相同。庫斯科、薩馬爾罕的城市釘點 coord 取該城第一個主地標（庫斯科主教座堂、雷吉斯坦廣場）經英文維基百科查證的座標（查閱日 2027-01-01），與 main_landmarks 的 source 相同，並以開放街圖核對。欲換圖時，重跑 scripts/build-storybook-images.py 後，只需更新本檔的 version 與 image 路徑。",
   "cities": [
     {
       "slug": "london",
@@ -511,6 +511,68 @@
         { "name_zh": "史丹利公園", "name_orig": "Stanley Park", "confirmed": true, "note": "畫中次要地標，本頁不給座標" },
         { "name_zh": "海上巴士", "name_orig": "SeaBus", "confirmed": true, "note": "街景意象，非特定座標" },
         { "name_zh": "北岸雪山", "name_orig": "North Shore Mountains", "confirmed": true, "note": "遠景，畫中次要地標，本頁不給座標；畫面為想像重組，蓋斯鎮與格蘭維爾島市場在畫中被收進同一條濱水步道，實際隔著福溪（False Creek）" }
+      ]
+    },
+    {
+      "slug": "cusco",
+      "name_zh": "庫斯科",
+      "name_en": "Cusco",
+      "country": "秘魯",
+      "coord": { "lat": -13.5163, "lng": -71.9781 },
+      "blurb": "武器廣場上的庫斯科主教座堂立著雙塔，印加石牆沿著街邊，小巴駛過石板路，羊駝站在攤車旁。",
+      "drawn_date": "2027-01-01",
+      "version": "v2",
+      "image": {
+        "large": "images/storybook/cusco/cusco.webp",
+        "thumb": "images/storybook/cusco/cusco-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的庫斯科街景插畫：畫面右側是紅褐色石造的庫斯科主教座堂，正面有三座拱門，兩側鐘樓各懸一口鐘、頂端立著十字架；左側白牆紅瓦建築的底層是巨大的印加石牆，由不規則的灰色石塊緊密拼成，上方木陽台垂著粉紅花朵；主教座堂後方山坡上散布紅瓦白牆的房屋，遠處是綠色山丘；一輛白色小巴停在石板路上；前景有婦人坐在地上整理籃中的馬鈴薯、揹著彩色包袱的女子、男孩蹲著擦鞋、女孩拿花湊近羊駝，攤販在條紋布篷的推車後倒飲料，一隻繫著彩色流蘇的白色羊駝站在旁邊。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "",
+      "main_landmarks": [
+        { "name_zh": "庫斯科主教座堂", "name_orig": "Catedral del Cusco / Cusco Cathedral", "lat": -13.5163, "lng": -71.9781, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Cusco_Cathedral" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "武器廣場", "name_orig": "Plaza de Armas", "confirmed": true, "note": "畫中次要地標，本頁不給座標" },
+        { "name_zh": "印加石牆", "name_orig": "Inca stone wall", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "遠處山坡", "name_orig": "hills around Cusco", "confirmed": true, "note": "遠景，街景意象，非特定座標" },
+        { "name_zh": "小巴", "name_orig": "minibus", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "羊駝", "name_orig": "alpaca", "confirmed": true, "note": "街景意象，非特定座標；畫面為想像重組，地標比例與位置不精確" }
+      ]
+    },
+    {
+      "slug": "samarkand",
+      "name_zh": "薩馬爾罕",
+      "name_en": "Samarkand",
+      "country": "烏茲別克",
+      "coord": { "lat": 39.6547, "lng": 66.9756 },
+      "blurb": "雷吉斯坦廣場的藍色瓷磚拱門高聳，古爾埃米爾陵的藍圓頂在後方，饢餅和瓜果擺在市集攤上。",
+      "drawn_date": "2027-01-01",
+      "version": "v2",
+      "image": {
+        "large": "images/storybook/samarkand/samarkand.webp",
+        "thumb": "images/storybook/samarkand/samarkand-thumb.webp",
+        "width": 1120,
+        "height": 1400,
+        "thumb_width": 360,
+        "thumb_height": 450
+      },
+      "alt": "人工智慧繪製的薩馬爾罕街景插畫：畫面左側是雷吉斯坦廣場的伊斯蘭經學院，高大的尖拱門覆滿藍色、土耳其藍與金色的幾何和花卉瓷磚，左側圓頂也鋪著藍色瓷磚；右後方古爾埃米爾陵的藍色瓜棱圓頂從樹叢後方升起，更遠處是淡紫色的山；一輛白色小汽車停在廣場邊；左上角葡萄藤垂著成串葡萄；前景有老人坐在鋪毯的長椅上品茶、女子抱著圓形饢餅走過、攤販用秤稱饢餅、男孩蹲下撿地上的穀粒，右側紅白條紋棚下的瓜攤擺著西瓜與黃皮甜瓜，另一名攤販在整理饢餅，幾隻鴿子在地上啄食。",
+      "ai_note": "人工智慧繪製插畫，非實地寫生",
+      "related_story_id": "",
+      "main_landmarks": [
+        { "name_zh": "雷吉斯坦廣場", "name_orig": "Registon maydoni / Registan", "lat": 39.6547, "lng": 66.9756, "confirmed": true, "source": "https://en.wikipedia.org/wiki/Registan" }
+      ],
+      "secondary_landmarks": [
+        { "name_zh": "古爾埃米爾陵", "name_orig": "Gur-e-Amir", "confirmed": true, "note": "遠景，畫中次要地標，本頁不給座標" },
+        { "name_zh": "遠山", "name_orig": "distant mountains", "confirmed": true, "note": "遠景，街景意象，非特定座標" },
+        { "name_zh": "白色小汽車", "name_orig": "white car", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "饢餅", "name_orig": "non / Uzbek bread", "confirmed": true, "note": "街景意象，非特定座標" },
+        { "name_zh": "瓜攤", "name_orig": "melon stall", "confirmed": true, "note": "街景意象，非特定座標；畫面為想像重組，古爾埃米爾陵與市集在畫中和雷吉斯坦廣場收進同一畫面，實際不在廣場上" }
       ]
     }
   ]
