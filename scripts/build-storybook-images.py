@@ -61,6 +61,9 @@ CITIES = [
     ("cape-town",     "cape-town-storybook/cape-town-v1.png",       "2026-12-18", "v1", None),
     ("prague",        "prague-storybook/prague-v1.png",             "2026-12-25", "v1", None),
     ("vancouver",     "vancouver-storybook/vancouver-v1.png",       "2026-12-25", "v1", None),
+    # 庫斯科、薩馬爾罕採用 v2（2027-01-01）：v1 底部城市名字樣不正確，改用重繪城市名的 v2。
+    ("cusco",         "cusco-storybook/cusco-v2.png",               "2027-01-01", "v2", None),
+    ("samarkand",     "samarkand-storybook/samarkand-v2.png",       "2027-01-01", "v2", None),
 ]
 
 TARGET_RATIO = THUMB_SIZE[0] / THUMB_SIZE[1]  # 0.8 (width/height)
