@@ -287,7 +287,13 @@ async function browserChecks(browser, base, assets) {
         // Prevent the new tab from loading an external source while testing bubbling.
         const source = page.locator('.df-item').nth(1).locator('.df-source a').first();
         await source.evaluate(link => link.addEventListener('click', event => event.preventDefault(), { once: true }));
-        await source.click();
+        // Playwright 的 click() 會先把畫面外的連結捲進視窗才點。這段捲動會啟動頁面的閱讀跟隨，
+        // 把選取改成畫面中段的第 3 則；斷言若晚於跟隨更新就得到 '3'，早於它就得到 '1'，所以偶爾失敗。
+        // 這裡要檢查的是「點來源連結本身不會改變選取」，所以改用元素本身的 click()，不經過自動捲動。
+        // 另外確認點擊沒有造成捲動，避免跟隨再次介入。
+        const scrollBeforeSource = await page.evaluate(() => window.scrollY);
+        await source.evaluate(link => link.click());
+        assert.equal(await page.evaluate(() => window.scrollY), scrollBeforeSource, 'clicking the source link does not scroll');
         assert.equal(await page.locator('.df-item.is-active').getAttribute('data-rank'), '1');
 
         // Fresh page for wheel zoom and reading-follow, so earlier clicks do not interfere.
