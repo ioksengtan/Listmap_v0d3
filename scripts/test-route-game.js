@@ -66,6 +66,11 @@ function staticChecks() {
     assert.ok(matchesAllowedNavigation(base, withDailyFive), 'daily world five link after the station stamps link matches');
     assert.ok(!matchesAllowedNavigation(base, storybook + manhole + dailyFive + stamps + '</ul>\n'), 'daily world five link before the station stamps link fails');
     assert.ok(!matchesAllowedNavigation(base, storybook + manhole + stamps + dailyFive + dailyFive + '</ul>\n'), 'a duplicate daily world five link fails');
+    const gacha = '                  <li class="nav-item"><a class="nav-link" href="gacha.html" data-i18n="nav.tripGacha">行程扭蛋機</a></li>\n';
+    const withGacha = storybook + manhole + stamps + dailyFive + gacha + '</ul>\n';
+    assert.ok(matchesAllowedNavigation(base, withGacha), 'trip gacha link after the daily world five link matches');
+    assert.ok(!matchesAllowedNavigation(base, storybook + manhole + stamps + gacha + dailyFive + '</ul>\n'), 'trip gacha link before the daily world five link fails');
+    assert.ok(!matchesAllowedNavigation(base, storybook + manhole + stamps + dailyFive + gacha + gacha + '</ul>\n'), 'a duplicate trip gacha link fails');
 
     assert.ok(!matchesAllowedNavigation(ga + base, goat + withStamps + ' '), 'an extra space after the analytics swap still fails');
     assertNavigationMatchesBase(repo, ['game.html', 'index.html'], 'game.html 與首頁');
